@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use NovoXpertAGI, please cite the position paper below and credit the contributors whose evidence you reuse."
+title: "NovoXpertAGI"
+abstract: "An open-source, volunteer-driven effort to build a global, distributed, continually learning cognitive graph in which people keep what they learn and help others avoid paying to rediscover it."
+type: software
+authors:
+  - family-names: Jafari
+    given-names: Jalal
+  - name: "NovoXpertAGI contributors"
+repository-code: "https://github.com/jalaljafari2009/NovoXpertAGI"
+license: MIT
+keywords:
+  - collective intelligence
+  - distributed knowledge graphs
+  - human agency
+  - knowledge ownership
+  - artificial general intelligence
+preferred-citation:
+  type: report
+  title: "Building a Global Brain with NovoXpertAGI: A distributed knowledge graph for human freedom and collective intelligence"
+  authors:
+    - family-names: Jafari
+      given-names: Jalal
+  date-published: "2026-12-21"
+  notes: "Position paper and research preprint. Not peer reviewed."
+  url: "https://github.com/jalaljafari2009/NovoXpertAGI/blob/main/research/papers/global-brain.md"

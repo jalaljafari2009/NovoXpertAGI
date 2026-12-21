@@ -2,9 +2,11 @@
 
 **A global, distributed, continually learning cognitive graph for the pursuit of artificial general intelligence.**
 
-[Technical paper](research/papers/architecture.md) · [Manifesto](MANIFESTO.md) · [Architecture](docs/architecture/README.md) · [Product blueprint](docs/blueprints/shared-skills.md) · [Research questions](RESEARCH.md) · [Join us](CONTRIBUTING.md) · [MIT](LICENSE)
+[Position paper](research/papers/global-brain.md) · [Technical paper](research/papers/architecture.md) · [Manifesto](MANIFESTO.md) · [Architecture](docs/architecture/README.md) · [Product blueprint](docs/blueprints/shared-skills.md) · [Research questions](RESEARCH.md) · [Join us](CONTRIBUTING.md) · [MIT](LICENSE)
 
-> When you ask a question, correct a model, run an experiment and finally discover what works, who gets to keep the resulting knowledge?
+> **You paid for the search. Who keeps the discovery?**
+>
+> You ask a language model a question. The first answer is plausible. You spend more tokens explaining why it fails, try a second approach and finally write a test that reveals the missing condition. You found the mistake and worked out what makes the answer right. What if the next person could begin where you finished?
 
 A teacher explains why a translation loses a distinction in her language. A programmer fixes a retry that duplicated a request. A researcher finds the one condition under which a published method fails. These people have each improved our understanding of the world. We want the next person facing a related problem to have a way to learn from them, even if they have never met, share no service and work in different languages.
 
@@ -58,7 +60,21 @@ flowchart TD
     Q --> W
 ```
 
+![Two private graphs publish to two local collections that share one claim ID, "Keep 007", with an optional reply carrying new evidence.](research/papers/figures/figure-1-network.png)
+
+*Personal nodes keep private histories. Independently operated collections exchange only approved records. A shared claim lets a second community attach new evidence without changing the first community's copy. Each owner decides which records to publish, test and keep.*
+
 The diagram describes the target architecture. A global graph can emerge from interoperable partial copies. No device needs the full graph. Sharing a recipe grants no authority to execute it on another computer.
+
+## One correction, two communities
+
+A librarian asks an assistant to clean a spreadsheet. The assistant changes `007` to `7`, and a search for the exact catalogue code now fails. The librarian recognizes that the digits identify a book. A programmer turns that insight into a test. With the librarian's permission, two invented examples could teach a second library when a leading zero matters. Its staff might find an exception and share it back. Neither team needs to publish its catalogue or pay to repeat the whole exchange.
+
+![A proposal to remove leading zeros is supported for stock counts and contradicted for catalogue codes, leading to the next decision: ask whether the field is a quantity or an identifier.](research/papers/figures/figure-2-counterexample.png)
+
+*The graph keeps the original proposal and records why the revised rule depends on the purpose of the field. The example uses invented data.*
+
+Three decisions always remain with the person. **What to disclose:** questions, project files and traces stay local by default. **What to believe:** anyone may keep an untested hypothesis, compare disagreeing reports or reject a community ranking. **What may run:** receiving a claim gives an agent no permission to install software, read local files or send information elsewhere. Read the full argument in the [position paper](research/papers/global-brain.md).
 
 ## Start with an ordinary computer
 
@@ -88,7 +104,13 @@ To try a deliberate exchange, [follow the two-peer exercise](research/experiment
 
 In our [separate synthetic lab](research/experiments/skill-transfer/lab/README.md), a solver with one personal skill solved 4 out of 66 tasks. Adding skills from six simulated sources brought that to 24 under the same 600-operation cap. On 30 unrelated tasks the count **fell from two to one**. Recurring patterns were intentionally planted. All arms ran without language models, so these numbers cannot measure a reduction in model use.
 
-Every laptop that checks a proposed rule could help someone else avoid repeating an expensive search. The decisive comparison must count the cost of discovery, storage, verification and transmission, alongside human effort and model inference. [Our evaluation plan](research/benchmarks/README.md) tracks independent success, failed attempts, model use, generalization and cost together.
+A follow-up on 364 tasks shows both sides of sharing. At a 1,500-operation cap, six shared skills doubled the overall pass rate. They also cut the pass rate from 88.7% to 32.1% in the one family the recipient already knew, because a larger library widens every search step.
+
+![Pass rate by task family: all 364 follow-up tasks 14.0% personal vs 28.8% shared; familiar triple 88.7% vs 32.1%; other five triples 1.3% vs 28.3%.](research/papers/figures/figure-3-pass-rate.png)
+
+*Correct programs at the same operation cap. The shared library gained 85 solutions and lost 31. The grouping by family was examined after the experiment.* An average gain gives a community a reason to offer a skill. A person's own result gives them a reason to adopt or decline it, so the personal strategy always stays available. Reproduce every number offline with `python -B research/experiments/skill-transfer/lab/strategy_replay.py --check` and read the [replay](research/experiments/skill-transfer/lab/STRATEGY_REPLAY.md) and the [strategy review](docs/STRATEGY.md).
+
+Why share at all? Suppose ten people solve the same recurring problem with the same model, each spending 8,000 tokens: 80,000 in total. If the first publishes a checked method and the next nine need 1,000 tokens each to adapt it, the total is 17,000. This is a hypothetical illustration, not a measurement. Every laptop that checks a proposed rule could help someone else avoid repeating an expensive search. The decisive comparison must count the cost of discovery, storage, verification and transmission, alongside human effort and model inference. [Our evaluation plan](research/benchmarks/README.md) tracks independent success, failed attempts, model use, generalization and cost together.
 
 ## Where to work
 
@@ -104,8 +126,10 @@ Every laptop that checks a proposed rule could help someone else avoid repeating
 
 **Bring one problem from a part of the world this graph cannot yet understand.** Write down the expected outcome, the conditions that matter and one way your explanation could be wrong. Use invented data. A contribution in your own language is welcome.
 
+**A first contribution you can make today:** [open an issue](https://github.com/jalaljafari2009/NovoXpertAGI/issues/new) with one result worth saving from a question that cost you time or tokens. Describe what worked, what failed and how a stranger could test it. If you measured tokens or time, report the original effort and the cost of reuse. Leave out private prompts, credentials and customer data. You need no GPU or programming experience, and you may use public results even if you share nothing. Volunteers can pick a scoped task from the [pinned *Start here* issue](https://github.com/jalaljafari2009/NovoXpertAGI/issues/26).
+
 We invite programmers to build interoperable nodes, researchers to test the hypothesis, linguists to challenge missing distinctions, educators to design transfer tasks, and communities to maintain independent implementations. A finding that disproves an assumption can save everyone years of work. [Choose your first contribution](CONTRIBUTING.md).
 
 *Every question can contribute to knowledge. Every experiment can contribute to understanding. Every computer can contribute to intelligence. Every human should benefit.*
 
-[MIT license](LICENSE)
+[MIT license](LICENSE) · [Position paper (PDF)](research/papers/global-brain-preprint.pdf) · [Cite this project](CITATION.cff)

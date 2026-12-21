@@ -1,6 +1,6 @@
 # NovoXpertAGI — Toward Decentralized Artificial General Intelligence Through a Global, Continually Learning Cognitive Graph
 
-[Project overview](../../README.md) · [Research agenda](../../RESEARCH.md)
+[Position paper](global-brain.md) · [Project overview](../../README.md) · [Research agenda](../../RESEARCH.md)
 
 **Architecture proposal and preliminary experiments · December 2026**
 
