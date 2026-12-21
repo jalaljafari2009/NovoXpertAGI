@@ -92,6 +92,33 @@ class StrategyReplayTests(unittest.TestCase):
             self.assertEqual(tuple(restored[k] for k in ('pass', 'hidden_fail', 'abstain')),
                              expected_counts)
 
+    def test_losses_concentrate_where_the_personal_skill_applies(self):
+        # Wrapped tasks are clustered by their middle triple, so they are not 364
+        # independent samples. Nearly all negative transfer sits in the cluster the
+        # personal library already covers: a larger library widens every search step.
+        rows = csv.DictReader(self.files['trials.csv'].decode().splitlines())
+        programs = list(wrapped_programs(self.libraries['shared_6']))
+        personal = set(self.libraries['personal'])
+        clusters = {True: Counter(), False: Counter()}
+        unrelated = Counter()
+        for row in rows:
+            if row['group'] == 'other':
+                for policy in ('personal', 'shared_6', 'probe'):
+                    unrelated[policy] += row[policy + '_1500'] == 'pass'
+            if row['group'] != 'wrapped':
+                continue
+            c = clusters[programs[int(row['task']) - 1][1:4] in personal]
+            c['n'] += 1
+            c['personal'] += row['personal_1500'] == 'pass'
+            c['shared'] += row['shared_6_1500'] == 'pass'
+            c['hidden_fail'] += row['shared_6_1500'] == 'hidden_fail'
+            c['losses'] += row['personal_1500'] == 'pass' and row['shared_6_1500'] != 'pass'
+        keys = ('n', 'personal', 'shared', 'hidden_fail', 'losses')
+        self.assertEqual(tuple(clusters[True][k] for k in keys), (53, 47, 17, 0, 30))
+        self.assertEqual(tuple(clusters[False][k] for k in keys), (311, 4, 88, 30, 1))
+        # On the 30 original controls built without any familiar triple.
+        self.assertEqual(dict(unrelated), {'personal': 11, 'shared_6': 3, 'probe': 9})
+
     def test_metrics_and_pairs(self):
         scores = json.loads(self.files['summary.json'])
         self.assertEqual(len(scores), 12)

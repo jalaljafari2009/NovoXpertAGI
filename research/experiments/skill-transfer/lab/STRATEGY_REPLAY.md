@@ -60,6 +60,19 @@ Each win is a pass where personal failed or abstained on that same task and budg
 
 Two denominators answer different questions. For `shared_6` on wrapped tasks at 600, **21 of 63 accepted answers** failed (33.3%), or **21 of 364 assignments** (5.8%). At 1,500, **30 of 135 accepted answers** failed (22.2%), or **30 of 364 assignments** (8.2%). The 42 passes and 30 hidden failures belong to different budgets. The summary records `wrong_per_accept` as null when there are no accepts.
 
+## Where the losses come from
+
+The wrapped tasks are not 364 independent samples. Each one is built around one of six triples, so outcomes cluster by triple. Splitting the 1,500-operation results by the middle triple shows that almost all negative transfer has one mechanism.
+
+| Middle triple | Tasks | personal | shared_6 | shared_6 hidden failure | Losses vs personal |
+|---|---:|---:|---:|---:|---:|
+| The personal triple | 53 | 47 | 17 | 0 | 30 |
+| The five other triples | 311 | 4 | 88 | 30 | 1 |
+
+Thirty of the 31 losses occur on tasks the personal library already handles. Adding five triples widens every search step from 15 to 20 edges, so deeper personal solutions no longer fit in the budget. Gains and hidden failures are likewise concentrated in a few clusters. Report results per family and treat the effective sample size as closer to six than to 364.
+
+Every wrapped task contains a shared triple, so this suite favors sharing by construction. Only the 30 original controls were built without a familiar triple. There, at 1,500 operations, personal search passes 11, `shared_6` passes 3 and `probe` passes 9. The probe's main value on this evidence is protection against irrelevant knowledge. Which fixed policy wins therefore depends on the share of related tasks. A follow-up should mix related and unrelated tasks at 0, 25, 50, 75 and 100 percent and require any learned selector to beat the best fixed policy at every mix. The test `test_losses_concentrate_where_the_personal_skill_applies` pins these counts.
+
 ## Two failures that call for different experiments
 
 **Search budget.** On wrapped task 32, personal search succeeded at operation 1,397. The probe spent 126 units without a match, leaving only 1,374 of 1,500 for the same search. The same mechanism accounts for every personal pass lost by the probe on this workload. At 1,500, all six losses (32, 34, 37, 38, 39 and 40) were abstentions. At 600 the only loss was task 229.
