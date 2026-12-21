@@ -2,6 +2,8 @@
 
 **Independent review for maintainers and coding agents · 21 December 2026 · Proposed**
 
+[Integration review](INTEGRATION_REVIEW.md) · [Paired availability audit](../research/experiments/skill-transfer/skill-effect-audit/README.md) · [Implementation steps for Claude](CLAUDE_ROADMAP.md)
+
 **Recommendation.** Build one complete learning loop. Keep the world model broad enough to represent conflicting explanations. Defer new subsystems until an experiment shows what the existing ones cannot do. The evidence below changes the first experiment I would run.
 
 The public benefit is practical. Someone who rejects the network's preferred answer should still be able to inspect the evidence, try another explanation offline and contribute a counterexample without giving away a project. A shared graph is useful when a person can leave the network with a working copy and return with a better idea. AGI remains a research ambition.

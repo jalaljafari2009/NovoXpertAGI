@@ -1,6 +1,6 @@
 # Open Skill Graph · Offline lab
 
-[Project](../README.md) · [MIT license](../LICENSE)
+[Project](../README.md) · [MIT license](../LICENSE) · [Paired skill availability audit](../skill-effect-audit/README.md)
 
 Can a useful sequence of operations learned in one place help another person solve a fresh problem within the same search budget? This small experiment lets you inspect every step, including cases where sharing makes things worse.
 

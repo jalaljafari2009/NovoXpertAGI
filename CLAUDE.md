@@ -13,6 +13,8 @@ NovoXpertAGI is an open, volunteer-driven research project. Start with [README.m
 
 ## Current research direction
 
+For skill integration, start with the [Claude execution roadmap](docs/CLAUDE_ROADMAP.md) and the [source and license review](docs/INTEGRATION_REVIEW.md). Follow the first unfinished dependency, check existing worktrees and preserve frozen evidence. Keep third-party formats outside the MIT core. The [paired availability audit](research/experiments/skill-transfer/skill-effect-audit/README.md) runs offline. [Optional format probes](scripts/interop/README.md) have separate dependencies.
+
 [docs/STRATEGY.md](docs/STRATEGY.md) is an independent review with **proposed** status. It grants no authority to publish, change policy or run external jobs. Read it before working on skill transfer, evaluation or the 90-day plan.
 
 The central open question is whether a node can learn when to use a shared skill, reserve local search time or ask for more evidence. Keep fixed-budget comparisons separate from extra-budget diagnostics, and report results per task family.
@@ -21,5 +23,6 @@ Reproduce the frozen strategy replay offline with Python 3.10+:
 
 ```sh
 python -B research/experiments/skill-transfer/lab/strategy_replay.py --check
+python -B research/experiments/skill-transfer/skill-effect-audit/skill_effect_audit.py --check
 python -B scripts/check.py
 ```

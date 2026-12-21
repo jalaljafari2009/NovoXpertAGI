@@ -16,6 +16,18 @@ These are proposed research milestones, not a standardized AGI scale or a releas
 | L7 | Self-directed learning | Design a permitted experiment that discriminates between hypotheses. |
 | L8 | Generality | Independent replication of efficient skill acquisition across unfamiliar domains, with open criticism of the criteria. |
 
+## Proposed 90-day experiment
+
+Read the [implementation roadmap for Claude](docs/CLAUDE_ROADMAP.md), [engineering review](docs/INTEGRATION_REVIEW.md) and [strategy](docs/STRATEGY.md). The [paired skill audit](research/experiments/skill-transfer/skill-effect-audit/README.md) is a reproducible starting point. It uses public synthetic tasks. A new evaluation still requires held-out families.
+
+| Time | Deliverable and tracking issues | Decision evidence |
+|---|---|---|
+| Days 1–30 | [Reproduce the replay #8](https://github.com/jalaljafari2009/NovoXpertAGI/issues/8), [freeze mixed workloads #2](https://github.com/jalaljafari2009/NovoXpertAGI/issues/2) and [collect independent families #9](https://github.com/jalaljafari2009/NovoXpertAGI/issues/9). [Register the graph mechanism #3](https://github.com/jalaljafari2009/NovoXpertAGI/issues/3) before running it. | Committed manifests, split checks, caps and scoring. Reproduce personal, full shared and fixed probe baselines. Keep final cases sealed. |
+| Days 31–60 | [Shorter fixed probe #4](https://github.com/jalaljafari2009/NovoXpertAGI/issues/4) and [evidence-based revision #7](https://github.com/jalaljafari2009/NovoXpertAGI/issues/7). Record a prediction, compare an intervention with its control, preserve a counterexample and revise one scoped decision. | Replay the original and revised decisions on a fresh case. Compare with no updates and the strongest fixed schedule chosen on development data. |
+| Days 61–90 | [One question within budget #5](https://github.com/jalaljafari2009/NovoXpertAGI/issues/5), [paired intervals #6](https://github.com/jalaljafari2009/NovoXpertAGI/issues/6) and [linked versus flat #3](https://github.com/jalaljafari2009/NovoXpertAGI/issues/3). | Freeze routing and charge lookups, traversal and questions. Publish family-level gains, losses, abstentions, both error rates and total cost on two independent suites. |
+
+**Stop decision.** If the fixed or no-update policy matches or beats the learned schedule, retain the simpler policy and report the negative result. If links fail to improve on the same flat collection within the registered budget and quality limits, defer making graph-based routing the default. If uncertainty prevents a decision, report it and collect new families. Stop any exchange immediately on unauthorized disclosure. Claims about reduced model use require the separate [independence pilot](research/benchmarks/README.md).
+
 ## First integration
 
 1. Agree on a versioned evidence format and pin a held-out benchmark.

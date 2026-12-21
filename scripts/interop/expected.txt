@@ -1,0 +1,5 @@
+SkillClaw: same entry text, two different bundle digests. Give a filtered derivative a new identity.
+GEP: legacy ID check passed, evidence helper passed, full schema valid = False
+GEP: reference_only ID check passed, evidence helper passed, full schema valid = True
+Neither fixture is an observation of successful local execution.
+GEP Recipe accepted without a top-level version or asset ID. Invalid step rejected. The referenced Gene is missing locally, so execution remains unverified.
