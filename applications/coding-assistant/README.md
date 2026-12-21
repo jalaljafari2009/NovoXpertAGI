@@ -1,0 +1,17 @@
+# Private coding assistant
+
+**Proposed component contract** · [Architecture paper](../../research/papers/architecture.md)
+
+Use the local world model to propose a small software change and explain which checks could refute it.
+
+| Contract | Requirement |
+|---|---|
+| Input | A developer's goal, selected revision, allowed files, existing skills, test budget and approval scope. |
+| Output | A staged change proposal with affected files, assumptions, test outcomes and an explicit apply decision. |
+| Boundary | Keep changes in an isolated copy until approved. Stop if the source revision changes or permissions no longer cover the edit. |
+
+## First acceptance test
+
+Propose a retry fix and pass the duplicate-delivery test. Supply a second case with two distinct events sharing a key. Surface the failed case and verify that the original project remains unchanged.
+
+See also [world model](../../core/world-model/README.md) and [development tools](../../adapters/development-tools/README.md).

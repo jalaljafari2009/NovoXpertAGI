@@ -1,0 +1,4 @@
+# Local pilot measurements may be sensitive.
+measurements*.csv
+private/
+__pycache__/

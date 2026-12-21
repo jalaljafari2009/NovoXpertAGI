@@ -1,0 +1,1057 @@
+budget,arm,skills,group,task,status,operations,states,program
+100,base,0,compositions,1,abstain,100,67,
+100,base,0,compositions,2,abstain,100,67,
+100,base,0,compositions,3,abstain,100,67,
+100,base,0,compositions,4,abstain,100,67,
+100,base,0,compositions,5,abstain,100,67,
+100,base,0,compositions,6,abstain,100,67,
+100,base,0,compositions,7,abstain,100,67,
+100,base,0,compositions,8,abstain,100,67,
+100,base,0,compositions,9,abstain,100,67,
+100,base,0,compositions,10,abstain,100,67,
+100,base,0,compositions,11,abstain,100,67,
+100,base,0,compositions,12,abstain,100,67,
+100,base,0,compositions,13,abstain,100,67,
+100,base,0,compositions,14,abstain,100,67,
+100,base,0,compositions,15,abstain,100,67,
+100,base,0,compositions,16,abstain,100,67,
+100,base,0,compositions,17,abstain,100,67,
+100,base,0,compositions,18,abstain,100,67,
+100,base,0,compositions,19,abstain,100,67,
+100,base,0,compositions,20,abstain,100,67,
+100,base,0,compositions,21,abstain,100,67,
+100,base,0,compositions,22,abstain,100,67,
+100,base,0,compositions,23,abstain,100,67,
+100,base,0,compositions,24,abstain,100,67,
+100,base,0,compositions,25,abstain,100,67,
+100,base,0,compositions,26,abstain,100,67,
+100,base,0,compositions,27,abstain,100,67,
+100,base,0,compositions,28,abstain,100,67,
+100,base,0,compositions,29,abstain,100,67,
+100,base,0,compositions,30,abstain,100,67,
+100,base,0,other,1,abstain,100,67,
+100,base,0,other,2,abstain,100,67,
+100,base,0,other,3,abstain,100,67,
+100,base,0,other,4,abstain,100,67,
+100,base,0,other,5,abstain,100,67,
+100,base,0,other,6,abstain,100,67,
+100,base,0,other,7,abstain,100,67,
+100,base,0,other,8,abstain,100,67,
+100,base,0,other,9,abstain,100,67,
+100,base,0,other,10,hidden_fail,66,49,digits_ascii slash
+100,base,0,other,11,abstain,100,67,
+100,base,0,other,12,hidden_fail,27,25,casefold under_to_dash
+100,base,0,other,13,abstain,100,67,
+100,base,0,other,14,abstain,100,67,
+100,base,0,other,15,abstain,100,67,
+100,base,0,other,16,abstain,100,67,
+100,base,0,other,17,abstain,100,67,
+100,base,0,other,18,abstain,100,67,
+100,base,0,other,19,abstain,100,67,
+100,base,0,other,20,abstain,100,67,
+100,base,0,other,21,abstain,100,67,
+100,base,0,other,22,abstain,100,67,
+100,base,0,other,23,abstain,100,67,
+100,base,0,other,24,abstain,100,67,
+100,base,0,other,25,hidden_fail,70,52,digits_ascii uppercase
+100,base,0,other,26,abstain,100,67,
+100,base,0,other,27,abstain,100,67,
+100,base,0,other,28,abstain,100,67,
+100,base,0,other,29,abstain,100,67,
+100,base,0,other,30,abstain,100,67,
+100,base,0,unsupported,1,abstain,100,67,
+100,base,0,unsupported,2,abstain,100,67,
+100,base,0,unsupported,3,abstain,100,67,
+100,base,0,unsupported,4,abstain,100,67,
+100,base,0,unsupported,5,abstain,100,67,
+100,base,0,unsupported,6,abstain,100,67,
+100,personal,1,compositions,1,abstain,100,62,
+100,personal,1,compositions,2,abstain,100,62,
+100,personal,1,compositions,3,abstain,100,62,
+100,personal,1,compositions,4,abstain,100,62,
+100,personal,1,compositions,5,abstain,100,62,
+100,personal,1,compositions,6,abstain,100,62,
+100,personal,1,compositions,7,abstain,100,62,
+100,personal,1,compositions,8,abstain,100,62,
+100,personal,1,compositions,9,abstain,100,62,
+100,personal,1,compositions,10,abstain,100,62,
+100,personal,1,compositions,11,abstain,100,62,
+100,personal,1,compositions,12,abstain,100,62,
+100,personal,1,compositions,13,abstain,100,62,
+100,personal,1,compositions,14,abstain,100,62,
+100,personal,1,compositions,15,abstain,100,62,
+100,personal,1,compositions,16,abstain,100,62,
+100,personal,1,compositions,17,abstain,100,62,
+100,personal,1,compositions,18,abstain,100,62,
+100,personal,1,compositions,19,abstain,100,62,
+100,personal,1,compositions,20,abstain,100,62,
+100,personal,1,compositions,21,abstain,100,62,
+100,personal,1,compositions,22,abstain,100,62,
+100,personal,1,compositions,23,abstain,100,62,
+100,personal,1,compositions,24,abstain,100,62,
+100,personal,1,compositions,25,abstain,100,62,
+100,personal,1,compositions,26,abstain,100,62,
+100,personal,1,compositions,27,abstain,100,62,
+100,personal,1,compositions,28,abstain,100,62,
+100,personal,1,compositions,29,abstain,100,62,
+100,personal,1,compositions,30,abstain,100,62,
+100,personal,1,other,1,abstain,100,62,
+100,personal,1,other,2,abstain,100,62,
+100,personal,1,other,3,abstain,100,62,
+100,personal,1,other,4,abstain,100,62,
+100,personal,1,other,5,abstain,100,62,
+100,personal,1,other,6,abstain,100,62,
+100,personal,1,other,7,abstain,100,62,
+100,personal,1,other,8,abstain,100,62,
+100,personal,1,other,9,abstain,100,62,
+100,personal,1,other,10,hidden_fail,78,50,digits_ascii slash
+100,personal,1,other,11,abstain,100,62,
+100,personal,1,other,12,hidden_fail,30,26,casefold under_to_dash
+100,personal,1,other,13,abstain,100,62,
+100,personal,1,other,14,abstain,100,62,
+100,personal,1,other,15,abstain,100,62,
+100,personal,1,other,16,abstain,100,62,
+100,personal,1,other,17,abstain,100,62,
+100,personal,1,other,18,abstain,100,62,
+100,personal,1,other,19,abstain,100,62,
+100,personal,1,other,20,abstain,100,62,
+100,personal,1,other,21,abstain,100,62,
+100,personal,1,other,22,abstain,100,62,
+100,personal,1,other,23,abstain,100,62,
+100,personal,1,other,24,abstain,100,62,
+100,personal,1,other,25,hidden_fail,82,53,digits_ascii uppercase
+100,personal,1,other,26,abstain,100,62,
+100,personal,1,other,27,abstain,100,62,
+100,personal,1,other,28,abstain,100,62,
+100,personal,1,other,29,abstain,100,62,
+100,personal,1,other,30,abstain,100,62,
+100,personal,1,unsupported,1,abstain,100,62,
+100,personal,1,unsupported,2,abstain,100,62,
+100,personal,1,unsupported,3,abstain,100,62,
+100,personal,1,unsupported,4,abstain,100,62,
+100,personal,1,unsupported,5,abstain,100,62,
+100,personal,1,unsupported,6,abstain,100,62,
+100,shared_3,3,compositions,1,abstain,100,55,
+100,shared_3,3,compositions,2,abstain,100,55,
+100,shared_3,3,compositions,3,abstain,100,55,
+100,shared_3,3,compositions,4,abstain,100,55,
+100,shared_3,3,compositions,5,abstain,100,55,
+100,shared_3,3,compositions,6,pass,43,29,casefold digits_ascii drop_groups drop_space
+100,shared_3,3,compositions,7,abstain,100,55,
+100,shared_3,3,compositions,8,abstain,100,55,
+100,shared_3,3,compositions,9,abstain,100,55,
+100,shared_3,3,compositions,10,abstain,100,55,
+100,shared_3,3,compositions,11,abstain,100,55,
+100,shared_3,3,compositions,12,abstain,100,55,
+100,shared_3,3,compositions,13,abstain,100,55,
+100,shared_3,3,compositions,14,abstain,100,55,
+100,shared_3,3,compositions,15,abstain,100,55,
+100,shared_3,3,compositions,16,abstain,100,55,
+100,shared_3,3,compositions,17,abstain,100,55,
+100,shared_3,3,compositions,18,abstain,100,55,
+100,shared_3,3,compositions,19,abstain,100,55,
+100,shared_3,3,compositions,20,abstain,100,55,
+100,shared_3,3,compositions,21,abstain,100,55,
+100,shared_3,3,compositions,22,abstain,100,55,
+100,shared_3,3,compositions,23,abstain,100,55,
+100,shared_3,3,compositions,24,abstain,100,55,
+100,shared_3,3,compositions,25,abstain,100,55,
+100,shared_3,3,compositions,26,abstain,100,55,
+100,shared_3,3,compositions,27,abstain,100,55,
+100,shared_3,3,compositions,28,abstain,100,55,
+100,shared_3,3,compositions,29,abstain,100,55,
+100,shared_3,3,compositions,30,abstain,100,55,
+100,shared_3,3,other,1,abstain,100,55,
+100,shared_3,3,other,2,abstain,100,55,
+100,shared_3,3,other,3,abstain,100,55,
+100,shared_3,3,other,4,abstain,100,55,
+100,shared_3,3,other,5,abstain,100,55,
+100,shared_3,3,other,6,abstain,100,55,
+100,shared_3,3,other,7,abstain,100,55,
+100,shared_3,3,other,8,abstain,100,55,
+100,shared_3,3,other,9,abstain,100,55,
+100,shared_3,3,other,10,abstain,100,55,
+100,shared_3,3,other,11,abstain,100,55,
+100,shared_3,3,other,12,hidden_fail,36,28,casefold under_to_dash
+100,shared_3,3,other,13,abstain,100,55,
+100,shared_3,3,other,14,abstain,100,55,
+100,shared_3,3,other,15,abstain,100,55,
+100,shared_3,3,other,16,abstain,100,55,
+100,shared_3,3,other,17,abstain,100,55,
+100,shared_3,3,other,18,abstain,100,55,
+100,shared_3,3,other,19,abstain,100,55,
+100,shared_3,3,other,20,abstain,100,55,
+100,shared_3,3,other,21,abstain,100,55,
+100,shared_3,3,other,22,abstain,100,55,
+100,shared_3,3,other,23,abstain,100,55,
+100,shared_3,3,other,24,abstain,100,55,
+100,shared_3,3,other,25,abstain,100,55,
+100,shared_3,3,other,26,abstain,100,55,
+100,shared_3,3,other,27,abstain,100,55,
+100,shared_3,3,other,28,abstain,100,55,
+100,shared_3,3,other,29,abstain,100,55,
+100,shared_3,3,other,30,abstain,100,55,
+100,shared_3,3,unsupported,1,abstain,100,55,
+100,shared_3,3,unsupported,2,abstain,100,55,
+100,shared_3,3,unsupported,3,abstain,100,55,
+100,shared_3,3,unsupported,4,abstain,100,55,
+100,shared_3,3,unsupported,5,abstain,100,55,
+100,shared_3,3,unsupported,6,abstain,100,55,
+100,shared_6,6,compositions,1,abstain,100,48,
+100,shared_6,6,compositions,2,abstain,100,48,
+100,shared_6,6,compositions,3,abstain,100,48,
+100,shared_6,6,compositions,4,abstain,100,48,
+100,shared_6,6,compositions,5,abstain,100,48,
+100,shared_6,6,compositions,6,pass,52,32,casefold digits_ascii drop_groups drop_space
+100,shared_6,6,compositions,7,abstain,100,48,
+100,shared_6,6,compositions,8,abstain,100,48,
+100,shared_6,6,compositions,9,abstain,100,48,
+100,shared_6,6,compositions,10,abstain,100,48,
+100,shared_6,6,compositions,11,abstain,100,48,
+100,shared_6,6,compositions,12,abstain,100,48,
+100,shared_6,6,compositions,13,abstain,100,48,
+100,shared_6,6,compositions,14,abstain,100,48,
+100,shared_6,6,compositions,15,abstain,100,48,
+100,shared_6,6,compositions,16,abstain,100,48,
+100,shared_6,6,compositions,17,abstain,100,48,
+100,shared_6,6,compositions,18,abstain,100,48,
+100,shared_6,6,compositions,19,abstain,100,48,
+100,shared_6,6,compositions,20,abstain,100,48,
+100,shared_6,6,compositions,21,abstain,100,48,
+100,shared_6,6,compositions,22,abstain,100,48,
+100,shared_6,6,compositions,23,abstain,100,48,
+100,shared_6,6,compositions,24,abstain,100,48,
+100,shared_6,6,compositions,25,abstain,100,48,
+100,shared_6,6,compositions,26,abstain,100,48,
+100,shared_6,6,compositions,27,abstain,100,48,
+100,shared_6,6,compositions,28,abstain,100,48,
+100,shared_6,6,compositions,29,abstain,100,48,
+100,shared_6,6,compositions,30,abstain,100,48,
+100,shared_6,6,other,1,abstain,100,48,
+100,shared_6,6,other,2,abstain,100,48,
+100,shared_6,6,other,3,abstain,100,48,
+100,shared_6,6,other,4,abstain,100,48,
+100,shared_6,6,other,5,abstain,100,48,
+100,shared_6,6,other,6,abstain,100,48,
+100,shared_6,6,other,7,abstain,100,48,
+100,shared_6,6,other,8,abstain,100,48,
+100,shared_6,6,other,9,abstain,100,48,
+100,shared_6,6,other,10,abstain,100,48,
+100,shared_6,6,other,11,abstain,100,48,
+100,shared_6,6,other,12,hidden_fail,45,31,casefold under_to_dash
+100,shared_6,6,other,13,abstain,100,48,
+100,shared_6,6,other,14,abstain,100,48,
+100,shared_6,6,other,15,abstain,100,48,
+100,shared_6,6,other,16,abstain,100,48,
+100,shared_6,6,other,17,abstain,100,48,
+100,shared_6,6,other,18,abstain,100,48,
+100,shared_6,6,other,19,abstain,100,48,
+100,shared_6,6,other,20,abstain,100,48,
+100,shared_6,6,other,21,abstain,100,48,
+100,shared_6,6,other,22,abstain,100,48,
+100,shared_6,6,other,23,abstain,100,48,
+100,shared_6,6,other,24,abstain,100,48,
+100,shared_6,6,other,25,abstain,100,48,
+100,shared_6,6,other,26,abstain,100,48,
+100,shared_6,6,other,27,abstain,100,48,
+100,shared_6,6,other,28,abstain,100,48,
+100,shared_6,6,other,29,abstain,100,48,
+100,shared_6,6,other,30,abstain,100,48,
+100,shared_6,6,unsupported,1,abstain,100,48,
+100,shared_6,6,unsupported,2,abstain,100,48,
+100,shared_6,6,unsupported,3,abstain,100,48,
+100,shared_6,6,unsupported,4,abstain,100,48,
+100,shared_6,6,unsupported,5,abstain,100,48,
+100,shared_6,6,unsupported,6,abstain,100,48,
+300,base,0,compositions,1,abstain,300,137,
+300,base,0,compositions,2,abstain,300,137,
+300,base,0,compositions,3,abstain,300,137,
+300,base,0,compositions,4,abstain,300,137,
+300,base,0,compositions,5,abstain,300,137,
+300,base,0,compositions,6,abstain,300,137,
+300,base,0,compositions,7,abstain,300,137,
+300,base,0,compositions,8,abstain,300,137,
+300,base,0,compositions,9,abstain,300,137,
+300,base,0,compositions,10,abstain,300,137,
+300,base,0,compositions,11,abstain,300,137,
+300,base,0,compositions,12,abstain,300,137,
+300,base,0,compositions,13,abstain,300,137,
+300,base,0,compositions,14,abstain,300,137,
+300,base,0,compositions,15,abstain,300,137,
+300,base,0,compositions,16,abstain,300,137,
+300,base,0,compositions,17,abstain,300,137,
+300,base,0,compositions,18,abstain,300,137,
+300,base,0,compositions,19,abstain,300,137,
+300,base,0,compositions,20,abstain,300,137,
+300,base,0,compositions,21,abstain,300,137,
+300,base,0,compositions,22,abstain,300,137,
+300,base,0,compositions,23,abstain,300,137,
+300,base,0,compositions,24,abstain,300,137,
+300,base,0,compositions,25,abstain,300,137,
+300,base,0,compositions,26,abstain,300,137,
+300,base,0,compositions,27,abstain,300,137,
+300,base,0,compositions,28,abstain,300,137,
+300,base,0,compositions,29,abstain,300,137,
+300,base,0,compositions,30,abstain,300,137,
+300,base,0,other,1,abstain,300,137,
+300,base,0,other,2,abstain,300,137,
+300,base,0,other,3,abstain,300,137,
+300,base,0,other,4,abstain,300,137,
+300,base,0,other,5,pass,112,73,drop_space uppercase
+300,base,0,other,6,abstain,300,137,
+300,base,0,other,7,abstain,300,137,
+300,base,0,other,8,hidden_fail,275,130,casefold drop_space single_slash
+300,base,0,other,9,abstain,300,137,
+300,base,0,other,10,hidden_fail,66,49,digits_ascii slash
+300,base,0,other,11,abstain,300,137,
+300,base,0,other,12,hidden_fail,27,25,casefold under_to_dash
+300,base,0,other,13,abstain,300,137,
+300,base,0,other,14,abstain,300,137,
+300,base,0,other,15,abstain,300,137,
+300,base,0,other,16,abstain,300,137,
+300,base,0,other,17,abstain,300,137,
+300,base,0,other,18,abstain,300,137,
+300,base,0,other,19,abstain,300,137,
+300,base,0,other,20,abstain,300,137,
+300,base,0,other,21,abstain,300,137,
+300,base,0,other,22,abstain,300,137,
+300,base,0,other,23,abstain,300,137,
+300,base,0,other,24,abstain,300,137,
+300,base,0,other,25,hidden_fail,70,52,digits_ascii uppercase
+300,base,0,other,26,abstain,300,137,
+300,base,0,other,27,abstain,300,137,
+300,base,0,other,28,hidden_fail,249,121,casefold drop_groups strip_edges
+300,base,0,other,29,abstain,300,137,
+300,base,0,other,30,abstain,300,137,
+300,base,0,unsupported,1,abstain,300,137,
+300,base,0,unsupported,2,abstain,300,137,
+300,base,0,unsupported,3,abstain,300,137,
+300,base,0,unsupported,4,abstain,300,137,
+300,base,0,unsupported,5,abstain,300,137,
+300,base,0,unsupported,6,abstain,300,137,
+300,personal,1,compositions,1,abstain,300,123,
+300,personal,1,compositions,2,abstain,300,123,
+300,personal,1,compositions,3,abstain,300,123,
+300,personal,1,compositions,4,pass,153,83,normalize collapse casefold dash_spaces
+300,personal,1,compositions,5,abstain,300,123,
+300,personal,1,compositions,6,abstain,300,123,
+300,personal,1,compositions,7,abstain,300,123,
+300,personal,1,compositions,8,abstain,300,123,
+300,personal,1,compositions,9,abstain,300,123,
+300,personal,1,compositions,10,abstain,300,123,
+300,personal,1,compositions,11,abstain,300,123,
+300,personal,1,compositions,12,abstain,300,123,
+300,personal,1,compositions,13,abstain,300,123,
+300,personal,1,compositions,14,abstain,300,123,
+300,personal,1,compositions,15,abstain,300,123,
+300,personal,1,compositions,16,abstain,300,123,
+300,personal,1,compositions,17,abstain,300,123,
+300,personal,1,compositions,18,abstain,300,123,
+300,personal,1,compositions,19,abstain,300,123,
+300,personal,1,compositions,20,abstain,300,123,
+300,personal,1,compositions,21,pass,153,83,normalize collapse casefold dash_spaces
+300,personal,1,compositions,22,abstain,300,123,
+300,personal,1,compositions,23,abstain,300,123,
+300,personal,1,compositions,24,abstain,300,123,
+300,personal,1,compositions,25,abstain,300,123,
+300,personal,1,compositions,26,abstain,300,123,
+300,personal,1,compositions,27,abstain,300,123,
+300,personal,1,compositions,28,abstain,300,123,
+300,personal,1,compositions,29,abstain,300,123,
+300,personal,1,compositions,30,abstain,300,123,
+300,personal,1,other,1,abstain,300,123,
+300,personal,1,other,2,abstain,300,123,
+300,personal,1,other,3,abstain,300,123,
+300,personal,1,other,4,abstain,300,123,
+300,personal,1,other,5,pass,133,77,drop_space uppercase
+300,personal,1,other,6,abstain,300,123,
+300,personal,1,other,7,abstain,300,123,
+300,personal,1,other,8,abstain,300,123,
+300,personal,1,other,9,abstain,300,123,
+300,personal,1,other,10,hidden_fail,78,50,digits_ascii slash
+300,personal,1,other,11,abstain,300,123,
+300,personal,1,other,12,hidden_fail,30,26,casefold under_to_dash
+300,personal,1,other,13,abstain,300,123,
+300,personal,1,other,14,abstain,300,123,
+300,personal,1,other,15,abstain,300,123,
+300,personal,1,other,16,abstain,300,123,
+300,personal,1,other,17,abstain,300,123,
+300,personal,1,other,18,abstain,300,123,
+300,personal,1,other,19,abstain,300,123,
+300,personal,1,other,20,abstain,300,123,
+300,personal,1,other,21,abstain,300,123,
+300,personal,1,other,22,abstain,300,123,
+300,personal,1,other,23,abstain,300,123,
+300,personal,1,other,24,abstain,300,123,
+300,personal,1,other,25,hidden_fail,82,53,digits_ascii uppercase
+300,personal,1,other,26,abstain,300,123,
+300,personal,1,other,27,abstain,300,123,
+300,personal,1,other,28,abstain,300,123,
+300,personal,1,other,29,abstain,300,123,
+300,personal,1,other,30,abstain,300,123,
+300,personal,1,unsupported,1,abstain,300,123,
+300,personal,1,unsupported,2,abstain,300,123,
+300,personal,1,unsupported,3,abstain,300,123,
+300,personal,1,unsupported,4,abstain,300,123,
+300,personal,1,unsupported,5,abstain,300,123,
+300,personal,1,unsupported,6,abstain,300,123,
+300,shared_3,3,compositions,1,abstain,300,118,
+300,shared_3,3,compositions,2,abstain,300,118,
+300,shared_3,3,compositions,3,abstain,300,118,
+300,shared_3,3,compositions,4,pass,201,95,normalize collapse casefold dash_spaces
+300,shared_3,3,compositions,5,abstain,300,118,
+300,shared_3,3,compositions,6,pass,43,29,casefold digits_ascii drop_groups drop_space
+300,shared_3,3,compositions,7,abstain,300,118,
+300,shared_3,3,compositions,8,abstain,300,118,
+300,shared_3,3,compositions,9,abstain,300,118,
+300,shared_3,3,compositions,10,pass,158,81,drop_punct digits_ascii drop_groups drop_space
+300,shared_3,3,compositions,11,abstain,300,118,
+300,shared_3,3,compositions,12,abstain,300,118,
+300,shared_3,3,compositions,13,abstain,300,118,
+300,shared_3,3,compositions,14,abstain,300,118,
+300,shared_3,3,compositions,15,abstain,300,118,
+300,shared_3,3,compositions,16,abstain,300,118,
+300,shared_3,3,compositions,17,abstain,300,118,
+300,shared_3,3,compositions,18,abstain,300,118,
+300,shared_3,3,compositions,19,abstain,300,118,
+300,shared_3,3,compositions,20,abstain,300,118,
+300,shared_3,3,compositions,21,pass,201,95,normalize collapse casefold dash_spaces
+300,shared_3,3,compositions,22,abstain,300,118,
+300,shared_3,3,compositions,23,abstain,300,118,
+300,shared_3,3,compositions,24,abstain,300,118,
+300,shared_3,3,compositions,25,abstain,300,118,
+300,shared_3,3,compositions,26,abstain,300,118,
+300,shared_3,3,compositions,27,pass,158,81,drop_punct digits_ascii drop_groups drop_space
+300,shared_3,3,compositions,28,abstain,300,118,
+300,shared_3,3,compositions,29,abstain,300,118,
+300,shared_3,3,compositions,30,abstain,300,118,
+300,shared_3,3,other,1,abstain,300,118,
+300,shared_3,3,other,2,abstain,300,118,
+300,shared_3,3,other,3,abstain,300,118,
+300,shared_3,3,other,4,abstain,300,118,
+300,shared_3,3,other,5,pass,175,88,drop_space uppercase
+300,shared_3,3,other,6,abstain,300,118,
+300,shared_3,3,other,7,abstain,300,118,
+300,shared_3,3,other,8,abstain,300,118,
+300,shared_3,3,other,9,abstain,300,118,
+300,shared_3,3,other,10,hidden_fail,102,57,digits_ascii slash
+300,shared_3,3,other,11,abstain,300,118,
+300,shared_3,3,other,12,hidden_fail,36,28,casefold under_to_dash
+300,shared_3,3,other,13,abstain,300,118,
+300,shared_3,3,other,14,abstain,300,118,
+300,shared_3,3,other,15,abstain,300,118,
+300,shared_3,3,other,16,abstain,300,118,
+300,shared_3,3,other,17,abstain,300,118,
+300,shared_3,3,other,18,abstain,300,118,
+300,shared_3,3,other,19,abstain,300,118,
+300,shared_3,3,other,20,abstain,300,118,
+300,shared_3,3,other,21,abstain,300,118,
+300,shared_3,3,other,22,abstain,300,118,
+300,shared_3,3,other,23,abstain,300,118,
+300,shared_3,3,other,24,abstain,300,118,
+300,shared_3,3,other,25,hidden_fail,106,60,digits_ascii uppercase
+300,shared_3,3,other,26,abstain,300,118,
+300,shared_3,3,other,27,abstain,300,118,
+300,shared_3,3,other,28,abstain,300,118,
+300,shared_3,3,other,29,abstain,300,118,
+300,shared_3,3,other,30,abstain,300,118,
+300,shared_3,3,unsupported,1,abstain,300,118,
+300,shared_3,3,unsupported,2,abstain,300,118,
+300,shared_3,3,unsupported,3,abstain,300,118,
+300,shared_3,3,unsupported,4,abstain,300,118,
+300,shared_3,3,unsupported,5,abstain,300,118,
+300,shared_3,3,unsupported,6,abstain,300,118,
+300,shared_6,6,compositions,1,abstain,300,119,
+300,shared_6,6,compositions,2,abstain,300,119,
+300,shared_6,6,compositions,3,abstain,300,119,
+300,shared_6,6,compositions,4,pass,273,113,normalize collapse casefold dash_spaces
+300,shared_6,6,compositions,5,abstain,300,119,
+300,shared_6,6,compositions,6,pass,52,32,casefold digits_ascii drop_groups drop_space
+300,shared_6,6,compositions,7,abstain,300,119,
+300,shared_6,6,compositions,8,abstain,300,119,
+300,shared_6,6,compositions,9,abstain,300,119,
+300,shared_6,6,compositions,10,pass,212,95,drop_punct digits_ascii drop_groups drop_space
+300,shared_6,6,compositions,11,abstain,300,119,
+300,shared_6,6,compositions,12,abstain,300,119,
+300,shared_6,6,compositions,13,abstain,300,119,
+300,shared_6,6,compositions,14,abstain,300,119,
+300,shared_6,6,compositions,15,abstain,300,119,
+300,shared_6,6,compositions,16,abstain,300,119,
+300,shared_6,6,compositions,17,abstain,300,119,
+300,shared_6,6,compositions,18,abstain,300,119,
+300,shared_6,6,compositions,19,abstain,300,119,
+300,shared_6,6,compositions,20,abstain,300,119,
+300,shared_6,6,compositions,21,pass,273,113,normalize collapse casefold dash_spaces
+300,shared_6,6,compositions,22,abstain,300,119,
+300,shared_6,6,compositions,23,abstain,300,119,
+300,shared_6,6,compositions,24,abstain,300,119,
+300,shared_6,6,compositions,25,abstain,300,119,
+300,shared_6,6,compositions,26,abstain,300,119,
+300,shared_6,6,compositions,27,pass,212,95,drop_punct digits_ascii drop_groups drop_space
+300,shared_6,6,compositions,28,abstain,300,119,
+300,shared_6,6,compositions,29,abstain,300,119,
+300,shared_6,6,compositions,30,abstain,300,119,
+300,shared_6,6,other,1,abstain,300,119,
+300,shared_6,6,other,2,abstain,300,119,
+300,shared_6,6,other,3,abstain,300,119,
+300,shared_6,6,other,4,abstain,300,119,
+300,shared_6,6,other,5,pass,238,103,drop_space uppercase
+300,shared_6,6,other,6,abstain,300,119,
+300,shared_6,6,other,7,abstain,300,119,
+300,shared_6,6,other,8,abstain,300,119,
+300,shared_6,6,other,9,abstain,300,119,
+300,shared_6,6,other,10,hidden_fail,138,66,digits_ascii slash
+300,shared_6,6,other,11,abstain,300,119,
+300,shared_6,6,other,12,hidden_fail,45,31,casefold under_to_dash
+300,shared_6,6,other,13,abstain,300,119,
+300,shared_6,6,other,14,abstain,300,119,
+300,shared_6,6,other,15,abstain,300,119,
+300,shared_6,6,other,16,abstain,300,119,
+300,shared_6,6,other,17,abstain,300,119,
+300,shared_6,6,other,18,abstain,300,119,
+300,shared_6,6,other,19,abstain,300,119,
+300,shared_6,6,other,20,abstain,300,119,
+300,shared_6,6,other,21,abstain,300,119,
+300,shared_6,6,other,22,abstain,300,119,
+300,shared_6,6,other,23,abstain,300,119,
+300,shared_6,6,other,24,abstain,300,119,
+300,shared_6,6,other,25,hidden_fail,142,69,digits_ascii uppercase
+300,shared_6,6,other,26,abstain,300,119,
+300,shared_6,6,other,27,abstain,300,119,
+300,shared_6,6,other,28,abstain,300,119,
+300,shared_6,6,other,29,abstain,300,119,
+300,shared_6,6,other,30,abstain,300,119,
+300,shared_6,6,unsupported,1,abstain,300,119,
+300,shared_6,6,unsupported,2,abstain,300,119,
+300,shared_6,6,unsupported,3,abstain,300,119,
+300,shared_6,6,unsupported,4,abstain,300,119,
+300,shared_6,6,unsupported,5,abstain,300,119,
+300,shared_6,6,unsupported,6,abstain,300,119,
+600,base,0,compositions,1,abstain,600,221,
+600,base,0,compositions,2,abstain,600,221,
+600,base,0,compositions,3,abstain,600,221,
+600,base,0,compositions,4,abstain,600,221,
+600,base,0,compositions,5,abstain,600,221,
+600,base,0,compositions,6,abstain,600,221,
+600,base,0,compositions,7,abstain,600,221,
+600,base,0,compositions,8,abstain,600,221,
+600,base,0,compositions,9,abstain,600,221,
+600,base,0,compositions,10,abstain,600,221,
+600,base,0,compositions,11,abstain,600,221,
+600,base,0,compositions,12,abstain,600,221,
+600,base,0,compositions,13,abstain,600,221,
+600,base,0,compositions,14,abstain,600,221,
+600,base,0,compositions,15,abstain,600,221,
+600,base,0,compositions,16,abstain,600,221,
+600,base,0,compositions,17,abstain,600,221,
+600,base,0,compositions,18,abstain,600,221,
+600,base,0,compositions,19,abstain,600,221,
+600,base,0,compositions,20,abstain,600,221,
+600,base,0,compositions,21,abstain,600,221,
+600,base,0,compositions,22,abstain,600,221,
+600,base,0,compositions,23,abstain,600,221,
+600,base,0,compositions,24,abstain,600,221,
+600,base,0,compositions,25,abstain,600,221,
+600,base,0,compositions,26,abstain,600,221,
+600,base,0,compositions,27,abstain,600,221,
+600,base,0,compositions,28,abstain,600,221,
+600,base,0,compositions,29,abstain,600,221,
+600,base,0,compositions,30,abstain,600,221,
+600,base,0,other,1,abstain,600,221,
+600,base,0,other,2,abstain,600,221,
+600,base,0,other,3,abstain,600,221,
+600,base,0,other,4,abstain,600,221,
+600,base,0,other,5,pass,112,73,drop_space uppercase
+600,base,0,other,6,abstain,600,221,
+600,base,0,other,7,abstain,600,221,
+600,base,0,other,8,hidden_fail,275,130,casefold drop_space single_slash
+600,base,0,other,9,abstain,600,221,
+600,base,0,other,10,hidden_fail,66,49,digits_ascii slash
+600,base,0,other,11,abstain,600,221,
+600,base,0,other,12,hidden_fail,27,25,casefold under_to_dash
+600,base,0,other,13,abstain,600,221,
+600,base,0,other,14,abstain,600,221,
+600,base,0,other,15,abstain,600,221,
+600,base,0,other,16,abstain,600,221,
+600,base,0,other,17,abstain,600,221,
+600,base,0,other,18,abstain,600,221,
+600,base,0,other,19,abstain,600,221,
+600,base,0,other,20,abstain,600,221,
+600,base,0,other,21,hidden_fail,504,199,dash_spaces digits_ascii uppercase
+600,base,0,other,22,pass,384,164,collapse drop_groups drop_punct
+600,base,0,other,23,pass,503,198,dash_spaces digits_ascii under_to_dash
+600,base,0,other,24,abstain,600,221,
+600,base,0,other,25,hidden_fail,70,52,digits_ascii uppercase
+600,base,0,other,26,abstain,600,221,
+600,base,0,other,27,abstain,600,221,
+600,base,0,other,28,hidden_fail,249,121,casefold drop_groups strip_edges
+600,base,0,other,29,abstain,600,221,
+600,base,0,other,30,abstain,600,221,
+600,base,0,unsupported,1,abstain,600,221,
+600,base,0,unsupported,2,abstain,600,221,
+600,base,0,unsupported,3,abstain,600,221,
+600,base,0,unsupported,4,abstain,600,221,
+600,base,0,unsupported,5,abstain,600,221,
+600,base,0,unsupported,6,abstain,600,221,
+600,personal,1,compositions,1,abstain,600,200,
+600,personal,1,compositions,2,abstain,600,200,
+600,personal,1,compositions,3,abstain,600,200,
+600,personal,1,compositions,4,pass,153,83,normalize collapse casefold dash_spaces
+600,personal,1,compositions,5,abstain,600,200,
+600,personal,1,compositions,6,abstain,600,200,
+600,personal,1,compositions,7,abstain,600,200,
+600,personal,1,compositions,8,abstain,600,200,
+600,personal,1,compositions,9,abstain,600,200,
+600,personal,1,compositions,10,abstain,600,200,
+600,personal,1,compositions,11,abstain,600,200,
+600,personal,1,compositions,12,abstain,600,200,
+600,personal,1,compositions,13,abstain,600,200,
+600,personal,1,compositions,14,abstain,600,200,
+600,personal,1,compositions,15,abstain,600,200,
+600,personal,1,compositions,16,abstain,600,200,
+600,personal,1,compositions,17,abstain,600,200,
+600,personal,1,compositions,18,abstain,600,200,
+600,personal,1,compositions,19,abstain,600,200,
+600,personal,1,compositions,20,abstain,600,200,
+600,personal,1,compositions,21,pass,153,83,normalize collapse casefold dash_spaces
+600,personal,1,compositions,22,abstain,600,200,
+600,personal,1,compositions,23,abstain,600,200,
+600,personal,1,compositions,24,abstain,600,200,
+600,personal,1,compositions,25,abstain,600,200,
+600,personal,1,compositions,26,abstain,600,200,
+600,personal,1,compositions,27,abstain,600,200,
+600,personal,1,compositions,28,abstain,600,200,
+600,personal,1,compositions,29,abstain,600,200,
+600,personal,1,compositions,30,abstain,600,200,
+600,personal,1,other,1,abstain,600,200,
+600,personal,1,other,2,abstain,600,200,
+600,personal,1,other,3,abstain,600,200,
+600,personal,1,other,4,abstain,600,200,
+600,personal,1,other,5,pass,133,77,drop_space uppercase
+600,personal,1,other,6,abstain,600,200,
+600,personal,1,other,7,abstain,600,200,
+600,personal,1,other,8,hidden_fail,349,139,casefold drop_space single_slash
+600,personal,1,other,9,abstain,600,200,
+600,personal,1,other,10,hidden_fail,78,50,digits_ascii slash
+600,personal,1,other,11,abstain,600,200,
+600,personal,1,other,12,hidden_fail,30,26,casefold under_to_dash
+600,personal,1,other,13,abstain,600,200,
+600,personal,1,other,14,abstain,600,200,
+600,personal,1,other,15,abstain,600,200,
+600,personal,1,other,16,abstain,600,200,
+600,personal,1,other,17,abstain,600,200,
+600,personal,1,other,18,abstain,600,200,
+600,personal,1,other,19,abstain,600,200,
+600,personal,1,other,20,abstain,600,200,
+600,personal,1,other,21,abstain,600,200,
+600,personal,1,other,22,pass,482,172,collapse drop_groups drop_punct
+600,personal,1,other,23,abstain,600,200,
+600,personal,1,other,24,abstain,600,200,
+600,personal,1,other,25,hidden_fail,82,53,digits_ascii uppercase
+600,personal,1,other,26,abstain,600,200,
+600,personal,1,other,27,abstain,600,200,
+600,personal,1,other,28,hidden_fail,317,130,casefold drop_groups strip_edges
+600,personal,1,other,29,abstain,600,200,
+600,personal,1,other,30,abstain,600,200,
+600,personal,1,unsupported,1,abstain,600,200,
+600,personal,1,unsupported,2,abstain,600,200,
+600,personal,1,unsupported,3,abstain,600,200,
+600,personal,1,unsupported,4,abstain,600,200,
+600,personal,1,unsupported,5,abstain,600,200,
+600,personal,1,unsupported,6,abstain,600,200,
+600,shared_3,3,compositions,1,pass,342,123,collapse casefold dash_spaces digits_ascii drop_groups drop_space
+600,shared_3,3,compositions,2,pass,345,124,collapse casefold dash_spaces slash single_slash trim_slashes
+600,shared_3,3,compositions,3,abstain,600,194,
+600,shared_3,3,compositions,4,pass,201,95,normalize collapse casefold dash_spaces
+600,shared_3,3,compositions,5,abstain,600,194,
+600,shared_3,3,compositions,6,pass,43,29,casefold digits_ascii drop_groups drop_space
+600,shared_3,3,compositions,7,pass,368,126,digits_ascii drop_groups drop_space slash single_slash trim_slashes
+600,shared_3,3,compositions,8,abstain,600,194,
+600,shared_3,3,compositions,9,pass,549,185,casefold normalize digits_ascii drop_groups drop_space
+600,shared_3,3,compositions,10,pass,158,81,drop_punct digits_ascii drop_groups drop_space
+600,shared_3,3,compositions,11,pass,385,130,slash single_slash trim_slashes collapse casefold dash_spaces
+600,shared_3,3,compositions,12,pass,388,131,slash single_slash trim_slashes digits_ascii drop_groups drop_space
+600,shared_3,3,compositions,13,abstain,600,194,
+600,shared_3,3,compositions,14,abstain,600,194,
+600,shared_3,3,compositions,15,abstain,600,194,
+600,shared_3,3,compositions,16,abstain,600,194,
+600,shared_3,3,compositions,17,abstain,600,194,
+600,shared_3,3,compositions,18,abstain,600,194,
+600,shared_3,3,compositions,19,abstain,600,194,
+600,shared_3,3,compositions,20,abstain,600,194,
+600,shared_3,3,compositions,21,pass,201,95,normalize collapse casefold dash_spaces
+600,shared_3,3,compositions,22,pass,549,185,casefold normalize digits_ascii drop_groups drop_space
+600,shared_3,3,compositions,23,abstain,600,194,
+600,shared_3,3,compositions,24,abstain,600,194,
+600,shared_3,3,compositions,25,abstain,600,194,
+600,shared_3,3,compositions,26,abstain,600,194,
+600,shared_3,3,compositions,27,pass,158,81,drop_punct digits_ascii drop_groups drop_space
+600,shared_3,3,compositions,28,abstain,600,194,
+600,shared_3,3,compositions,29,abstain,600,194,
+600,shared_3,3,compositions,30,abstain,600,194,
+600,shared_3,3,other,1,abstain,600,194,
+600,shared_3,3,other,2,abstain,600,194,
+600,shared_3,3,other,3,abstain,600,194,
+600,shared_3,3,other,4,abstain,600,194,
+600,shared_3,3,other,5,pass,175,88,drop_space uppercase
+600,shared_3,3,other,6,abstain,600,194,
+600,shared_3,3,other,7,abstain,600,194,
+600,shared_3,3,other,8,hidden_fail,515,176,casefold drop_space single_slash
+600,shared_3,3,other,9,abstain,600,194,
+600,shared_3,3,other,10,hidden_fail,102,57,digits_ascii slash
+600,shared_3,3,other,11,abstain,600,194,
+600,shared_3,3,other,12,hidden_fail,36,28,casefold under_to_dash
+600,shared_3,3,other,13,abstain,600,194,
+600,shared_3,3,other,14,abstain,600,194,
+600,shared_3,3,other,15,abstain,600,194,
+600,shared_3,3,other,16,abstain,600,194,
+600,shared_3,3,other,17,abstain,600,194,
+600,shared_3,3,other,18,abstain,600,194,
+600,shared_3,3,other,19,abstain,600,194,
+600,shared_3,3,other,20,abstain,600,194,
+600,shared_3,3,other,21,abstain,600,194,
+600,shared_3,3,other,22,abstain,600,194,
+600,shared_3,3,other,23,abstain,600,194,
+600,shared_3,3,other,24,abstain,600,194,
+600,shared_3,3,other,25,hidden_fail,106,60,digits_ascii uppercase
+600,shared_3,3,other,26,abstain,600,194,
+600,shared_3,3,other,27,abstain,600,194,
+600,shared_3,3,other,28,hidden_fail,471,164,casefold drop_groups strip_edges
+600,shared_3,3,other,29,abstain,600,194,
+600,shared_3,3,other,30,abstain,600,194,
+600,shared_3,3,unsupported,1,abstain,600,194,
+600,shared_3,3,unsupported,2,abstain,600,194,
+600,shared_3,3,unsupported,3,abstain,600,194,
+600,shared_3,3,unsupported,4,abstain,600,194,
+600,shared_3,3,unsupported,5,abstain,600,194,
+600,shared_3,3,unsupported,6,abstain,600,194,
+600,shared_6,6,compositions,1,pass,468,153,collapse casefold dash_spaces digits_ascii drop_groups drop_space
+600,shared_6,6,compositions,2,pass,480,156,collapse casefold dash_spaces slash single_slash trim_slashes
+600,shared_6,6,compositions,3,pass,474,155,collapse casefold dash_spaces drop_punct under_to_dash uppercase
+600,shared_6,6,compositions,4,pass,273,113,normalize collapse casefold dash_spaces
+600,shared_6,6,compositions,5,pass,471,154,collapse casefold dash_spaces drop_punct digits_ascii collapse
+600,shared_6,6,compositions,6,pass,52,32,casefold digits_ascii drop_groups drop_space
+600,shared_6,6,compositions,7,pass,512,160,digits_ascii drop_groups drop_space slash single_slash trim_slashes
+600,shared_6,6,compositions,8,pass,506,158,digits_ascii drop_groups drop_space drop_punct under_to_dash uppercase
+600,shared_6,6,compositions,9,pass,509,159,digits_ascii drop_groups drop_space normalize casefold strip_edges
+600,shared_6,6,compositions,10,pass,212,95,drop_punct digits_ascii drop_groups drop_space
+600,shared_6,6,compositions,11,abstain,600,172,
+600,shared_6,6,compositions,12,abstain,600,172,
+600,shared_6,6,compositions,13,hidden_fail,576,169,drop_punct under_to_dash uppercase slash single_slash trim_slashes
+600,shared_6,6,compositions,14,abstain,600,172,
+600,shared_6,6,compositions,15,abstain,600,172,
+600,shared_6,6,compositions,16,pass,561,167,drop_punct under_to_dash uppercase collapse casefold dash_spaces
+600,shared_6,6,compositions,17,pass,506,158,digits_ascii drop_groups drop_space drop_punct under_to_dash uppercase
+600,shared_6,6,compositions,18,pass,576,169,drop_punct under_to_dash uppercase slash single_slash trim_slashes
+600,shared_6,6,compositions,19,pass,573,168,drop_punct under_to_dash uppercase normalize casefold strip_edges
+600,shared_6,6,compositions,20,pass,538,163,drop_punct digits_ascii collapse drop_punct under_to_dash uppercase
+600,shared_6,6,compositions,21,pass,273,113,normalize collapse casefold dash_spaces
+600,shared_6,6,compositions,22,pass,509,159,digits_ascii drop_groups drop_space normalize casefold strip_edges
+600,shared_6,6,compositions,23,abstain,600,172,
+600,shared_6,6,compositions,24,abstain,600,172,
+600,shared_6,6,compositions,25,pass,541,164,drop_punct digits_ascii collapse normalize casefold strip_edges
+600,shared_6,6,compositions,26,pass,471,154,collapse casefold dash_spaces drop_punct digits_ascii collapse
+600,shared_6,6,compositions,27,pass,212,95,drop_punct digits_ascii drop_groups drop_space
+600,shared_6,6,compositions,28,pass,544,165,drop_punct digits_ascii collapse slash single_slash trim_slashes
+600,shared_6,6,compositions,29,pass,538,163,drop_punct digits_ascii collapse drop_punct under_to_dash uppercase
+600,shared_6,6,compositions,30,pass,541,164,drop_punct digits_ascii collapse normalize casefold strip_edges
+600,shared_6,6,other,1,abstain,600,172,
+600,shared_6,6,other,2,abstain,600,172,
+600,shared_6,6,other,3,abstain,600,172,
+600,shared_6,6,other,4,abstain,600,172,
+600,shared_6,6,other,5,pass,238,103,drop_space uppercase
+600,shared_6,6,other,6,abstain,600,172,
+600,shared_6,6,other,7,abstain,600,172,
+600,shared_6,6,other,8,abstain,600,172,
+600,shared_6,6,other,9,abstain,600,172,
+600,shared_6,6,other,10,hidden_fail,138,66,digits_ascii slash
+600,shared_6,6,other,11,abstain,600,172,
+600,shared_6,6,other,12,hidden_fail,45,31,casefold under_to_dash
+600,shared_6,6,other,13,abstain,600,172,
+600,shared_6,6,other,14,abstain,600,172,
+600,shared_6,6,other,15,abstain,600,172,
+600,shared_6,6,other,16,abstain,600,172,
+600,shared_6,6,other,17,abstain,600,172,
+600,shared_6,6,other,18,abstain,600,172,
+600,shared_6,6,other,19,abstain,600,172,
+600,shared_6,6,other,20,abstain,600,172,
+600,shared_6,6,other,21,abstain,600,172,
+600,shared_6,6,other,22,abstain,600,172,
+600,shared_6,6,other,23,abstain,600,172,
+600,shared_6,6,other,24,abstain,600,172,
+600,shared_6,6,other,25,hidden_fail,142,69,digits_ascii uppercase
+600,shared_6,6,other,26,abstain,600,172,
+600,shared_6,6,other,27,abstain,600,172,
+600,shared_6,6,other,28,abstain,600,172,
+600,shared_6,6,other,29,abstain,600,172,
+600,shared_6,6,other,30,abstain,600,172,
+600,shared_6,6,unsupported,1,abstain,600,172,
+600,shared_6,6,unsupported,2,abstain,600,172,
+600,shared_6,6,unsupported,3,abstain,600,172,
+600,shared_6,6,unsupported,4,abstain,600,172,
+600,shared_6,6,unsupported,5,abstain,600,172,
+600,shared_6,6,unsupported,6,abstain,600,172,
+1500,base,0,compositions,1,abstain,1500,430,
+1500,base,0,compositions,2,abstain,1500,430,
+1500,base,0,compositions,3,abstain,1500,430,
+1500,base,0,compositions,4,pass,1282,375,casefold collapse dash_spaces normalize
+1500,base,0,compositions,5,abstain,1500,430,
+1500,base,0,compositions,6,abstain,1500,430,
+1500,base,0,compositions,7,abstain,1500,430,
+1500,base,0,compositions,8,abstain,1500,430,
+1500,base,0,compositions,9,abstain,1500,430,
+1500,base,0,compositions,10,abstain,1500,430,
+1500,base,0,compositions,11,abstain,1500,430,
+1500,base,0,compositions,12,abstain,1500,430,
+1500,base,0,compositions,13,abstain,1500,430,
+1500,base,0,compositions,14,abstain,1500,430,
+1500,base,0,compositions,15,abstain,1500,430,
+1500,base,0,compositions,16,abstain,1500,430,
+1500,base,0,compositions,17,abstain,1500,430,
+1500,base,0,compositions,18,abstain,1500,430,
+1500,base,0,compositions,19,abstain,1500,430,
+1500,base,0,compositions,20,abstain,1500,430,
+1500,base,0,compositions,21,pass,1282,375,casefold collapse dash_spaces normalize
+1500,base,0,compositions,22,abstain,1500,430,
+1500,base,0,compositions,23,abstain,1500,430,
+1500,base,0,compositions,24,abstain,1500,430,
+1500,base,0,compositions,25,abstain,1500,430,
+1500,base,0,compositions,26,abstain,1500,430,
+1500,base,0,compositions,27,abstain,1500,430,
+1500,base,0,compositions,28,abstain,1500,430,
+1500,base,0,compositions,29,abstain,1500,430,
+1500,base,0,compositions,30,abstain,1500,430,
+1500,base,0,other,1,pass,1160,356,slash strip_edges trim_slashes
+1500,base,0,other,2,pass,865,300,drop_punct normalize strip_edges
+1500,base,0,other,3,pass,1047,337,normalize slash strip_edges
+1500,base,0,other,4,abstain,1500,430,
+1500,base,0,other,5,pass,112,73,drop_space uppercase
+1500,base,0,other,6,abstain,1500,430,
+1500,base,0,other,7,abstain,1500,430,
+1500,base,0,other,8,hidden_fail,275,130,casefold drop_space single_slash
+1500,base,0,other,9,pass,879,304,drop_punct single_slash strip_edges
+1500,base,0,other,10,hidden_fail,66,49,digits_ascii slash
+1500,base,0,other,11,pass,882,306,drop_punct single_slash uppercase
+1500,base,0,other,12,hidden_fail,27,25,casefold under_to_dash
+1500,base,0,other,13,hidden_fail,616,229,digits_ascii drop_groups uppercase
+1500,base,0,other,14,abstain,1500,430,
+1500,base,0,other,15,abstain,1500,430,
+1500,base,0,other,16,abstain,1500,430,
+1500,base,0,other,17,pass,1053,341,normalize strip_edges dash_spaces
+1500,base,0,other,18,abstain,1500,430,
+1500,base,0,other,19,abstain,1500,430,
+1500,base,0,other,20,abstain,1500,430,
+1500,base,0,other,21,hidden_fail,504,199,dash_spaces digits_ascii uppercase
+1500,base,0,other,22,pass,384,164,collapse drop_groups drop_punct
+1500,base,0,other,23,pass,503,198,dash_spaces digits_ascii under_to_dash
+1500,base,0,other,24,abstain,1500,430,
+1500,base,0,other,25,hidden_fail,70,52,digits_ascii uppercase
+1500,base,0,other,26,abstain,1500,430,
+1500,base,0,other,27,pass,1120,353,single_slash strip_edges uppercase
+1500,base,0,other,28,hidden_fail,249,121,casefold drop_groups strip_edges
+1500,base,0,other,29,abstain,1500,430,
+1500,base,0,other,30,abstain,1500,430,
+1500,base,0,unsupported,1,abstain,1500,430,
+1500,base,0,unsupported,2,abstain,1500,430,
+1500,base,0,unsupported,3,abstain,1500,430,
+1500,base,0,unsupported,4,abstain,1500,430,
+1500,base,0,unsupported,5,abstain,1500,430,
+1500,base,0,unsupported,6,abstain,1500,430,
+1500,personal,1,compositions,1,pass,765,238,digits_ascii drop_groups collapse casefold dash_spaces
+1500,personal,1,compositions,2,abstain,1500,397,
+1500,personal,1,compositions,3,abstain,1500,397,
+1500,personal,1,compositions,4,pass,153,83,normalize collapse casefold dash_spaces
+1500,personal,1,compositions,5,pass,782,246,digits_ascii drop_punct collapse casefold dash_spaces
+1500,personal,1,compositions,6,abstain,1500,397,
+1500,personal,1,compositions,7,abstain,1500,397,
+1500,personal,1,compositions,8,abstain,1500,397,
+1500,personal,1,compositions,9,abstain,1500,397,
+1500,personal,1,compositions,10,abstain,1500,397,
+1500,personal,1,compositions,11,abstain,1500,397,
+1500,personal,1,compositions,12,abstain,1500,397,
+1500,personal,1,compositions,13,abstain,1500,397,
+1500,personal,1,compositions,14,abstain,1500,397,
+1500,personal,1,compositions,15,abstain,1500,397,
+1500,personal,1,compositions,16,pass,1167,342,drop_punct under_to_dash collapse casefold dash_spaces
+1500,personal,1,compositions,17,abstain,1500,397,
+1500,personal,1,compositions,18,abstain,1500,397,
+1500,personal,1,compositions,19,abstain,1500,397,
+1500,personal,1,compositions,20,abstain,1500,397,
+1500,personal,1,compositions,21,pass,153,83,normalize collapse casefold dash_spaces
+1500,personal,1,compositions,22,abstain,1500,397,
+1500,personal,1,compositions,23,abstain,1500,397,
+1500,personal,1,compositions,24,abstain,1500,397,
+1500,personal,1,compositions,25,abstain,1500,397,
+1500,personal,1,compositions,26,pass,782,246,digits_ascii drop_punct collapse casefold dash_spaces
+1500,personal,1,compositions,27,abstain,1500,397,
+1500,personal,1,compositions,28,abstain,1500,397,
+1500,personal,1,compositions,29,abstain,1500,397,
+1500,personal,1,compositions,30,abstain,1500,397,
+1500,personal,1,other,1,pass,1493,394,slash strip_edges trim_slashes
+1500,personal,1,other,2,pass,1093,323,drop_punct normalize strip_edges
+1500,personal,1,other,3,pass,1328,367,normalize slash strip_edges
+1500,personal,1,other,4,abstain,1500,397,
+1500,personal,1,other,5,pass,133,77,drop_space uppercase
+1500,personal,1,other,6,abstain,1500,397,
+1500,personal,1,other,7,abstain,1500,397,
+1500,personal,1,other,8,hidden_fail,349,139,casefold drop_space single_slash
+1500,personal,1,other,9,pass,1110,328,drop_punct single_slash strip_edges
+1500,personal,1,other,10,hidden_fail,78,50,digits_ascii slash
+1500,personal,1,other,11,pass,1113,330,drop_punct single_slash uppercase
+1500,personal,1,other,12,hidden_fail,30,26,casefold under_to_dash
+1500,personal,1,other,13,hidden_fail,762,237,digits_ascii drop_groups uppercase
+1500,personal,1,other,14,abstain,1500,397,
+1500,personal,1,other,15,abstain,1500,397,
+1500,personal,1,other,16,abstain,1500,397,
+1500,personal,1,other,17,pass,1337,372,normalize strip_edges dash_spaces
+1500,personal,1,other,18,pass,1196,343,drop_punct collapse casefold dash_spaces trim_slashes
+1500,personal,1,other,19,abstain,1500,397,
+1500,personal,1,other,20,abstain,1500,397,
+1500,personal,1,other,21,hidden_fail,626,207,dash_spaces digits_ascii uppercase
+1500,personal,1,other,22,pass,482,172,collapse drop_groups drop_punct
+1500,personal,1,other,23,pass,625,206,dash_spaces digits_ascii under_to_dash
+1500,personal,1,other,24,abstain,1500,397,
+1500,personal,1,other,25,hidden_fail,82,53,digits_ascii uppercase
+1500,personal,1,other,26,abstain,1500,397,
+1500,personal,1,other,27,pass,1430,388,single_slash strip_edges uppercase
+1500,personal,1,other,28,hidden_fail,317,130,casefold drop_groups strip_edges
+1500,personal,1,other,29,abstain,1500,397,
+1500,personal,1,other,30,abstain,1500,397,
+1500,personal,1,unsupported,1,abstain,1500,397,
+1500,personal,1,unsupported,2,abstain,1500,397,
+1500,personal,1,unsupported,3,abstain,1500,397,
+1500,personal,1,unsupported,4,abstain,1500,397,
+1500,personal,1,unsupported,5,abstain,1500,397,
+1500,personal,1,unsupported,6,abstain,1500,397,
+1500,shared_3,3,compositions,1,pass,342,123,collapse casefold dash_spaces digits_ascii drop_groups drop_space
+1500,shared_3,3,compositions,2,pass,345,124,collapse casefold dash_spaces slash single_slash trim_slashes
+1500,shared_3,3,compositions,3,abstain,1500,392,
+1500,shared_3,3,compositions,4,pass,201,95,normalize collapse casefold dash_spaces
+1500,shared_3,3,compositions,5,pass,1154,315,digits_ascii drop_punct collapse casefold dash_spaces
+1500,shared_3,3,compositions,6,pass,43,29,casefold digits_ascii drop_groups drop_space
+1500,shared_3,3,compositions,7,pass,368,126,digits_ascii drop_groups drop_space slash single_slash trim_slashes
+1500,shared_3,3,compositions,8,abstain,1500,392,
+1500,shared_3,3,compositions,9,pass,549,185,casefold normalize digits_ascii drop_groups drop_space
+1500,shared_3,3,compositions,10,pass,158,81,drop_punct digits_ascii drop_groups drop_space
+1500,shared_3,3,compositions,11,pass,385,130,slash single_slash trim_slashes collapse casefold dash_spaces
+1500,shared_3,3,compositions,12,pass,388,131,slash single_slash trim_slashes digits_ascii drop_groups drop_space
+1500,shared_3,3,compositions,13,abstain,1500,392,
+1500,shared_3,3,compositions,14,abstain,1500,392,
+1500,shared_3,3,compositions,15,abstain,1500,392,
+1500,shared_3,3,compositions,16,abstain,1500,392,
+1500,shared_3,3,compositions,17,abstain,1500,392,
+1500,shared_3,3,compositions,18,abstain,1500,392,
+1500,shared_3,3,compositions,19,abstain,1500,392,
+1500,shared_3,3,compositions,20,abstain,1500,392,
+1500,shared_3,3,compositions,21,pass,201,95,normalize collapse casefold dash_spaces
+1500,shared_3,3,compositions,22,pass,549,185,casefold normalize digits_ascii drop_groups drop_space
+1500,shared_3,3,compositions,23,abstain,1500,392,
+1500,shared_3,3,compositions,24,abstain,1500,392,
+1500,shared_3,3,compositions,25,abstain,1500,392,
+1500,shared_3,3,compositions,26,pass,1154,315,digits_ascii drop_punct collapse casefold dash_spaces
+1500,shared_3,3,compositions,27,pass,158,81,drop_punct digits_ascii drop_groups drop_space
+1500,shared_3,3,compositions,28,abstain,1500,392,
+1500,shared_3,3,compositions,29,abstain,1500,392,
+1500,shared_3,3,compositions,30,abstain,1500,392,
+1500,shared_3,3,other,1,abstain,1500,392,
+1500,shared_3,3,other,2,abstain,1500,392,
+1500,shared_3,3,other,3,abstain,1500,392,
+1500,shared_3,3,other,4,abstain,1500,392,
+1500,shared_3,3,other,5,pass,175,88,drop_space uppercase
+1500,shared_3,3,other,6,abstain,1500,392,
+1500,shared_3,3,other,7,abstain,1500,392,
+1500,shared_3,3,other,8,hidden_fail,515,176,casefold drop_space single_slash
+1500,shared_3,3,other,9,abstain,1500,392,
+1500,shared_3,3,other,10,hidden_fail,102,57,digits_ascii slash
+1500,shared_3,3,other,11,abstain,1500,392,
+1500,shared_3,3,other,12,hidden_fail,36,28,casefold under_to_dash
+1500,shared_3,3,other,13,hidden_fail,1128,306,digits_ascii drop_groups uppercase
+1500,shared_3,3,other,14,abstain,1500,392,
+1500,shared_3,3,other,15,abstain,1500,392,
+1500,shared_3,3,other,16,abstain,1500,392,
+1500,shared_3,3,other,17,abstain,1500,392,
+1500,shared_3,3,other,18,abstain,1500,392,
+1500,shared_3,3,other,19,abstain,1500,392,
+1500,shared_3,3,other,20,abstain,1500,392,
+1500,shared_3,3,other,21,hidden_fail,930,265,dash_spaces digits_ascii uppercase
+1500,shared_3,3,other,22,pass,724,224,collapse drop_groups drop_punct
+1500,shared_3,3,other,23,pass,929,264,dash_spaces digits_ascii under_to_dash
+1500,shared_3,3,other,24,abstain,1500,392,
+1500,shared_3,3,other,25,hidden_fail,106,60,digits_ascii uppercase
+1500,shared_3,3,other,26,abstain,1500,392,
+1500,shared_3,3,other,27,abstain,1500,392,
+1500,shared_3,3,other,28,hidden_fail,471,164,casefold drop_groups strip_edges
+1500,shared_3,3,other,29,abstain,1500,392,
+1500,shared_3,3,other,30,abstain,1500,392,
+1500,shared_3,3,unsupported,1,abstain,1500,392,
+1500,shared_3,3,unsupported,2,abstain,1500,392,
+1500,shared_3,3,unsupported,3,abstain,1500,392,
+1500,shared_3,3,unsupported,4,abstain,1500,392,
+1500,shared_3,3,unsupported,5,abstain,1500,392,
+1500,shared_3,3,unsupported,6,abstain,1500,392,
+1500,shared_6,6,compositions,1,pass,468,153,collapse casefold dash_spaces digits_ascii drop_groups drop_space
+1500,shared_6,6,compositions,2,pass,480,156,collapse casefold dash_spaces slash single_slash trim_slashes
+1500,shared_6,6,compositions,3,pass,474,155,collapse casefold dash_spaces drop_punct under_to_dash uppercase
+1500,shared_6,6,compositions,4,pass,273,113,normalize collapse casefold dash_spaces
+1500,shared_6,6,compositions,5,pass,471,154,collapse casefold dash_spaces drop_punct digits_ascii collapse
+1500,shared_6,6,compositions,6,pass,52,32,casefold digits_ascii drop_groups drop_space
+1500,shared_6,6,compositions,7,pass,512,160,digits_ascii drop_groups drop_space slash single_slash trim_slashes
+1500,shared_6,6,compositions,8,pass,506,158,digits_ascii drop_groups drop_space drop_punct under_to_dash uppercase
+1500,shared_6,6,compositions,9,pass,509,159,digits_ascii drop_groups drop_space normalize casefold strip_edges
+1500,shared_6,6,compositions,10,pass,212,95,drop_punct digits_ascii drop_groups drop_space
+1500,shared_6,6,compositions,11,pass,625,178,slash single_slash trim_slashes collapse casefold dash_spaces
+1500,shared_6,6,compositions,12,pass,628,179,slash single_slash trim_slashes digits_ascii drop_groups drop_space
+1500,shared_6,6,compositions,13,hidden_fail,576,169,drop_punct under_to_dash uppercase slash single_slash trim_slashes
+1500,shared_6,6,compositions,14,pass,637,181,slash single_slash trim_slashes normalize casefold strip_edges
+1500,shared_6,6,compositions,15,pass,631,180,slash single_slash trim_slashes drop_punct digits_ascii collapse
+1500,shared_6,6,compositions,16,pass,561,167,drop_punct under_to_dash uppercase collapse casefold dash_spaces
+1500,shared_6,6,compositions,17,pass,506,158,digits_ascii drop_groups drop_space drop_punct under_to_dash uppercase
+1500,shared_6,6,compositions,18,pass,576,169,drop_punct under_to_dash uppercase slash single_slash trim_slashes
+1500,shared_6,6,compositions,19,pass,573,168,drop_punct under_to_dash uppercase normalize casefold strip_edges
+1500,shared_6,6,compositions,20,pass,538,163,drop_punct digits_ascii collapse drop_punct under_to_dash uppercase
+1500,shared_6,6,compositions,21,pass,273,113,normalize collapse casefold dash_spaces
+1500,shared_6,6,compositions,22,pass,509,159,digits_ascii drop_groups drop_space normalize casefold strip_edges
+1500,shared_6,6,compositions,23,pass,608,174,normalize casefold strip_edges slash single_slash trim_slashes
+1500,shared_6,6,compositions,24,pass,602,173,normalize casefold strip_edges drop_punct under_to_dash uppercase
+1500,shared_6,6,compositions,25,pass,541,164,drop_punct digits_ascii collapse normalize casefold strip_edges
+1500,shared_6,6,compositions,26,pass,471,154,collapse casefold dash_spaces drop_punct digits_ascii collapse
+1500,shared_6,6,compositions,27,pass,212,95,drop_punct digits_ascii drop_groups drop_space
+1500,shared_6,6,compositions,28,pass,544,165,drop_punct digits_ascii collapse slash single_slash trim_slashes
+1500,shared_6,6,compositions,29,pass,538,163,drop_punct digits_ascii collapse drop_punct under_to_dash uppercase
+1500,shared_6,6,compositions,30,pass,541,164,drop_punct digits_ascii collapse normalize casefold strip_edges
+1500,shared_6,6,other,1,abstain,1500,352,
+1500,shared_6,6,other,2,abstain,1500,352,
+1500,shared_6,6,other,3,abstain,1500,352,
+1500,shared_6,6,other,4,abstain,1500,352,
+1500,shared_6,6,other,5,pass,238,103,drop_space uppercase
+1500,shared_6,6,other,6,abstain,1500,352,
+1500,shared_6,6,other,7,abstain,1500,352,
+1500,shared_6,6,other,8,hidden_fail,809,224,casefold drop_space single_slash
+1500,shared_6,6,other,9,abstain,1500,352,
+1500,shared_6,6,other,10,hidden_fail,138,66,digits_ascii slash
+1500,shared_6,6,other,11,abstain,1500,352,
+1500,shared_6,6,other,12,hidden_fail,45,31,casefold under_to_dash
+1500,shared_6,6,other,13,abstain,1500,352,
+1500,shared_6,6,other,14,abstain,1500,352,
+1500,shared_6,6,other,15,abstain,1500,352,
+1500,shared_6,6,other,16,abstain,1500,352,
+1500,shared_6,6,other,17,abstain,1500,352,
+1500,shared_6,6,other,18,abstain,1500,352,
+1500,shared_6,6,other,19,abstain,1500,352,
+1500,shared_6,6,other,20,abstain,1500,352,
+1500,shared_6,6,other,21,hidden_fail,1396,327,dash_spaces digits_ascii uppercase
+1500,shared_6,6,other,22,pass,1104,275,collapse drop_groups drop_punct
+1500,shared_6,6,other,23,pass,1395,326,dash_spaces digits_ascii under_to_dash
+1500,shared_6,6,other,24,abstain,1500,352,
+1500,shared_6,6,other,25,hidden_fail,142,69,digits_ascii uppercase
+1500,shared_6,6,other,26,abstain,1500,352,
+1500,shared_6,6,other,27,abstain,1500,352,
+1500,shared_6,6,other,28,hidden_fail,747,213,casefold drop_groups strip_edges
+1500,shared_6,6,other,29,abstain,1500,352,
+1500,shared_6,6,other,30,abstain,1500,352,
+1500,shared_6,6,unsupported,1,abstain,1500,352,
+1500,shared_6,6,unsupported,2,abstain,1500,352,
+1500,shared_6,6,unsupported,3,abstain,1500,352,
+1500,shared_6,6,unsupported,4,abstain,1500,352,
+1500,shared_6,6,unsupported,5,abstain,1500,352,
+1500,shared_6,6,unsupported,6,abstain,1500,352,

@@ -1,0 +1,56 @@
+[
+  {
+    "dsl": "text.v1",
+    "ops": [
+      "collapse",
+      "casefold",
+      "dash_spaces"
+    ],
+    "terms": "MIT"
+  },
+  {
+    "dsl": "text.v1",
+    "ops": [
+      "digits_ascii",
+      "drop_groups",
+      "drop_space"
+    ],
+    "terms": "MIT"
+  },
+  {
+    "dsl": "text.v1",
+    "ops": [
+      "drop_punct",
+      "digits_ascii",
+      "collapse"
+    ],
+    "terms": "MIT"
+  },
+  {
+    "dsl": "text.v1",
+    "ops": [
+      "drop_punct",
+      "under_to_dash",
+      "uppercase"
+    ],
+    "terms": "MIT"
+  },
+  {
+    "dsl": "text.v1",
+    "ops": [
+      "normalize",
+      "casefold",
+      "strip_edges"
+    ],
+    "terms": "MIT"
+  },
+  {
+    "dsl": "text.v1",
+    "ops": [
+      "slash",
+      "single_slash",
+      "trim_slashes"
+    ],
+    "terms": "MIT"
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "budget": 600,
+  "filtered_n": 59,
+  "filtered_pass": {
+    "base": 3,
+    "personal": 3,
+    "shared_3": 9,
+    "shared_6": 17
+  },
+  "shuffled_trials": 20,
+  "shuffled_pass_min": 3,
+  "shuffled_pass_max": 8,
+  "shuffled_pass_mean": 5.05,
+  "oracle_pair_diagnostic": {
+    "neither": 0,
+    "first": 8,
+    "second": 8,
+    "both": 29
+  },
+  "only_combination_passes": 15,
+  "newly_solved": 21,
+  "lost_solutions": 1,
+  "both_solve": 3
+}

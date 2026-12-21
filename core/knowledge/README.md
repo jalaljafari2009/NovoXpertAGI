@@ -1,0 +1,17 @@
+# Knowledge and disagreement
+
+**Proposed component contract** · [Architecture paper](../../research/papers/architecture.md)
+
+Organize claims by meaning and scope so contradictory observations can coexist.
+
+| Contract | Requirement |
+|---|---|
+| Input | A claim, its scope and provenance, links to supporting or opposing evidence and a local review policy. |
+| Output | A scoped assessment with its evidence references, unresolved objections and context restrictions. |
+| Boundary | Treat an imported assertion as a proposal. Preserve minority and contradictory evidence through updates. |
+
+## First acceptance test
+
+Record that spaces can be removed from one catalogue's IDs and that spaces separate two fields in another. Query each context separately, then query without context. The unrestricted query must expose both interpretations.
+
+See also [claim records](../../protocols/knowledge/README.md) and [source trust](../../network/trust/README.md).

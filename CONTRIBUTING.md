@@ -1,0 +1,36 @@
+# Contributing to NovoXpertAGI
+
+[Project](README.md) · [Governance](GOVERNANCE.md) · [Privacy](PRIVACY.md)
+
+A person who knows why an answer fails in their community can teach the graph something its designers missed. Bring one example in the language you know best. A proposed test, a negative result and a translation are all useful contributions.
+
+English is the working language of this repository: write issues, pull requests, documentation, code comments and commit messages in English. Examples may involve any language or script as test data, preferably written with escapes such as `\u06f1` in source files.
+
+## Choose a first question
+
+| Background | A manageable first contribution |
+|---|---|
+| Education or local expertise | Describe two settings where the same input should lead to different actions. Invent all names and data. |
+| Research or statistics | Reproduce a result on a fresh workload. Report failures, budgets and what would change your conclusion. |
+| Software engineering | Add a regression test for an operation that loses meaning in a different script or project. |
+| Distributed systems | Specify what two peers should retain if they receive conflicting evidence in opposite orders. |
+| Accessibility or translation | Make a decision or failure message understandable to someone using a screen reader or a right-to-left script. |
+
+**Example.** A school records attendance from a device that can lose its connection. Sending the same event twice should produce one entry. Two different students might also generate separate events with the same local number on separate devices. A useful test must preserve both entries in that case. Explain which evidence distinguishes the situations.
+
+## Submit work others can check
+
+1. Start an issue for a question or proposal. Describe the context, expected outcome, observation, uncertainty and an example that could disprove your claim. Mark simulated results clearly.
+2. For code changes, branch from a clean copy. Keep the change focused and add a test. Parallel contributors can use [the worktree guide](docs/worktrees.md).
+3. From the project root, run the applicable checks. Include the commands, software versions, results and checks you skipped.
+
+   ```sh
+   python -B core/world-model/trial.py
+   python -B research/experiments/skill-transfer/graph.py demo
+   python -B scripts/check.py
+   ```
+
+4. Inspect the diff, filenames and commit metadata for private information. Submit a pull request or offer a reviewed patch to a willing maintainer. Choose how to be credited. Contribute only material you can distribute under [MIT](LICENSE), preserving required notices.
+5. Reviewers should try an independent case, identify the limits of the claim and document unresolved disagreement. Critique the evidence and treat people with respect.
+
+For sensitive findings, use [private reporting guidance](SECURITY.md).
