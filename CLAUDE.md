@@ -10,7 +10,7 @@ For editor work, follow [the editor integration plan](docs/CLAUDE_VSCODE_PLAN.md
 
 ## Start here for graph-driven orchestration
 
-Read the [engineering plan](docs/ORCHESTRATION_PLAN.md) first for implementation order and the [migration record](docs/MIGRATION.md) for scope. Check the [source map](docs/architecture/SOURCE_MAP.md) before considering external code. The skill-transfer roadmap is the evaluation companion. Check current code and tests before selecting the first unmet acceptance condition. M0 to M3 are done. M4 is next, after evaluation step 2.
+Read the [engineering plan](docs/ORCHESTRATION_PLAN.md) first for implementation order and the [migration record](docs/MIGRATION.md) for scope. Check the [source map](docs/architecture/SOURCE_MAP.md) before considering external code. The skill-transfer roadmap is the evaluation companion. Check current code and tests before selecting the first unmet acceptance condition. M0 to M3 and evaluation step 2 are done. M4 is next and starts with a reviewed design proposal.
 
 1. Inspect `git status --short --branch`, `git log -1 --oneline` and `git worktree list`. Preserve existing work. Work on a review branch.
 2. Run both checks below and the seven suites. Compare the dictionary case and the two roles for `042`.
@@ -44,5 +44,6 @@ Reproduce the frozen strategy replay offline with Python 3.10+:
 ```sh
 python -B research/experiments/skill-transfer/lab/strategy_replay.py --check
 python -B research/experiments/skill-transfer/skill-effect-audit/skill_effect_audit.py --check
+python -B research/experiments/skill-transfer/lab/mixed_replay.py --check
 python -B scripts/check.py
 ```
