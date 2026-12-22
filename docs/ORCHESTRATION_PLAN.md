@@ -56,6 +56,8 @@ Read the [ten cases](../research/experiments/orchestration/README.md). In the la
 
 ### M1 · First pull request, replay a decision after restart
 
+**Status: implemented for review** in [journal.py](../core/orchestration/journal.py) with [16 tests](../tests/integration/test_journal.py) and `--replay-demo`. See the [core guide](../core/orchestration/README.md) for the schema and limits.
+
 **Depends on M0.** Work on a fresh topic based on the reviewed integration commit. Keep the current in-memory API and add a small private, versioned SQLite journal in `core/orchestration/journal.py`. Use `tests/integration/test_journal.py` and an opt-in `--replay-demo` mode in `scripts/orchestration_demo.py`. Use a temporary directory by default. Leave the existing text skill database, wire schema and historical results untouched.
 
 1. Write a failing test. Record the `007` rejection, destroy the process, and run `042` with the same scope. Compare with a brand-new store, a quantity, another owner and a revised verifier.
