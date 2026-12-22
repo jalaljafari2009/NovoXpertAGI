@@ -21,7 +21,7 @@
 | | E3 and E4 | Not started | | E3 only if E2 justifies it |
 | [Evaluation](CLAUDE_ROADMAP.md) | Step 1 · frozen development protocol and manifest | Local part done | `c274b5d` | [protocol](../research/benchmarks/skill-transfer-v1/protocol.md), 5 tests |
 | | Step 1 · three independent families | Open, needs a different designer | | [Issue #9](https://github.com/jalaljafari2009/NovoXpertAGI/issues/9) |
-| | Step 2 · mixed-workload, equal-budget baselines | Done on development data, in review | `research/mixed-replay-step2` | [Mixed replay](../research/experiments/skill-transfer/lab/MIXED_REPLAY.md), 10 tests, [issue #2](https://github.com/jalaljafari2009/NovoXpertAGI/issues/2) |
+| | Step 2 · mixed-workload, equal-budget baselines | Done on development data, in review. Merge waits for the owner | `23c90e4` on `research/mixed-replay-step2`, [PR #29](https://github.com/jalaljafari2009/NovoXpertAGI/pull/29) | [Mixed replay](../research/experiments/skill-transfer/lab/MIXED_REPLAY.md), 10 tests, [issue #2](https://github.com/jalaljafari2009/NovoXpertAGI/issues/2) |
 | | Step 3 · durable records | Covered by the M1 journal for execution. A claim projection waits for M5 | | |
 | | Steps 4 to 9 | Not started | | |
 
@@ -41,14 +41,47 @@ The integration merge `71736e5` joins the core milestones and the editor. Both s
 
 **Not established.** No independent evaluation exists. There is no measurement of token or money savings, no user adoption result, no production sandbox, no claim of general intelligence and no evidence that the graph beats a simpler control. macOS and Linux desktops are untested.
 
-## Next work in dependency order
+## Work queue
 
-1. **E1 completion.** Answer the native Forget modal by hand on Windows, then run E1 on macOS and Linux. Record each run in the editor plan.
-2. **Evaluation step 2. Done on development data, in review.** The [mixed replay](../research/experiments/skill-transfer/lab/MIXED_REPLAY.md) ran `personal`, `shared_6` and `probe` on the five frozen mixes at both caps, with a byte-identical `--check` replay.
-3. **M4.** Start with the design proposal, task C in the [contributor guide](CONTRIBUTOR_ONE.md). Freeze the scope keys, update rule and accounting, then build the policy table described in the engineering plan. The rule to beat depends on the mix: `personal` at 0% and 25% related, `shared_6` from 50% upward at 600 operations. Keep the policy optional if it cannot beat the best fixed rule.
-4. **Independent families.** A contributor who did not design the policies writes at least three families. Seal them before anyone runs a policy on them. This unlocks the evaluation split, M6 and steps 7 to 9.
-5. **E2 pilot.** The owner recruits 12 volunteers. Contributors support with fixes, never with collected code or transcripts.
-6. **M5, then M6 and M7.** Exchange only after a reviewed claim format and privacy tests.
+The queue holds the steps that one contributor can run now on a Windows host with no macOS or Linux desktop. Steps run one at a time, each after the contributor approves it. Update this section when a step finishes.
+
+### Progress
+
+| # | Step | State | Where | Notes |
+|---:|---|---|---|---|
+| 1 | Submit evaluation step 2 for review | **Done**. Merge waits for the owner | [PR #29](https://github.com/jalaljafari2009/NovoXpertAGI/pull/29), [comment on issue #2](https://github.com/jalaljafari2009/NovoXpertAGI/issues/2#issuecomment-7949899655) | `check.py` passes 156 tests and 705 links. The 5 Node tests pass on Node 24.24.0 |
+| 2 | Finish E1 on Windows. Build the VSIX, rerun the [host_e1](../tests/editor/host_e1.cjs) phases on VS Code 1.146.0, answer the native Forget modal by hand twice | Not started | | Needs a person at the desktop for the two modal answers |
+| 3 | Family-level paired intervals with a cluster bootstrap | Not started | [Issue #6](https://github.com/jalaljafari2009/NovoXpertAGI/issues/6) | Gives M4 an honest estimate of the rule to beat |
+| 4 | M4 design proposal, task C in the [contributor guide](CONTRIBUTOR_ONE.md) | Not started | | Documents only. The owner reviews it |
+| 5 | M4 policy table on development data | Not started | | Waits for an approved step 4 |
+| 6 | M5 exchange proposal: claim format and privacy tests | Not started | | Documents only. The owner reviews it |
+| 7 | M5 exchange between simulated owners | Not started | | Waits for an approved step 6. No transport is enabled |
+| 8 | M6 synthetic harness checks, with the study labeled pending | Not started | | Depends on steps 5 and 7 |
+| — | E2 preparation documents (optional) | Not started | | For the owner: a volunteer instruction page for testing one change of their choice and an opt-in coarse-count sheet. Nobody is contacted |
+
+**Partial so far:** none in this queue. Outside it, E1 is done on Windows except the native Forget modal, and evaluation step 1 is done locally but lacks independent families.
+
+### Execution order
+
+Run step 2 next, then steps 3 to 8 in order. The order follows the dependencies:
+
+- Step 3 comes before step 4 because the proposal must say which fixed rule M4 has to beat and how uncertain that estimate is. At 600 operations the rule is `personal` at 0% and 25% related and `shared_6` from 50% upward.
+- Steps 5 and 7 each wait for owner approval of the proposal before them.
+- Step 8 needs M4 and M5. It can check the harness, but it cannot report a held-out result.
+
+Step 2 is independent of steps 3 to 8, so it can move later if no one can answer the modal.
+
+### Blocked now and why
+
+| Item | Limitation |
+|---|---|
+| E1 on macOS and Linux | No macOS or Linux desktop is available. The current host is a Windows virtual machine without administrator rights or nested virtualization, so it cannot run WSL2, Docker or a Linux virtual machine |
+| E2 pilot | The owner must recruit and consent 12 volunteers. Contributors support with fixes, never with collected code or transcripts |
+| E3 and E4 | E3 starts only if E2 justifies it. E4 needs owner decisions on Marketplace listing, signing and release |
+| Three independent families ([issue #9](https://github.com/jalaljafari2009/NovoXpertAGI/issues/9)) | Needs a designer who did not write the policies. No volunteer has taken the issue yet |
+| Evaluation split, held-out M6 comparison, roadmap steps 7 to 9 and M7 | All need sealed independent families |
+| Model track and real-task pilot | Needs model access authorized by the owner, volunteer teams and an isolated environment |
+| Merging PR #29 and closing issue #2 | The owner's decision |
 
 ## Decisions that stay with the project owner
 
