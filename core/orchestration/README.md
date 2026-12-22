@@ -13,6 +13,7 @@
 | [decide and validate](planning.py) | Run bounded uniform-cost search over positive effects by default. Validate the proposed identifiers, permissions, conditions, contribution to the goal and cost. Rebuild a dependency graph even for an external proposal. Report typed gaps if blocked. |
 | [dispatch](../../agents/orchestrator/dispatch.py) | Recheck the view and all required bindings, call the first worker and its checker, and return a receipt. No later step is implicitly authorized. A changed snapshot invalidates the receipt. |
 | [LocalHistory](evidence.py) | A deduplicated, in-memory set of exclusions by skill, scope and verifier. In this experiment a rejected formatting result narrows the next choice. Exceptions and permission failures do not count as contrary evidence. |
+| [project_view, resolve and explain](projection.py) | Resolve one owner's observations into a `View`. Only locally checked observations become facts. Predictions, imported endorsements, unchecked and superseded reports stay inspectable but satisfy nothing. Support plus opposition is a dispute. Index producers and dependents per fact. The explanation lists the goal, gaps, candidates, each selected step with the evidence or step behind every need, its charge, and one reason for every other skill. |
 | [Journal and JournalHistory](journal.py) | A private, versioned SQLite file of dispatch receipts per owner. It debits action units once, derives scoped objections from accepted rejections and can rebuild them by replay. It stores no grant, binding, callable, raw input or model output. |
 | [preview](../../research/experiments/orchestration/catalogue.py) | Stage observations, replan, and finish only on a checked goal. No raw input or private project is read. |
 
@@ -46,6 +47,16 @@ Tests also cover a brand-new store and a revised verifier (6 units each), all te
 **Rules.** An exact retry returns the recorded result without a second debit. A reused ID with different content fails closed. A writer whose expected revision is stale is still charged, because the work happened, but its record is not evidence. Only a scoped `rejected` receipt can object to a skill. Errors, timeouts, revocations and missing checkers cannot. An unknown schema or record version, or a foreign file, is refused. There is no migration, upgrade or downgrade path yet. `audit` compares the projection and the debit with a full replay.
 
 **Limits.** One local file and one host. There is no encryption at rest, compaction, deletion or export. The per-owner budget is a running sum, not a ceiling. Scopes are the experiment's handwritten strings. A single rejection excludes a formatter for that owner, scope and verifier revision until a later policy can weigh support against objections (M4).
+
+## Explain a route from observations (M2)
+
+```sh
+python -B -m unittest discover -s tests/unit -p test_projection.py -v
+```
+
+Registering a dictionary reader is a data change only. It turns a blocked task into `read_dictionary -> compact -> check`. The explanation records `preserve: higher_cost` and `read_schema: unreachable:schema`. Removing the reader restores the original decision. A disputed prerequisite, an imported endorsement or a revoked grant stops with a typed reason. An unrelated observation gives the same decision as a fresh rebuild from shuffled input, and an older decision is refused as stale at dispatch. Tests also cover an unseeded cycle, equal-cost ties and a padded route.
+
+**Profile before optimizing.** On a synthetic chain with Python 3.13 on one Windows host, a full rebuild took about 2 ms for 1,000 observations and 50 skills, 17 ms for 10,000 and 200, and 460 ms for 100,000 and 500. The search took 2 ms, 100 ms and 3.2 s on the same inputs. Search dominates, so incremental invalidation is not justified yet.
 
 ## Important limits
 

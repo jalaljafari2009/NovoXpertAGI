@@ -69,6 +69,8 @@ Read the [ten cases](../research/experiments/orchestration/README.md). In the la
 
 ### M2 · Derive a task view and justify every selected worker
 
+**Status: implemented for review** in [projection.py](../core/orchestration/projection.py) with [15 tests](../tests/unit/test_projection.py). Full rebuild only. See the profile in the [core guide](../core/orchestration/README.md).
+
 **Depends on M1.** Add `core/orchestration/projection.py` and `tests/unit/test_projection.py`. Convert owner-scoped observations and approved skill versions into `View` plus provenance. Index both fact-to-producers and fact-to-dependent-steps. Expose a structured explanation containing the goal, gap, candidate IDs, support, charge and reason each alternative was excluded. Reuse [planning.py](../core/orchestration/planning.py). Keep the full rebuild as the correctness oracle.
 
 **Acceptance.** Add a compatible reader solely by registration. Remove it, change a disputed prerequisite, alter an unrelated observation and revoke a grant in separate tests. A relevant change must select a new legal route or stop. An unrelated change must give the same decision as a fresh rebuild. Test an unseeded cycle, equal-cost alternatives, stale results and a route that contains a useless step. Only optimize incremental invalidation after profiling the full rebuild.
