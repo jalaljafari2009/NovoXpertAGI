@@ -4,6 +4,8 @@
 
 Convert an opted-in test process result into an observation with enough context to interpret the outcome.
 
+**Implemented in part.** [fixture.py](../test_runners/fixture.py) provides `to_observation` and the behavioral check used by the [M3 patch preview](../../applications/cli/README.md). The importable package uses an underscore. This directory keeps the contract.
+
 | Contract | Requirement |
 |---|---|
 | Input | Local suite alias, environment reference, exit status and counts of executed, failed and skipped checks when available. |

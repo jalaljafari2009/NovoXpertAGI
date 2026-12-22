@@ -77,6 +77,8 @@ Read the [ten cases](../research/experiments/orchestration/README.md). In the la
 
 ### M3 · Deliver one local coding task
 
+**Status: implemented for review** in [preview.py](../applications/cli/preview.py) and [fixture.py](../adapters/test_runners/fixture.py) with [12 tests](../tests/integration/test_coding_preview.py). See the [CLI guide](../applications/cli/README.md).
+
 **Depends on M2.** Build `applications/cli/preview.py`, `adapters/test_runners/fixture.py` and `tests/integration/test_coding_preview.py`. Start with invented data in a temporary directory and trusted worker functions. Use the [duplicate-message trial](../core/world-model/trial.py) as the domain example. Ask for a patch preview that preserves two different intentions while suppressing a repeat delivery. Supply two local candidate transformations as data and a separately authored behavioral check. Keep the source trial unchanged.
 
 **Acceptance.** In dry-run mode show the missing evidence, planned changes, permitted workers, budget and stop reason without writing to the project. An approved synthetic run rejects a rule that loses a distinct intention. After the rejection it can choose another candidate and verify it, ask for a distinction or stop with a typed gap. Test cancellation, late completion and exhausted budget. Keep the task input immutable. Do not run arbitrary project code. Real tools require separately reviewed isolation, bounded I/O, resource limits, idempotency and explicit approval for the exact external effect. A view check cannot undo a real write.
