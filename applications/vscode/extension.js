@@ -4,7 +4,7 @@ const vscode = require('vscode');
 const path = require('node:path');
 const fs = require('node:fs');
 const { randomBytes } = require('node:crypto');
-const { MAX, Notice, gitClient, relative, scope, worker } = require('./local');
+const { MAX, Notice, gitClient, relative, scope, storageDir, worker } = require('./local');
 const ids = {check:'review', remember:'remember', handoff:'handoff', forget:'forget'};
 
 function activate(context) {
@@ -13,7 +13,6 @@ function activate(context) {
     context.extensionMode === vscode.ExtensionMode.Test;
   const runtime = isDev ? path.resolve(context.extensionPath, '..', '..') :
     path.join(context.extensionPath, 'runtime');
-  const db = path.join(context.globalStorageUri.fsPath, 'checks-v1.sqlite3');
   let panel, busy = false, result = {}, watched, watchGit, controller;
   const post = () => panel?.webview.postMessage({busy, ...result});
   const clear = () => { watchGit?.dispose(); watchGit = undefined; result = {}; watched = undefined; post(); };
@@ -41,7 +40,8 @@ function activate(context) {
     {dispose: () => { watchGit?.dispose(); controller?.abort(); }});
 
   async function capture() {
-    if (!workspace.isTrusted || vscode.env.remoteName || context.globalStorageUri.scheme !== 'file') {
+    const store = storageDir(context.globalStorageUri, vscode.env.remoteName);
+    if (!workspace.isTrusted || !store) {
       throw new Notice('Use a trusted folder in a local VS Code desktop window.');
     }
     const doc = window.activeTextEditor?.document;
@@ -76,7 +76,8 @@ function activate(context) {
       }
       return {before: await git.baseline(revision, rel), after, language: doc.languageId};
     };
-    return {doc, repo, revision, key: scope(root, rel), file: path.basename(rel), read, current};
+    return {doc, repo, revision, key: scope(root, rel), file: path.basename(rel), read, current,
+      db: path.join(store, 'checks-v1.sqlite3')};
   }
 
   async function perform(op) {
@@ -86,7 +87,7 @@ function activate(context) {
     post();
     try {
       const selection = await capture();
-      const {doc, file, revision, read, key, current} = selection;
+      const {doc, file, revision, read, key, current, db} = selection;
       const req = {v: 1, op, scope:key};
       if (op === 'remember') {
         const note = await window.showInputBox({

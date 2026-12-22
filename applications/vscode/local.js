@@ -32,6 +32,11 @@ function resolveBin(configured, defaults) {
   }
   throw new Notice('Executable missing. Check Git and set NovoXpert: Python Path in User Settings.');
 }
+function storageDir(uri, remoteName) {
+  // Desktop VS Code 1.145 exposes the local profile as vscode-userdata. Remote and web storage are refused.
+  if (remoteName || !uri || !['file', 'vscode-userdata'].includes(uri.scheme)) return undefined;
+  return typeof uri.fsPath === 'string' && path.isAbsolute(uri.fsPath) ? uri.fsPath : undefined;
+}
 function scope(root, rel) {
   return crypto.createHash('sha256').update(JSON.stringify([root, rel])).digest('hex');
 }
@@ -95,4 +100,4 @@ function worker(root, db, request, configured, signal) {
     child.stdin.end(JSON.stringify(request), 'utf8');
   });
 }
-module.exports = {MAX, Notice, scope, relative, worker, gitClient};
+module.exports = {MAX, Notice, scope, relative, worker, gitClient, storageDir};

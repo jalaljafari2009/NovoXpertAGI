@@ -82,7 +82,16 @@ Trust only the known fixture. This test confirms the real host can invoke the ch
 | Restricted mode, inaccessible Git or Python, untracked file | No silent scan, installation, model fallback or test run. Explain the local requirement. |
 | Large file, language other than Python, unsupported syntax | Show the appropriate limit, count-only scope or partial review. Never display a green correctness verdict. |
 
-If a real-host failure occurs, add a reproducer under `tests/editor/`, fix the smallest responsible layer and rebuild. Test on each platform before claiming support there. Record failed and skipped checks. No publication or automatic merge.
+If a real-host failure occurs, add a reproducer under `tests/editor/`, fix the smallest responsible layer and rebuild.
+
+**E1 record, 22 December 2026, Windows Server 2022, VS Code 1.145.2 (x64), Python 3.13.10 with SQLite 3.50.4, Git 2.56.0.windows.4, Node 24.17.0, VSCE 4.1.1.** The real host found two defects that the simulated tests could not see.
+
+| Defect | Effect | Fix and regression test |
+|---|---|---|
+| Desktop VS Code 1.145 exposes the local profile as `vscode-userdata`, not `file` | Every action refused with "Use a trusted folder in a local VS Code desktop window". The supplied VSIX does nothing on this build | `storageDir` in [local.js](../applications/vscode/local.js) accepts a local `vscode-userdata` or `file` path and still refuses remote, web and relative storage. Node test added |
+| `.js`, `.cjs`, `.html` and `.svg` had no line-ending attribute | A Windows checkout used CRLF, so `--verify-only` rejected the reviewed VSIX and a local build differed | `eol=lf` in `.gitattributes`. [Packaging test](../tests/integration/test_editor_packaging.py) added |
+
+The [E1 host test](../tests/editor/host_e1.cjs) answers the real Quick Pick and input box through workbench commands. Each phase ran in a fresh profile against disposable fixtures, first from the checkout and then from the rebuilt VSIX installed with the VS Code CLI. Passed: review with the boundary at line 3 and the visible "No tests were run" gap; a cancelled and a duplicate reminder; recall after a full restart; no recall in another repository with the same filename; private and opt-in drafts without source, path, commit or note leaks; a cancelled draft; edits and a new HEAD during a dialog refuse the result; Markdown gives a line-only review; invalid syntax is `incomplete`; files over the limit and untracked files are refused; restricted mode runs nothing, and the installed extension does not even register its commands there. A window capture confirmed the real sidebar. **Still manual:** the native modal for Forget, which automation cannot answer. Its cancel and confirm paths pass only in the simulated host. macOS and Linux desktops remain untested. Test on each platform before claiming support there. Record failed and skipped checks. No publication or automatic merge.
 
 ### E2 · Make a second use valuable
 

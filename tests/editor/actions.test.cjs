@@ -9,7 +9,7 @@ const {test} = require('node:test');
 const Module = require('node:module');
 const root = path.resolve(__dirname, '../..');
 const target = process.env.NOVOXPERT_VSIX_DIR || path.join(root,'applications/vscode');
-const {gitClient, scope, relative, worker} = require(path.join(target,'local.js'));
+const {gitClient, scope, relative, worker, storageDir} = require(path.join(target,'local.js'));
 
 const fixture = t => {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'novo-review-'));
@@ -44,7 +44,7 @@ test('literal Git paths, pinned raw bytes, untracked and oversized files',async 
   assert.notEqual(scope(repo,name),scope(repo+'2',name));
 });
 
-function mock(t) {
+function mock(t, storageScheme='file') {
   const {dir,repo,git,name,file,text} = fixture(t);
   const noop = ()=>({dispose(){}});
   const host = {commands:{},input:'Zero is allowed.',include:false,confirm:false,sent:[],warnings:[]};
@@ -75,7 +75,7 @@ function mock(t) {
   let extension;
   try {extension=require(entry);} finally {Module._load=loader;}
   const context={extensionPath:target,extensionMode:process.env.NOVOXPERT_VSIX_DIR?1:2,
-    globalStorageUri:{scheme:'file',fsPath:path.join(dir,'profile')},subscriptions:[]};
+    globalStorageUri:{scheme:storageScheme,fsPath:path.join(dir,'profile')},subscriptions:[]};
   extension.activate(context);
   t.after(()=>context.subscriptions.forEach(x=>x.dispose()));
   const webview={onDidReceiveMessage(fn){host.send=fn;return noop();},postMessage(val){host.sent.push(val);}};
@@ -145,4 +145,19 @@ test('trust, remotes, changed document and cancelled saves do not write',async t
 
 test('an explicit relative interpreter is refused',async()=>{
   assert.throws(()=>worker(root,'unused',{},'./python'),/absolute/);
+});
+
+// E1 regression: VS Code 1.145 desktop exposes the local profile as vscode-userdata.
+test('a local vscode-userdata profile is accepted, remote and web storage are not',async t=>{
+  const local = path.join(root,'profile');
+  assert.equal(storageDir({scheme:'vscode-userdata',fsPath:local}),local);
+  assert.equal(storageDir({scheme:'file',fsPath:local}),local);
+  assert.equal(storageDir({scheme:'vscode-userdata',fsPath:local},'ssh-remote'),undefined);
+  assert.equal(storageDir({scheme:'vscode-remote',fsPath:local}),undefined);
+  assert.equal(storageDir({scheme:'vscode-userdata',fsPath:'relative/profile'}),undefined);
+  const {go,last,dir} = mock(t,'vscode-userdata');
+  assert.deepEqual((await go('check')).route,['compare_lines','inspect_python']);
+  assert.equal((await go('remember')).count,1);
+  assert.ok(fs.existsSync(path.join(dir,'profile','checks-v1.sqlite3')));
+  assert.equal(last().error,undefined);
 });
