@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thank you for sharing. One small, testable example can change someone else's decision.
-        Please write in English if you can. Examples may use any language or script.
+        Please write in English. Use invented examples and escaped test data for other scripts.
         **Use invented data.** Leave out private prompts, conversations, credentials, customer records and project files.
   - type: textarea
     id: problem
@@ -45,6 +45,13 @@ body:
       description: A command, a small test, or exact steps. Include the expected result.
     validations:
       required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Which decision should change next time? (optional)
+      description: Describe the goal, a missing fact, the predicted result and what you observed. Mention one situation where the old decision should still work.
+      placeholder: For an identifier, check the field role before reformatting 042. For a count, 42 is still correct.
+
   - type: textarea
     id: effort
     attributes:

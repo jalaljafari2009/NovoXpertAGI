@@ -10,6 +10,10 @@ Evaluate a proposed effect by comparing runs that differ in a specified interven
 | Output | A scoped effect estimate with supporting trial IDs, variation and unresolved confounders, or an inconclusive decision. |
 | Boundary | Flag missing controls and changes in unrelated conditions. Restrict the conclusion to the conditions tested. |
 
+## Isolate the change in a decision
+
+Run the same schedule with and without a scoped objection to estimate the effect of memory. To measure the separate value of graph links, give both the flat matcher and the linked planner the same objections and skill descriptions. Charge both for planning and verification. Keep a trace of eligible choices and the one dispatched in each arm.
+
 ## First acceptance test
 
 Replay a fixed stream under two insertion strategies. Repeat after changing the input stream for only one strategy. The second pair must be marked incomparable until the same stream is restored.

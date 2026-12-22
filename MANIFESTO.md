@@ -13,3 +13,5 @@ We envision intelligence built across many independent computers, languages and 
 **Public benefit.** Let a well-tested idea reach someone who cannot afford to repeat the original search. Credit the people who discovered its limits. Count the energy, labor and risks of sharing honestly. Respect a decision to stay private.
 
 Our long-term aim is decentralized artificial general intelligence. We invite people to build and test the path with us, including those who believe it will fail. If our design cannot survive an independent test or a change of maintainers, we want to know early.
+
+A tool acting in my name should show me what is missing, whose knowledge it relies on, what it will spend and when it must stop. I should be able to question the evidence, change the goal or withdraw permission. My discoveries may help another person make a better decision. They never give me the right to operate that person's computer. [How we test that promise](docs/ORCHESTRATION_PLAN.md).

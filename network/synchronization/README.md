@@ -12,6 +12,6 @@ Reconcile overlapping collections of immutable public records while retaining ev
 
 ## First acceptance test
 
-Give peers opposing claims about the same operation. Exchange records in opposite orders and replay one twice. Both peers should end with the same distinct records and still be free to rank them differently.
+Give peers opposing claims about the same operation. Exchange records in opposite orders and replay one twice. Both peers should end with the same distinct records and still be free to rank them differently. The duplicate delivery must trigger neither a new verification job nor a new plan revision.
 
 See also [graph records](../../protocols/graph/README.md) and [replication](../../network/replication/README.md).

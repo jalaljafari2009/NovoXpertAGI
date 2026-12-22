@@ -12,6 +12,6 @@ Estimate how much weight to give a claim within one context and explain which so
 
 ## First acceptance test
 
-Provide twenty mirrors of one test result and an independent counterexample in a second context. Count one original supporting run, retain the objection and prevent a blanket endorsement across both contexts.
+Provide twenty mirrors of one test result and an independent counterexample in a second context. Count one original supporting run, retain the objection and prevent a blanket endorsement across both contexts. Changing a trust preference cannot create a worker grant.
 
 See also [knowledge](../../core/knowledge/README.md) and [evidence records](../../protocols/evidence/README.md).

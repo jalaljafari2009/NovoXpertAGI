@@ -8,7 +8,7 @@ Connect a selected local project revision to the changed objects and checks rele
 |---|---|
 | Input | An explicit workspace scope, baseline and candidate revisions, selected change events and tool capabilities. |
 | Output | A bounded local change set with affected object references, revision IDs and uncertainty about dependencies. |
-| Boundary | Ignore unapproved roots and disclose incomplete coverage. A change in the workspace invalidates stale comparisons. |
+| Boundary | Ignore unapproved roots and disclose incomplete coverage. A change in the workspace invalidates stale comparisons. Identify the checks and planned steps that depend on the changed objects. Flag unknown coverage before reusing an earlier result. |
 
 ## First acceptance test
 

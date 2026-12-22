@@ -20,3 +20,7 @@ The exact wire bytes are sorted compact ASCII JSON with one final LF, at most 25
 ## Proposed records
 
 Keep immutable [graph](../../protocols/graph/README.md), [knowledge](../../protocols/knowledge/README.md), [skill](../../protocols/skill/README.md), [experience](../../protocols/experience/README.md) and [evidence](../../protocols/evidence/README.md) records separate. Each proposed release needs an issuer, revision, scope, provenance, terms, relevant dependencies and a reproduction method. A challenge or withdrawal points to a particular revision. Data copied into public channels may persist after withdrawal.
+
+## Local execution boundary
+
+The [orchestration contracts](../../core/orchestration/model.py) are private in-memory types. This change adds no exchange format. Never serialize a live plan, binding, worker, permission, private receipt or raw task into the shared format. The proposed M5 claim envelope in the [engineering plan](../ORCHESTRATION_PLAN.md) requires independent versioning, review, explicit approval and local replay before any promotion. Older text bundles retain their own rules.

@@ -21,3 +21,7 @@
 - **Protect the right to leave.** Anyone can maintain another implementation or fork under the [MIT license](LICENSE). An interoperability claim should include the format version and reproducible checks.
 
 For an urgent risk, a maintainer may propose a temporary withdrawal in the distribution they control. Record its scope, rationale, owner, expiry and review date. Publish sensitive details only when safe. See [security reporting](SECURITY.md).
+
+## Authority over decisions
+
+The owner chooses the goal, budget, admissible evidence and local bindings. Maintainers review changes to defaults and protocols through the [public change process](docs/governance/README.md). A registry can publish an objection. Only the receiver can promote it locally. A change that makes ordinary offline planning depend on a hosted account or payment fails the [engineering acceptance tests](docs/ORCHESTRATION_PLAN.md).

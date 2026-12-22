@@ -12,6 +12,6 @@ Keep selected public collections usable through outages without requiring every 
 
 ## First acceptance test
 
-Pin a recipe and two dependencies, then simulate a publisher outage. Read all three offline. Apply a withdrawal notice for one dependency and verify that the recipe loses its ready state.
+Pin a recipe and two dependencies, then simulate a publisher outage. Read all three offline. Apply a withdrawal notice for one dependency and verify that the recipe loses its ready state. An unrelated recipe with independent dependencies must remain usable.
 
 See also [synchronization](../../network/synchronization/README.md) and [trust assessment](../../network/trust/README.md).

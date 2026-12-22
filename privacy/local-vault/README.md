@@ -8,7 +8,7 @@ Keep sensitive material under the owner's control while letting the graph refer 
 |---|---|
 | Input | A private object, owner-defined namespace, retention rules and an authorized read, write or removal request. |
 | Output | A local opaque reference, authorized contents or an unavailable status. |
-| Boundary | Exclude private references and values from public projections. A removed value must never silently resolve to a later object. |
+| Boundary | Exclude private references and values from public projections. A removed value must never silently resolve to a later object. Any pending step that needs the removed value must request fresh input or stop. |
 
 ## First acceptance test
 

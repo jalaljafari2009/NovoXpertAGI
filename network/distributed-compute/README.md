@@ -6,7 +6,7 @@ Let a participant contribute a bounded local verification run on public, reprodu
 
 | Contract | Requirement |
 |---|---|
-| Input | An approved task description, public fixtures, a local operation allowlist, an active compute grant and resource caps. |
+| Input | An approved task description, public fixtures, a verifier revision, a local operation allowlist, an active compute grant and resource caps. The participant selects the local execution plan. |
 | Output | A local result, measured resource use and a candidate evidence record for separate release review. |
 | Boundary | Compute permission grants no access to private projects and no permission to publish. Enforce a local stop control. |
 

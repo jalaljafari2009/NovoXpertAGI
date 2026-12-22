@@ -6,6 +6,10 @@ A person who knows why an answer fails in their community can teach the graph so
 
 English is the working language of this repository: write issues, pull requests, documentation, code comments and commit messages in English. Examples may involve any language or script as test data, preferably written with escapes such as `\u06f1` in source files.
 
+## Reproduce a decision in minutes
+
+Run `python -B scripts/orchestration_demo.py --trace`. Explain why `042` changes for a count and stays intact for an identifier. Propose one invented case that should change a decision and one that must remain unaffected. A missing condition is a useful contribution even if you cannot write a checker. For code, follow the [engineering plan](docs/ORCHESTRATION_PLAN.md) and [source map](docs/architecture/SOURCE_MAP.md). Keep third-party packages optional and retain previous findings.
+
 ## Choose a first question
 
 | Background | A manageable first contribution |

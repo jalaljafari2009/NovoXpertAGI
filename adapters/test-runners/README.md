@@ -12,6 +12,6 @@ Convert an opted-in test process result into an observation with enough context 
 
 ## First acceptance test
 
-Feed two successful process exits to the adapter. One ran ten passing checks and the other skipped every check. Only the first should generate a genuine pass observation.
+Feed two successful process exits to the adapter. One ran ten passing checks and the other skipped every check. Only the first should generate a genuine pass observation. A plan requiring the skipped checks must remain incomplete.
 
 See also [experience records](../../protocols/experience/README.md) and [evidence records](../../protocols/evidence/README.md).

@@ -7,7 +7,7 @@ Use the local world model to propose a small software change and explain which c
 | Contract | Requirement |
 |---|---|
 | Input | A developer's goal, selected revision, allowed files, existing skills, test budget and approval scope. |
-| Output | A staged change proposal with affected files, assumptions, test outcomes and an explicit apply decision. |
+| Output | A plan of required checks, a staged change proposal with affected files, assumptions, test outcomes and an explicit apply decision. If planning stalls, report the missing observation, skill, grant or budget. |
 | Boundary | Keep changes in an isolated copy until approved. Stop if the source revision changes or permissions no longer cover the edit. |
 
 ## First acceptance test

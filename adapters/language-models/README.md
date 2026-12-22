@@ -2,7 +2,7 @@
 
 **Proposed component contract** · [Architecture paper](../../research/papers/architecture.md)
 
-Let a user-selected model suggest a hypothesis or action for an unresolved task.
+Let a user-selected model clarify an unresolved goal or propose a missing skill. The local planner checks the proposal against the owner’s constraints and available bindings before considering a route.
 
 | Contract | Requirement |
 |---|---|

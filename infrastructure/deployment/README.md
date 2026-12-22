@@ -12,6 +12,6 @@ Package a reproducible local node or independent mirror that can be upgraded and
 
 ## First acceptance test
 
-Start a local node from a snapshot with networking disabled. Simulate an interrupted upgrade, restore the previous revision and verify that all pinned records remain readable.
+Start a local node from a snapshot with networking disabled. Simulate an interrupted upgrade, restore the previous revision and verify that all pinned records remain readable. Remove a local verifier binding before recovery and confirm that an earlier plan cannot silently resume.
 
 See also [bootstrap](../../infrastructure/bootstrap/README.md) and [observability](../../infrastructure/observability/README.md).

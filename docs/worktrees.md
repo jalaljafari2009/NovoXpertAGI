@@ -1,6 +1,6 @@
 # Twelve parallel worktrees for NovoXpertAGI
 
-[Overview](../README.md)
+[Overview](../README.md) · [Current orchestration plan](ORCHESTRATION_PLAN.md) · [Evaluation tasks](CLAUDE_ROADMAP.md)
 
 A **branch** names a line of commits. A **worktree** is a local checkout containing its own files, index and current branch. The twelve linked directories share one repository’s objects and references. A push can publish the branches. Every developer creates their own directories. Nothing requires all twelve groups to use the same machine.
 
@@ -27,21 +27,23 @@ The plan checks the entire layout for path and checkout conflicts before creatin
 
 ## First tasks and acceptance checks
 
-Each row proposes a first change. An available branch alone says nothing about implementation progress. Start with foundation, world model and benchmarks to agree on the evidence format and baseline.
+Each row names a responsibility and a proposed acceptance check. The implementation order is in the [orchestration plan](ORCHESTRATION_PLAN.md). A worktree can lag behind the integration branch. Check the base commit and preserve outstanding edits before changing anything. Run `python -B scripts/orchestration_demo.py --check` from an integrated checkout to establish the local baseline.
+
+Coordinate changes through the same three views. The world model resolves the facts that the owner permits a task to use. The capability graph describes locally bound skills. A temporary plan selects the next authorized step. Agree on the interface before editing a shared file in `core/orchestration/`. Other workstreams should build tests and adapters against that interface.
 
 | Local directory | Branch | First task | Acceptance check |
 |---|---|---|---|
 | `wt-foundation` | `feat/foundation` | Specify versioned nodes and edges | A known graph survives export and reimport with identical IDs and edge direction. |
-| `wt-world-model` | `feat/world-model` | Record state, predicted effects and observations | Replaying a fixed trace offline reproduces the decision and its failed prediction. |
-| `wt-learning` | `feat/learning` | Extract one reusable operation from approved examples | A held-out case passes and a counterexample narrows the claim. |
-| `wt-reasoning` | `feat/reasoning` | Compose two compatible skills | A new goal is reached within budget and an incompatible pair is rejected. |
-| `wt-causality` | `research/causality` | Compare one intervention with an unchanged baseline | The report names the controlled variables, failures and limits of the result. |
-| `wt-agents` | `feat/agents` | Give a worker one scoped action | The allowed action succeeds and an out-of-scope write never occurs. |
+| `wt-world-model` | `feat/world-model` | Resolve observed, disputed and unknown facts at a revision | A prediction alone cannot satisfy a requirement. A contrary observation remains visible after replay. |
+| `wt-learning` | `feat/learning` | Bind an objection to context and verifier revision | It changes a matching decision while an unrelated case keeps its prior choice. |
+| `wt-reasoning` | `feat/reasoning` | Find alternative producers for a missing condition | A new compatible producer changes the plan without a router edit. A cycle with no initial evidence cannot justify a plan. |
+| `wt-causality` | `research/causality` | Change one dependency at a time | Compare with unchanged evidence, then with updates disabled. Record failures and the limits of each comparison. |
+| `wt-agents` | `feat/agents` | Recheck authority before dispatch | A revoked step never starts. A late response to a superseded plan cannot complete the new one. |
 | `wt-network` | `feat/network` | Exchange versioned records among three local peers | Reconnecting after a partition retains a conflicting report without duplicating a record. |
 | `wt-privacy` | `feat/privacy` | Bind outgoing data to explicit consent | A changed packet requires fresh approval and a private test marker never leaves the machine. |
 | `wt-verification` | `feat/verification` | Recheck a claim on an independent fixture | A failed local replay remains visible despite repeated positive reports. |
-| `wt-benchmarks` | `research/benchmarks` | Freeze a held-out comparison | The report includes failed tasks, model calls and total costs for each arm. |
-| `wt-desktop` | `feat/desktop` | Display evidence for one local decision | A user can inspect the source and decline sharing while offline. |
+| `wt-benchmarks` | `research/benchmarks` | Freeze matched routing cases | Report planning success, verified outcomes, abstentions, model use and cost separately for each arm. |
+| `wt-desktop` | `feat/desktop` | Show why the next step changed | A user can inspect the unmet condition, evidence, planned effect and stop reason and decline sharing offline. |
 | `wt-papers` | `docs/research-papers` | Document an experiment for independent replication | The write-up names the exact fixture, command, result and limitation, and a second reader reproduces it. |
 
 ## Working independently

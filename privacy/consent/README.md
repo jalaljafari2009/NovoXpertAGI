@@ -12,6 +12,6 @@ Give the owner separate control over knowledge sharing, remote model use and don
 
 ## First acceptance test
 
-Approve one synthetic packet for a team mirror. Try sending the same packet to a public mirror and starting a compute job. Both must be rejected while the original team decision stays intact.
+Approve one synthetic packet for a team mirror. Generate a revised plan that attempts to send the same packet to a public mirror and start a compute job. Both must be rejected while the original team decision stays intact.
 
 See also [data boundaries](../../privacy/data-boundaries/README.md) and [voluntary computation](../../network/distributed-compute/README.md).

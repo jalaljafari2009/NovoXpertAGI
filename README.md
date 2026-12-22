@@ -14,6 +14,19 @@ A teacher explains why a translation loses a distinction in her language. A prog
 
 **Our ambition is to build a form of intelligence that humanity can develop together, inspect independently and use without permission from a single operator.** Each participant should be able to keep a working copy of their own knowledge, learn from a public commons, and decide what to contribute. Someone who cannot contribute compute or data should still be able to benefit.
 
+## Watch a goal select its next worker
+
+The owner asks for a checked preview of a catalogue entry. The planner finds a missing fact. Is `042` a quantity or an identifier? In the [working example](research/experiments/orchestration/README.md), registering a local dictionary reader lets the planner find a route that the original fixed sequence misses. If permission is withdrawn, the next step stops.
+
+```sh
+python -B scripts/orchestration_demo.py --check
+python -B scripts/orchestration_demo.py --trace
+```
+
+The [local core](core/orchestration/README.md) uses three views. The world model supplies accepted facts and open disputes. A capability graph describes what approved skills require and predict. A temporary plan links missing conditions to actions. One worker proposes a result, a checker tests it, and the next decision starts from fresh evidence.
+
+Both schedules agree on nine of ten invented cases and both save two assigned action units after the same objection. The tenth case demonstrates composition when the available reader changes. We still need a fair test against a flexible alternative and a measurement of real costs. See the [implementation plan](docs/ORCHESTRATION_PLAN.md), [source decisions](docs/architecture/SOURCE_MAP.md) and [migration record](docs/MIGRATION.md).
+
 ## Three commitments to the public
 
 ### 1. Put people in control
@@ -38,7 +51,7 @@ Every question can start a local investigation. A model's answer enters as a pro
 
 ## A personal node and a global graph
 
-Each participant would hold a private world model of goals, current state, possible actions, predicted effects and constraints. A planner would choose tools or agents within the owner's permissions. The network would distribute selected, versioned knowledge and independent objections. Each receiver would decide what to trust, test and retain.
+The prototype holds one task in memory. The next step is to let each person keep a durable private history and rebuild the facts that supported any decision. The network would distribute selected, versioned knowledge and independent objections. Each receiver would decide what to trust, test and retain.
 
 <p align="center"><img src="docs/assets/personal-node-and-network.svg" width="100%" alt="Inside a personal node that works offline, a question or local test feeds the world model. If a useful skill is available the node takes a bounded action, otherwise it may ask an optional model or a person. The outcome is compared with the prediction and the world model learns. If the owner approves sharing, a scoped claim with evidence goes to independent networks, where another owner replays it and returns a confirmation or counterexample, which passes local review before it can change the world model."></p>
 
@@ -92,7 +105,7 @@ A follow-up on 364 tasks shows both sides of sharing. At a 1,500-operation cap, 
 
 *Correct programs at the same operation cap. The shared library gained 85 solutions and lost 31. The grouping by family was examined after the experiment.* An average gain gives a community a reason to offer a skill. A person's own result gives them a reason to adopt or decline it, so the personal strategy always stays available. Reproduce every number offline with `python -B research/experiments/skill-transfer/lab/strategy_replay.py --check` and read the [replay](research/experiments/skill-transfer/lab/STRATEGY_REPLAY.md) and the [strategy review](docs/STRATEGY.md).
 
-**Can one shared skill hurt?** Our [paired audit](research/experiments/skill-transfer/skill-effect-audit/README.md) removes each skill in turn. On 364 tasks at the 1,500-operation cap, one skill enabled 11 solutions and displaced 17. The [integration review](docs/INTEGRATION_REVIEW.md) and [implementation roadmap](docs/CLAUDE_ROADMAP.md) explain how contributors can test whether a graph helps a personal node decide when to use a shared skill.
+**Can one shared skill hurt?** Our [paired audit](research/experiments/skill-transfer/skill-effect-audit/README.md) removes each skill in turn. On 364 tasks at the 1,500-operation cap, one skill enabled 11 solutions and displaced 17. The [integration review](docs/INTEGRATION_REVIEW.md) and [evaluation roadmap](docs/CLAUDE_ROADMAP.md) explain how contributors can test whether a graph helps a personal node decide when to use a shared skill.
 
 Why share at all? Suppose ten people solve the same recurring problem with the same model, each spending 8,000 tokens: 80,000 in total. If the first publishes a checked method and the next nine need 1,000 tokens each to adapt it, the total is 17,000. This is a hypothetical illustration, not a measurement. Every laptop that checks a proposed rule could help someone else avoid repeating an expensive search. The decisive comparison must count the cost of discovery, storage, verification and transmission, alongside human effort and model inference. [Our evaluation plan](research/benchmarks/README.md) tracks independent success, failed attempts, model use, generalization and cost together.
 
@@ -108,7 +121,7 @@ Why share at all? Suppose ten people solve the same recurring problem with the s
 
 ## An open invitation to humanity
 
-**Bring one problem from a part of the world this graph cannot yet understand.** Write down the expected outcome, the conditions that matter and one way your explanation could be wrong. Use invented data. A contribution in your own language is welcome.
+**Bring one problem from a part of the world this graph cannot yet understand.** Write down the expected outcome, the conditions that matter and one way your explanation could be wrong. Use invented data. Community translations are welcome. Use English in the canonical repository and invented examples for other scripts.
 
 **A first contribution you can make today:** [share one tested solution](https://github.com/jalaljafari2009/NovoXpertAGI/issues/new?template=tested-solution.yml) with one result worth saving from a question that cost you time or tokens. Describe what worked, what failed and how a stranger could test it. If you measured tokens or time, report the original effort and the cost of reuse. Leave out private prompts, credentials and customer data. You need no GPU or programming experience, and you may use public results even if you share nothing. Volunteers can pick a scoped task from the [pinned *Start here* issue](https://github.com/jalaljafari2009/NovoXpertAGI/issues/26).
 

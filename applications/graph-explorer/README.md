@@ -2,7 +2,7 @@
 
 **Proposed component contract** · [Architecture paper](../../research/papers/architecture.md)
 
-Show why an answer was suggested and where competing evidence changes its scope.
+Trace a decision across the [three local views](../../docs/architecture/README.md). Show which observation supported a prerequisite, which capability offered the effect and which step the planner selected. Highlight competing evidence and its scope.
 
 | Contract | Requirement |
 |---|---|

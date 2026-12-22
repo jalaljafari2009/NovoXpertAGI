@@ -1,10 +1,10 @@
 # Personal world model and a shared skill library
 
-[Architecture](../architecture/README.md) · [Technical paper](../../research/papers/architecture.md) · [Lab](../../research/experiments/skill-transfer/lab/README.md) · [Pilot](../../research/benchmarks/README.md)
+[Orchestration plan](../ORCHESTRATION_PLAN.md) · [Architecture](../architecture/README.md) · [Technical paper](../../research/papers/architecture.md) · [Lab](../../research/experiments/skill-transfer/lab/README.md) · [Pilot](../../research/benchmarks/README.md)
 
 **Shared skills · Product design, architecture and initial experiment · Build and test plan, 21 December 2026**
 
-Each project can pass a new problem-solving method on to the next user. The owner decides what stays on their device, what is published and what work is sent to an external model.
+A project can offer a tested method to another person. The recipient decides whether the method should change the next step in a local plan. The owner decides what stays on their device, what is published and what work is sent to an external model.
 
 Sections 2–5 cover system design, sections 6–7 evidence and limitations, and sections 8–10 the pilot, economics and execution plan.
 
@@ -35,17 +35,18 @@ Python teams with repetitive validation and data-cleaning rules, executable test
 
 ## 2. Architecture: three levels of knowledge under the owner's independent control
 
-Projects are not connected to one raw global graph. Each device brings in, as a separate view, only the parts of published knowledge it needs. Private permissions always take precedence over received proposals.
+The three levels below describe audiences for information. Each owner imports selected records and evaluates them locally. Private permissions always take precedence over received proposals.
 
 ```mermaid
 flowchart TD
-    D1["Device 1<br/>code, memory and local evidence"] --> G1["Publication gate<br/>preview and owner approval"]
-    D2["Device 2<br/>code, memory and local evidence"] --> G2["Publication gate<br/>preview and owner approval"]
-    D3["Device 3<br/>code, memory and local evidence"] --> G3["Publication gate<br/>preview and owner approval"]
-    G1 --> R["Selected team or community repository<br/>only publishable skill packages and evidence, with version and license"]
-    G2 --> R
-    G3 --> R
-    R --> I["Independent receiver<br/>quarantine, testing on a separate copy, local approval and the option to disable"]
+    A["Private evidence on A"] --> P["A reviews a synthetic example"]
+    B["Private evidence on B"] --> Q["B reviews an objection"]
+    P -->|Approved| R["Team or public catalogue"]
+    Q -->|Approved| R
+    R --> K["Receiver checks scope and terms"]
+    K --> T["Local replay"]
+    T -->|Supported| C["Candidate for local binding"]
+    T -->|Contradicted| H["Keep objection"]
 ```
 
 | Level | Local or shared assets | Default behavior |
@@ -58,12 +59,14 @@ flowchart TD
 
 ## 3. Local core: from a code change to a skill that runs again
 
-The graph that manages agents remains the reference for decisions. We add three capabilities to it: recording evaluable experience, extracting patterns from several experiences, and searching for compositions of skills that reach a new goal.
+The owner supplies a goal and a success test. Three local views turn them into an executable choice. A **world and evidence graph** holds observations, conflicting reports and predicted effects. A **capability graph** connects each missing condition to reviewed skills that could supply it. A **temporary execution plan** orders the useful steps for one decision. The core checks scope, grants and cost before ranking alternatives. The dispatcher assigns a permitted action to a local binding. A failed check keeps the evidence and invalidates dependent work.
+
+In the [offline catalogue example](../../core/orchestration/README.md), the same digit string may denote a quantity or a permanent identifier. Reading the field role can change the next action. Losing the right to format it should stop the work even if a worker is available. These are synthetic checks of a small mechanism. The following product requirements extend beyond the demonstration.
 
 | Step | Data and action | Acceptance condition |
 |---|---|---|
 | **Observation** | A snapshot of the work version, function–test relationships, reproducible errors, and the owner's goal and limits. | Valid evidence is kept separate from a report or an agent's guess. |
-| **Prediction** | Precondition, resources read and written, expected effect, side risks and a method for rejecting the hypothesis. | Recorded before the experiment. The candidate result is not attributed to the original version. |
+| **Prediction** | Required facts, conditions to maintain, resources read and written, expected effect, side risks and a check that can reject the hypothesis. | Recorded before the experiment. The candidate result is not attributed to the original version. |
 | **Execution and measurement** | Compare two identical versions that differ by one change, with the same guard tests, in a separate environment without network access. | Keep counterexamples too. Co-occurrence of events does not establish a cause. |
 | **Skill extraction** | From several approved fixes, separate the shared transformation and turn the variable part into a typed parameter. | Only bounded commands available on the host are used. Unknown data stays local. |
 | **Composition** | The output condition of the first skill must satisfy the input of the second. Also measure reverse order, interference and cost. | If evidence is insufficient, defer to a more reliable tool or to owner review. |
@@ -81,7 +84,7 @@ To reject negative quantities, compare running the new condition against the pre
 
 ## 4. Protocol: what exactly does a user publish?
 
-A skill package describes a recipe composed of several bounded operations, together with the information needed to evaluate it. The package below is a design sample for the future product. The contract of the accompanying experiment has only three fields (see [Exchange boundary](../specifications/README.md)).
+A skill package describes a recipe composed of several bounded operations, together with the information needed to evaluate it. The package below is a design sample for the future product. The separate text exchange demo uses only three fields (see [Exchange boundary](../specifications/README.md)).
 
 ```json
 {
@@ -96,7 +99,7 @@ A skill package describes a recipe composed of several bounded operations, toget
 }
 ```
 
-Values between angle brackets are placeholders. Until provenance, license and a valid publisher are recorded, the package is not distributable. The synthetic sample must be complemented by separate tests prepared by the receiver.
+Values between angle brackets are placeholders. Until provenance, license and a valid publisher are recorded, the package is not distributable. The receiver supplies its own tests, chooses a verifier revision and resolves every operation to an authorized local binding. The sample contains no reusable grant, executable worker or live plan.
 
 1. **Local extraction.** Names, free text, real data, paths, keys, conversation traces, error messages and private vectors are removed from the publication format. Business constants and proprietary thresholds are not publishable by default.
 2. **Publication approval.** The owner sees the permitted final content, the target community, the license and the history of publication to the same target. A public release can create copies that cannot later be fully deleted.
@@ -214,8 +217,8 @@ We keep decision logic, evidence validation, skill composition and enforcement o
 | **Project state** | Python and SQLite for local events and node and edge tables. Syntax-tree parsing and test reports. | Stable identity, version, evidence provenance, state reconstruction, and invalidating evidence after a file or dependency changes. |
 | **Effect model** | A permitted Git version and a bounded execution environment. Recording the before-snapshot, the changed variable and the outcome. | Distinguishing observation from intervention, recording preconditions and counterexamples, narrowing the scope of a causal claim. |
 | **Skill extraction** | Aligning repeated successful paths and syntax-tree differences in verified changes. | Typed generalization, aggregating similar patterns, cost estimation and limiting the power of the transformation language. |
-| **Planner** | Search from the goal back to preconditions, then trial execution from the current state. | Removing paths without permission, detecting conflicting effects, budget, agent selection, stopping and rollback. |
-| **Agent management** | A shared interface for deterministic tools, solvers, a local model and an optional cloud model. | Each agent receives only the data and authority for its own task. An agent's result is a proposal, and an independent reviewer evaluates it. |
+| **Planner** | Search from the goal back to missing conditions and compare candidate routes from the current state. | Rejecting unavailable capabilities, predicting effects and cost, recording why a route is chosen and revising affected steps. |
+| **Dispatch** | A local binding for an approved operation, solver or optional model. | Recheck grants, cost and plan revision. Assign one scoped step and verify the result separately before accepting its effect. |
 | **Knowledge transfer** | A versioned catalog, local memory, and an organizational or public repository. | Consent rules, compatibility testing, local trust, dependency withdrawal and the ability to leave the service. |
 
 ### Skill selection on the device
@@ -230,7 +233,7 @@ Each public node has a skill identity and version. Edges such as "requires", "co
 
 ## 10. Roadmap: personal tool first, then a volunteer network
 
-The schedule below is proposed for a small team. Entering each stage depends on the result of the previous one. The starting point is data-transformation fixes and validation in Python projects with automated tests.
+This original product pilot describes a possible rollout after the relevant [engineering gates](../ORCHESTRATION_PLAN.md) pass. Its weeks count from the start of the pilot. Each stage depends on evidence from the previous one. The initial market is data transformation and validation in Python projects with automated tests.
 
 | Period | Team output | Condition for the next stage |
 |---|---|---|
@@ -248,4 +251,4 @@ An offline personal edition and a portable format are how users adopt the tool. 
 
 Main processing happens close to the project. The catalog only distributes versions and packages. Volunteer execution runs only on public synthetic data, with caps on time, memory and energy use and a stop button. Users' devices are not a free replacement for servers. Local work and unsuccessful evaluations must also be counted.
 
-> **Today's decision.** Invest in demonstrating the transfer of one skill to an independent project. If the personal tool is useful but the network does not help, keep offering the personal edition and keep the collective layer experimental until the cause of the decline is clear.
+> **Expansion decision.** Test whether one approved skill changes a decision usefully on an independent project. If the personal tool is useful but the network does not help, keep offering the personal edition and keep the collective layer experimental until the cause of the decline is clear.

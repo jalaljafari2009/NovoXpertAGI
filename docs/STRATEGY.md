@@ -2,9 +2,11 @@
 
 **Independent review for maintainers and coding agents · 21 December 2026 · Proposed**
 
-[Integration review](INTEGRATION_REVIEW.md) · [Paired availability audit](../research/experiments/skill-transfer/skill-effect-audit/README.md) · [Implementation steps for Claude](CLAUDE_ROADMAP.md)
+[Integration review](INTEGRATION_REVIEW.md) · [Paired availability audit](../research/experiments/skill-transfer/skill-effect-audit/README.md) · [Skill transfer study](CLAUDE_ROADMAP.md) · [Current engineering plan](ORCHESTRATION_PLAN.md)
 
-**Recommendation.** Build one complete learning loop. Keep the world model broad enough to represent conflicting explanations. Defer new subsystems until an experiment shows what the existing ones cannot do. The evidence below changes the first experiment I would run.
+**Recommendation.** Investigate one complete learning loop. Keep conflicting explanations in the private world model. Let the local capability graph identify producers of a missing fact, then build a plan for the current goal and grants. Delegate only a step whose requirements still hold. Preserve a rejected prediction and the observation that invalidated it so the next decision can change.
+
+**Update of 22 December 2026.** The [catalogue demonstration](../core/orchestration/README.md) exercises this mechanism in a small, hand-defined domain. A fixed procedure with access to the same objections can also avoid a repeated mistake. To test the value of planning, change which capability can produce a required fact, freeze the router and distinguish finding a new plan from executing and verifying it.
 
 The public benefit is practical. Someone who rejects the network's preferred answer should still be able to inspect the evidence, try another explanation offline and contribute a counterexample without giving away a project. A shared graph is useful when a person can leave the network with a working copy and return with a better idea. AGI remains a research ambition.
 
@@ -35,7 +37,7 @@ These are synthetic text transformations with 14 primitives and six reusable tri
 
 ## What to build in 90 days
 
-Use the current [architecture](architecture/README.md) and [world-model trial](../core/world-model/trial.py). One local process and one offline benchmark are enough for the first decision.
+The original 90-day research proposal below supplies evaluation milestones for the [orchestration plan](ORCHESTRATION_PLAN.md). Use the [architecture](architecture/README.md) and [world-model trial](../core/world-model/trial.py) to design controls. Keep the public catalogue examples out of the blind test set.
 
 | Window | Work | Decision evidence |
 |---|---|---|
@@ -72,13 +74,13 @@ I would keep these as proposed tests in a future `FREEDOM.md` alongside the [con
 
 A verifier can supply scoped evidence without becoming the admission authority for thought. Preserve human observations and objections too. Distinguish a replay in CI, an independent operator repeating it, and an independent test on new cases. Run untrusted submissions without secrets, publication privileges or network access. Optional hosting and support can fund maintenance. The core must remain usable after cancelling them. Keep the [MIT code license](../LICENSE) and record redistribution rights per contribution.
 
-## Disposition of the four proposed edits
+## Original recommendations of 21 December 2026
 
 | File | Recommendation |
 |---|---|
 | `FREEDOM.md` | Review concrete tests with maintainers and label each proposed, implemented or passing. Avoid promising ten guarantees by count. |
 | `docs/STRATEGY.md` | Use this review and the replay as the basis for a decision. The proposals have no policy status yet. |
 | `docs/architecture/README.md` | Keep B01–B12. Treat B13–B20 and larger type catalogs as research questions. Add a contract when a measured failure or an ownership boundary requires it. |
-| `ROADMAP.md` | Preserve the capability milestones. Add the 90-day experiment as a reviewable plan with an explicit stop decision. |
+| `ROADMAP.md` | Preserve the capability milestones. Retain the 90-day experiment and its explicit stop decision as a research track. |
 
 For later external evaluation, [ARC-AGI-3](https://arcprize.org/arc-agi/3) supports interactive reasoning research. A [first-party audit of SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) flags test quality and contamination concerns for frontier coding comparisons. Use versioned tasks and fresh cases for claims about learning. Neither benchmark alone answers whether one person's experience helps another.

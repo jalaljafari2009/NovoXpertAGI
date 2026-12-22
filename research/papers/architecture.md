@@ -1,6 +1,6 @@
 # NovoXpertAGI — Toward Decentralized Artificial General Intelligence Through a Global, Continually Learning Cognitive Graph
 
-[Position paper](global-brain.md) · [Project overview](../../README.md) · [Research agenda](../../RESEARCH.md)
+[Position paper](global-brain.md) · [Project overview](../../README.md) · [Research agenda](../../RESEARCH.md) · [Orchestration plan](../../docs/ORCHESTRATION_PLAN.md)
 
 **Architecture proposal and preliminary experiments · December 2026**
 
@@ -10,7 +10,7 @@ Who benefits when a person asks a model a question, recognizes an error in its a
 
 NovoXpertAGI proposes a global graph built by people who retain control of their own machines. Each participant maintains a private world model, uses it to direct agents and can offer selected claims, skills and counterexamples for independent testing. Other participants can carry useful knowledge home, work offline and challenge it. We investigate whether that cycle can progressively support more general intelligence while reducing repeated inference.
 
-Local experiments explore three parts of the idea. In one synthetic search experiment, access to shared skills raised correct solutions from 4 to 24 across 66 tasks at one fixed budget. On unrelated tasks it reduced the count from 2 to 1. These results motivate a study of transfer. Artificial general intelligence (AGI), a working global network and net energy savings remain open research goals.
+A local orchestration example explores how an unmet requirement can give rise to a plan. Other experiments examine causal scope, skill exchange and transfer. In one synthetic search experiment, access to shared skills raised correct solutions from 4 to 24 across 66 tasks at one fixed budget. On unrelated tasks it reduced the count from 2 to 1. These results motivate a study of transfer. Artificial general intelligence (AGI), a working global network and net energy savings remain open research goals.
 
 ## 1. Three public commitments and one testable hypothesis
 
@@ -42,6 +42,14 @@ Edges such as `requires`, `predicts`, `supports`, `contradicts`, `depends-on` an
 Recording that an action preceded a failure justifies a temporal link. A claim that the action caused the failure requires a comparison. Store an agent’s prediction before observing the outcome so an auditor can tell whether the system anticipated the result or explained it afterwards.
 
 A laptop can start with a local event table, indexed relations, an isolated test runner and a bounded search procedure. A larger installation might add a learned predictor or specialized solver. The underlying question is the same. Can the node explain which evidence justified its next action, and can the owner stop it?
+
+### Deriving a plan from evidence and capability
+
+A personal node needs three views of the same decision. The world and evidence view records what is known, how it was observed and where reports disagree. The capability view describes which locally available actions can establish a condition. Each skill declares required facts, conditions that must remain true while acting, expected effects, cost and a way to check its result. The execution view is a temporary plan for the present goal and constraints. Earlier decisions can remain in the evidence history after the plan expires.
+
+Let $F$ be the facts established in context and $T$ the conditions required for success. Start with the gap $T \setminus F$. For each missing condition, inspect the actions whose declared effects could establish it. Their unmet prerequisites create subgoals. A circular chain alone supplies no initial observation. A missing fact may justify an authorized measurement. A missing permission requires an owner decision or a different permitted route.
+
+Test candidate steps forward from the observed state within a fixed budget. The [local dispatcher](../../agents/orchestrator/dispatch.py) receives one selected step. A worker's report can prompt a check. Only the outcome of that check can confirm the goal. If evidence invalidates a requirement, the node should reconsider affected work while preserving the owner's objective. In the proposed distributed system, a second owner can receive a scoped claim and still choose a different plan because the available facts, grants or bindings differ.
 
 ## 3. How an encounter becomes a skill
 
@@ -110,15 +118,22 @@ The [MIT license](../../LICENSE) allows others to maintain independent implement
 
 ## 6. What the prototypes measure
 
-The duplicate-delivery trial illustrates why a claim needs a scope. Two other offline experiments isolate different questions. All three run on ordinary CPUs. From the repository root, use Python 3.10 or newer.
+The duplicate-delivery trial illustrates why a claim needs a scope. The following native examples run on ordinary CPUs with Python 3.10 or newer. Run them from the repository root.
 
 ```sh
+python -B scripts/orchestration_demo.py --check
 python -B core/world-model/trial.py
 python -B research/experiments/skill-transfer/graph.py demo
 cd research/experiments/skill-transfer/lab
 python -B experiment.py
 python -B robustness.py
 ```
+
+### Can a change in evidence alter the next step?
+
+In the [catalogue demonstration](../../core/orchestration/README.md), an identifier such as `007` needs its leading zeros. A quantity permits a different representation. A local check can record an objection to a formatter under one role. When the role of a new field becomes known, the planner can use that objection to reconsider its proposed action. The skill definitions and the rule for applying evidence are supplied by the developer.
+
+Two controls matter. Give a fixed procedure the same objection to isolate the benefit of remembering a mistake. Separately change the available source of a required fact and ask whether the planner finds a compatible route without a routing edit. Finding a route and verifying its effect are different outcomes. These public cases cannot establish generalization, lower model expenditure or a benefit for a second person.
 
 ### Can two peers exchange a useful correction?
 
@@ -145,7 +160,7 @@ Our proposed pilot compares the existing workflow, a personal graph and a person
 
 **Independent success** requires correct completion, hidden checks passed, no regression, no human help after assignment, no model calls and no unauthorized disclosure. Divide by every assigned task, including abandoned attempts. Separately report overall correctness, the fraction using any model and paired differences with uncertainty estimated across repository families. Include models used in interpreting requests, planning and evaluation.
 
-A proposed first threshold is a gain of at least ten percentage points in independent success and a ten-point decline in tasks using any model, compared with personal experience alone. Limit the decline in overall correctness to two percentage points and growth in total cost per correct result to 10%. Stop on any unauthorized disclosure. Require a credible trend across checkpoints and publish failures by domain. The [scorecard](../experiments/skill-transfer/lab/pilot.py) computes descriptive measures. Statistical inference and full cost accounting remain separate work.
+Against the personal branch at 500 verified experiences, a proposed first threshold is a gain of at least ten percentage points in independent success and a ten-point decline in tasks using any model. Against each of the two baselines, limit the decline in overall correctness to two percentage points and growth in total cost per correct result to 10%. Stop on any unauthorized disclosure. Require a credible trend across checkpoints and publish failures by domain. The [scorecard](../experiments/skill-transfer/lab/pilot.py) computes descriptive measures. Statistical inference and full cost accounting remain separate work.
 
 Track CPU and GPU time, human review, network traffic and the cost of collecting, testing and serving records across all participating machines. Amortize shared costs over observed reuses. Measure energy directly where feasible and label missing measurements unknown. Voluntary computing has a real cost even when a central operator pays no bill.
 

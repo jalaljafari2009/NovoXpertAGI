@@ -4,6 +4,10 @@
 
 **A question can be valuable without ever leaving your computer.** We aim to make local use possible without contributing personal data, processing capacity or access to a project.
 
+## What the orchestration demonstration sees
+
+The [catalogue demonstration](research/experiments/orchestration/README.md) uses invented strings in memory. It prints local traces on request. Treat future traces as private since constraints and decisions can identify a project even without raw files. Keep goal histories, permissions, bindings and rejected drafts on the owner's device. Sharing a claim will require a separate, inspectable, revocable-before-send approval for the exact outgoing data. Public copies cannot reliably be recalled.
+
 ## What the offline skill experiment does
 
 The [reference program](research/experiments/skill-transfer/graph.py) uses invented examples in its demo. The demo keeps its two databases in memory. For other commands the tool can create a local database.

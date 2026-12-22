@@ -1,10 +1,20 @@
 # Optional offline import checks
 
-[Source review](../../docs/INTEGRATION_REVIEW.md) · [Implementation plan](../../docs/CLAUDE_ROADMAP.md) · [Probe script](check_imports.py) · [Frozen output](expected.txt)
+[Source review](../../docs/INTEGRATION_REVIEW.md) · [Engineering plan](../../docs/ORCHESTRATION_PLAN.md) · [Evaluation companion](../../docs/CLAUDE_ROADMAP.md) · [Probe script](check_imports.py) · [Frozen output](expected.txt)
 
-These checks are separate from the standard-library [paired audit](../../research/experiments/skill-transfer/skill-effect-audit/README.md). The probes import third-party Python and JavaScript modules. Use only reviewed sources in an isolated environment with no credentials or network. Node's permission flags limit the child process. They do not isolate Python. Do not point either argument at an untrusted checkout.
+The format checks below are separate from the standard-library [paired audit](../../research/experiments/skill-transfer/skill-effect-audit/README.md). These scripts import third-party Python and JavaScript modules. Use only reviewed sources in an isolated environment with no credentials or network. Node's permission flags limit the child process. They do not isolate Python. Do not point either argument at an untrusted checkout.
 
-## Compare with the frozen observations
+## Planner and subgoal checks
+
+Use a trusted checkout of [goapauto](https://github.com/magitech-ai/goapauto/tree/13f480351b4b231182886f10c4ffa0b41be2dcdc) and [GTPyhop](https://github.com/dananau/GTPyhop/tree/1ca7773963443476d0e83d03f10efab325327565) as sibling directories with original line endings. Either flag can be used alone. Review the [dependency requirements](../../adapters/goapauto_bridge/README.md) first.
+
+```sh
+python -B scripts/interop/check_planners.py --goapauto ../goapauto --gtpyhop ../GTPyhop
+```
+
+The [probe](check_planners.py) checks the selected upstream files against [pinned hashes](../../docs/architecture/source-pins.json) before staging their Python source. GTPyhop supplies only `m_split_multigoal`. All eight subsets of a three-part synthetic objective matched the open conditions derived by Novo. The optional goapauto route matched the native solver on all ten catalogue outcomes, action units and step sequences in the reviewed run. Its internal state counts have different semantics. The probe never installs packages or calls GTPyhop's executor.
+
+## Compare with the frozen format observations
 
 Run from the NovoXpertAGI repository root with the two source trees as siblings.
 

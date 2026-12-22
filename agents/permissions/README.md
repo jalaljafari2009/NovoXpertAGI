@@ -8,7 +8,7 @@ Limit what a worker can do on a user's behalf for a specific task.
 |---|---|
 | Input | The parent grant, worker identity, requested actions, resources, limits and expiry. |
 | Output | A short-lived grant restricted to the intersection of permitted scopes, or a denial with the missing right. |
-| Boundary | A child task cannot increase scope, extend expiry or revive a revoked parent grant. |
+| Boundary | A child task cannot increase scope, extend expiry or revive a revoked parent grant. A replacement plan must resolve grants again before resuming work. |
 
 ## First acceptance test
 

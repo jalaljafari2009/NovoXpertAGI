@@ -7,7 +7,7 @@ Find independent sources for a user-selected public collection without requiring
 | Contract | Requirement |
 |---|---|
 | Input | User-approved directories or peers, a public collection ID, allowed transports and freshness limits. |
-| Output | A set of candidate endpoints with source, advertised capabilities and expiry. |
+| Output | A set of candidate endpoints with source, advertised capabilities and expiry. A remote advertisement remains a claim until the receiver identifies a locally permitted binding. |
 | Boundary | Send only public lookup fields. Discovery does not imply trust. Respect disabled sources and offline mode. |
 
 ## First acceptance test

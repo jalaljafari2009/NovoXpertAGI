@@ -7,7 +7,7 @@ Give people an offline place to inspect local knowledge, control participation a
 | Contract | Requirement |
 |---|---|
 | Input | A local profile, selected project, available graph snapshot and deliberate user actions. |
-| Output | A view of project knowledge and pending decisions with explicit controls to accept, defer or decline each action. |
+| Output | A view of project knowledge, pending decisions, the next proposed action and its cost. Show why a route changed and let the owner accept, defer or decline each action. |
 | Boundary | Display the exact release content and destination before export. No account or network should be required to inspect local work. |
 
 ## First acceptance test

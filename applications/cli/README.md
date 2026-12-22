@@ -10,6 +10,10 @@ Provide scriptable local inspection, replay and release review with stable outco
 | Output | Structured results on standard output, diagnostics on standard error and distinct statuses for success, failed checks and invalid input. |
 | Boundary | Keep inspection read-only. Refuse unintended overwrites and unapproved release operations, including in noninteractive sessions. |
 
+## Local example
+
+Run `python -B scripts/orchestration_demo.py` from the repository root to inspect the [catalogue example](../../scripts/orchestration_demo.py). This is a demonstration of local planning. The general inspection and release commands above are proposed.
+
 ## First acceptance test
 
 Replay a passing case, a failing case and a malformed packet. Confirm distinct exit statuses and verify that only the first two leave test observations. Inspecting those observations must create no extra run.

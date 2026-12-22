@@ -1,0 +1,19 @@
+{
+  "shared": {
+    "first_objection": {"status":"verified","units":6,"preview":"007","steps":["read_schema","compact","check","preserve","check"]},
+    "new_id_cold": {"status":"verified","units":6,"preview":"042","steps":["read_schema","compact","check","preserve","check"]},
+    "new_id_warm": {"status":"verified","units":4,"preview":"042","steps":["read_schema","preserve","check"]},
+    "new_quantity": {"status":"verified","units":3,"preview":"42","steps":["read_schema","compact","check"]},
+    "missing_role": {"status":"ask_for_role","units":0,"preview":null,"steps":[]},
+    "no_judge": {"status":"blocked","units":0,"preview":null,"steps":[]},
+    "revoked": {"status":"blocked","units":1,"preview":null,"steps":["read_schema"]},
+    "budget": {"status":"insufficient_budget","units":0,"preview":null,"steps":[]},
+    "no_reader": {"status":"ask_for_role","units":0,"preview":null,"steps":[]}
+  },
+  "fixed": {
+    "new_reader": {"status":"ask_for_role","units":0,"preview":null,"steps":[]}
+  },
+  "native": {
+    "new_reader": {"status":"verified","units":3,"preview":"42","steps":["read_dictionary","compact","check"]}
+  }
+}

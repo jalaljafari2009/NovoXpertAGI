@@ -10,6 +10,12 @@ Predict what an action will change, then compare that prediction with what actua
 | Output | A predicted state change, observed change and a discrepancy record when they disagree. |
 | Boundary | Keep predictions separate from observations. A failed prediction must remain visible when a model is revised. |
 
+## Which facts can support a plan?
+
+The proposed world and evidence view records what was observed, disputed or left unknown at a given revision. A predicted transition belongs to the candidate plan. Enter it as an observation only after checking the actual outcome. Retain the failed prediction and the observation together.
+
+In the [catalogue demonstration](../../research/experiments/orchestration/catalogue.py), the field role changes the interpretation of leading zeros. The checker can reject a draft even when the formatting operation completed normally.
+
 ## First acceptance test
 
 Simulate retrying an event. Compare appending every delivery with inserting once under a unique event ID. Then reuse one ID for two distinct events. A rule that suppresses the second event must lose its claim to work for that case.

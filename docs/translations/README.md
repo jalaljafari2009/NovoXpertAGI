@@ -6,3 +6,5 @@ English is the canonical language of this repository. The [overview](../../READM
 - Check trial counts, units and uncertainty.
 - Preserve the distinction between a proposal, a local demonstration and a measured result.
 - Ask a fluent reviewer to check the language and a second reader to run the commands.
+
+- Keep the [migration record](../MIGRATION.md) in view. Distinguish the owner goal, local evidence, available skills and a temporary plan. Never imply that the public graph can issue commands.

@@ -10,6 +10,10 @@ Extract reusable structure from completed work and track which later observation
 | Output | A candidate abstraction with its supporting episodes, exclusions, validation results and remaining uncertainties. |
 | Boundary | Keep held-out examples out of mining and deduplicate replays of a single episode. Require a separate review before publishing. |
 
+## Separate a counterexample from its use
+
+The [catalogue example](../../research/experiments/orchestration/catalogue.py) applies a predefined rule to a remembered objection. [LocalHistory](../orchestration/evidence.py) records an exclusion by skill, scope and verifier. Replaying the same tuple leaves the set unchanged. The broader experiment should bind each objection to observable conditions, a skill revision and a verifier revision. Record which future choice changed and how the same case fares with the rule disabled. Count harm to previously solved cases as well as gains.
+
 ## First acceptance test
 
 Supply the same successful trace three times under a two-distinct-episode threshold. It must count once. Add a distinct success, then a failing validation case. Retain the candidate for review with the failure attached.

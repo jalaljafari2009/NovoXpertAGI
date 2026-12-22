@@ -2,13 +2,19 @@
 
 **Proposed component contract** · [Architecture paper](../../research/papers/architecture.md)
 
-Build a sequence of skill applications by matching the effects of one step to the requirements of the next.
+Build a temporary execution graph by matching the effects of eligible skills to unmet conditions in the owner’s goal.
 
 | Contract | Requirement |
 |---|---|
 | Input | A goal, current state, applicable skill contracts, permission scope and cost limits. |
 | Output | A candidate plan with ordered dependencies, predicted effects, failure checks and cost estimates, or an unsatisfied condition. |
 | Boundary | Reject plans that require unavailable authority. Recheck preconditions after a state change and before dispatch. |
+
+## Plan from effects
+
+The [offline planner](../orchestration/planning.py) illustrates search over declared positive effects. In the wider design, trace each required result back to one or more producers, then check which prerequisites hold in the current world view. Reject an unsupported cycle. Include the cost of the final verifier in every candidate route.
+
+Keep a dependency list for each step. If the schema changes, discard drafts that depended on that schema, preserve unrelated verified work and reconsider the next step. A projected effect may justify considering a path. Confirm completion only when a fresh check passes for the resulting state.
 
 ## First acceptance test
 

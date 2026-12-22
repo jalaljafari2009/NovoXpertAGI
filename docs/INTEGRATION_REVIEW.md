@@ -2,11 +2,11 @@
 
 **Engineering decision proposal · 21 December 2026 · For maintainers and contributors**
 
-[Claude implementation roadmap](CLAUDE_ROADMAP.md) · [Paired audit](../research/experiments/skill-transfer/skill-effect-audit/README.md) · [Optional format checks](../scripts/interop/README.md)
+[Skill transfer study](CLAUDE_ROADMAP.md) · [Orchestration plan](ORCHESTRATION_PLAN.md) · [Paired audit](../research/experiments/skill-transfer/skill-effect-audit/README.md) · [Optional format checks](../scripts/interop/README.md)
 
 **Keep the core independently authored and usable under MIT.** Import selected SkillClaw files as data. Offer an optional, offline GEP format adapter. Implement a paper-based XferAgent comparison independently. Keep publication, trust, state prediction, skill selection and execution authority inside Novo. No external engine is needed to open, run, export or fork a personal graph.
 
-This is a review of pinned public source, published packages and a paper. The proposed modules have not been merged. The accompanying experiment measures the effect of making a skill available to a bounded search. It measures neither production inference savings nor competitive superiority.
+This review preserves the evidence from pinned public source, published packages and a paper. For the 22 December 2026 planning and execution review, consult the [source map](architecture/SOURCE_MAP.md). A skill received from another owner remains a claim. Only the receiving node can associate it with a reviewed local implementation and admit it to the capability graph. The accompanying experiment measures the effect of making a skill available to a bounded search. It measures neither production inference savings nor competitive superiority.
 
 ## 1. What was inspected
 
@@ -66,16 +66,16 @@ The paper's evaluation concerns text experiences for LLM agents. Its limitations
 
 ## 3. What Novo should build
 
-These paths are proposals under the existing [twelve blocks](https://github.com/jalaljafari2009/NovoXpertAGI/blob/d3a8e67383d665b22c8171b4f8d0fc6d06e2a90b/docs/architecture/README.md). Reuse the public project's MIT code where appropriate, retaining its notices. Keep vendor imports outside the core.
+This table maps the responsibilities of the original [twelve blocks](https://github.com/jalaljafari2009/NovoXpertAGI/blob/d3a8e67383d665b22c8171b4f8d0fc6d06e2a90b/docs/architecture/README.md). Reuse the public project's MIT code where appropriate, retaining its notices. Keep vendor imports outside the core.
 
-| Proposed implementation | Contract and first acceptance test |
+| Existing or proposed implementation | Contract and first acceptance test |
 |---|---|
-| `core/graph-kernel/records.py` and `protocols/evidence/` | Persist immutable revisions of claims, skills, predictions, observations and objections. Replaying the same record through two mirrors adds no evidence. Two contradictory observations survive round trips. |
+| `core/orchestration/records.py` and `protocols/evidence/` | Persist immutable revisions of claims, skills, predictions, observations and objections. Replaying the same record through two mirrors adds no evidence. Two contradictory observations survive round trips. |
 | `core/world-model/transitions.py` | Given local state, goal and constraints, predict a change and a falsifier before choosing a worker. Save observed effects separately. Extend [trial.py](https://github.com/jalaljafari2009/NovoXpertAGI/blob/d3a8e67383d665b22c8171b4f8d0fc6d06e2a90b/core/world-model/trial.py#L40-L103) with pre-execution predictions. The existing evaluator already distinguishes retries, reused keys and unstable keys. Keep `logical_id` hidden from the planner. Defer when stability or uniqueness is unknown. |
 | `core/skill-synthesis/recipes.py` and `agents/tools/` | Turn repeated successful traces into versioned, typed operations with preconditions, exclusions, effects, cost and local verifier IDs. Use the existing [mine and search lab](https://github.com/jalaljafari2009/NovoXpertAGI/blob/d3a8e67383d665b22c8171b4f8d0fc6d06e2a90b/research/experiments/skill-transfer/lab/skills.py) as a test fixture. A new operation needs a local binding. Unknown steps reject the complete recipe before execution. |
 | `core/causality/paired_replay.py` | Compare the same task with and without one candidate at a fixed budget. Separate gains, losses, false accepts, abstentions and total work. An untested claim remains available for inquiry. A worker's report alone cannot promote it. |
-| `core/learning/scope.py` and `core/reasoning/route.py` | Key effects by task family, state, version, verifier and resource limit. On conflicting evidence, propose a narrower scope and evaluate on new cases. Defer or request a missing fact when uncertain. The original claim and objections remain available. |
-| `core/planning/plan.py` and `agents/orchestrator/dispatch.py` | The world model compares a local recipe, a short probe, a tool, an authorized model and a human question. The planner emits dependencies, limits and stop criteria. A worker receives one scoped job. If the independent check fails, cancel dependent actions and replan. No preference score grants authority. |
+| `core/learning/scope.py` and `core/orchestration/policy.py` | Condition decisions on observable state, version, verifier and resource limit. Reserve task-family labels for analysis. On conflicting evidence, propose a narrower scope and evaluate on new cases. Defer or request a missing fact when uncertain. The original claim and objections remain available. |
+| [Local planning](../core/orchestration/README.md) and [dispatch](../agents/orchestrator/dispatch.py) | The catalogue prototype derives a plan from declared effects and unmet requirements. Extend the planner to compare a local recipe, a short probe, a tool, an authorized model and a human question. Each plan should identify dependencies, limits and stop criteria. A worker receives one scoped job. If the independent check fails, cancel dependent actions and replan. No preference score grants authority. |
 | `privacy/consent/release.py` and `network/replication/receipts.py` | Separate consent to call a model, disclose data, publish a derivative and run a tool. Bind release approval to the exact reviewed bytes, destination, rights and purpose. Keep two independent stores usable offline. Import as untrusted records. Re-test on the receiver's own cases. Withdrawal marks future use and cannot promise deletion of existing public copies. |
 
 ### End-to-end acceptance scenario

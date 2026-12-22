@@ -7,7 +7,7 @@ Retrieve experiences for a task while preserving which project, revision and per
 | Contract | Requirement |
 |---|---|
 | Input | A project scope, task description, allowed collections, revision range and result limit. |
-| Output | Ranked references to earlier episodes and related claims with a reason for each match. |
+| Output | Ranked references to earlier episodes, relevant objections and related claims with the observable conditions, skill and verifier revisions behind each match. |
 | Boundary | Filter by current permissions before ranking. Exclude inaccessible records from result counts and summaries. |
 
 ## First acceptance test

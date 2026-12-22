@@ -7,7 +7,7 @@ Capture an expert's correction in the language and context in which the distinct
 | Contract | Requirement |
 |---|---|
 | Input | A claim reference, local context, expected behavior, optional invented example and the contributor's attribution preferences. |
-| Output | A local correction linked to the contested claim, plus an optional proposed test for review. |
+| Output | A local correction linked to the contested claim, the conditions under which it applies and an optional proposed test for review. |
 | Boundary | Separate consent to retain feedback from permission to publish it. A correction must not rewrite the original observation. |
 
 ## First acceptance test

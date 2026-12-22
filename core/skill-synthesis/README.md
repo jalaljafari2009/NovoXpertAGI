@@ -10,6 +10,10 @@ Turn an observed pattern into a bounded program that can be replayed against fre
 | Output | A candidate skill with ordered steps and test results, or an explicit reason for abstaining. |
 | Boundary | Charge every primitive within a composition against the budget. Check the complete sequence on fresh inputs. |
 
+## From candidate to capability
+
+Derive a proposed [skill contract](../../protocols/skill/README.md) from approved episodes. State which facts each step requires, which must remain true and which effect the verifier should test. Apply the receiving node’s own exclusions and local bindings. An unavailable checker leaves a candidate open for study and ineligible for verified execution.
+
 ## First acceptance test
 
 Learn a recipe that folds letter case and joins words with hyphens. Add a held-out identifier where letter case matters. Reject general use for identifiers even if both primitives individually pass their own tests.

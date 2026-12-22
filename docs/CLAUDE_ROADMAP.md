@@ -1,12 +1,14 @@
-# Claude implementation roadmap for NovoXpertAGI
+# Claude companion for skill transfer and evaluation
 
-**Proposed engineering plan · 21 December 2026 · Start with the next uncompleted dependency.**
+**Research plan of 21 December 2026 · Updated for the orchestration prototype on 22 December 2026**
+
+Start with the [orchestration implementation plan](ORCHESTRATION_PLAN.md). It controls engineering order, file placement and release gates. This companion retains the original study design, issue references and nine research steps. Its day ranges refer to that study. Use the [migration crosswalk](MIGRATION.md) to avoid parallel implementations. Check the current implementation before scheduling a step.
 
 [Repository rules](../CLAUDE.md) · [Source and license review](INTEGRATION_REVIEW.md) · [Evidence and strategy](STRATEGY.md) · [Architecture](architecture/README.md) · [Worktrees](worktrees.md) · [Milestones](../ROADMAP.md)
 
-**First question to answer.** Can a personal node use a previous counterexample to avoid a harmful shared skill on a new task, without spending more search work or surrendering control of its data? The smallest useful result is a replayable decision that changes after evidence arrives. The critical comparison is with a flat library that has the same information.
+**Research question.** Can a personal node use a previous counterexample to avoid a harmful shared skill on a new task, without spending more search work or surrendering control of its data? The smallest useful result is a replayable decision that changes after evidence arrives. The critical comparison is with a flat library that has the same information.
 
-Each person owns the decision to learn, share or disconnect. A useful shared graph can emerge from exchanging small, consented claims and objections. The local world model predicts the next state, chooses a bounded action and checks the result. An agent implements that action. Only the owner can grant the authority it requires.
+Each person owns the decision to learn, share or disconnect. A useful shared graph can emerge from exchanging small, consented claims and objections. A local planner uses the world model to predict effects, matches missing conditions to the available capabilities and proposes a temporary plan. The dispatcher assigns one permitted step. A separate check determines what changed. Only the owner can grant the authority it requires.
 
 ## 1. Open the checkout and establish the baseline
 
@@ -16,21 +18,24 @@ Run these commands from the project root in a reviewed checkout. Use Python 3.10
 git status --short --branch
 git log -1 --oneline
 git worktree list
+python -B scripts/orchestration_demo.py --check
 python -B core/world-model/trial.py
 python -B research/experiments/skill-transfer/lab/strategy_replay.py --check
 python -B research/experiments/skill-transfer/skill-effect-audit/skill_effect_audit.py --check
 python -B scripts/check.py
 ```
 
-The trial should retain failures for reused and unstable keys. The [paired audit](../research/experiments/skill-transfer/skill-effect-audit/README.md) must match 860 reference outcomes and work counts, 5,160 pairs and three frozen files. At 1,500 operations on the wrapped set, the example macro in the [review](INTEGRATION_REVIEW.md) enabled 11 passes and displaced 17. Treat this as a reason to test conditional selection. It supplies no held-out evidence that an adaptive selector works.
+The [catalogue demonstration](../core/orchestration/README.md) exercises a small decision loop with invented data. Compare the next choice for an identifier with the choice for a quantity. A planner can predict success while a checker still rejects the draft. Keep those events separate in the trace. The optional goapauto comparison has separate dependencies. The fixed and native paths must run offline without them.
+
+The retry trial should retain failures for reused and unstable keys. The [paired audit](../research/experiments/skill-transfer/skill-effect-audit/README.md) must match 860 reference outcomes and work counts, 5,160 pairs and three frozen files. At 1,500 operations on the wrapped set, the example macro in the [review](INTEGRATION_REVIEW.md) enabled 11 passes and displaced 17. Treat this as a reason to test conditional selection. It supplies no held-out evidence that an adaptive selector works.
 
 Record the base SHA, interpreter version, commands, skipped checks and discrepancies. Preserve unrelated edits and existing worktrees. Verify the selected branch contains the reviewed baseline before starting. If an older worktree diverges, use a fresh topic branch based on the reviewed integration commit. Never reset a contributor's branch to make it match.
 
-**First pull request to prepare** — [mixed workloads #2](https://github.com/jalaljafari2009/NovoXpertAGI/issues/2), [graph comparison #3](https://github.com/jalaljafari2009/NovoXpertAGI/issues/3) and [fresh families #9](https://github.com/jalaljafari2009/NovoXpertAGI/issues/9). Write the protocol and manifest checks in step 1 below. Commit them before running a policy on new cases. If independent families are still missing, record the missing evaluation and continue with record-format tests on invented fixtures. Never relabel a locally generated test as independent.
+**Before a new held-out evaluation** — [mixed workloads #2](https://github.com/jalaljafari2009/NovoXpertAGI/issues/2), [graph comparison #3](https://github.com/jalaljafari2009/NovoXpertAGI/issues/3) and [fresh families #9](https://github.com/jalaljafari2009/NovoXpertAGI/issues/9). Write the protocol and manifest checks in step 1 below. Commit them before running a policy on new cases. If independent families are still missing, record the missing evaluation and continue with record-format tests on invented fixtures. Never relabel a locally generated test as independent.
 
-## 2. What to take from each project
+## 2. How a skill enters the system
 
-These are design decisions for future changes. No third-party runtime is bundled. Source links and the exact SDK integrity string are in the [pinned review](INTEGRATION_REVIEW.md). Each adapter consumes local data and returns a candidate plus provenance. It cannot write directly to the graph, launch an agent or assign a trust level.
+The [source map](architecture/SOURCE_MAP.md) covers the planners, agent runtimes and research systems. The following decisions cover optional skill interchange and reference policies. No third-party runtime is bundled. Source links and the exact SDK integrity string are in the [pinned review](INTEGRATION_REVIEW.md). Each adapter consumes local data and returns a candidate plus provenance. It cannot write directly to the graph, launch an agent or assign a trust level.
 
 | Project and pinned input | Reuse at the boundary | Write here | Exclude |
 |---|---|---|---|
@@ -58,9 +63,9 @@ Run the [optional probes](../scripts/interop/README.md) on the pinned sources be
 
 After step 3, define an adapter result with `source_kind`, `source_revision`, `source_digest`, `projection_digest`, `candidate`, `warnings` and `rights_ref`. Default the receiver to `unverified` and keep raw bytes private. After steps 4 and 8, try the single-file SkillClaw reader first. Add the GEP bridge only when an actual exchange needs it. Test both under `tests/integration/` with synthetic Novo records and keep any external SDK checks in the optional probe directory. After step 6, the XferAgent-inspired comparator can enter an isolated evaluation arm if its resource accounting is registered. None of these imports should block the native experiment.
 
-## 3. Implement the native learning loop
+## 3. Research steps for the native learning loop
 
-The paths below are proposed additions unless linked as existing files. Use the [12 design blocks](architecture/README.md). Begin with one process, local files and SQLite. Keep experimental policies under `research/` until the comparison supports their use in the core. Directory names with hyphens are filesystem paths. Follow the existing [trial test](../tests/unit/test_trial.py) when loading a stand-alone module.
+Extend the [native implementation](../core/orchestration/README.md) when a proposed path below overlaps an existing responsibility. The original study paths describe intended interfaces. Keep the decision policy in the core and the [dispatcher](../agents/orchestrator/dispatch.py) focused on authorized local execution. Use the [12 design blocks](architecture/README.md). Begin with one process, local files and SQLite. Keep experimental policies under `research/` until the comparison supports their use in the core. Directory names with hyphens are filesystem paths. Follow the existing [trial test](../tests/unit/test_trial.py) when loading a stand-alone module.
 
 ### Days 1–30 · Freeze the question and make the graph replayable
 
@@ -68,11 +73,11 @@ The paths below are proposed additions unless linked as existing files. Use the 
 
 **Step 2 · B12 · Equal-budget baselines.** After the manifest commit, add `lab/mixed_replay.py` beside [strategy_replay.py](../research/experiments/skill-transfer/lab/strategy_replay.py). Use `solve` and the existing scoring semantics. Keep the old fixtures unchanged. For mixes of 0%, 25%, 50%, 75% and 100% related assignments, run `personal`, `shared_6` and `probe` at 600 and 1,500 primitive operations. Hold all task lists and library order constant across arms. Save a per-task CSV, summary and input hashes under a new version. Implement `--check` and test byte-identical replay. Evaluate development cases first. Keep the unseen split sealed for the frozen comparison.
 
-**Step 3 · B01, B10 · Durable records.** In parallel with step 2, define an example record under `protocols/evidence/` and implement `core/graph-kernel/records.py`. Start with `append(record)`, `resolve(id)` and `export(ids)`. Use a versioned canonical representation, immutable revisions and directed edges. Keep provenance of a report separate from the identity of its receiving mirror. Include the following minimum data.
+**Step 3 · B01, B10 · Durable records.** In parallel with step 2, define an example record under `protocols/evidence/` and document the record contract under `core/graph-kernel/` and implement `core/orchestration/records.py` over the M1 journal. Start with `append(record)`, `resolve(id)` and `export(ids)`. Use a versioned canonical representation, immutable revisions and directed edges. Keep provenance of a report separate from the identity of its receiving mirror. Include the following minimum data.
 
 | Object | Required information |
 |---|---|
-| Claim or skill revision | Schema, content ID, kind, parent revision, scope, preconditions, exclusions, typed effects, verifier ID and provenance reference |
+| Claim or skill revision | Schema, content ID, kind, parent revision, scope, preconditions, conditions to maintain, exclusions, typed effects, verifier revision and provenance reference |
 | Prediction | Claim revision, locally visible state reference, intervention, control, expected effect, falsifier, budget and decision revision |
 | Observation or counterexample | Prediction ID, independent run ID, fixture and verifier revisions, actual effects, outcome, costs, evidence source and limitations |
 | Edge | Source revision, typed relation and target revision. Preserve `supports`, `contradicts`, `narrows` and `supersedes`. |
@@ -91,7 +96,7 @@ In `core/skill-synthesis/recipes.py` translate an approved successful trace into
 
 ### Days 61–90 · Test the decision and the exchange between owners
 
-**Step 7 · B06, B08 · Route under a shared budget.** After step 6, implement `core/reasoning/route.py`, `core/planning/plan.py` and `agents/orchestrator/dispatch.py`. A route returns the proposed action, evidence IDs, expected effect, remaining budget and stop condition. Allow personal search, a bounded shared probe, one question or abstention in the offline comparison. A model or external tool is eligible only in a separately authorized trial. The planner owns dependencies. A worker receives one job and cannot enlarge its permissions. Recheck the result independently and cancel dependent actions on failure. Test budget exhaustion, tied candidates, denied actions and a failed verifier in `tests/integration/test_dispatch.py`.
+**Step 7 · B06, B08 · Evaluate routing under a shared budget.** After step 6, test the scoped policy through `core/orchestration/` and `agents/orchestrator/dispatch.py`. Record the missing condition, candidate effects, relevant evidence IDs, plan revision, remaining budget and stop condition. A changed verifier or revoked grant can invalidate an outstanding step. A duplicate receipt should never dispatch it twice. Allow personal search, a bounded shared probe, one question or abstention in the offline comparison. A model or external tool is eligible only in a separately authorized trial. The planner owns dependencies. A worker receives one job and cannot enlarge its permissions. Recheck the result independently and cancel dependent actions on failure. Test budget exhaustion, tied candidates, denied actions and a failed verifier in `tests/integration/test_dispatch.py`.
 
 **Step 8 · B03, B09, B11 · Two owners, three offline stores.** After steps 3 and 4, implement `privacy/consent/release.py` and `network/replication/receipts.py`. Write a preview with only an approved projection, public fixture, source attribution and terms. Bind release to exact bytes, purpose, destination and owner approval. Keep permission to read, execute, call a model and publish distinct. Prevent prompts, raw code, keys, paths and hidden labels from crossing the boundary. A changed byte or destination requires fresh approval. In `tests/privacy/test_release.py` seed a private marker and inspect every emitted field, filename and log. Missing consent or unknown rights must produce no packet.
 
@@ -136,4 +141,4 @@ Use the [worktree guide](worktrees.md) and [volunteer index](https://github.com/
 | `feat/desktop` [#24](https://github.com/jalaljafari2009/NovoXpertAGI/issues/24) | Inspect a prediction and decline a release offline | Steps 7–8 |
 | `docs/research-papers` [#25](https://github.com/jalaljafari2009/NovoXpertAGI/issues/25) | Exact reproduction notes, limitations and negative outcomes | Step 9 |
 
-For each handoff, name the issue, base commit, changed paths, external material and rights, tests run, failure cases, observed decision and remaining dependency. Run `python -B scripts/check.py` and `git diff --check`. Keep live publishing, provider calls and network experiments separate from the default test path. An optional adapter can be evaluated once the native record, trust and release tests pass. It should be removable without changing a single native decision on the same local records.
+For each handoff, name the issue, base commit, changed paths, external material and rights, tests run, failure cases, observed decision and remaining dependency. Run `python -B scripts/check.py` and `git diff --check`. Keep live publishing, provider calls and network experiments separate from the default test path. A planner comparison can run locally on invented inputs. Activate exchange adapters only after the native record, trust and release checks pass. Removing an adapter should preserve every native decision on the same local records.

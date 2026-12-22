@@ -16,9 +16,21 @@ These are proposed research milestones, not a standardized AGI scale or a releas
 | L7 | Self-directed learning | Design a permitted experiment that discriminates between hypotheses. |
 | L8 | Generality | Independent replication of efficient skill acquisition across unfamiliar domains, with open criticism of the criteria. |
 
+## Engineering sequence
+
+Follow the [orchestration plan](docs/ORCHESTRATION_PLAN.md) for engineering dependencies. The study below has a separate clock. A demonstration cannot advance a research milestone on its own.
+
+| Gate | What must work |
+|---|---|
+| M0, local demonstration | Reproduce the ten examples with native and fixed planners. |
+| M1–M2, private memory and planning | Reconstruct a historical decision after restart and discover a new route when one capability changes. |
+| M3–M4, useful bounded work | Explain a stop or verify a local coding task on an invented fixture. Test the effect of learning from a scoped failure. |
+| M5–M6, voluntary exchange | Review a claim on a second independent node and measure the benefit of links under matched budgets. |
+| M7, adoption | Retain a simpler default if the stronger comparison wins. Make optional integrations removable. |
+
 ## Proposed 90-day experiment
 
-Read the [implementation roadmap for Claude](docs/CLAUDE_ROADMAP.md), [engineering review](docs/INTEGRATION_REVIEW.md) and [strategy](docs/STRATEGY.md). The [paired skill audit](research/experiments/skill-transfer/skill-effect-audit/README.md) is a reproducible starting point. It uses public synthetic tasks. A new evaluation still requires held-out families.
+Read the [evaluation roadmap for Claude](docs/CLAUDE_ROADMAP.md), [engineering review](docs/INTEGRATION_REVIEW.md) and [strategy](docs/STRATEGY.md). The [paired skill audit](research/experiments/skill-transfer/skill-effect-audit/README.md) is a reproducible starting point. It uses public synthetic tasks. A new evaluation still requires held-out families.
 
 | Time | Deliverable and tracking issues | Decision evidence |
 |---|---|---|
@@ -28,7 +40,7 @@ Read the [implementation roadmap for Claude](docs/CLAUDE_ROADMAP.md), [engineeri
 
 **Stop decision.** If the fixed or no-update policy matches or beats the learned schedule, retain the simpler policy and report the negative result. If links fail to improve on the same flat collection within the registered budget and quality limits, defer making graph-based routing the default. If uncertainty prevents a decision, report it and collect new families. Stop any exchange immediately on unauthorized disclosure. Claims about reduced model use require the separate [independence pilot](research/benchmarks/README.md).
 
-## First integration
+## Integration gates for a shared pilot
 
 1. Agree on a versioned evidence format and pin a held-out benchmark.
 2. Reproduce a prediction and counterexample across two independent implementations.

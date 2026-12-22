@@ -8,7 +8,7 @@ Construct the smallest permitted exchange record from private local evidence.
 |---|---|
 | Input | A candidate projection, destination policy, allowed field schema, rights information and the owner's release decision. |
 | Output | The exact reviewed public bytes or a list of blocking field categories without private values. |
-| Boundary | Reject unexpected fields, embedded identifiers and unreviewed changes. Even an allowed operation sequence may expose a sensitive method. |
+| Boundary | Reject unexpected fields, embedded identifiers, local grants, private plan traces and unreviewed changes. Even an allowed operation sequence may expose a sensitive method. |
 
 ## First acceptance test
 

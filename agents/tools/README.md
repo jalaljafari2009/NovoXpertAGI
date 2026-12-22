@@ -2,7 +2,7 @@
 
 **Proposed component contract** · [Architecture paper](../../research/papers/architecture.md)
 
-Resolve an operation requested by an agent to an installed, locally approved implementation.
+Bind each role in the local capability graph to a reviewed operation and each check to an approved verifier. Resolve the exact implementation revision before dispatch.
 
 | Contract | Requirement |
 |---|---|

@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-22",
+  "sources": [
+    {
+      "id": "skiros2",
+      "decision": "design_reference",
+      "repository": "https://github.com/RobotLabLTH/SkiROS2",
+      "revision": "c4438e71a25978b14c30191539e4de68943fe863",
+      "license": "LGPL-3.0-or-later",
+      "license_path": "LICENSE.md",
+      "files": [
+        "skiros2_task/src/skiros2_task/ros/task_manager.py",
+        "skiros2_task/src/skiros2_task/core/pddl_interface.py"
+      ],
+      "target": "core/orchestration/",
+      "sha256": {
+        "skiros2_task/src/skiros2_task/ros/task_manager.py": "dcf2ad8f750c689bfef63259b7514be0be6aef0634b5e6819d99fa0c2659ef0d",
+        "skiros2_task/src/skiros2_task/core/pddl_interface.py": "5a1fe7de0ccd22da3c580b5d1e69016db0de8d3a7a75a586d9a17ece19b8533d",
+        "LICENSE.md": "13e6675ee6f20f6fef85525955502144b4642db77b26887fbfa059627c20af3c"
+      }
+    },
+    {
+      "id": "crashkonijn-goap",
+      "decision": "design_reference",
+      "repository": "https://github.com/crashkonijn/GOAP",
+      "revision": "7fb29cfe59dc61aa8cf1f69880d3ef95fc29126c",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE",
+      "files": [
+        "Package/Runtime/CrashKonijn.Goap.Resolver/GraphBuilder.cs"
+      ],
+      "target": "core/orchestration/",
+      "sha256": {
+        "Package/Runtime/CrashKonijn.Goap.Resolver/GraphBuilder.cs": "a856c33a8049d2dc773822ba06b70ac4d917ca17d469c43640bfdf519f951cf7",
+        "LICENSE": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+      }
+    },
+    {
+      "id": "gtpyhop",
+      "decision": "differential_probe",
+      "repository": "https://github.com/dananau/GTPyhop",
+      "revision": "1ca7773963443476d0e83d03f10efab325327565",
+      "license": "BSD-3-Clause-Clear",
+      "license_path": "LICENSE.txt",
+      "files": [
+        "gtpyhop.py"
+      ],
+      "target": "scripts/interop/check_planners.py",
+      "sha256": {
+        "gtpyhop.py": "13f68999e07bd6dc3d327e44c1fa317ff480e0f9d522acf3a5c21aa03a7401ff",
+        "LICENSE.txt": "48a52f2176539c5e0187b497bfb84d6c37f133f602ba79574f2e754369978c4e"
+      }
+    },
+    {
+      "id": "goapauto",
+      "decision": "optional_comparator",
+      "repository": "https://github.com/magitech-ai/goapauto",
+      "revision": "13f480351b4b231182886f10c4ffa0b41be2dcdc",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "files": [
+        "src/goapauto/models/action_provider.py",
+        "src/goapauto/models/goap_planner.py",
+        "src/goapauto/models/replan.py",
+        "pyproject.toml",
+        "src/goapauto/__init__.py",
+        "src/goapauto/models/__init__.py",
+        "src/goapauto/models/actions.py",
+        "src/goapauto/models/caching.py",
+        "src/goapauto/models/execution.py",
+        "src/goapauto/models/goal.py",
+        "src/goapauto/models/goal_arbitrator.py",
+        "src/goapauto/models/hooks.py",
+        "src/goapauto/models/jev.py",
+        "src/goapauto/models/judgment.py",
+        "src/goapauto/models/node.py",
+        "src/goapauto/models/sensors.py",
+        "src/goapauto/models/worldstate.py",
+        "src/goapauto/testing/__init__.py",
+        "src/goapauto/testing/fake_client.py",
+        "src/goapauto/testing/fake_judge.py",
+        "src/goapauto/utils/__init__.py",
+        "src/goapauto/utils/inspector.py",
+        "src/goapauto/utils/visualizer.py"
+      ],
+      "target": "adapters/goapauto_bridge/",
+      "version": "0.9.0",
+      "sha256": {
+        "src/goapauto/models/action_provider.py": "a2582c2f1939d035c7d608ab38913db1dea9160ab907c0d5d1dcddb51532ffcb",
+        "src/goapauto/models/goap_planner.py": "86e6443ee751677b7c273b16278751d0af0f7a5ea91173628170f1691f44587f",
+        "src/goapauto/models/replan.py": "9c0717bce229d38fb296f8ed451e8bd8d9cdce2d32843e32e136ea2ccc34a9cc",
+        "pyproject.toml": "9ddbc9519ef91119ae54f7a849f1b767fac53ea67b3cea2aeae3e20d0377302a",
+        "LICENSE": "9dd5646d2127b21e00006319ecb66fca991e154ec9379b6e23e1e50f5bf55877",
+        "src/goapauto/__init__.py": "49bc6165bcf6b7691e235d3279f4e3b9a35210e710bb4638b333629e4d8467a7",
+        "src/goapauto/models/__init__.py": "34361763e91e837ef466fb5b79f7ac88101235a5e5d6402d5c5d3c0c8e939497",
+        "src/goapauto/models/actions.py": "647793d93a4cb899d2c0752ab55ecb5a883549a5722d74c958ca226a37e47723",
+        "src/goapauto/models/caching.py": "52ea06da4a3a82bcb8831f31f8849aceeb32b472029ae67a6157745d1cb491f6",
+        "src/goapauto/models/execution.py": "1748455959867978c07d136c5a96f18e75eb197bdcbbbc428c65becd6b36757c",
+        "src/goapauto/models/goal.py": "2283ead80ad63399ea4a70ce5f28833e5fc774dd9511c98cfa3289c0e425a6bf",
+        "src/goapauto/models/goal_arbitrator.py": "33485e12045dbeeacf5a6e47bd6a1464ccfc7d04f8163f49376114a7f8cb0f1c",
+        "src/goapauto/models/hooks.py": "67fc5a78fdf5e2ffba06176c5c736e96fb6818371182a2da909799842b3e7f7b",
+        "src/goapauto/models/jev.py": "344971491db9418d3e259cda7b0b542e0dcaab032c6a0abdff5d733405787aca",
+        "src/goapauto/models/judgment.py": "e24b20b1dc562c832da5531da6232355a3c7cf50133c1f9268843bcb1e938ada",
+        "src/goapauto/models/node.py": "33316fb88676ab8ad16f8382313cfa38edeece189b314f0e17ea6b372f6062d7",
+        "src/goapauto/models/sensors.py": "91f86d304849530c5d5366c3a6a9f4b3fe02019c19332ff4afd44614ba91d42a",
+        "src/goapauto/models/worldstate.py": "714008c0199b6407583f47c1f755b0e496d0db0943621bb1891d9aaff141b3c2",
+        "src/goapauto/testing/__init__.py": "5ee66ccac44eb1b987076f36c499174c8e218fc1b50918710a4ae28e4e6d4106",
+        "src/goapauto/testing/fake_client.py": "0c59eef4b78a9a31e0a9188953cfa3f0c22484bb1113b194c991f76a58da0914",
+        "src/goapauto/testing/fake_judge.py": "f15653c8b6bea7fb3720e4ad644f0ecf5730d2e1208c19b9bfb343b79b5ee909",
+        "src/goapauto/utils/__init__.py": "a2152f0f69817f2bf1e87414543b7b6eff6e397ceb11c7b9bad3818adaf4745b",
+        "src/goapauto/utils/inspector.py": "42a26e99663768c643691036a12c433eca057cdaad70c199f04360daea69c40a",
+        "src/goapauto/utils/visualizer.py": "a360cd24ae6807a42ea9e85ace0ca266c13a815ef24a7f280af16bbd80a91aad"
+      }
+    },
+    {
+      "id": "embabel",
+      "decision": "design_reference",
+      "repository": "https://github.com/embabel/embabel-agent",
+      "revision": "9e2877b329dc1c6cdf54808850ee3254a8116438",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE",
+      "files": [
+        "embabel-agent-api/src/main/kotlin/com/embabel/agent/core/support/SimpleAgentProcess.kt",
+        "embabel-agent-api/src/main/kotlin/com/embabel/plan/goap/astar/AStarGoapPlanner.kt"
+      ],
+      "target": "core/orchestration/",
+      "sha256": {
+        "embabel-agent-api/src/main/kotlin/com/embabel/agent/core/support/SimpleAgentProcess.kt": "93007e438c26a41f87855f2063495cb845ad7c1c0b16bd304c4aef4449b47757",
+        "embabel-agent-api/src/main/kotlin/com/embabel/plan/goap/astar/AStarGoapPlanner.kt": "83f1bec96b49ddac5c0849a85dfabdd28e743abf1bf212ad2a7ffdaa7c6cc0a3",
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      }
+    },
+    {
+      "id": "plansys2",
+      "decision": "design_reference",
+      "repository": "https://github.com/PlanSys2/ros2_planning_system",
+      "revision": "5d4ba955fdd82da76c3eebda03055f5cdf8c2871",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE",
+      "files": [
+        "plansys2_executor/src/plansys2_executor/ActionExecutor.cpp"
+      ],
+      "target": "agents/orchestrator/dispatch.py",
+      "sha256": {
+        "plansys2_executor/src/plansys2_executor/ActionExecutor.cpp": "4f51d8db3aafb4160308e09fcd3d8a1ae27b4048aa10785fd21027a93a9029b3",
+        "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      }
+    },
+    {
+      "id": "microsoft-agent-framework",
+      "decision": "deferred_adapter",
+      "repository": "https://github.com/microsoft/agent-framework",
+      "revision": "7e23e3f1c7e8ef2f19169da71cc72cba02974731",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "files": [
+        "python/packages/orchestrations/agent_framework_orchestrations/_magentic.py"
+      ],
+      "target": "adapters/magentic/",
+      "sha256": {
+        "python/packages/orchestrations/agent_framework_orchestrations/_magentic.py": "de425b6b94d021fd2191393a458de7c9fcb2998eb7e2d31446ba2a4b33fe149a",
+        "LICENSE": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      }
+    },
+    {
+      "id": "langgraph",
+      "decision": "alternative_runtime",
+      "repository": "https://github.com/langchain-ai/langgraph",
+      "revision": "88bcebd3ffcc98d1ddc0ec80ce65283b8f43e99e",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "files": [
+        "libs/langgraph/langgraph/pregel/main.py"
+      ],
+      "target": "agents/runtime/",
+      "sha256": {
+        "libs/langgraph/langgraph/pregel/main.py": "a62c4a149ec1bae0c4ec7920903200611e0a0500b91d6655a1dae0cb10c6d5a9",
+        "LICENSE": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7"
+      }
+    },
+    {
+      "id": "ontoplan",
+      "decision": "design_reference",
+      "repository": "https://github.com/namhyeongwoo/OntoPlan",
+      "revision": "a6b0d4d3ab5079a17bb2ea7eaf06ed392b50a576",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "files": [
+        "agent/graph.py",
+        "agent/tools/scene_query.py",
+        "agent/tools/pddl_plan.py"
+      ],
+      "target": "core/world-model/",
+      "sha256": {
+        "agent/graph.py": "c9e7b88a77d631fbeff8d2ba20738c4c80c1b2914e024c6f4f988802de569b97",
+        "agent/tools/scene_query.py": "3328086c9c98f773c9ea099d39f009ff8c86abddc7b41af336b292b8a9074caa",
+        "agent/tools/pddl_plan.py": "a9c949095f55adb032700b77bda5a0774c79feabd6effb1c4a2d6427399400fb",
+        "LICENSE": "d565084ba4afebf577471775acc25b17709e18fa63a200a2155ca7f536c61a88"
+      }
+    },
+    {
+      "id": "voyager",
+      "decision": "design_reference",
+      "repository": "https://github.com/MineDojo/Voyager",
+      "revision": "55e45a880755d0c8c66ca7fb5fe7962ac8974f89",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "files": [
+        "voyager/voyager.py"
+      ],
+      "target": "core/learning/",
+      "sha256": {
+        "voyager/voyager.py": "4051b817ac3b044de12d456e03f162869715e675f5f8b2bd372491662710a59c",
+        "LICENSE": "2319d24336f653a0438af96fb57ccbabbfc9b8a0dd9ddbbfb9854701376adc01"
+      }
+    },
+    {
+      "id": "skillclaw",
+      "decision": "format_probe",
+      "repository": "https://github.com/AMAP-ML/SkillClaw",
+      "revision": "334ddf82856826b7a259470c6670fb0ef5ce2dc4",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "files": [
+        "skillclaw/skill_bundle.py",
+        "skillclaw/skill_hub.py",
+        "skillclaw/validation_worker.py"
+      ],
+      "target": "scripts/interop/check_imports.py",
+      "version": "0.4.0",
+      "sha256": {
+        "skillclaw/skill_bundle.py": "e73451a03e1608135b73087a59382d4436249d6debbf70db977905477b872eff",
+        "skillclaw/skill_hub.py": "95a2c9489885062ac56d3930a69150da4794e1169585b847d12dcdc03895342b",
+        "skillclaw/validation_worker.py": "427e3b59fd2dadec92875ab74a11abfcbe45ef782941e5195f19c06a321c4dfc",
+        "LICENSE": "f8fc69b8ea9e3799eb687d611c1dfbf48bd29e903e8cc36fd476b9007185be76"
+      }
+    },
+    {
+      "id": "gep-sdk",
+      "decision": "format_probe",
+      "repository": "https://github.com/EvoMap/gep-sdk-js",
+      "revision": "dc16d000426088f473770f78db181c02c5a74f19",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE",
+      "files": [
+        "src/contentHash.js",
+        "src/capsuleEvidence.js",
+        "schemas/gene.schema.json",
+        "schemas/evolution-event.schema.json",
+        "schemas/capsule.schema.json",
+        "schemas/recipe.schema.json",
+        "NOTICE"
+      ],
+      "target": "scripts/interop/check_imports.py",
+      "version": "1.15.0",
+      "documentation_license": "CC-BY-4.0",
+      "artifact": "@evomap/gep-sdk@1.15.0",
+      "integrity": "sha512-nRddeP0Fup/vIrTlaq4ROOO1sIcF+jwlO9FBK9ymsih3ACluqnuD7jHaPuRJgR6GC5ZjuG/l3B3aWFzPjdFiKw==",
+      "sha256": {
+        "src/contentHash.js": "7173e4fdfb2de67fdd161fcb9daadbd6c3617c944d51ec5ed7aff99e07c49a2e",
+        "src/capsuleEvidence.js": "645362ad8acc88854ad021b68c167619c4158e40fa9b35ffa650bbbb16dcc355",
+        "schemas/gene.schema.json": "68949aa9a01ce4914139ff82e83d6fae583a545e45d0c849d29141799a81f191",
+        "schemas/evolution-event.schema.json": "2fc82e72c2ea9b036cdb2f5a549870dc3dfcc86f2ea5272306d2242462687b06",
+        "schemas/capsule.schema.json": "cbfd9552157823251b64dd3d23a6be33f0aaa0bb5a9b32a48387eecfa585eae4",
+        "schemas/recipe.schema.json": "4a3bd9544e02112b0ce814c431ed14a7fd94e7a1be999e271d91aa75780a94d0",
+        "NOTICE": "19be851c34f33149ce1a6fdb0cf640bf9359e3649f60a3f63bf2fdec07f57fd4",
+        "LICENSE": "39a58a8488d6415c2067dfbd9281f47a5ae1e2dd8e3ecec3298a7870580f4611"
+      }
+    },
+    {
+      "id": "evolver-v1",
+      "decision": "excluded",
+      "repository": "https://github.com/EvoMap/evolver",
+      "revision": "db8a47701a831edc97b70e1541dd6d2b79609dae",
+      "license": "GPL-3.0-or-later",
+      "license_path": "LICENSE",
+      "files": [
+        "package.json"
+      ],
+      "target": null,
+      "version": "1.94.0",
+      "sha256": {
+        "package.json": "961deb07bc5fbe7824f6aa756859195108f73aaaa8d33106202a11e8b9cdf504",
+        "LICENSE": "cbd2e9829707c32f626ab827b551db817433556355e730a7b51ecd19abf65fe1"
+      }
+    },
+    {
+      "id": "evolver-v2",
+      "decision": "excluded",
+      "repository": "https://github.com/EvoMap/evolver",
+      "revision": "d8cd3b003a5cef5a56e9d6d2ef437c6156fa3b1e",
+      "license": "NOASSERTION",
+      "license_path": "README.md",
+      "files": [
+        "package.json"
+      ],
+      "target": null,
+      "version": "2.0.65",
+      "license_note": "README declares GPL-3.0-or-later. Package coverage unresolved.",
+      "sha256": {
+        "package.json": "b49240a41bd8e73488ec51a31cbd5ac281c5dd7ed90d7f48c9591cb68e26fb79",
+        "README.md": "bc02542cf57800e22465a208f10f2e729f0f0dd3331da41cd8e5ba0806f55e0a"
+      }
+    },
+    {
+      "id": "xferagent",
+      "decision": "paper_only",
+      "revision": "arXiv:2610.19581v1",
+      "url": "https://arxiv.org/abs/2610.19581v1",
+      "license": "NOASSERTION",
+      "target": "research/benchmarks/",
+      "sections": [
+        "3.2",
+        "3.3",
+        "3.4",
+        "3.5"
+      ]
+    }
+  ]
+}

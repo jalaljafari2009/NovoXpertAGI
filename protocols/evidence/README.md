@@ -6,7 +6,7 @@ Represent what a test measured and give another participant a way to check the r
 
 | Contract | Requirement |
 |---|---|
-| Input | Claim revision, method, fixture reference, environment, expected and actual results, provenance and reproduction instructions. |
+| Input | Claim revision, prediction reference, method, verifier revision, fixture reference, environment, expected and actual results, provenance and reproduction instructions. |
 | Output | A versioned evidence record identifying the claim tested, outcome, limitations and reproducibility status. |
 | Boundary | Report unavailable inputs explicitly. Never imply independent verification from a sender's assertion or copied result. |
 

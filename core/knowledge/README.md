@@ -10,6 +10,10 @@ Organize claims by meaning and scope so contradictory observations can coexist.
 | Output | A scoped assessment with its evidence references, unresolved objections and context restrictions. |
 | Boundary | Treat an imported assertion as a proposal. Preserve minority and contradictory evidence through updates. |
 
+## Eligibility for planning
+
+A claim can remain searchable without satisfying a prerequisite. When two supported interpretations disagree in the current scope, expose a disputed condition to the planner. A verifier can resolve the local decision while leaving the original disagreement visible.
+
 ## First acceptance test
 
 Record that spaces can be removed from one catalogue's IDs and that spaces separate two fields in another. Query each context separately, then query without context. The unrestricted query must expose both interpretations.

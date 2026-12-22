@@ -8,7 +8,7 @@ State what someone believes to be true, under what conditions and with what evid
 |---|---|
 | Input | A versioned claim ID, proposition, scope, exclusions, evidence links, source attribution, rights and optional supersession reference. |
 | Output | A claim with typed `supports` and `contradicts` links and a list of unresolved references. |
-| Boundary | Preserve the distinction between a proposal and a tested observation. Missing publication rights block release. |
+| Boundary | Preserve the distinction between a proposal and a tested observation. A proposed effect cannot establish completion of a plan. Missing publication rights block release. |
 
 ## First acceptance test
 

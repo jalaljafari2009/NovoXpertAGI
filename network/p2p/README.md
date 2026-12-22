@@ -8,7 +8,7 @@ Exchange bounded public records between independently operated peers over explic
 |---|---|
 | Input | A selected peer, negotiated capabilities, approved record IDs and byte limits. |
 | Output | A transfer receipt listing accepted, rejected and incomplete records for local validation. |
-| Boundary | Do not send private graph state or start a connection in offline mode. Receiving a record grants no execution authority. |
+| Boundary | Keep private state, worker bindings, execution plans and grants local. Do not start a connection in offline mode. Receiving a record grants no execution authority. |
 
 ## First acceptance test
 
