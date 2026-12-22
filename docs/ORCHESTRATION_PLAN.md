@@ -85,6 +85,8 @@ Read the [ten cases](../research/experiments/orchestration/README.md). In the la
 
 ### M4 · Learn when to reuse, investigate or abstain
 
+**Status: next.** Run evaluation step 2 on the [frozen manifest](../research/benchmarks/skill-transfer-v1/protocol.md) first. See the [status page](STATUS.md).
+
 **Depends on M2 and the M3 fixture.** Implement `core/orchestration/policy.py` plus paired tests under `research/experiments/orchestration/`. Before opening any independent cases, freeze the scope keys, update rule, budget accounting and evaluation families described in the [research companion](CLAUDE_ROADMAP.md). Start with a transparent table keyed by skill revision, verifier revision and task features available before the decision. Record support and objections separately. Compare expected benefit and cost with the best development-set fixed rule. Include abstention and one bounded request for a missing fact.
 
 **Acceptance.** Show an unseen sibling with a revised choice and a control where the choice must stay unchanged. Remove the relevant observation, then separately disable updates and graph edges. Report failures as well as wins. If a learned choice cannot beat the matched simpler control, leave it optional. A model may suggest a candidate only under a distinct opt-in budget. Record its cost and test the proposal locally. No model is required to complete M4.

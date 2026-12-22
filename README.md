@@ -4,7 +4,7 @@
 
 **A global, distributed, continually learning cognitive graph for the pursuit of artificial general intelligence.**
 
-[Position paper](research/papers/global-brain.md) · [Technical paper](research/papers/architecture.md) · [Manifesto](MANIFESTO.md) · [Architecture](docs/architecture/README.md) · [Product blueprint](docs/blueprints/shared-skills.md) · [Research questions](RESEARCH.md) · [Join us](CONTRIBUTING.md) · [MIT](LICENSE)
+[Position paper](research/papers/global-brain.md) · [Technical paper](research/papers/architecture.md) · [Manifesto](MANIFESTO.md) · [Architecture](docs/architecture/README.md) · [Product blueprint](docs/blueprints/shared-skills.md) · [Research questions](RESEARCH.md) · [Project status](docs/STATUS.md) · [Join us](CONTRIBUTING.md) · [MIT](LICENSE)
 
 > **You paid for the search. Who keeps the discovery?**
 >
