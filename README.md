@@ -38,27 +38,7 @@ Every question can start a local investigation. A model's answer enters as a pro
 
 Each participant would hold a private world model of goals, current state, possible actions, predicted effects and constraints. A planner would choose tools or agents within the owner's permissions. The network would distribute selected, versioned knowledge and independent objections. Each receiver would decide what to trust, test and retain.
 
-```mermaid
-flowchart TD
-    subgraph P["Personal node"]
-        H["Human question or local test"] --> W["World model"]
-        W --> D{"Useful skill available?"}
-        D -->|Yes| A["Bounded action"]
-        D -->|No| M["Optional model or human proposal"]
-        M --> A
-        A --> V["Compare outcome with prediction"]
-        V --> W
-        V --> R{"Owner approves sharing?"}
-        R -->|No| L["Stay private"]
-    end
-    subgraph G["Independent knowledge networks"]
-        R -->|Yes| S["Scoped claim and evidence"]
-        S --> T["Independent replay"]
-        T --> C["Confirmation or counterexample"]
-    end
-    C --> Q["Local review"]
-    Q --> W
-```
+<p align="center"><img src="docs/assets/personal-node-and-network.svg" width="100%" alt="Inside a personal node that works offline, a question or local test feeds the world model. If a useful skill is available the node takes a bounded action, otherwise it may ask an optional model or a person. The outcome is compared with the prediction and the world model learns. If the owner approves sharing, a scoped claim with evidence goes to independent networks, where another owner replays it and returns a confirmation or counterexample, which passes local review before it can change the world model."></p>
 
 ![Two private graphs publish to two local collections that share one claim ID, "Keep 007", with an optional reply carrying new evidence.](research/papers/figures/figure-1-network.png)
 
