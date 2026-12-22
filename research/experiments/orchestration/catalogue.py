@@ -76,7 +76,8 @@ def fixed(facts, goals, skills, limit):
 
 
 def preview(text, schema, history, *, dictionary=None, extra_reader=False, budget=8,
-            grants=GRANTS, revoke=False, solver=search, limit=128):
+            grants=GRANTS, revoke=False, solver=search, limit=128, recorder=None):
+    """Run one task. An optional recorder journals each receipt before it is applied."""
     if not (text.isascii() and text.isdigit() and 1 <= len(text) <= 8):
         raise ValueError("Expected one to eight ASCII digits")
     if any(x not in (None, "identifier", "quantity") for x in (schema, dictionary)):
@@ -128,7 +129,11 @@ def preview(text, schema, history, *, dictionary=None, extra_reader=False, budge
         units += receipt.charged
         event.update(outcome=receipt.status, charged=receipt.charged)
         trace.append(event)
-        if receipt.status == "rejected" and first.name == "check" and maker:
+        objection = receipt.status == "rejected" and first.name == "check" and maker
+        if recorder is not None:
+            recorder(len(trace) - 1, first, event["worker"], receipt,
+                     scope() if role else None, maker if objection else None)
+        if objection:
             history.observe_failure(maker, scope(), first.verifier)
             facts.discard("draft")
             draft = maker = None

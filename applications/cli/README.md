@@ -18,6 +18,28 @@ The [one-request worker](editor_worker.py) and [review projection](editor_review
 
 Run `python -B scripts/orchestration_demo.py` from the repository root to inspect the [catalogue example](../../scripts/orchestration_demo.py). This is a demonstration of local planning. The general inspection and release commands above are proposed.
 
+## Patch preview on invented deliveries (M3)
+
+[preview.py](preview.py) asks for a deduplication patch that suppresses a repeat delivery and keeps every distinct intention, using the invented events of the [duplicate-message trial](../../core/world-model/trial.py). Candidate rules are data, a list of visible fields. A fixed interpreter applies them and a [separately authored check](../../adapters/test_runners/fixture.py) replays the cases. Nothing is written to any project and no project code runs.
+
+```sh
+python -B applications/cli/preview.py                      # dry run, dispatches nothing
+python -B applications/cli/preview.py --approve            # run the synthetic workers
+python -B applications/cli/preview.py --approve --budget 8
+python -B applications/cli/preview.py --approve --require-unstable
+python -B -m unittest discover -s tests/integration -p test_coding_preview.py -v
+```
+
+| Run | Outcome | Units |
+|---|---|---:|
+| Dry run | Shows missing facts, the planned route, permitted workers, budget and the first patch | 0 |
+| Approved | `by-item` loses an intention in `different-intents`, `by-key` loses one in `reused-key`, `by-key-item` is verified | 11 |
+| Approved again with the [M1 journal](../../core/orchestration/journal.py) | Both objections are replayed, so the verified rule is drafted first | 5 |
+| Budget 8 | Stops after two rejections, with the remaining route unaffordable | 7 |
+| `unstable-key` also required | Its visible input equals `different-intents` with a different expectation. Asks for a distinction before drafting | 1 |
+
+Tests also cover cancellation before and during a check (the late result is discarded and still charged), a missing test permission, exhausted candidates with typed gaps and an immutable task input. **Limits.** Three handwritten candidates and five invented cases. The verified rule assumes a stable key per intent. Workers are trusted in-process functions. Real tools need reviewed isolation, bounded I/O and approval of each external effect.
+
 ## First acceptance test
 
 Replay a passing case, a failing case and a malformed packet. Confirm distinct exit statuses and verify that only the first two leave test observations. Inspecting those observations must create no extra run.

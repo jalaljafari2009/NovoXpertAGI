@@ -56,6 +56,8 @@ Read the [ten cases](../research/experiments/orchestration/README.md). In the la
 
 ### M1 · First pull request, replay a decision after restart
 
+**Status: implemented for review** in [journal.py](../core/orchestration/journal.py) with [16 tests](../tests/integration/test_journal.py) and `--replay-demo`. See the [core guide](../core/orchestration/README.md) for the schema and limits.
+
 **Depends on M0.** Work on a fresh topic based on the reviewed integration commit. Keep the current in-memory API and add a small private, versioned SQLite journal in `core/orchestration/journal.py`. Use `tests/integration/test_journal.py` and an opt-in `--replay-demo` mode in `scripts/orchestration_demo.py`. Use a temporary directory by default. Leave the existing text skill database, wire schema and historical results untouched.
 
 1. Write a failing test. Record the `007` rejection, destroy the process, and run `042` with the same scope. Compare with a brand-new store, a quantity, another owner and a revised verifier.
@@ -67,11 +69,15 @@ Read the [ten cases](../research/experiments/orchestration/README.md). In the la
 
 ### M2 · Derive a task view and justify every selected worker
 
+**Status: implemented for review** in [projection.py](../core/orchestration/projection.py) with [15 tests](../tests/unit/test_projection.py). Full rebuild only. See the profile in the [core guide](../core/orchestration/README.md).
+
 **Depends on M1.** Add `core/orchestration/projection.py` and `tests/unit/test_projection.py`. Convert owner-scoped observations and approved skill versions into `View` plus provenance. Index both fact-to-producers and fact-to-dependent-steps. Expose a structured explanation containing the goal, gap, candidate IDs, support, charge and reason each alternative was excluded. Reuse [planning.py](../core/orchestration/planning.py). Keep the full rebuild as the correctness oracle.
 
 **Acceptance.** Add a compatible reader solely by registration. Remove it, change a disputed prerequisite, alter an unrelated observation and revoke a grant in separate tests. A relevant change must select a new legal route or stop. An unrelated change must give the same decision as a fresh rebuild. Test an unseeded cycle, equal-cost alternatives, stale results and a route that contains a useless step. Only optimize incremental invalidation after profiling the full rebuild.
 
 ### M3 · Deliver one local coding task
+
+**Status: implemented for review** in [preview.py](../applications/cli/preview.py) and [fixture.py](../adapters/test_runners/fixture.py) with [12 tests](../tests/integration/test_coding_preview.py). See the [CLI guide](../applications/cli/README.md).
 
 **Depends on M2.** Build `applications/cli/preview.py`, `adapters/test_runners/fixture.py` and `tests/integration/test_coding_preview.py`. Start with invented data in a temporary directory and trusted worker functions. Use the [duplicate-message trial](../core/world-model/trial.py) as the domain example. Ask for a patch preview that preserves two different intentions while suppressing a repeat delivery. Supply two local candidate transformations as data and a separately authored behavioral check. Keep the source trial unchanged.
 
