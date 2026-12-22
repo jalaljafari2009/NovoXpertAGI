@@ -2,6 +2,8 @@
 
 [Research](../../RESEARCH.md) · [Roadmap](../../ROADMAP.md) · [Data splits](../datasets/README.md) · [Lab](../experiments/skill-transfer/lab/README.md)
 
+**Frozen development protocol.** [skill-transfer-v1](skill-transfer-v1/protocol.md) fixes 520 development tasks, five mixes, three arms, two caps and the scoring rules. Its evaluation split is empty until independent families arrive.
+
 ## Offline checks before a pilot
 
 The [orchestration plan](../../docs/ORCHESTRATION_PLAN.md) starts with a synthetic catalogue preview. Reproduce the native checks from the project root.

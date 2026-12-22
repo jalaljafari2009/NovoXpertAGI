@@ -1,0 +1,2505 @@
+{
+ "schema": "novoxpert.benchmark-manifest.v1",
+ "benchmark": "skill-transfer-v1",
+ "status": "development-only",
+ "protocol": "protocol.md",
+ "inputs": {
+  "lab": "research/experiments/skill-transfer/lab",
+  "sha256": {
+   "fixtures.py": "34a76d68b58a3ee2603ec403cc340eebbec77293bebb921295fd71f4e5050f74",
+   "skills.py": "10b1939d290c60b3521b4d90186af909de30fdd455004bf2db85d08e3da3b60a",
+   "experiment.py": "bb2913c5a3ce3c883d60a5d5f6480813f06cfebe81521d17ce25bc0110f478ab",
+   "strategy_replay.py": "4ebc27c90069a37c6d14f4ffc81b88bcff211328b6dd0e470943f05f7c535159"
+  }
+ },
+ "seeds": {
+  "unrelated_programs": 2027,
+  "mix_order": 2028
+ },
+ "accounting": {
+  "unit": "one primitive operation applied to the visible example vector",
+  "macro_cost": "a three-step skill costs three units",
+  "caps": [
+   600,
+   1500
+  ],
+  "excluded": "grading, library construction and fixture generation"
+ },
+ "policies": {
+  "source": "lab/strategy_replay.py solve()",
+  "arms": [
+   "personal",
+   "shared_6",
+   "probe"
+  ],
+  "library_order": [
+   "collapse casefold dash_spaces",
+   "digits_ascii drop_groups drop_space",
+   "drop_punct digits_ascii collapse",
+   "drop_punct under_to_dash uppercase",
+   "normalize casefold strip_edges",
+   "slash single_slash trim_slashes"
+  ]
+ },
+ "scoring": {
+  "pass": "visible match that passes all hidden examples",
+  "hidden_fail": "visible match that fails at least one hidden example",
+  "abstain": "no visible match within the cap"
+ },
+ "primary_effect": "paired difference in passes per assignment against personal at 600 operations, per mix",
+ "splits": {
+  "development": "all families below; public and locally generated",
+  "evaluation": {
+   "status": "missing",
+   "independent_families": [],
+   "requirement": "at least three families designed by a contributor who did not design the policies, sealed before release"
+  }
+ },
+ "mixes": {
+  "size": 120,
+  "ratios_percent_related": [
+   0,
+   25,
+   50,
+   75,
+   100
+  ],
+  "construction": "mix p uses the first p% of related_order and the first (100-p)% of unrelated_order",
+  "related_order": [
+   "wrapped-collapse+casefold+dash_spaces:1",
+   "wrapped-digits_ascii+drop_groups+drop_space:54",
+   "wrapped-drop_punct+digits_ascii+collapse:97",
+   "wrapped-drop_punct+under_to_dash+uppercase:153",
+   "wrapped-normalize+casefold+strip_edges:222",
+   "wrapped-slash+single_slash+trim_slashes:288",
+   "wrapped-collapse+casefold+dash_spaces:2",
+   "wrapped-digits_ascii+drop_groups+drop_space:55",
+   "wrapped-drop_punct+digits_ascii+collapse:98",
+   "wrapped-drop_punct+under_to_dash+uppercase:154",
+   "wrapped-normalize+casefold+strip_edges:223",
+   "wrapped-slash+single_slash+trim_slashes:289",
+   "wrapped-collapse+casefold+dash_spaces:3",
+   "wrapped-digits_ascii+drop_groups+drop_space:56",
+   "wrapped-drop_punct+digits_ascii+collapse:99",
+   "wrapped-drop_punct+under_to_dash+uppercase:155",
+   "wrapped-normalize+casefold+strip_edges:224",
+   "wrapped-slash+single_slash+trim_slashes:290",
+   "wrapped-collapse+casefold+dash_spaces:4",
+   "wrapped-digits_ascii+drop_groups+drop_space:57",
+   "wrapped-drop_punct+digits_ascii+collapse:100",
+   "wrapped-drop_punct+under_to_dash+uppercase:156",
+   "wrapped-normalize+casefold+strip_edges:225",
+   "wrapped-slash+single_slash+trim_slashes:291",
+   "wrapped-collapse+casefold+dash_spaces:5",
+   "wrapped-digits_ascii+drop_groups+drop_space:58",
+   "wrapped-drop_punct+digits_ascii+collapse:101",
+   "wrapped-drop_punct+under_to_dash+uppercase:157",
+   "wrapped-normalize+casefold+strip_edges:226",
+   "wrapped-slash+single_slash+trim_slashes:292",
+   "wrapped-collapse+casefold+dash_spaces:6",
+   "wrapped-digits_ascii+drop_groups+drop_space:59",
+   "wrapped-drop_punct+digits_ascii+collapse:102",
+   "wrapped-drop_punct+under_to_dash+uppercase:158",
+   "wrapped-normalize+casefold+strip_edges:227",
+   "wrapped-slash+single_slash+trim_slashes:293",
+   "wrapped-collapse+casefold+dash_spaces:7",
+   "wrapped-digits_ascii+drop_groups+drop_space:60",
+   "wrapped-drop_punct+digits_ascii+collapse:103",
+   "wrapped-drop_punct+under_to_dash+uppercase:159",
+   "wrapped-normalize+casefold+strip_edges:228",
+   "wrapped-slash+single_slash+trim_slashes:294",
+   "wrapped-collapse+casefold+dash_spaces:8",
+   "wrapped-digits_ascii+drop_groups+drop_space:61",
+   "wrapped-drop_punct+digits_ascii+collapse:104",
+   "wrapped-drop_punct+under_to_dash+uppercase:160",
+   "wrapped-normalize+casefold+strip_edges:229",
+   "wrapped-slash+single_slash+trim_slashes:295",
+   "wrapped-collapse+casefold+dash_spaces:9",
+   "wrapped-digits_ascii+drop_groups+drop_space:62",
+   "wrapped-drop_punct+digits_ascii+collapse:105",
+   "wrapped-drop_punct+under_to_dash+uppercase:161",
+   "wrapped-normalize+casefold+strip_edges:230",
+   "wrapped-slash+single_slash+trim_slashes:296",
+   "wrapped-collapse+casefold+dash_spaces:10",
+   "wrapped-digits_ascii+drop_groups+drop_space:63",
+   "wrapped-drop_punct+digits_ascii+collapse:106",
+   "wrapped-drop_punct+under_to_dash+uppercase:162",
+   "wrapped-normalize+casefold+strip_edges:231",
+   "wrapped-slash+single_slash+trim_slashes:297",
+   "wrapped-collapse+casefold+dash_spaces:11",
+   "wrapped-digits_ascii+drop_groups+drop_space:64",
+   "wrapped-drop_punct+digits_ascii+collapse:107",
+   "wrapped-drop_punct+under_to_dash+uppercase:163",
+   "wrapped-normalize+casefold+strip_edges:232",
+   "wrapped-slash+single_slash+trim_slashes:298",
+   "wrapped-collapse+casefold+dash_spaces:12",
+   "wrapped-digits_ascii+drop_groups+drop_space:65",
+   "wrapped-drop_punct+digits_ascii+collapse:108",
+   "wrapped-drop_punct+under_to_dash+uppercase:164",
+   "wrapped-normalize+casefold+strip_edges:233",
+   "wrapped-slash+single_slash+trim_slashes:299",
+   "wrapped-collapse+casefold+dash_spaces:13",
+   "wrapped-digits_ascii+drop_groups+drop_space:66",
+   "wrapped-drop_punct+digits_ascii+collapse:109",
+   "wrapped-drop_punct+under_to_dash+uppercase:165",
+   "wrapped-normalize+casefold+strip_edges:234",
+   "wrapped-slash+single_slash+trim_slashes:300",
+   "wrapped-collapse+casefold+dash_spaces:14",
+   "wrapped-digits_ascii+drop_groups+drop_space:67",
+   "wrapped-drop_punct+digits_ascii+collapse:110",
+   "wrapped-drop_punct+under_to_dash+uppercase:166",
+   "wrapped-normalize+casefold+strip_edges:235",
+   "wrapped-slash+single_slash+trim_slashes:301",
+   "wrapped-collapse+casefold+dash_spaces:15",
+   "wrapped-digits_ascii+drop_groups+drop_space:68",
+   "wrapped-drop_punct+digits_ascii+collapse:111",
+   "wrapped-drop_punct+under_to_dash+uppercase:167",
+   "wrapped-normalize+casefold+strip_edges:236",
+   "wrapped-slash+single_slash+trim_slashes:302",
+   "wrapped-collapse+casefold+dash_spaces:16",
+   "wrapped-digits_ascii+drop_groups+drop_space:69",
+   "wrapped-drop_punct+digits_ascii+collapse:112",
+   "wrapped-drop_punct+under_to_dash+uppercase:168",
+   "wrapped-normalize+casefold+strip_edges:237",
+   "wrapped-slash+single_slash+trim_slashes:303",
+   "wrapped-collapse+casefold+dash_spaces:17",
+   "wrapped-digits_ascii+drop_groups+drop_space:70",
+   "wrapped-drop_punct+digits_ascii+collapse:113",
+   "wrapped-drop_punct+under_to_dash+uppercase:169",
+   "wrapped-normalize+casefold+strip_edges:238",
+   "wrapped-slash+single_slash+trim_slashes:304",
+   "wrapped-collapse+casefold+dash_spaces:18",
+   "wrapped-digits_ascii+drop_groups+drop_space:71",
+   "wrapped-drop_punct+digits_ascii+collapse:114",
+   "wrapped-drop_punct+under_to_dash+uppercase:170",
+   "wrapped-normalize+casefold+strip_edges:239",
+   "wrapped-slash+single_slash+trim_slashes:305",
+   "wrapped-collapse+casefold+dash_spaces:19",
+   "wrapped-digits_ascii+drop_groups+drop_space:72",
+   "wrapped-drop_punct+digits_ascii+collapse:115",
+   "wrapped-drop_punct+under_to_dash+uppercase:171",
+   "wrapped-normalize+casefold+strip_edges:240",
+   "wrapped-slash+single_slash+trim_slashes:306",
+   "wrapped-collapse+casefold+dash_spaces:20",
+   "wrapped-digits_ascii+drop_groups+drop_space:73",
+   "wrapped-drop_punct+digits_ascii+collapse:116",
+   "wrapped-drop_punct+under_to_dash+uppercase:172",
+   "wrapped-normalize+casefold+strip_edges:241",
+   "wrapped-slash+single_slash+trim_slashes:307"
+  ],
+  "unrelated_order": [
+   "dev-unrelated-v1:78",
+   "lab-other:5",
+   "dev-unrelated-v1:63",
+   "dev-unrelated-v1:58",
+   "lab-other:11",
+   "lab-other:6",
+   "dev-unrelated-v1:26",
+   "lab-other:16",
+   "dev-unrelated-v1:48",
+   "dev-unrelated-v1:74",
+   "lab-other:9",
+   "dev-unrelated-v1:53",
+   "dev-unrelated-v1:12",
+   "dev-unrelated-v1:28",
+   "dev-unrelated-v1:64",
+   "dev-unrelated-v1:39",
+   "dev-unrelated-v1:47",
+   "dev-unrelated-v1:68",
+   "dev-unrelated-v1:71",
+   "dev-unrelated-v1:25",
+   "dev-unrelated-v1:65",
+   "dev-unrelated-v1:66",
+   "dev-unrelated-v1:7",
+   "lab-other:22",
+   "dev-unrelated-v1:54",
+   "dev-unrelated-v1:87",
+   "lab-other:19",
+   "lab-other:20",
+   "dev-unrelated-v1:51",
+   "dev-unrelated-v1:3",
+   "dev-unrelated-v1:40",
+   "lab-other:28",
+   "lab-other:27",
+   "lab-other:13",
+   "dev-unrelated-v1:56",
+   "lab-other:18",
+   "dev-unrelated-v1:67",
+   "lab-other:10",
+   "lab-other:24",
+   "lab-other:29",
+   "dev-unrelated-v1:44",
+   "dev-unrelated-v1:60",
+   "lab-other:14",
+   "dev-unrelated-v1:27",
+   "dev-unrelated-v1:11",
+   "dev-unrelated-v1:29",
+   "dev-unrelated-v1:20",
+   "dev-unrelated-v1:86",
+   "lab-other:7",
+   "dev-unrelated-v1:84",
+   "dev-unrelated-v1:33",
+   "dev-unrelated-v1:13",
+   "dev-unrelated-v1:5",
+   "dev-unrelated-v1:83",
+   "dev-unrelated-v1:46",
+   "dev-unrelated-v1:21",
+   "dev-unrelated-v1:34",
+   "dev-unrelated-v1:52",
+   "dev-unrelated-v1:2",
+   "dev-unrelated-v1:22",
+   "dev-unrelated-v1:75",
+   "dev-unrelated-v1:69",
+   "lab-other:15",
+   "dev-unrelated-v1:59",
+   "dev-unrelated-v1:36",
+   "dev-unrelated-v1:32",
+   "lab-other:3",
+   "dev-unrelated-v1:6",
+   "dev-unrelated-v1:1",
+   "dev-unrelated-v1:85",
+   "dev-unrelated-v1:88",
+   "dev-unrelated-v1:42",
+   "dev-unrelated-v1:79",
+   "dev-unrelated-v1:72",
+   "dev-unrelated-v1:15",
+   "dev-unrelated-v1:57",
+   "dev-unrelated-v1:14",
+   "dev-unrelated-v1:19",
+   "dev-unrelated-v1:23",
+   "dev-unrelated-v1:82",
+   "dev-unrelated-v1:62",
+   "lab-other:12",
+   "dev-unrelated-v1:30",
+   "dev-unrelated-v1:89",
+   "dev-unrelated-v1:35",
+   "dev-unrelated-v1:24",
+   "lab-other:30",
+   "dev-unrelated-v1:81",
+   "dev-unrelated-v1:8",
+   "lab-other:17",
+   "dev-unrelated-v1:45",
+   "dev-unrelated-v1:31",
+   "dev-unrelated-v1:9",
+   "dev-unrelated-v1:73",
+   "dev-unrelated-v1:80",
+   "lab-other:26",
+   "dev-unrelated-v1:70",
+   "lab-other:8",
+   "dev-unrelated-v1:41",
+   "dev-unrelated-v1:76",
+   "dev-unrelated-v1:37",
+   "dev-unrelated-v1:43",
+   "lab-other:1",
+   "dev-unrelated-v1:38",
+   "dev-unrelated-v1:90",
+   "dev-unrelated-v1:49",
+   "dev-unrelated-v1:50",
+   "dev-unrelated-v1:10",
+   "lab-other:25",
+   "lab-other:2",
+   "dev-unrelated-v1:55",
+   "lab-other:21",
+   "dev-unrelated-v1:4",
+   "dev-unrelated-v1:17",
+   "dev-unrelated-v1:18",
+   "lab-other:4",
+   "dev-unrelated-v1:61",
+   "lab-other:23",
+   "dev-unrelated-v1:77",
+   "dev-unrelated-v1:16"
+  ]
+ },
+ "families": [
+  {
+   "id": "lab-compositions",
+   "relation": "related",
+   "source": "lab/fixtures.py make_tasks() group 'compositions'",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "lab-compositions:1",
+     "program": "collapse casefold dash_spaces digits_ascii drop_groups drop_space"
+    },
+    {
+     "id": "lab-compositions:2",
+     "program": "collapse casefold dash_spaces slash single_slash trim_slashes"
+    },
+    {
+     "id": "lab-compositions:3",
+     "program": "collapse casefold dash_spaces drop_punct under_to_dash uppercase"
+    },
+    {
+     "id": "lab-compositions:4",
+     "program": "collapse casefold dash_spaces normalize casefold strip_edges"
+    },
+    {
+     "id": "lab-compositions:5",
+     "program": "collapse casefold dash_spaces drop_punct digits_ascii collapse"
+    },
+    {
+     "id": "lab-compositions:6",
+     "program": "digits_ascii drop_groups drop_space collapse casefold dash_spaces"
+    },
+    {
+     "id": "lab-compositions:7",
+     "program": "digits_ascii drop_groups drop_space slash single_slash trim_slashes"
+    },
+    {
+     "id": "lab-compositions:8",
+     "program": "digits_ascii drop_groups drop_space drop_punct under_to_dash uppercase"
+    },
+    {
+     "id": "lab-compositions:9",
+     "program": "digits_ascii drop_groups drop_space normalize casefold strip_edges"
+    },
+    {
+     "id": "lab-compositions:10",
+     "program": "digits_ascii drop_groups drop_space drop_punct digits_ascii collapse"
+    },
+    {
+     "id": "lab-compositions:11",
+     "program": "slash single_slash trim_slashes collapse casefold dash_spaces"
+    },
+    {
+     "id": "lab-compositions:12",
+     "program": "slash single_slash trim_slashes digits_ascii drop_groups drop_space"
+    },
+    {
+     "id": "lab-compositions:13",
+     "program": "slash single_slash trim_slashes drop_punct under_to_dash uppercase"
+    },
+    {
+     "id": "lab-compositions:14",
+     "program": "slash single_slash trim_slashes normalize casefold strip_edges"
+    },
+    {
+     "id": "lab-compositions:15",
+     "program": "slash single_slash trim_slashes drop_punct digits_ascii collapse"
+    },
+    {
+     "id": "lab-compositions:16",
+     "program": "drop_punct under_to_dash uppercase collapse casefold dash_spaces"
+    },
+    {
+     "id": "lab-compositions:17",
+     "program": "drop_punct under_to_dash uppercase digits_ascii drop_groups drop_space"
+    },
+    {
+     "id": "lab-compositions:18",
+     "program": "drop_punct under_to_dash uppercase slash single_slash trim_slashes"
+    },
+    {
+     "id": "lab-compositions:19",
+     "program": "drop_punct under_to_dash uppercase normalize casefold strip_edges"
+    },
+    {
+     "id": "lab-compositions:20",
+     "program": "drop_punct under_to_dash uppercase drop_punct digits_ascii collapse"
+    },
+    {
+     "id": "lab-compositions:21",
+     "program": "normalize casefold strip_edges collapse casefold dash_spaces"
+    },
+    {
+     "id": "lab-compositions:22",
+     "program": "normalize casefold strip_edges digits_ascii drop_groups drop_space"
+    },
+    {
+     "id": "lab-compositions:23",
+     "program": "normalize casefold strip_edges slash single_slash trim_slashes"
+    },
+    {
+     "id": "lab-compositions:24",
+     "program": "normalize casefold strip_edges drop_punct under_to_dash uppercase"
+    },
+    {
+     "id": "lab-compositions:25",
+     "program": "normalize casefold strip_edges drop_punct digits_ascii collapse"
+    },
+    {
+     "id": "lab-compositions:26",
+     "program": "drop_punct digits_ascii collapse collapse casefold dash_spaces"
+    },
+    {
+     "id": "lab-compositions:27",
+     "program": "drop_punct digits_ascii collapse digits_ascii drop_groups drop_space"
+    },
+    {
+     "id": "lab-compositions:28",
+     "program": "drop_punct digits_ascii collapse slash single_slash trim_slashes"
+    },
+    {
+     "id": "lab-compositions:29",
+     "program": "drop_punct digits_ascii collapse drop_punct under_to_dash uppercase"
+    },
+    {
+     "id": "lab-compositions:30",
+     "program": "drop_punct digits_ascii collapse normalize casefold strip_edges"
+    }
+   ],
+   "digest": "ecae01ef7f57c4a643be1ca31701b56090ebbc83af4d8c182db94850b9b466e2"
+  },
+  {
+   "id": "lab-other",
+   "relation": "unrelated",
+   "source": "lab/fixtures.py make_tasks() group 'other'",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "lab-other:1",
+     "program": "slash strip_edges trim_slashes"
+    },
+    {
+     "id": "lab-other:2",
+     "program": "strip_edges drop_punct normalize"
+    },
+    {
+     "id": "lab-other:3",
+     "program": "strip_edges normalize slash"
+    },
+    {
+     "id": "lab-other:4",
+     "program": "drop_space trim_slashes uppercase normalize dash_spaces"
+    },
+    {
+     "id": "lab-other:5",
+     "program": "collapse drop_space uppercase"
+    },
+    {
+     "id": "lab-other:6",
+     "program": "drop_punct strip_edges trim_slashes drop_space slash"
+    },
+    {
+     "id": "lab-other:7",
+     "program": "strip_edges trim_slashes slash casefold single_slash"
+    },
+    {
+     "id": "lab-other:8",
+     "program": "single_slash drop_space collapse casefold"
+    },
+    {
+     "id": "lab-other:9",
+     "program": "strip_edges single_slash drop_punct"
+    },
+    {
+     "id": "lab-other:10",
+     "program": "trim_slashes slash digits_ascii"
+    },
+    {
+     "id": "lab-other:11",
+     "program": "drop_punct uppercase single_slash"
+    },
+    {
+     "id": "lab-other:12",
+     "program": "uppercase casefold trim_slashes under_to_dash"
+    },
+    {
+     "id": "lab-other:13",
+     "program": "trim_slashes uppercase drop_groups digits_ascii"
+    },
+    {
+     "id": "lab-other:14",
+     "program": "slash casefold drop_groups trim_slashes digits_ascii"
+    },
+    {
+     "id": "lab-other:15",
+     "program": "dash_spaces digits_ascii drop_groups slash casefold normalize"
+    },
+    {
+     "id": "lab-other:16",
+     "program": "collapse single_slash strip_edges casefold drop_groups digits_ascii"
+    },
+    {
+     "id": "lab-other:17",
+     "program": "normalize strip_edges dash_spaces"
+    },
+    {
+     "id": "lab-other:18",
+     "program": "drop_punct casefold collapse dash_spaces trim_slashes"
+    },
+    {
+     "id": "lab-other:19",
+     "program": "strip_edges single_slash uppercase digits_ascii"
+    },
+    {
+     "id": "lab-other:20",
+     "program": "normalize casefold slash dash_spaces single_slash"
+    },
+    {
+     "id": "lab-other:21",
+     "program": "dash_spaces digits_ascii collapse uppercase drop_space"
+    },
+    {
+     "id": "lab-other:22",
+     "program": "drop_punct drop_groups collapse"
+    },
+    {
+     "id": "lab-other:23",
+     "program": "digits_ascii under_to_dash dash_spaces"
+    },
+    {
+     "id": "lab-other:24",
+     "program": "normalize drop_punct collapse digits_ascii trim_slashes drop_groups"
+    },
+    {
+     "id": "lab-other:25",
+     "program": "digits_ascii uppercase trim_slashes"
+    },
+    {
+     "id": "lab-other:26",
+     "program": "slash trim_slashes normalize drop_punct single_slash drop_groups"
+    },
+    {
+     "id": "lab-other:27",
+     "program": "uppercase single_slash strip_edges"
+    },
+    {
+     "id": "lab-other:28",
+     "program": "trim_slashes drop_groups strip_edges casefold"
+    },
+    {
+     "id": "lab-other:29",
+     "program": "slash single_slash casefold drop_groups uppercase"
+    },
+    {
+     "id": "lab-other:30",
+     "program": "digits_ascii drop_punct slash under_to_dash uppercase strip_edges"
+    }
+   ],
+   "digest": "119d1b01e419aaca11060042703d708b864d678c2f044dcf3afef88abb5f0ef6"
+  },
+  {
+   "id": "lab-unsupported",
+   "relation": "unsupported",
+   "source": "lab/fixtures.py make_tasks() group 'unsupported'",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "lab-unsupported:1",
+     "program": null
+    },
+    {
+     "id": "lab-unsupported:2",
+     "program": null
+    },
+    {
+     "id": "lab-unsupported:3",
+     "program": null
+    },
+    {
+     "id": "lab-unsupported:4",
+     "program": null
+    },
+    {
+     "id": "lab-unsupported:5",
+     "program": null
+    },
+    {
+     "id": "lab-unsupported:6",
+     "program": null
+    }
+   ],
+   "digest": "ddfd18f3504db773cc008cfc30ef17e3ab079513c09c4f82f944c567294861a8"
+  },
+  {
+   "id": "wrapped-collapse+casefold+dash_spaces",
+   "relation": "related",
+   "source": "lab/strategy_replay.py wrapped_programs(), middle triple collapse casefold dash_spaces",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:1",
+     "program": "digits_ascii collapse casefold dash_spaces normalize"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:2",
+     "program": "digits_ascii collapse casefold dash_spaces single_slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:3",
+     "program": "digits_ascii collapse casefold dash_spaces slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:4",
+     "program": "digits_ascii collapse casefold dash_spaces trim_slashes"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:5",
+     "program": "digits_ascii collapse casefold dash_spaces under_to_dash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:6",
+     "program": "digits_ascii collapse casefold dash_spaces uppercase"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:7",
+     "program": "drop_groups collapse casefold dash_spaces drop_punct"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:8",
+     "program": "drop_groups collapse casefold dash_spaces normalize"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:9",
+     "program": "drop_groups collapse casefold dash_spaces single_slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:10",
+     "program": "drop_groups collapse casefold dash_spaces slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:11",
+     "program": "drop_groups collapse casefold dash_spaces trim_slashes"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:12",
+     "program": "drop_groups collapse casefold dash_spaces under_to_dash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:13",
+     "program": "drop_groups collapse casefold dash_spaces uppercase"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:14",
+     "program": "drop_punct collapse casefold dash_spaces drop_groups"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:15",
+     "program": "drop_punct collapse casefold dash_spaces drop_space"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:16",
+     "program": "drop_punct collapse casefold dash_spaces normalize"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:17",
+     "program": "drop_punct collapse casefold dash_spaces single_slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:18",
+     "program": "drop_punct collapse casefold dash_spaces slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:19",
+     "program": "drop_punct collapse casefold dash_spaces uppercase"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:20",
+     "program": "drop_space collapse casefold dash_spaces digits_ascii"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:21",
+     "program": "drop_space collapse casefold dash_spaces drop_groups"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:22",
+     "program": "drop_space collapse casefold dash_spaces drop_punct"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:23",
+     "program": "drop_space collapse casefold dash_spaces normalize"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:24",
+     "program": "drop_space collapse casefold dash_spaces slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:25",
+     "program": "drop_space collapse casefold dash_spaces strip_edges"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:26",
+     "program": "drop_space collapse casefold dash_spaces trim_slashes"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:27",
+     "program": "drop_space collapse casefold dash_spaces under_to_dash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:28",
+     "program": "drop_space collapse casefold dash_spaces uppercase"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:29",
+     "program": "normalize collapse casefold dash_spaces drop_punct"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:30",
+     "program": "normalize collapse casefold dash_spaces single_slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:31",
+     "program": "normalize collapse casefold dash_spaces slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:32",
+     "program": "normalize collapse casefold dash_spaces trim_slashes"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:33",
+     "program": "normalize collapse casefold dash_spaces under_to_dash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:34",
+     "program": "normalize collapse casefold dash_spaces uppercase"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:35",
+     "program": "single_slash collapse casefold dash_spaces drop_punct"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:36",
+     "program": "single_slash collapse casefold dash_spaces drop_space"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:37",
+     "program": "single_slash collapse casefold dash_spaces slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:38",
+     "program": "single_slash collapse casefold dash_spaces trim_slashes"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:39",
+     "program": "single_slash collapse casefold dash_spaces under_to_dash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:40",
+     "program": "single_slash collapse casefold dash_spaces uppercase"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:41",
+     "program": "slash collapse casefold dash_spaces drop_punct"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:42",
+     "program": "slash collapse casefold dash_spaces drop_space"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:43",
+     "program": "slash collapse casefold dash_spaces single_slash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:44",
+     "program": "slash collapse casefold dash_spaces trim_slashes"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:45",
+     "program": "slash collapse casefold dash_spaces under_to_dash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:46",
+     "program": "slash collapse casefold dash_spaces uppercase"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:47",
+     "program": "strip_edges collapse casefold dash_spaces drop_space"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:48",
+     "program": "strip_edges collapse casefold dash_spaces trim_slashes"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:49",
+     "program": "strip_edges collapse casefold dash_spaces under_to_dash"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:50",
+     "program": "strip_edges collapse casefold dash_spaces uppercase"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:51",
+     "program": "under_to_dash collapse casefold dash_spaces drop_punct"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:52",
+     "program": "under_to_dash collapse casefold dash_spaces trim_slashes"
+    },
+    {
+     "id": "wrapped-collapse+casefold+dash_spaces:53",
+     "program": "under_to_dash collapse casefold dash_spaces uppercase"
+    }
+   ],
+   "digest": "6b42d66d91cb915a11a2114db6d69c9b5cdbb0f6f8124bb310390754782a5c01"
+  },
+  {
+   "id": "wrapped-digits_ascii+drop_groups+drop_space",
+   "relation": "related",
+   "source": "lab/strategy_replay.py wrapped_programs(), middle triple digits_ascii drop_groups drop_space",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:54",
+     "program": "casefold digits_ascii drop_groups drop_space drop_punct"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:55",
+     "program": "casefold digits_ascii drop_groups drop_space single_slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:56",
+     "program": "casefold digits_ascii drop_groups drop_space slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:57",
+     "program": "casefold digits_ascii drop_groups drop_space trim_slashes"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:58",
+     "program": "casefold digits_ascii drop_groups drop_space under_to_dash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:59",
+     "program": "casefold digits_ascii drop_groups drop_space uppercase"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:60",
+     "program": "collapse digits_ascii drop_groups drop_space normalize"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:61",
+     "program": "collapse digits_ascii drop_groups drop_space single_slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:62",
+     "program": "collapse digits_ascii drop_groups drop_space slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:63",
+     "program": "collapse digits_ascii drop_groups drop_space trim_slashes"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:64",
+     "program": "collapse digits_ascii drop_groups drop_space under_to_dash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:65",
+     "program": "collapse digits_ascii drop_groups drop_space uppercase"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:66",
+     "program": "dash_spaces digits_ascii drop_groups drop_space casefold"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:67",
+     "program": "dash_spaces digits_ascii drop_groups drop_space collapse"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:68",
+     "program": "dash_spaces digits_ascii drop_groups drop_space drop_punct"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:69",
+     "program": "dash_spaces digits_ascii drop_groups drop_space normalize"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:70",
+     "program": "dash_spaces digits_ascii drop_groups drop_space single_slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:71",
+     "program": "dash_spaces digits_ascii drop_groups drop_space slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:72",
+     "program": "dash_spaces digits_ascii drop_groups drop_space trim_slashes"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:73",
+     "program": "dash_spaces digits_ascii drop_groups drop_space under_to_dash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:74",
+     "program": "dash_spaces digits_ascii drop_groups drop_space uppercase"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:75",
+     "program": "drop_punct digits_ascii drop_groups drop_space normalize"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:76",
+     "program": "drop_punct digits_ascii drop_groups drop_space single_slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:77",
+     "program": "drop_punct digits_ascii drop_groups drop_space slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:78",
+     "program": "drop_punct digits_ascii drop_groups drop_space trim_slashes"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:79",
+     "program": "drop_punct digits_ascii drop_groups drop_space under_to_dash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:80",
+     "program": "drop_punct digits_ascii drop_groups drop_space uppercase"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:81",
+     "program": "normalize digits_ascii drop_groups drop_space single_slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:82",
+     "program": "normalize digits_ascii drop_groups drop_space slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:83",
+     "program": "normalize digits_ascii drop_groups drop_space trim_slashes"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:84",
+     "program": "normalize digits_ascii drop_groups drop_space under_to_dash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:85",
+     "program": "normalize digits_ascii drop_groups drop_space uppercase"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:86",
+     "program": "single_slash digits_ascii drop_groups drop_space slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:87",
+     "program": "single_slash digits_ascii drop_groups drop_space trim_slashes"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:88",
+     "program": "single_slash digits_ascii drop_groups drop_space under_to_dash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:89",
+     "program": "single_slash digits_ascii drop_groups drop_space uppercase"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:90",
+     "program": "slash digits_ascii drop_groups drop_space single_slash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:91",
+     "program": "slash digits_ascii drop_groups drop_space trim_slashes"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:92",
+     "program": "slash digits_ascii drop_groups drop_space under_to_dash"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:93",
+     "program": "slash digits_ascii drop_groups drop_space uppercase"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:94",
+     "program": "under_to_dash digits_ascii drop_groups drop_space trim_slashes"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:95",
+     "program": "under_to_dash digits_ascii drop_groups drop_space uppercase"
+    },
+    {
+     "id": "wrapped-digits_ascii+drop_groups+drop_space:96",
+     "program": "uppercase digits_ascii drop_groups drop_space trim_slashes"
+    }
+   ],
+   "digest": "600cf80b3954c982edb2e7fe525b5ec2078fc3b9290979dcdcaa26882c76d046"
+  },
+  {
+   "id": "wrapped-drop_punct+digits_ascii+collapse",
+   "relation": "related",
+   "source": "lab/strategy_replay.py wrapped_programs(), middle triple drop_punct digits_ascii collapse",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:97",
+     "program": "casefold drop_punct digits_ascii collapse drop_groups"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:98",
+     "program": "casefold drop_punct digits_ascii collapse drop_space"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:99",
+     "program": "casefold drop_punct digits_ascii collapse single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:100",
+     "program": "casefold drop_punct digits_ascii collapse slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:101",
+     "program": "casefold drop_punct digits_ascii collapse trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:102",
+     "program": "casefold drop_punct digits_ascii collapse under_to_dash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:103",
+     "program": "casefold drop_punct digits_ascii collapse uppercase"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:104",
+     "program": "dash_spaces drop_punct digits_ascii collapse casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:105",
+     "program": "dash_spaces drop_punct digits_ascii collapse normalize"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:106",
+     "program": "dash_spaces drop_punct digits_ascii collapse single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:107",
+     "program": "dash_spaces drop_punct digits_ascii collapse slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:108",
+     "program": "dash_spaces drop_punct digits_ascii collapse trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:109",
+     "program": "dash_spaces drop_punct digits_ascii collapse under_to_dash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:110",
+     "program": "dash_spaces drop_punct digits_ascii collapse uppercase"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:111",
+     "program": "drop_groups drop_punct digits_ascii collapse dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:112",
+     "program": "drop_groups drop_punct digits_ascii collapse normalize"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:113",
+     "program": "drop_groups drop_punct digits_ascii collapse single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:114",
+     "program": "drop_groups drop_punct digits_ascii collapse slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:115",
+     "program": "drop_groups drop_punct digits_ascii collapse trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:116",
+     "program": "drop_groups drop_punct digits_ascii collapse under_to_dash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:117",
+     "program": "drop_groups drop_punct digits_ascii collapse uppercase"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:118",
+     "program": "drop_space drop_punct digits_ascii collapse dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:119",
+     "program": "drop_space drop_punct digits_ascii collapse normalize"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:120",
+     "program": "drop_space drop_punct digits_ascii collapse single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:121",
+     "program": "drop_space drop_punct digits_ascii collapse slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:122",
+     "program": "drop_space drop_punct digits_ascii collapse trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:123",
+     "program": "drop_space drop_punct digits_ascii collapse under_to_dash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:124",
+     "program": "drop_space drop_punct digits_ascii collapse uppercase"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:125",
+     "program": "normalize drop_punct digits_ascii collapse dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:126",
+     "program": "normalize drop_punct digits_ascii collapse single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:127",
+     "program": "normalize drop_punct digits_ascii collapse slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:128",
+     "program": "normalize drop_punct digits_ascii collapse strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:129",
+     "program": "normalize drop_punct digits_ascii collapse trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:130",
+     "program": "normalize drop_punct digits_ascii collapse under_to_dash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:131",
+     "program": "normalize drop_punct digits_ascii collapse uppercase"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:132",
+     "program": "single_slash drop_punct digits_ascii collapse dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:133",
+     "program": "single_slash drop_punct digits_ascii collapse slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:134",
+     "program": "single_slash drop_punct digits_ascii collapse strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:135",
+     "program": "single_slash drop_punct digits_ascii collapse trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:136",
+     "program": "single_slash drop_punct digits_ascii collapse under_to_dash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:137",
+     "program": "single_slash drop_punct digits_ascii collapse uppercase"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:138",
+     "program": "slash drop_punct digits_ascii collapse dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:139",
+     "program": "slash drop_punct digits_ascii collapse single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:140",
+     "program": "slash drop_punct digits_ascii collapse strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:141",
+     "program": "slash drop_punct digits_ascii collapse trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:142",
+     "program": "slash drop_punct digits_ascii collapse under_to_dash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:143",
+     "program": "slash drop_punct digits_ascii collapse uppercase"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:144",
+     "program": "strip_edges drop_punct digits_ascii collapse dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:145",
+     "program": "strip_edges drop_punct digits_ascii collapse trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:146",
+     "program": "strip_edges drop_punct digits_ascii collapse under_to_dash"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:147",
+     "program": "strip_edges drop_punct digits_ascii collapse uppercase"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:148",
+     "program": "trim_slashes drop_punct digits_ascii collapse strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:149",
+     "program": "under_to_dash drop_punct digits_ascii collapse dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:150",
+     "program": "under_to_dash drop_punct digits_ascii collapse trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:151",
+     "program": "uppercase drop_punct digits_ascii collapse dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+digits_ascii+collapse:152",
+     "program": "uppercase drop_punct digits_ascii collapse trim_slashes"
+    }
+   ],
+   "digest": "425a5fad2ab5588e619ade593141973ca96e3ac665b6055eb7aea343f190a09a"
+  },
+  {
+   "id": "wrapped-drop_punct+under_to_dash+uppercase",
+   "relation": "related",
+   "source": "lab/strategy_replay.py wrapped_programs(), middle triple drop_punct under_to_dash uppercase",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:153",
+     "program": "casefold drop_punct under_to_dash uppercase collapse"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:154",
+     "program": "casefold drop_punct under_to_dash uppercase dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:155",
+     "program": "casefold drop_punct under_to_dash uppercase digits_ascii"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:156",
+     "program": "casefold drop_punct under_to_dash uppercase drop_groups"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:157",
+     "program": "casefold drop_punct under_to_dash uppercase drop_space"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:158",
+     "program": "casefold drop_punct under_to_dash uppercase normalize"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:159",
+     "program": "casefold drop_punct under_to_dash uppercase single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:160",
+     "program": "casefold drop_punct under_to_dash uppercase slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:161",
+     "program": "casefold drop_punct under_to_dash uppercase strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:162",
+     "program": "casefold drop_punct under_to_dash uppercase trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:163",
+     "program": "collapse drop_punct under_to_dash uppercase casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:164",
+     "program": "collapse drop_punct under_to_dash uppercase dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:165",
+     "program": "collapse drop_punct under_to_dash uppercase digits_ascii"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:166",
+     "program": "collapse drop_punct under_to_dash uppercase drop_groups"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:167",
+     "program": "collapse drop_punct under_to_dash uppercase drop_space"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:168",
+     "program": "collapse drop_punct under_to_dash uppercase normalize"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:169",
+     "program": "collapse drop_punct under_to_dash uppercase single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:170",
+     "program": "collapse drop_punct under_to_dash uppercase slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:171",
+     "program": "collapse drop_punct under_to_dash uppercase trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:172",
+     "program": "dash_spaces drop_punct under_to_dash uppercase casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:173",
+     "program": "dash_spaces drop_punct under_to_dash uppercase collapse"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:174",
+     "program": "dash_spaces drop_punct under_to_dash uppercase digits_ascii"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:175",
+     "program": "dash_spaces drop_punct under_to_dash uppercase drop_groups"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:176",
+     "program": "dash_spaces drop_punct under_to_dash uppercase normalize"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:177",
+     "program": "dash_spaces drop_punct under_to_dash uppercase single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:178",
+     "program": "dash_spaces drop_punct under_to_dash uppercase slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:179",
+     "program": "digits_ascii drop_punct under_to_dash uppercase casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:180",
+     "program": "digits_ascii drop_punct under_to_dash uppercase drop_groups"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:181",
+     "program": "digits_ascii drop_punct under_to_dash uppercase drop_space"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:182",
+     "program": "digits_ascii drop_punct under_to_dash uppercase normalize"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:183",
+     "program": "digits_ascii drop_punct under_to_dash uppercase single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:184",
+     "program": "digits_ascii drop_punct under_to_dash uppercase slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:185",
+     "program": "digits_ascii drop_punct under_to_dash uppercase strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:186",
+     "program": "digits_ascii drop_punct under_to_dash uppercase trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:187",
+     "program": "drop_groups drop_punct under_to_dash uppercase casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:188",
+     "program": "drop_groups drop_punct under_to_dash uppercase collapse"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:189",
+     "program": "drop_groups drop_punct under_to_dash uppercase drop_space"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:190",
+     "program": "drop_groups drop_punct under_to_dash uppercase normalize"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:191",
+     "program": "drop_groups drop_punct under_to_dash uppercase single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:192",
+     "program": "drop_groups drop_punct under_to_dash uppercase slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:193",
+     "program": "drop_groups drop_punct under_to_dash uppercase strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:194",
+     "program": "drop_groups drop_punct under_to_dash uppercase trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:195",
+     "program": "drop_space drop_punct under_to_dash uppercase casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:196",
+     "program": "drop_space drop_punct under_to_dash uppercase normalize"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:197",
+     "program": "drop_space drop_punct under_to_dash uppercase single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:198",
+     "program": "drop_space drop_punct under_to_dash uppercase slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:199",
+     "program": "drop_space drop_punct under_to_dash uppercase trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:200",
+     "program": "normalize drop_punct under_to_dash uppercase casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:201",
+     "program": "normalize drop_punct under_to_dash uppercase collapse"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:202",
+     "program": "normalize drop_punct under_to_dash uppercase dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:203",
+     "program": "normalize drop_punct under_to_dash uppercase single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:204",
+     "program": "normalize drop_punct under_to_dash uppercase slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:205",
+     "program": "normalize drop_punct under_to_dash uppercase strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:206",
+     "program": "single_slash drop_punct under_to_dash uppercase casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:207",
+     "program": "single_slash drop_punct under_to_dash uppercase collapse"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:208",
+     "program": "single_slash drop_punct under_to_dash uppercase slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:209",
+     "program": "single_slash drop_punct under_to_dash uppercase strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:210",
+     "program": "single_slash drop_punct under_to_dash uppercase trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:211",
+     "program": "slash drop_punct under_to_dash uppercase casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:212",
+     "program": "slash drop_punct under_to_dash uppercase collapse"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:213",
+     "program": "slash drop_punct under_to_dash uppercase single_slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:214",
+     "program": "slash drop_punct under_to_dash uppercase strip_edges"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:215",
+     "program": "slash drop_punct under_to_dash uppercase trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:216",
+     "program": "strip_edges drop_punct under_to_dash uppercase casefold"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:217",
+     "program": "strip_edges drop_punct under_to_dash uppercase collapse"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:218",
+     "program": "strip_edges drop_punct under_to_dash uppercase dash_spaces"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:219",
+     "program": "strip_edges drop_punct under_to_dash uppercase trim_slashes"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:220",
+     "program": "trim_slashes drop_punct under_to_dash uppercase slash"
+    },
+    {
+     "id": "wrapped-drop_punct+under_to_dash+uppercase:221",
+     "program": "trim_slashes drop_punct under_to_dash uppercase strip_edges"
+    }
+   ],
+   "digest": "f5331e4961530b54f41ef42f772bf49c687c7e110691bd876ab9d3102ad2a041"
+  },
+  {
+   "id": "wrapped-normalize+casefold+strip_edges",
+   "relation": "related",
+   "source": "lab/strategy_replay.py wrapped_programs(), middle triple normalize casefold strip_edges",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:222",
+     "program": "collapse normalize casefold strip_edges digits_ascii"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:223",
+     "program": "collapse normalize casefold strip_edges drop_groups"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:224",
+     "program": "collapse normalize casefold strip_edges drop_punct"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:225",
+     "program": "collapse normalize casefold strip_edges single_slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:226",
+     "program": "collapse normalize casefold strip_edges slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:227",
+     "program": "collapse normalize casefold strip_edges trim_slashes"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:228",
+     "program": "collapse normalize casefold strip_edges under_to_dash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:229",
+     "program": "collapse normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:230",
+     "program": "dash_spaces normalize casefold strip_edges digits_ascii"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:231",
+     "program": "dash_spaces normalize casefold strip_edges drop_groups"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:232",
+     "program": "dash_spaces normalize casefold strip_edges drop_punct"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:233",
+     "program": "dash_spaces normalize casefold strip_edges single_slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:234",
+     "program": "dash_spaces normalize casefold strip_edges slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:235",
+     "program": "dash_spaces normalize casefold strip_edges trim_slashes"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:236",
+     "program": "dash_spaces normalize casefold strip_edges under_to_dash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:237",
+     "program": "dash_spaces normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:238",
+     "program": "digits_ascii normalize casefold strip_edges dash_spaces"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:239",
+     "program": "digits_ascii normalize casefold strip_edges drop_groups"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:240",
+     "program": "digits_ascii normalize casefold strip_edges drop_punct"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:241",
+     "program": "digits_ascii normalize casefold strip_edges drop_space"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:242",
+     "program": "digits_ascii normalize casefold strip_edges single_slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:243",
+     "program": "digits_ascii normalize casefold strip_edges slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:244",
+     "program": "digits_ascii normalize casefold strip_edges trim_slashes"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:245",
+     "program": "digits_ascii normalize casefold strip_edges under_to_dash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:246",
+     "program": "digits_ascii normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:247",
+     "program": "drop_groups normalize casefold strip_edges dash_spaces"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:248",
+     "program": "drop_groups normalize casefold strip_edges drop_punct"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:249",
+     "program": "drop_groups normalize casefold strip_edges drop_space"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:250",
+     "program": "drop_groups normalize casefold strip_edges single_slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:251",
+     "program": "drop_groups normalize casefold strip_edges slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:252",
+     "program": "drop_groups normalize casefold strip_edges trim_slashes"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:253",
+     "program": "drop_groups normalize casefold strip_edges under_to_dash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:254",
+     "program": "drop_groups normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:255",
+     "program": "drop_punct normalize casefold strip_edges collapse"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:256",
+     "program": "drop_punct normalize casefold strip_edges dash_spaces"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:257",
+     "program": "drop_punct normalize casefold strip_edges drop_space"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:258",
+     "program": "drop_punct normalize casefold strip_edges single_slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:259",
+     "program": "drop_punct normalize casefold strip_edges slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:260",
+     "program": "drop_punct normalize casefold strip_edges trim_slashes"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:261",
+     "program": "drop_punct normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:262",
+     "program": "drop_space normalize casefold strip_edges single_slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:263",
+     "program": "drop_space normalize casefold strip_edges slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:264",
+     "program": "drop_space normalize casefold strip_edges trim_slashes"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:265",
+     "program": "drop_space normalize casefold strip_edges under_to_dash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:266",
+     "program": "drop_space normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:267",
+     "program": "single_slash normalize casefold strip_edges dash_spaces"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:268",
+     "program": "single_slash normalize casefold strip_edges slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:269",
+     "program": "single_slash normalize casefold strip_edges trim_slashes"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:270",
+     "program": "single_slash normalize casefold strip_edges under_to_dash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:271",
+     "program": "single_slash normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:272",
+     "program": "slash normalize casefold strip_edges dash_spaces"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:273",
+     "program": "slash normalize casefold strip_edges single_slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:274",
+     "program": "slash normalize casefold strip_edges trim_slashes"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:275",
+     "program": "slash normalize casefold strip_edges under_to_dash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:276",
+     "program": "slash normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:277",
+     "program": "trim_slashes normalize casefold strip_edges dash_spaces"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:278",
+     "program": "trim_slashes normalize casefold strip_edges drop_groups"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:279",
+     "program": "trim_slashes normalize casefold strip_edges drop_punct"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:280",
+     "program": "trim_slashes normalize casefold strip_edges single_slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:281",
+     "program": "trim_slashes normalize casefold strip_edges slash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:282",
+     "program": "trim_slashes normalize casefold strip_edges under_to_dash"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:283",
+     "program": "trim_slashes normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:284",
+     "program": "under_to_dash normalize casefold strip_edges dash_spaces"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:285",
+     "program": "under_to_dash normalize casefold strip_edges trim_slashes"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:286",
+     "program": "under_to_dash normalize casefold strip_edges uppercase"
+    },
+    {
+     "id": "wrapped-normalize+casefold+strip_edges:287",
+     "program": "uppercase normalize casefold strip_edges trim_slashes"
+    }
+   ],
+   "digest": "3a24c2d42ea4f55045c8ef0603ea28b189af187ef25bafa79a404a719ef00a99"
+  },
+  {
+   "id": "wrapped-slash+single_slash+trim_slashes",
+   "relation": "related",
+   "source": "lab/strategy_replay.py wrapped_programs(), middle triple slash single_slash trim_slashes",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:288",
+     "program": "casefold slash single_slash trim_slashes collapse"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:289",
+     "program": "casefold slash single_slash trim_slashes dash_spaces"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:290",
+     "program": "casefold slash single_slash trim_slashes digits_ascii"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:291",
+     "program": "casefold slash single_slash trim_slashes drop_groups"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:292",
+     "program": "casefold slash single_slash trim_slashes drop_punct"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:293",
+     "program": "casefold slash single_slash trim_slashes drop_space"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:294",
+     "program": "casefold slash single_slash trim_slashes normalize"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:295",
+     "program": "casefold slash single_slash trim_slashes strip_edges"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:296",
+     "program": "casefold slash single_slash trim_slashes under_to_dash"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:297",
+     "program": "casefold slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:298",
+     "program": "collapse slash single_slash trim_slashes casefold"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:299",
+     "program": "collapse slash single_slash trim_slashes dash_spaces"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:300",
+     "program": "collapse slash single_slash trim_slashes digits_ascii"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:301",
+     "program": "collapse slash single_slash trim_slashes drop_groups"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:302",
+     "program": "collapse slash single_slash trim_slashes drop_punct"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:303",
+     "program": "collapse slash single_slash trim_slashes drop_space"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:304",
+     "program": "collapse slash single_slash trim_slashes normalize"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:305",
+     "program": "collapse slash single_slash trim_slashes strip_edges"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:306",
+     "program": "collapse slash single_slash trim_slashes under_to_dash"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:307",
+     "program": "collapse slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:308",
+     "program": "dash_spaces slash single_slash trim_slashes collapse"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:309",
+     "program": "dash_spaces slash single_slash trim_slashes digits_ascii"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:310",
+     "program": "dash_spaces slash single_slash trim_slashes drop_groups"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:311",
+     "program": "dash_spaces slash single_slash trim_slashes drop_punct"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:312",
+     "program": "dash_spaces slash single_slash trim_slashes normalize"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:313",
+     "program": "dash_spaces slash single_slash trim_slashes under_to_dash"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:314",
+     "program": "dash_spaces slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:315",
+     "program": "digits_ascii slash single_slash trim_slashes collapse"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:316",
+     "program": "digits_ascii slash single_slash trim_slashes drop_groups"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:317",
+     "program": "digits_ascii slash single_slash trim_slashes drop_punct"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:318",
+     "program": "digits_ascii slash single_slash trim_slashes drop_space"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:319",
+     "program": "digits_ascii slash single_slash trim_slashes normalize"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:320",
+     "program": "digits_ascii slash single_slash trim_slashes strip_edges"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:321",
+     "program": "digits_ascii slash single_slash trim_slashes under_to_dash"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:322",
+     "program": "digits_ascii slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:323",
+     "program": "drop_groups slash single_slash trim_slashes collapse"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:324",
+     "program": "drop_groups slash single_slash trim_slashes drop_punct"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:325",
+     "program": "drop_groups slash single_slash trim_slashes drop_space"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:326",
+     "program": "drop_groups slash single_slash trim_slashes normalize"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:327",
+     "program": "drop_groups slash single_slash trim_slashes strip_edges"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:328",
+     "program": "drop_groups slash single_slash trim_slashes under_to_dash"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:329",
+     "program": "drop_groups slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:330",
+     "program": "drop_punct slash single_slash trim_slashes collapse"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:331",
+     "program": "drop_punct slash single_slash trim_slashes drop_space"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:332",
+     "program": "drop_punct slash single_slash trim_slashes normalize"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:333",
+     "program": "drop_punct slash single_slash trim_slashes strip_edges"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:334",
+     "program": "drop_punct slash single_slash trim_slashes under_to_dash"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:335",
+     "program": "drop_punct slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:336",
+     "program": "drop_space slash single_slash trim_slashes casefold"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:337",
+     "program": "drop_space slash single_slash trim_slashes collapse"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:338",
+     "program": "drop_space slash single_slash trim_slashes digits_ascii"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:339",
+     "program": "drop_space slash single_slash trim_slashes drop_groups"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:340",
+     "program": "drop_space slash single_slash trim_slashes drop_punct"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:341",
+     "program": "drop_space slash single_slash trim_slashes normalize"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:342",
+     "program": "drop_space slash single_slash trim_slashes under_to_dash"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:343",
+     "program": "drop_space slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:344",
+     "program": "normalize slash single_slash trim_slashes collapse"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:345",
+     "program": "normalize slash single_slash trim_slashes dash_spaces"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:346",
+     "program": "normalize slash single_slash trim_slashes drop_space"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:347",
+     "program": "normalize slash single_slash trim_slashes strip_edges"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:348",
+     "program": "normalize slash single_slash trim_slashes under_to_dash"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:349",
+     "program": "normalize slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:350",
+     "program": "strip_edges slash single_slash trim_slashes casefold"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:351",
+     "program": "strip_edges slash single_slash trim_slashes dash_spaces"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:352",
+     "program": "strip_edges slash single_slash trim_slashes digits_ascii"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:353",
+     "program": "strip_edges slash single_slash trim_slashes drop_groups"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:354",
+     "program": "strip_edges slash single_slash trim_slashes drop_punct"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:355",
+     "program": "strip_edges slash single_slash trim_slashes normalize"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:356",
+     "program": "strip_edges slash single_slash trim_slashes under_to_dash"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:357",
+     "program": "strip_edges slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:358",
+     "program": "under_to_dash slash single_slash trim_slashes collapse"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:359",
+     "program": "under_to_dash slash single_slash trim_slashes drop_space"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:360",
+     "program": "under_to_dash slash single_slash trim_slashes strip_edges"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:361",
+     "program": "under_to_dash slash single_slash trim_slashes uppercase"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:362",
+     "program": "uppercase slash single_slash trim_slashes collapse"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:363",
+     "program": "uppercase slash single_slash trim_slashes drop_space"
+    },
+    {
+     "id": "wrapped-slash+single_slash+trim_slashes:364",
+     "program": "uppercase slash single_slash trim_slashes strip_edges"
+    }
+   ],
+   "digest": "04a63af4b226ff7b9e4d8f71d63ffb2f3a0f9e29adfa6930e705bf1216054d84"
+  },
+  {
+   "id": "dev-unrelated-v1",
+   "relation": "unrelated",
+   "source": "generate.py unrelated_programs(), seed 2027",
+   "split": "development",
+   "independent": false,
+   "author": "NovoXpertAGI maintainers (local generation)",
+   "tasks": [
+    {
+     "id": "dev-unrelated-v1:1",
+     "program": "normalize collapse casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:2",
+     "program": "under_to_dash drop_space strip_edges dash_spaces uppercase"
+    },
+    {
+     "id": "dev-unrelated-v1:3",
+     "program": "drop_punct slash dash_spaces drop_groups"
+    },
+    {
+     "id": "dev-unrelated-v1:4",
+     "program": "strip_edges slash collapse uppercase drop_punct"
+    },
+    {
+     "id": "dev-unrelated-v1:5",
+     "program": "collapse drop_groups strip_edges under_to_dash drop_space"
+    },
+    {
+     "id": "dev-unrelated-v1:6",
+     "program": "dash_spaces trim_slashes drop_punct under_to_dash"
+    },
+    {
+     "id": "dev-unrelated-v1:7",
+     "program": "drop_space normalize uppercase dash_spaces"
+    },
+    {
+     "id": "dev-unrelated-v1:8",
+     "program": "drop_punct normalize drop_groups"
+    },
+    {
+     "id": "dev-unrelated-v1:9",
+     "program": "slash collapse dash_spaces drop_groups uppercase under_to_dash"
+    },
+    {
+     "id": "dev-unrelated-v1:10",
+     "program": "under_to_dash strip_edges slash"
+    },
+    {
+     "id": "dev-unrelated-v1:11",
+     "program": "collapse normalize digits_ascii trim_slashes casefold uppercase"
+    },
+    {
+     "id": "dev-unrelated-v1:12",
+     "program": "slash strip_edges single_slash under_to_dash collapse"
+    },
+    {
+     "id": "dev-unrelated-v1:13",
+     "program": "slash strip_edges collapse"
+    },
+    {
+     "id": "dev-unrelated-v1:14",
+     "program": "drop_punct normalize casefold dash_spaces"
+    },
+    {
+     "id": "dev-unrelated-v1:15",
+     "program": "casefold strip_edges drop_punct"
+    },
+    {
+     "id": "dev-unrelated-v1:16",
+     "program": "single_slash drop_groups uppercase drop_space normalize"
+    },
+    {
+     "id": "dev-unrelated-v1:17",
+     "program": "slash casefold normalize drop_groups"
+    },
+    {
+     "id": "dev-unrelated-v1:18",
+     "program": "digits_ascii drop_punct trim_slashes strip_edges"
+    },
+    {
+     "id": "dev-unrelated-v1:19",
+     "program": "collapse under_to_dash uppercase drop_groups"
+    },
+    {
+     "id": "dev-unrelated-v1:20",
+     "program": "drop_space dash_spaces strip_edges drop_groups normalize under_to_dash"
+    },
+    {
+     "id": "dev-unrelated-v1:21",
+     "program": "trim_slashes slash drop_space drop_groups drop_punct"
+    },
+    {
+     "id": "dev-unrelated-v1:22",
+     "program": "slash single_slash drop_space strip_edges"
+    },
+    {
+     "id": "dev-unrelated-v1:23",
+     "program": "trim_slashes digits_ascii normalize"
+    },
+    {
+     "id": "dev-unrelated-v1:24",
+     "program": "strip_edges drop_groups dash_spaces trim_slashes"
+    },
+    {
+     "id": "dev-unrelated-v1:25",
+     "program": "slash drop_groups digits_ascii under_to_dash drop_punct trim_slashes"
+    },
+    {
+     "id": "dev-unrelated-v1:26",
+     "program": "drop_groups strip_edges uppercase trim_slashes digits_ascii collapse"
+    },
+    {
+     "id": "dev-unrelated-v1:27",
+     "program": "casefold normalize uppercase"
+    },
+    {
+     "id": "dev-unrelated-v1:28",
+     "program": "drop_groups slash uppercase single_slash"
+    },
+    {
+     "id": "dev-unrelated-v1:29",
+     "program": "collapse strip_edges uppercase single_slash drop_space drop_groups"
+    },
+    {
+     "id": "dev-unrelated-v1:30",
+     "program": "uppercase digits_ascii drop_space"
+    },
+    {
+     "id": "dev-unrelated-v1:31",
+     "program": "strip_edges digits_ascii dash_spaces collapse slash"
+    },
+    {
+     "id": "dev-unrelated-v1:32",
+     "program": "strip_edges drop_punct drop_space trim_slashes"
+    },
+    {
+     "id": "dev-unrelated-v1:33",
+     "program": "trim_slashes casefold dash_spaces under_to_dash"
+    },
+    {
+     "id": "dev-unrelated-v1:34",
+     "program": "trim_slashes single_slash drop_punct digits_ascii dash_spaces drop_groups"
+    },
+    {
+     "id": "dev-unrelated-v1:35",
+     "program": "digits_ascii normalize uppercase"
+    },
+    {
+     "id": "dev-unrelated-v1:36",
+     "program": "collapse drop_punct digits_ascii uppercase"
+    },
+    {
+     "id": "dev-unrelated-v1:37",
+     "program": "normalize slash dash_spaces single_slash"
+    },
+    {
+     "id": "dev-unrelated-v1:38",
+     "program": "normalize collapse drop_space digits_ascii"
+    },
+    {
+     "id": "dev-unrelated-v1:39",
+     "program": "uppercase normalize dash_spaces"
+    },
+    {
+     "id": "dev-unrelated-v1:40",
+     "program": "normalize uppercase digits_ascii strip_edges"
+    },
+    {
+     "id": "dev-unrelated-v1:41",
+     "program": "single_slash collapse digits_ascii trim_slashes slash"
+    },
+    {
+     "id": "dev-unrelated-v1:42",
+     "program": "under_to_dash casefold dash_spaces drop_space slash drop_groups"
+    },
+    {
+     "id": "dev-unrelated-v1:43",
+     "program": "under_to_dash uppercase casefold digits_ascii drop_space dash_spaces"
+    },
+    {
+     "id": "dev-unrelated-v1:44",
+     "program": "drop_groups collapse uppercase casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:45",
+     "program": "dash_spaces slash drop_groups trim_slashes drop_space normalize"
+    },
+    {
+     "id": "dev-unrelated-v1:46",
+     "program": "dash_spaces uppercase under_to_dash strip_edges casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:47",
+     "program": "casefold dash_spaces trim_slashes"
+    },
+    {
+     "id": "dev-unrelated-v1:48",
+     "program": "single_slash under_to_dash dash_spaces"
+    },
+    {
+     "id": "dev-unrelated-v1:49",
+     "program": "normalize dash_spaces strip_edges uppercase drop_punct"
+    },
+    {
+     "id": "dev-unrelated-v1:50",
+     "program": "drop_punct strip_edges trim_slashes dash_spaces"
+    },
+    {
+     "id": "dev-unrelated-v1:51",
+     "program": "under_to_dash strip_edges trim_slashes normalize drop_punct"
+    },
+    {
+     "id": "dev-unrelated-v1:52",
+     "program": "collapse drop_punct drop_groups"
+    },
+    {
+     "id": "dev-unrelated-v1:53",
+     "program": "slash normalize strip_edges drop_space"
+    },
+    {
+     "id": "dev-unrelated-v1:54",
+     "program": "normalize uppercase drop_groups strip_edges drop_punct"
+    },
+    {
+     "id": "dev-unrelated-v1:55",
+     "program": "slash collapse strip_edges under_to_dash casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:56",
+     "program": "collapse normalize under_to_dash"
+    },
+    {
+     "id": "dev-unrelated-v1:57",
+     "program": "strip_edges single_slash digits_ascii"
+    },
+    {
+     "id": "dev-unrelated-v1:58",
+     "program": "under_to_dash normalize strip_edges casefold collapse single_slash"
+    },
+    {
+     "id": "dev-unrelated-v1:59",
+     "program": "drop_groups slash strip_edges uppercase"
+    },
+    {
+     "id": "dev-unrelated-v1:60",
+     "program": "drop_punct drop_space under_to_dash drop_groups casefold dash_spaces"
+    },
+    {
+     "id": "dev-unrelated-v1:61",
+     "program": "drop_punct strip_edges slash collapse uppercase casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:62",
+     "program": "dash_spaces under_to_dash casefold collapse strip_edges single_slash"
+    },
+    {
+     "id": "dev-unrelated-v1:63",
+     "program": "dash_spaces single_slash digits_ascii normalize"
+    },
+    {
+     "id": "dev-unrelated-v1:64",
+     "program": "normalize slash collapse"
+    },
+    {
+     "id": "dev-unrelated-v1:65",
+     "program": "slash casefold drop_space single_slash under_to_dash"
+    },
+    {
+     "id": "dev-unrelated-v1:66",
+     "program": "slash single_slash digits_ascii normalize dash_spaces under_to_dash"
+    },
+    {
+     "id": "dev-unrelated-v1:67",
+     "program": "strip_edges collapse casefold normalize single_slash uppercase"
+    },
+    {
+     "id": "dev-unrelated-v1:68",
+     "program": "slash drop_space under_to_dash trim_slashes"
+    },
+    {
+     "id": "dev-unrelated-v1:69",
+     "program": "under_to_dash drop_space drop_punct trim_slashes casefold single_slash"
+    },
+    {
+     "id": "dev-unrelated-v1:70",
+     "program": "dash_spaces uppercase strip_edges"
+    },
+    {
+     "id": "dev-unrelated-v1:71",
+     "program": "uppercase trim_slashes digits_ascii under_to_dash slash casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:72",
+     "program": "uppercase strip_edges slash normalize under_to_dash trim_slashes"
+    },
+    {
+     "id": "dev-unrelated-v1:73",
+     "program": "collapse single_slash trim_slashes slash strip_edges casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:74",
+     "program": "uppercase slash under_to_dash digits_ascii single_slash casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:75",
+     "program": "drop_space slash collapse"
+    },
+    {
+     "id": "dev-unrelated-v1:76",
+     "program": "drop_groups single_slash dash_spaces"
+    },
+    {
+     "id": "dev-unrelated-v1:77",
+     "program": "dash_spaces under_to_dash drop_groups uppercase digits_ascii"
+    },
+    {
+     "id": "dev-unrelated-v1:78",
+     "program": "drop_groups single_slash collapse digits_ascii drop_punct strip_edges"
+    },
+    {
+     "id": "dev-unrelated-v1:79",
+     "program": "drop_punct drop_groups casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:80",
+     "program": "strip_edges drop_space slash dash_spaces under_to_dash"
+    },
+    {
+     "id": "dev-unrelated-v1:81",
+     "program": "single_slash drop_space uppercase drop_groups casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:82",
+     "program": "trim_slashes strip_edges under_to_dash normalize dash_spaces drop_space"
+    },
+    {
+     "id": "dev-unrelated-v1:83",
+     "program": "dash_spaces drop_groups under_to_dash uppercase"
+    },
+    {
+     "id": "dev-unrelated-v1:84",
+     "program": "slash drop_punct digits_ascii strip_edges"
+    },
+    {
+     "id": "dev-unrelated-v1:85",
+     "program": "drop_groups slash digits_ascii"
+    },
+    {
+     "id": "dev-unrelated-v1:86",
+     "program": "drop_punct trim_slashes collapse casefold"
+    },
+    {
+     "id": "dev-unrelated-v1:87",
+     "program": "drop_groups digits_ascii drop_punct single_slash strip_edges trim_slashes"
+    },
+    {
+     "id": "dev-unrelated-v1:88",
+     "program": "drop_space casefold drop_groups collapse drop_punct normalize"
+    },
+    {
+     "id": "dev-unrelated-v1:89",
+     "program": "digits_ascii trim_slashes normalize slash drop_groups drop_punct"
+    },
+    {
+     "id": "dev-unrelated-v1:90",
+     "program": "under_to_dash slash drop_space uppercase dash_spaces"
+    }
+   ],
+   "digest": "a8e444d6feb577294c3785a2c988d0cbf7df2d5fe54c6a7d18c358aebc14fa61"
+  }
+ ]
+}
