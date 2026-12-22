@@ -4,6 +4,8 @@
 
 A personal node predicts what an action will change, chooses an authorized way to test it and keeps the evidence. With permission, it can share a scoped claim for another node to reproduce. Each recipient decides which records to retain and which evidence to trust. A global graph would emerge from these overlapping collections.
 
+The [editor implementation](../CLAUDE_VSCODE_PLAN.md) exercises the B08 dispatcher on one selected buffer. [Seven reviewed sources](VSCODE_REUSE.md) informed the integration. The preview stores only explicit user reminders and creates an editable, unsent draft.
+
 ## Who chooses the next step?
 
 The owner supplies a goal, a success criterion and limits. The local core works backward from unmet conditions to skills that could satisfy them. It compares the resulting paths against observations, permissions and cost. The dispatcher binds the next approved step to a local implementation. A check of the actual outcome determines which facts can support the next decision. A model can propose a way to close a gap when the owner allows it.

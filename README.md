@@ -14,6 +14,10 @@ A teacher explains why a translation loses a distinction in her language. A prog
 
 **Our ambition is to build a form of intelligence that humanity can develop together, inspect independently and use without permission from a single operator.** Each participant should be able to keep a working copy of their own knowledge, learn from a public commons, and decide what to contribute. Someone who cannot contribute compute or data should still be able to benefit.
 
+## Try one local change in VS Code
+
+The [editor preview](applications/vscode/README.md) uses the native planner on the file you choose. **Check My Fix** points out a possible change in behavior. **Remember This** saves a personal check for that file. **Continue Elsewhere** drafts a question for another session. No model, account or network connection is required for these actions. The preview performs static checks and runs no project tests. See the [build and pilot plan](docs/CLAUDE_VSCODE_PLAN.md) and [source decisions](docs/architecture/VSCODE_REUSE.md).
+
 ## Watch a goal select its next worker
 
 The owner asks for a checked preview of a catalogue entry. The planner finds a missing fact. Is `042` a quantity or an identifier? In the [working example](research/experiments/orchestration/README.md), registering a local dictionary reader lets the planner find a route that the original fixed sequence misses. If permission is withdrawn, the next step stops.
@@ -73,7 +77,7 @@ Three decisions always remain with the person. **What to disclose:** questions, 
 
 ## Start with an ordinary computer
 
-**Current stage: research prototype.** A coding assistant is our proposed first application. This repository contains offline experiments, component contracts and a research plan. It has no live public network, autonomous general agent or measurement of real-world GPU savings.
+**Current stage: research prototype.** The first editor preview supports local review and handoff. This repository contains offline experiments, component contracts and a research plan. It has no live public network, autonomous general agent or measurement of real-world GPU savings.
 
 Use Python 3.10+ with SQLite support. The examples require only the standard library, with no account, network, model or GPU.
 

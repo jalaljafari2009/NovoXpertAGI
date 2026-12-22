@@ -2,6 +2,10 @@
 
 NovoXpertAGI is an open, volunteer-driven research project. Start with [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md) and the [architecture](docs/architecture/README.md).
 
+## Start here for the three-action VS Code pilot
+
+For editor work, follow [the editor integration plan](docs/CLAUDE_VSCODE_PLAN.md) beginning at E1 and the [reviewed component map](docs/architecture/VSCODE_REUSE.md). Run the Node adapter checks in addition to the seven offline suites. The editor preview runs alongside the core milestones. Its SQLite store holds personal reminders only. Keep the untrusted workspace gate, confirm writes and never infer that a static review proves behavior.
+
 ## Start here for graph-driven orchestration
 
 Read the [engineering plan](docs/ORCHESTRATION_PLAN.md) first for implementation order and the [migration record](docs/MIGRATION.md) for scope. Check the [source map](docs/architecture/SOURCE_MAP.md) before considering external code. The skill-transfer roadmap is the evaluation companion. Check current code and tests before selecting the first unmet acceptance condition. Start with M1 if the bundled baseline is intact.

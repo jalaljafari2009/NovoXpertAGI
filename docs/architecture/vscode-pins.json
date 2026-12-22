@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-22",
+  "sources": [
+    {
+      "id": "vscode-extension-samples",
+      "decision": "design_reference",
+      "repository": "https://github.com/microsoft/vscode-extension-samples",
+      "revision": "ea85cf9019d7d777b666445e6988a712096e0cd9",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "files": [
+        "webview-view-sample/package.json",
+        "webview-view-sample/src/extension.ts",
+        "webview-view-sample/media/main.js"
+      ],
+      "target": "applications/vscode/",
+      "sha256": {
+        "webview-view-sample/package.json": "d6834585fc7afc6026f5532adf262d00b4ebe86c2622c16d93656ba9fc0135f3",
+        "webview-view-sample/src/extension.ts": "e1607f48e6eea040896ef6ddad40c3aed136e431f8fd9efa3f2368ca654272bf",
+        "webview-view-sample/media/main.js": "8e0afe6faa1066c685a2939867c27878a3baa5029269e06205ddedb441e8a819",
+        "LICENSE": "20535828272932407c2f5172aeb714ac7b374a34e5ecb1825af509f2902cde54"
+      }
+    },
+    {
+      "id": "vscode",
+      "decision": "host_api",
+      "repository": "https://github.com/microsoft/vscode",
+      "revision": "1c91914aed890a383db08033967cda600038c34a",
+      "license": "MIT",
+      "license_path": "LICENSE.txt",
+      "files": [
+        "extensions/git/src/api/git.d.ts",
+        "extensions/git/src/api/api1.ts",
+        "extensions/git/src/repository.ts",
+        "extensions/git/src/git.ts"
+      ],
+      "target": "applications/vscode/",
+      "sha256": {
+        "extensions/git/src/api/git.d.ts": "d7d487f301c04bc4ee46fa5f4e7538ed2fad1bf5efac97a9dad55a2a13eebdc5",
+        "extensions/git/src/api/api1.ts": "37b0a1fa5397a5d9f48583c51e3c83bbf22ee42516b0409f7208f4b515e3005e",
+        "extensions/git/src/repository.ts": "71fa8287ec26fd3930a40a938397acd16899196a71c2b6ab36a616ad4ebf495b",
+        "extensions/git/src/git.ts": "8d8c827cbb8d3bb2e01acf7ca049085aa1d90230c78222289173ae08e997c22b",
+        "LICENSE.txt": "9480271317925265e806a9a196aaa33410a962fa9d4d1e248a4a5187bc8c9df9"
+      }
+    },
+    {
+      "id": "git",
+      "decision": "external_executable",
+      "repository": "https://github.com/git/git",
+      "revision": "dec13ab65fd1479d0d70a320aeac692fd289dcf2",
+      "license": "GPL-2.0-only",
+      "license_path": "COPYING",
+      "files": [
+        "Documentation/git.adoc",
+        "Documentation/git-rev-parse.adoc",
+        "Documentation/git-ls-tree.adoc",
+        "Documentation/git-cat-file.adoc"
+      ],
+      "target": "applications/vscode/",
+      "sha256": {
+        "Documentation/git.adoc": "5e60578510c916d68fefe6c0b4ef8136ef3b18d05e37bb0339922c4ff10b346c",
+        "Documentation/git-rev-parse.adoc": "79437f49103ca15490c377573d89559a291f520575825e422551998f9652110d",
+        "Documentation/git-ls-tree.adoc": "8bf8360d4566eb0356c1a3347174c7742c1e64903c0a5c561b213d00551e7f57",
+        "Documentation/git-cat-file.adoc": "3a8971e70ef50cc4b8c7b06c5696b382b30b4765303ab4dd986b140cd75cc847",
+        "COPYING": "5b2198d1645f767585e8a88ac0499b04472164c0d2da22e75ecf97ef443ab32e"
+      },
+      "license_note": "Git project licensing is per COPYING subject to file-specific exceptions. Commands use a user-installed binary. No binary or shell implementation is included."
+    },
+    {
+      "id": "cpython",
+      "decision": "runtime_stdlib",
+      "repository": "https://github.com/python/cpython",
+      "revision": "096a7a6a5d7683234934428ed877ef5c360c3fa1",
+      "license": "PSF-2.0 AND Zlib",
+      "license_path": "LICENSE",
+      "files": [
+        "Lib/ast.py",
+        "Lib/difflib.py",
+        "Lib/sqlite3/dbapi2.py",
+        "Modules/_sqlite/connection.c"
+      ],
+      "target": "applications/cli/",
+      "sha256": {
+        "Lib/ast.py": "b515c23dbbc459329d3b802a3aac742cc456d7472e66f7ed6e9dc97e40596d7d",
+        "Lib/difflib.py": "3eb2d371b4a171b063921de6bbf115108bc39de8bf72866315868ce2599213b7",
+        "Lib/sqlite3/dbapi2.py": "7c5c8d98df1f2c50c4062a3be2c0f0499190c179fa4fc281507a1ef763a98f28",
+        "Modules/_sqlite/connection.c": "3f231359af5c4c7c48579015892ee66e22a4136e407be5a830254f3a70c84037",
+        "LICENSE": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf"
+      },
+      "license_note": "CPython 3.12 branch. PSF license and file-specific pysqlite notices in both selected sqlite3 files. This is a description of the inspected subset only. The runtime includes additional notices."
+    },
+    {
+      "id": "repomix",
+      "decision": "design_reference",
+      "repository": "https://github.com/yamadashy/repomix",
+      "revision": "f1ce6d620a39a2ebb32da9f0e325afeb96e05e2f",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "files": [
+        "src/core/packager.ts",
+        "src/core/security/securityCheck.ts",
+        "src/core/output/outputGenerate.ts"
+      ],
+      "target": "applications/cli/editor_worker.py",
+      "sha256": {
+        "src/core/packager.ts": "1a8433d3349cb0fc8951d1046b5c21374cd9a0b53d70aa1cad267e0dbe1990df",
+        "src/core/security/securityCheck.ts": "5a4aae17d1ab707146783665b33d33a795528a4a62f1c707d4e2e1f9523953d5",
+        "src/core/output/outputGenerate.ts": "98fb52b369e78b27e3fb70480d1a0663d684512ad2fa1ce4fe4aa540c41b6c4a",
+        "LICENSE": "7a2200260d2e6a8d1137dfc85877d44029055863013123743ef56d625b4fb095"
+      }
+    },
+    {
+      "id": "pytest",
+      "decision": "deferred_report_reader",
+      "repository": "https://github.com/pytest-dev/pytest",
+      "revision": "430211f048985d5c8a09288b47066046703fc062",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "files": [
+        "src/_pytest/junitxml.py"
+      ],
+      "target": "adapters/test-runners/",
+      "sha256": {
+        "src/_pytest/junitxml.py": "7ebcad9872dfb0ff753beb9c0ee1f9710d8892240ced8a6283c71b60c6ebadd3",
+        "LICENSE": "ca836a5f9ecca3b2f350230faa20a48fb8b145653b5568d784862df864706b9b"
+      }
+    },
+    {
+      "id": "coveragepy",
+      "decision": "deferred_report_reader",
+      "repository": "https://github.com/coveragepy/coveragepy",
+      "revision": "f018de1a0c36f2feee73cca15240136973bc7487",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE.txt",
+      "files": [
+        "coverage/control.py",
+        "coverage/jsonreport.py"
+      ],
+      "target": "adapters/test-runners/",
+      "sha256": {
+        "coverage/control.py": "1eb176f21a44f2917b3214bf3b6de0b8fd74438ca39d83759facfdfaaf51cd9d",
+        "coverage/jsonreport.py": "6b4e252e00286e98e05f82d6865b4890b4840e5a9793b7146650339080ddecc5",
+        "LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+      }
+    }
+  ]
+}

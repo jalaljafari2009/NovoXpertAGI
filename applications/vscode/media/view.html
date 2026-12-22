@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-__NONCE__'; script-src 'nonce-__NONCE__'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovoXpert</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}
+body{font:var(--vscode-font-size,13px)/1.5 var(--vscode-font-family,system-ui);padding:14px;color:var(--vscode-foreground,#d7dfdc);background:var(--vscode-sideBar-background,#172328);margin:0;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.55em;font-weight:600;letter-spacing:-.7px;margin-top:3px}
+h2{font-size:1.03em;font-weight:600;margin-bottom:5px}
+h3,.tag{font-size:.84em;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:3px 0 8px}
+.bar span{color:var(--vscode-descriptionForeground,#aec1bd)}
+.bar .tag{color:var(--vscode-testing-iconPassed,#78e6b6);display:inline-flex;align-items:center;gap:6px}
+.bar i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.muted,small{color:var(--vscode-descriptionForeground,#acbdbf)}
+small{font-size:.92em}
+button{display:block;text-align:left;border-radius:5px;border:1px solid var(--vscode-contrastBorder,transparent);width:100%;font:inherit;cursor:pointer;padding:9px 12px;margin:7px 0;background:var(--vscode-button-secondaryBackground,#2b4046);color:var(--vscode-button-secondaryForeground,#fff)}
+button small{display:block;color:inherit;opacity:.87}
+button:hover{background:var(--vscode-button-secondaryHoverBackground,#415358)}
+button:focus-visible{outline:2px solid var(--vscode-focusBorder,#6fbeeb);outline-offset:2px}
+button:disabled{cursor:wait;opacity:.55}
+button:first-child{background:var(--vscode-button-background,#186f66);color:var(--vscode-button-foreground,#fff)}
+button:first-child:hover{background:var(--vscode-button-hoverBackground,#247e77)}
+.title{display:flex;align-items:center;gap:8px;font-weight:600}
+.title svg{width:17px;height:17px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav{margin:14px 0 17px}
+section,footer{padding:14px 0 0;margin-top:14px;border-top:1px solid var(--vscode-sideBarSectionHeader-border,#435052)}
+section h3{margin-bottom:8px}
+section p+p{margin-top:6px}
+article{padding:1px 0 1px 11px;border-left:2px solid var(--vscode-focusBorder,#74bde3);margin:12px 0}
+article p{margin-top:5px}
+.error{color:var(--vscode-errorForeground,#ff967e)}
+footer,.meta{font-size:.91em;color:var(--vscode-descriptionForeground,#acbdbf)}
+code{font:var(--vscode-editor-font-size,12px) var(--vscode-editor-font-family,monospace);word-break:break-all}
+.meta{display:block;margin:5px 0}
+#progress{margin:12px 0}
+details{margin:16px 0 0}
+summary{cursor:pointer}
+</style>
+</head>
+<body>
+<header class="bar"><h1>NovoXpert</h1><span class="tag"><i></i>Local only</span></header>
+<p class="muted">One file. Your checks. No model required.</p>
+<nav aria-label="Local actions">
+<button id="review"><span class="title"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m7 10 2 2 4-4m2 7 6 6"/></svg>Check My Fix</span><small>Compare the active buffer with Git HEAD.</small></button>
+<button id="remember"><span class="title"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4zM9 9h6m-3-3v6"/></svg>Remember This</span><small>Save one expectation for this file.</small></button>
+<button id="handoff"><span class="title"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 5H5v14h14v-5M11 13l9-9m-7 0h7v7"/></svg>Continue Elsewhere</span><small>Open an editable draft. Nothing is sent.</small></button>
+</nav>
+<div id="progress" role="status"></div>
+<main id="result" aria-live="polite"></main>
+<footer>Static review only. No tests run here. To erase saved reminders, use <b>NovoXpert: Forget Checks for Active File</b> in the Command Palette.</footer>
+<script nonce="__NONCE__">
+'use strict';
+const vscode=acquireVsCodeApi();
+const target=document.getElementById('result');
+const buttons=Array.from(document.querySelectorAll('button'));
+for(const button of buttons) button.addEventListener('click',()=>vscode.postMessage(button.id));
+function add(parent,tag,label,style) {
+  const node=document.createElement(tag);
+  if(style)node.className=style;
+  if(label)node.textContent=label;
+  parent.append(node);
+  return node;
+}
+function group(title) {
+  const node=add(target,'section');
+  add(node,'h3',title);
+  return node;
+}
+function render(data) {
+  document.getElementById('progress').textContent=data.busy?'Working locally…':'';
+  for(const btn of buttons)btn.disabled=!!data.busy;
+  target.replaceChildren();
+  if(data.error){add(target,'p',data.error,'error');return;}
+  if(!data.file) {
+    const initial=group('Start here');
+    add(initial,'p','Open a tracked file in a local Git repository. Try a Python change such as < to <=.');
+    add(initial,'p','Review includes unsaved edits. Other text languages get a line comparison.','muted');
+    return;
+  }
+  add(target,'h2',data.file);
+  add(target,'code',data.rev+(data.dirty?'  /  unsaved edits':'  /  saved buffer'),'meta');
+  if(data.op==='forget')add(target,'p','Local reminders cleared for this file.');
+  if(data.op==='remember')add(target,'p','Reminder saved. Check this file again to revisit it.');
+  if(data.notes?.length){
+    const list=group('Your saved checks');
+    for(const note of data.notes)add(list,'p',note);
+  }
+  const r=data.report;
+  if(!r)return;
+  const label={reviewed:'Static observations',incomplete:'Partial review',unchanged:'No text changes'}[r.status];
+  const box=group(label);
+  add(box,'code','+'+r.added+'   −'+r.removed+' lines');
+  for(const item of r.findings) {
+    const row=add(box,'article');
+    add(row,'span','Near line '+item.line,'meta');
+    add(row,'b',item.message);
+    add(row,'p',item.check);
+  }
+  const gap=group('Still unverified');
+  for(const text of r.gaps)add(gap,'p',text);
+  const detail=add(target,'details');
+  add(detail,'summary','Local plan');
+  add(detail,'p',r.route.map(x=>x.replaceAll('_',' ')).join(' → ')||'No steps completed.');
+}
+window.addEventListener('message',e=>render(e.data));
+render({});
+vscode.postMessage('ready');
+</script>
+</body>
+</html>

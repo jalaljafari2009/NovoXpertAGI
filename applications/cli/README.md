@@ -10,6 +10,10 @@ Provide scriptable local inspection, replay and release review with stable outco
 | Output | Structured results on standard output, diagnostics on standard error and distinct statuses for success, failed checks and invalid input. |
 | Boundary | Keep inspection read-only. Refuse unintended overwrites and unapproved release operations, including in noninteractive sessions. |
 
+## Editor adapter
+
+The [one-request worker](editor_worker.py) and [review projection](editor_review.py) implement the [VS Code preview](../vscode/README.md) with an isolated interpreter and the existing planner. Its input and release boundaries are in the [integration plan](../../docs/CLAUDE_VSCODE_PLAN.md).
+
 ## Local example
 
 Run `python -B scripts/orchestration_demo.py` from the repository root to inspect the [catalogue example](../../scripts/orchestration_demo.py). This is a demonstration of local planning. The general inspection and release commands above are proposed.

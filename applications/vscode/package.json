@@ -1,0 +1,40 @@
+{
+  "name": "novoxpert-local",
+  "displayName": "NovoXpert • Local Review",
+  "description": "Check one change, remember a check and draft a portable handoff using the local NovoXpertAGI planner.",
+  "publisher": "novoxpert-lab",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/jalaljafari2009/NovoXpertAGI.git" },
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["Testing", "Other"],
+  "main": "./extension.js",
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "novoxpert.check", "title": "Check My Fix", "category": "NovoXpert" },
+      { "command": "novoxpert.remember", "title": "Remember This", "category": "NovoXpert" },
+      { "command": "novoxpert.handoff", "title": "Continue Elsewhere", "category": "NovoXpert" },
+      { "command": "novoxpert.forget", "title": "Forget Checks for Active File", "category": "NovoXpert" }
+    ],
+    "viewsContainers": {
+      "activitybar": [{ "id": "novoxpert", "title": "NovoXpert", "icon": "media/mark.svg" }]
+    },
+    "views": {
+      "novoxpert": [{ "type": "webview", "id": "novoxpert.review", "name": "Local review" }]
+    },
+    "configuration": {
+      "title": "NovoXpert",
+      "properties": {
+        "novoxpert.pythonPath": {
+          "type": "string", "default": "", "scope": "machine",
+          "description": "Absolute path to your trusted Python 3.10+ interpreter with SQLite. Only the user setting is honored. Otherwise uses python3 or python on PATH."
+        }
+      }
+    }
+  }
+}
