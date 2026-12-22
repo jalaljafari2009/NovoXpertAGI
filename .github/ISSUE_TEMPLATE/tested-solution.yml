@@ -1,0 +1,66 @@
+name: Share one tested solution
+description: Save one result that cost you time or tokens, including where it breaks.
+title: "Tested solution: "
+labels: ["tested-solution"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for sharing. One small, testable example can change someone else's decision.
+        Please write in English if you can. Examples may use any language or script.
+        **Use invented data.** Leave out private prompts, conversations, credentials, customer records and project files.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem in your own words
+      description: What were you trying to do?
+      placeholder: A spreadsheet clean-up turned the catalogue code 007 into 7, and exact searches failed.
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule that seemed correct
+      placeholder: Remove zeros at the start of a field.
+    validations:
+      required: true
+  - type: textarea
+    id: works
+    attributes:
+      label: An invented example where the rule works
+      placeholder: "Stock count: 007 -> 7"
+    validations:
+      required: true
+  - type: textarea
+    id: fails
+    attributes:
+      label: An invented example where it fails, and the condition that changes the answer
+      placeholder: "Catalogue code: 007 must stay 007, because the field is an identifier, not a quantity."
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: How could a stranger check it?
+      description: A command, a small test, or exact steps. Include the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: effort
+    attributes:
+      label: Effort measured (optional)
+      description: If you measured tokens or time, report the original effort, how you measured it, and what reusing this result would cost.
+  - type: input
+    id: credit
+    attributes:
+      label: Preferred credit (optional)
+      placeholder: Your name, handle, or "anonymous"
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you submit
+      options:
+        - label: The examples are invented and contain no private prompts, credentials, customer data or project files.
+          required: true
+        - label: I have the right to share this, and I agree it may be redistributed under the project's MIT license.
+          required: true

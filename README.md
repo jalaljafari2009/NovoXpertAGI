@@ -1,3 +1,5 @@
+<p align="center"><a href="https://github.com/jalaljafari2009/NovoXpertAGI/issues/new?template=tested-solution.yml"><img src="docs/assets/banner.png" width="100%" alt="You paid for the tokens. Who keeps the knowledge? Share one tested solution."></a></p>
+
 # NovoXpertAGI
 
 **A global, distributed, continually learning cognitive graph for the pursuit of artificial general intelligence.**
@@ -108,7 +110,7 @@ Why share at all? Suppose ten people solve the same recurring problem with the s
 
 **Bring one problem from a part of the world this graph cannot yet understand.** Write down the expected outcome, the conditions that matter and one way your explanation could be wrong. Use invented data. A contribution in your own language is welcome.
 
-**A first contribution you can make today:** [open an issue](https://github.com/jalaljafari2009/NovoXpertAGI/issues/new) with one result worth saving from a question that cost you time or tokens. Describe what worked, what failed and how a stranger could test it. If you measured tokens or time, report the original effort and the cost of reuse. Leave out private prompts, credentials and customer data. You need no GPU or programming experience, and you may use public results even if you share nothing. Volunteers can pick a scoped task from the [pinned *Start here* issue](https://github.com/jalaljafari2009/NovoXpertAGI/issues/26).
+**A first contribution you can make today:** [share one tested solution](https://github.com/jalaljafari2009/NovoXpertAGI/issues/new?template=tested-solution.yml) with one result worth saving from a question that cost you time or tokens. Describe what worked, what failed and how a stranger could test it. If you measured tokens or time, report the original effort and the cost of reuse. Leave out private prompts, credentials and customer data. You need no GPU or programming experience, and you may use public results even if you share nothing. Volunteers can pick a scoped task from the [pinned *Start here* issue](https://github.com/jalaljafari2009/NovoXpertAGI/issues/26).
 
 We invite programmers to build interoperable nodes, researchers to test the hypothesis, linguists to challenge missing distinctions, educators to design transfer tasks, and communities to maintain independent implementations. A finding that disproves an assumption can save everyone years of work. [Choose your first contribution](CONTRIBUTING.md).
 

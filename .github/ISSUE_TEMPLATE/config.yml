@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Start here - open work for volunteers
+    url: https://github.com/jalaljafari2009/NovoXpertAGI/issues/26
+    about: Pick a scoped experiment, documentation task or workstream.
+  - name: Contribution guide
+    url: https://github.com/jalaljafari2009/NovoXpertAGI/blob/main/CONTRIBUTING.md
+    about: How to propose a test, run the checks and submit a pull request.
