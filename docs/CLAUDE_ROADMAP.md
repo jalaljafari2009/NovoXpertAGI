@@ -2,7 +2,9 @@
 
 **Research plan of 21 December 2026 · Updated for the orchestration prototype on 22 December 2026**
 
-Start with the [orchestration implementation plan](ORCHESTRATION_PLAN.md). It controls engineering order, file placement and release gates. This companion retains the original study design, issue references and nine research steps. Its day ranges refer to that study. Use the [migration crosswalk](MIGRATION.md) to avoid parallel implementations. Check the current implementation before scheduling a step.
+**Place in design 3.0.** [Design 3.0](DESIGN_3.md) is the design and the [roadmap](../ROADMAP.md#the-active-sequence-proposed) holds the only active calendar. This page is the detailed guide to evaluation steps 1 to 9, which test how a node decides when to reuse a shared skill. They keep their numbers, issues and frozen results. The donor and recipient question has its own [transfer study](../research/benchmarks/v3-transfer-v1/protocol.md). Neither study may borrow the other's cases or thresholds.
+
+Start with the [orchestration implementation plan](ORCHESTRATION_PLAN.md). It controls engineering order, file placement and release gates. This companion retains the original study design, issue references and nine research steps. The day ranges in section 3 are the original grouping of that study and are no longer a schedule. Use the [migration crosswalk](MIGRATION.md) to avoid parallel implementations. Check the current implementation before scheduling a step.
 
 [Repository rules](../CLAUDE.md) · [Source and license review](INTEGRATION_REVIEW.md) · [Evidence and strategy](STRATEGY.md) · [Architecture](architecture/README.md) · [Worktrees](worktrees.md) · [Milestones](../ROADMAP.md)
 
@@ -65,9 +67,9 @@ After step 3, define an adapter result with `source_kind`, `source_revision`, `s
 
 ## 3. Research steps for the native learning loop
 
-Extend the [native implementation](../core/orchestration/README.md) when a proposed path below overlaps an existing responsibility. The original study paths describe intended interfaces. Keep the decision policy in the core and the [dispatcher](../agents/orchestrator/dispatch.py) focused on authorized local execution. Use the [12 design blocks](architecture/README.md). Begin with one process, local files and SQLite. Keep experimental policies under `research/` until the comparison supports their use in the core. Directory names with hyphens are filesystem paths. Follow the existing [trial test](../tests/unit/test_trial.py) when loading a stand-alone module.
+Design 3.0 already covers part of steps 3, 4 and 8 on invented data: a [world journal](../core/orchestration/world.py), predictions made before one observed action in the [service](../core/orchestration/service.py), and data-only [exchange](../core/orchestration/exchange.py) with approval and withdrawal. Check these before creating a file named below. Extend the [native implementation](../core/orchestration/README.md) when a proposed path below overlaps an existing responsibility. The original study paths describe intended interfaces. Keep the decision policy in the core and the [dispatcher](../agents/orchestrator/dispatch.py) focused on authorized local execution. Use the [12 design blocks](architecture/README.md). Begin with one process, local files and SQLite. Keep experimental policies under `research/` until the comparison supports their use in the core. Directory names with hyphens are filesystem paths. Follow the existing [trial test](../tests/unit/test_trial.py) when loading a stand-alone module.
 
-### Days 1–30 · Freeze the question and make the graph replayable
+### Steps 1–3 (originally days 1–30) · Freeze the question and make the graph replayable
 
 **Step 1 · B12 · Benchmark protocol.** Create `research/benchmarks/skill-transfer-v1/protocol.md`, `research/benchmarks/skill-transfer-v1/manifest.json` and `tests/reproducibility/test_manifest.py`. Have another contributor design at least three new task families, including tasks without familiar triples. Keep related variants together in training, development or evaluation. Commit the generator, split assignments, seeds, visible cases, sealed fixture digests, policy versions, caps, accounting rules, primary effect, tolerances and stopping rule. Keep the final answers away from the selector and release them for reproduction only after freezing the policies. A missing task, duplicate key or split overlap must fail the manifest check. **Status: local part done** in the [protocol](../research/benchmarks/skill-transfer-v1/protocol.md), [manifest](../research/benchmarks/skill-transfer-v1/manifest.json) and [tests](../tests/reproducibility/test_manifest.py). The three independent families are still missing, so the evaluation split stays `missing`.
 
@@ -84,7 +86,7 @@ Extend the [native implementation](../core/orchestration/README.md) when a propo
 
 Test `tests/unit/test_records.py` with an edge before either endpoint, duplicate delivery through two mirrors, two conflicting observations and an ID/content mismatch. Keep missing endpoints pending. Reject a mismatch. Verify that export and restore preserve direction, revision IDs and both observations. An untested hypothesis is allowed. Repeated copies add no evidential weight.
 
-### Days 31–60 · Predict, intervene and learn one scoped rule
+### Steps 4–6 (originally days 31–60) · Predict, intervene and learn one scoped rule
 
 **Step 4 · B02, B07, B08 · Prediction before execution.** After step 3, implement `core/world-model/transitions.py` with `predict(state, goal, candidate, limits)` and `observe(prediction_id, outcome)`. Persist the prediction before dispatch. Reuse the five cases in [trial.py](../core/world-model/trial.py). Only the evaluator sees `logical_id`. With no reliable stable, unique intent key, ask for the missing guarantee or abstain. Test the trace order and the missing-key case in `tests/unit/test_transitions.py`.
 
@@ -94,7 +96,7 @@ In `core/skill-synthesis/recipes.py` translate an approved successful trace into
 
 **Step 6 · B04, B06 · Revise one decision.** After step 5, compare shorter fixed probe allowances of 18, 36 and 72 operations with the existing probe on development cases. In `core/learning/scope.py`, implement `revise(previous, training_pairs)`. Associate evidence with a skill revision, observable precondition, verifier version and cap. Use task families for evaluation only. A proposed first rule demotes a matching candidate when training losses exceed gains in that scope. Preserve the original claim and link the narrower revision to the counterexample. Freeze the rule and support threshold on development data. Compare with updates disabled and with the best fixed allowance. In `tests/integration/test_scope_update.py` demonstrate a changed future decision for a matching case and an unchanged decision outside its scope.
 
-### Days 61–90 · Test the decision and the exchange between owners
+### Steps 7–9 (originally days 61–90) · Test the decision and the exchange between owners
 
 **Step 7 · B06, B08 · Evaluate routing under a shared budget.** After step 6, test the scoped policy through `core/orchestration/` and `agents/orchestrator/dispatch.py`. Record the missing condition, candidate effects, relevant evidence IDs, plan revision, remaining budget and stop condition. A changed verifier or revoked grant can invalidate an outstanding step. A duplicate receipt should never dispatch it twice. Allow personal search, a bounded shared probe, one question or abstention in the offline comparison. A model or external tool is eligible only in a separately authorized trial. The planner owns dependencies. A worker receives one job and cannot enlarge its permissions. Recheck the result independently and cancel dependent actions on failure. Test budget exhaustion, tied candidates, denied actions and a failed verifier in `tests/integration/test_dispatch.py`.
 

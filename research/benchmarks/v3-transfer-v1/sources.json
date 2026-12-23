@@ -1,0 +1,48 @@
+{
+  "schema": "novoxpert.source-manifest/1",
+  "frozen": "2026-12-23",
+  "audit": {
+    "target_candidates": 80,
+    "target_controls": 20,
+    "target_double_labelled": 20,
+    "reviewed": 0,
+    "double_reviewed": 0,
+    "conflicting": 0,
+    "unverifiable": 0,
+    "missing": 100
+  },
+  "sources": [
+    {
+      "id": "opencodeinstruct",
+      "role": "candidate",
+      "obtained": false,
+      "permission": "unverified",
+      "license_review": "pending",
+      "note": "Narrow reviewed slice only after a license and permitted-use review. Not downloaded."
+    },
+    {
+      "id": "starcoder2-self-instruct",
+      "role": "reserve",
+      "obtained": false,
+      "permission": "unverified",
+      "license_review": "pending",
+      "note": "Reserve source. Not downloaded."
+    },
+    {
+      "id": "independent-controls",
+      "role": "control",
+      "obtained": false,
+      "permission": "not_applicable",
+      "license_review": "not_applicable",
+      "note": "Twenty controls written by a contributor who did not design the policies. None exist yet."
+    },
+    {
+      "id": "ergt-nt3",
+      "role": "excluded",
+      "obtained": false,
+      "permission": "private_noncommercial",
+      "license_review": "done",
+      "note": "CLUTRR-derived kinship data and checkpoints (CC-BY-NC 4.0). Private to the owner. Never enters this repository or the coding audit."
+    }
+  ]
+}

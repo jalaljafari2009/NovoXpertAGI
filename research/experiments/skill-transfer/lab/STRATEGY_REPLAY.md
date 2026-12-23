@@ -11,6 +11,7 @@ Run from this directory with Python 3.10+ and the standard library. The referenc
 ```sh
 python -B strategy_replay.py --check
 python -B -m unittest -v test_strategy_replay
+python -B cluster_intervals.py --check
 ```
 
 The [replay](strategy_replay.py) regenerates three files in memory and compares their bytes with the committed copies. To keep a new copy, use `python -B strategy_replay.py --out my-replay` with a directory that does not yet exist. The [tests](test_strategy_replay.py) also compare all 264 overlapping trials against the original lab, check the finite filter, measure ambiguity and pin the paired outcomes.
@@ -72,6 +73,19 @@ The wrapped tasks are not 364 independent samples. Each one is built around one 
 Thirty of the 31 losses occur on tasks the personal library already handles. Adding five triples widens every search step from 15 to 20 edges, so deeper personal solutions no longer fit in the budget. Gains and hidden failures are likewise concentrated in a few clusters. Report results per family and treat the effective sample size as closer to six than to 364.
 
 Every wrapped task contains a shared triple, so this suite favors sharing by construction. Only the 30 original controls were built without a familiar triple. There, at 1,500 operations, personal search passes 11, `shared_6` passes 3 and `probe` passes 9. The probe's main value on this evidence is protection against irrelevant knowledge. Which fixed policy wins therefore depends on the share of related tasks. A follow-up should mix related and unrelated tasks at 0, 25, 50, 75 and 100 percent and require any learned selector to beat the best fixed policy at every mix. The test `test_losses_concentrate_where_the_personal_skill_applies` pins these counts.
+
+## Intervals that resample clusters
+
+The [cluster script](cluster_intervals.py) reads `trials.csv` and `wrapped.csv`, groups the wrapped tasks by middle triple and reports passes, hidden failures, wins and losses per cluster for each policy and budget. For each policy it estimates the difference in pass rate against personal search on the same tasks. It then draws 10,000 bootstrap samples of six clusters with replacement, with a fixed seed, and takes the 2.5th and 97.5th percentiles. Run `python -B cluster_intervals.py --check` to recompute the [frozen output](cluster_results/cluster_intervals.json). The [test](test_cluster_intervals.py) pins all four intervals.
+
+| Budget | Policy | Pass-rate difference vs personal | 95% cluster bootstrap interval |
+|---:|---|---:|---|
+| 600 | shared_6 | +0.069 | −0.005 to +0.141 |
+| 600 | probe | +0.008 | −0.006 to +0.025 |
+| 1,500 | shared_6 | +0.148 | −0.130 to +0.312 |
+| 1,500 | probe | −0.008 | −0.052 to +0.022 |
+
+Every interval includes zero. At 1,500 the pooled gain for `shared_6` of 54 passes out of 364 depends on which clusters are drawn. Samples heavy in the personal cluster, where it loses 30 tasks, turn it negative. These intervals show how much the pooled estimate moves when whole families are swapped in or out. They are not confidence intervals with reliable coverage. Six clusters allow only 462 distinct resamples, the percentile method is crude at this size and the six triples are not a random draw from any population of skills. The intervals also say nothing about hidden failures, other budgets or tasks without a familiar triple. Treat them as a warning against reading the pooled counts as precise, not as evidence that either policy helps or hurts.
 
 ## Two failures that call for different experiments
 

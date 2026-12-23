@@ -1,5 +1,7 @@
 # Exchange boundary
 
+The reader boundary of design 3.0 has its own contract: [ReaderPort](reader-port.md). The [exchange claim](exchange-claim.md) page describes the lesson and withdrawal records that [exchange.py](../../core/orchestration/exchange.py) already checks inside one local journal, and the M5 additions that await owner approval. These records serve [section 11 of design 3.0](../DESIGN_3.md#11-a-global-graph-without-a-central-owner). No transport or signature exists. The M4 choice between reuse, investigation and abstention is specified in the [reuse policy](reuse-policy.md) (proposed, awaiting owner approval).
+
 The running [text skill prototype](../../research/experiments/skill-transfer/graph.py) implements only the following local file format. The [lab](../../research/experiments/skill-transfer/lab/README.md) uses its own synthetic registry format. The proposed network records below are a separate design.
 
 ## Working format
@@ -23,4 +25,4 @@ Keep immutable [graph](../../protocols/graph/README.md), [knowledge](../../proto
 
 ## Local execution boundary
 
-The [orchestration contracts](../../core/orchestration/model.py) are private in-memory types. This change adds no exchange format. Never serialize a live plan, binding, worker, permission, private receipt or raw task into the shared format. The proposed M5 claim envelope in the [engineering plan](../ORCHESTRATION_PLAN.md) requires independent versioning, review, explicit approval and local replay before any promotion. Older text bundles retain their own rules.
+The [orchestration contracts](../../core/orchestration/model.py) are private in-memory types. They add no exchange format. Never serialize a live plan, binding, worker, permission, private receipt or raw task into the shared format. The proposed M5 claim envelope in the [engineering plan](../ORCHESTRATION_PLAN.md) requires independent versioning, review, explicit approval and local replay before any promotion. Older text bundles retain their own rules.

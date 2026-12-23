@@ -4,6 +4,24 @@
 
 **Implemented as a bounded research prototype.** A caller supplies a goal and a view of the world. Skills describe what they can change. The planner can discover a new route after a local owner adds a suitable implementation. The demonstration uses pure in-process functions on invented data.
 
+## Design 3.0 rehearsal modules
+
+Added on the migration branch beside M0–M3, which are unchanged. They follow the data flow of [design 3.0](../../docs/DESIGN_3.md). [V3.md](../../docs/V3.md) records their state. The service does not yet call the learning or exchange modules.
+
+| Module | Role |
+|---|---|
+| [reader.py](reader.py) | ReaderPort adapter. `FixtureReader` for rehearsals, `ErgtReader` for a private install via `NOVOX_ERGT_HOME`. No fallback. `check_response` validates every answer, including the non-learned [AST baseline](../../adapters/readers/ast_baseline.py). |
+| [world.py](world.py) | Versioned world journal sidecar, checkpointed shadow import of the M1 journal, withdrawal floors, rollback delta. |
+| [service.py](service.py) | Check My Fix, Remember This and Continue Elsewhere over the M0 planner and dispatcher. |
+| [learning.py](learning.py) | Diagnosis, local question drafts, an inert scripted teacher reply. |
+| [exchange.py](exchange.py) | Data-only lesson exchange persisted in the world journal. |
+| [rehearsal.py](rehearsal.py) | Fixture-only shop and hand-authored readings. Never user data. |
+
+```sh
+python -B applications/cli/v3.py status
+python -B applications/cli/v3.py check --execute --implementation none
+```
+
 ## Call flow
 
 | Interface | Responsibility |

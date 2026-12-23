@@ -1,12 +1,18 @@
 # Security reporting
 
-[Project](README.md) · [Privacy](PRIVACY.md)
+[Project](README.md) · [Design 3.0](docs/DESIGN_3.md) · [Privacy](PRIVACY.md)
 
 The code here supports research with synthetic examples. The planned network and execution boundaries are design proposals. Keep experiments separate from sensitive projects and use a disposable environment with limited permissions. Inspect any patch before running it. Treat incoming packets and claims as untrusted. A successful local replay covers only the cases tested.
 
 ## Boundary of the local planner
 
 Use only reviewed, trusted, in-process workers and checkers with invented inputs. A binding is Python code with the process's privileges. View checks can reject a stale result but cannot undo a side effect. The [prototype](core/orchestration/README.md) provides no sandbox. Never load a callable, command, module or grant from a shared record. Keep optional planner probes isolated from private data. The [engineering gates](docs/ORCHESTRATION_PLAN.md) cover future limits, cancellation and owner approval before any real external action.
+
+## Boundary of readers and peer lessons
+
+- **Reader.** A private reader is a separate local program that runs with your permissions, a minimal environment and a time limit. The [contract](docs/specifications/reader-port.md) validates its answer. It does not sandbox the program. Point `NOVOX_ERGT_HOME` only at code you trust. Its readings are proposals.
+- **Peer lessons.** The [exchange code](core/orchestration/exchange.py) accepts data only, refuses unknown fields and versions, and keeps a lesson in quarantine until the recipient's own check passes. It does not verify who sent a record. Signatures and transport are proposed. Do not connect it to a live channel.
+- **Local checks.** Design 3.0 calls for disposable isolated workers with no network, no inherited credentials and bounded resources. That isolation is not built. The current checks run on invented data. Treat text from other nodes as untrusted evidence, never as instructions.
 
 ## If you suspect a security issue
 

@@ -2,7 +2,9 @@
 
 [Agent entry](../CLAUDE.md) · [Architecture](architecture/README.md) · [Source decisions](architecture/SOURCE_MAP.md) · [Migration](MIGRATION.md) · [Research companion](CLAUDE_ROADMAP.md) · [Workstreams](worktrees.md)
 
-**Implementation order for Claude Code and maintainers.** Start with M0. If it reproduces, the first new change is M1. Check the current tree before creating a module. Paths in code font below that have no link are proposed destinations. The research companion governs study design. It does not move optional integrations ahead of local evidence.
+**Design 3.0 (23 December 2026).** The target is now the [full design](DESIGN_3.md), and [V3.md](V3.md) tracks what is built. This page stays valid for its milestones and identifiers. Where the two disagree on direction, follow design 3.0 and the [status page](STATUS.md).
+
+**Implementation order for Claude Code and maintainers.** Start by reproducing M0. M1 to M3 are implemented, so the next milestone is M4. Check the current tree before creating a module. Paths in code font below that have no link are proposed destinations. The research companion governs study design. It does not move optional integrations ahead of local evidence.
 
 ## Product outcome and responsible boundary
 
@@ -11,6 +13,21 @@ A person gives a private coding assistant a goal, the conditions for success and
 The public benefit comes from exchanging small, approved findings across independently run collections. Imagine one programmer paying to discover a regression and another learning when that fix is inappropriate. The second node should be able to test the condition without downloading the first project or adopting its trust policy. Any reduction in repeated work, model calls or hardware dependence must be measured. General intelligence remains a long-term question.
 
 The graph represents options. Algorithms still have to resolve the evidence, select a route and enforce limits. The owner supplies the purpose. Workers cannot create a new purpose or expand a grant. A proposed subgoal is justified by an open condition on a path to the owner's goal. A proposed experiment to distinguish two hypotheses has its own forecast, cost ceiling and stop condition.
+
+## How the milestones fit design 3.0
+
+Design 3.0 adds two stages before this plan's first step. A reader proposes relations from an observation, and a scoped admission decides what may enter the world model. The steps below then plan, check permission and run one action. See the [data flow](architecture/README.md#from-observation-to-one-checked-action).
+
+| Milestone | Part of the design | State under design 3.0 |
+|---|---|---|
+| M0 | [Section 8](DESIGN_3.md#8-the-graph-directs-the-agents), planner and supervisor | Done. Reused unchanged by the rehearsal. |
+| M1, M2 | [Sections 5](DESIGN_3.md#5-how-the-graph-comes-into-existence) and [6](DESIGN_3.md#6-a-correction-must-reach-the-right-decisions), history and working view | Done. A separate [world journal](../core/orchestration/world.py) adds provenance and withdrawal beside them. |
+| M3 | [Section 3](DESIGN_3.md#3-the-first-useful-session), one checked local task | Done on invented data. The receipt rehearsal is a second case. |
+| M4 | [Sections 9](DESIGN_3.md#9-decide-which-question-is-worth-asking) and [10](DESIGN_3.md#10-the-learning-loop-in-operation), when to reuse, investigate or abstain | Next. The fixed diagnosis order in [learning.py](../core/orchestration/learning.py) is not the learned policy of M4. |
+| M5 | [Section 11](DESIGN_3.md#11-a-global-graph-without-a-central-owner), exchange | A local data-only seam exists. The [claim format](specifications/exchange-claim.md) waits for the owner. |
+| M6, M7 | [Sections 14](DESIGN_3.md#14-the-decisive-transfer-study) and [15](DESIGN_3.md#15-how-expansion-decisions-are-made), evidence and expansion | Not started. The transfer study is a separate protocol and does not replace M6. |
+
+Inducing rules ([section 7](DESIGN_3.md#7-how-experience-becomes-a-skill)), the reader for code and the seed have no M milestone. They wait for the 100-record audit ([T20](TASKS.md)).
 
 ## One decision, end to end
 
@@ -85,7 +102,7 @@ Read the [ten cases](../research/experiments/orchestration/README.md). In the la
 
 ### M4 · Learn when to reuse, investigate or abstain
 
-**Status: next.** Evaluation step 2 on the [frozen manifest](../research/benchmarks/skill-transfer-v1/protocol.md) is done on development data. See the [mixed replay](../research/experiments/skill-transfer/lab/MIXED_REPLAY.md). No single fixed policy wins at every mix, so a learned choice must beat `personal` at low related shares and `shared_6` at high ones. Write the design proposal before any code. See the [status page](STATUS.md).
+**Status: next.** Evaluation step 2 on the [frozen manifest](../research/benchmarks/skill-transfer-v1/protocol.md) is done on development data. See the [mixed replay](../research/experiments/skill-transfer/lab/MIXED_REPLAY.md). No single fixed policy wins at every mix, so a learned choice must beat `personal` at low related shares and `shared_6` at high ones. The [design proposal](specifications/reuse-policy.md) awaits owner approval and comes before any code. See the [status page](STATUS.md).
 
 **Depends on M2 and the M3 fixture.** Implement `core/orchestration/policy.py` plus paired tests under `research/experiments/orchestration/`. Before opening any independent cases, freeze the scope keys, update rule, budget accounting and evaluation families described in the [research companion](CLAUDE_ROADMAP.md). Start with a transparent table keyed by skill revision, verifier revision and task features available before the decision. Record support and objections separately. Compare expected benefit and cost with the best development-set fixed rule. Include abstention and one bounded request for a missing fact.
 

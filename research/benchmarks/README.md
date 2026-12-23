@@ -4,6 +4,8 @@
 
 **Frozen development protocol.** [skill-transfer-v1](skill-transfer-v1/protocol.md) fixes 520 development tasks, five mixes, three arms, two caps and the scoring rules. Its evaluation split is empty until independent families arrive. The [equal-budget baselines](../experiments/skill-transfer/lab/MIXED_REPLAY.md) on the five mixes are development evidence only.
 
+**Design 3.0 study.** [v3-transfer-v1](v3-transfer-v1/protocol.md) freezes the 100-record audit and the donor-recipient trial before any data. Nothing has been audited yet.
+
 ## Offline checks before a pilot
 
 The [orchestration plan](../../docs/ORCHESTRATION_PLAN.md) starts with a synthetic catalogue preview. Reproduce the native checks from the project root.

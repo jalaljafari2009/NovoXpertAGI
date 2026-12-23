@@ -2,11 +2,21 @@
 
 NovoXpertAGI is an open, volunteer-driven research project. Start with [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md) and the [architecture](docs/architecture/README.md).
 
-**Current progress and the next unmet gates are in [docs/STATUS.md](docs/STATUS.md).** New contributors begin with [docs/CONTRIBUTOR_ONE.md](docs/CONTRIBUTOR_ONE.md). Update the status page in the same pull request as any milestone change.
+**Current progress and the next unmet gates are in [docs/STATUS.md](docs/STATUS.md).** New contributors begin with [docs/CONTRIBUTOR_ONE.md](docs/CONTRIBUTOR_ONE.md). Update the status page in the same pull request as any milestone change. Every task, its state and what it waits for is on the [task board](docs/TASKS.md). Update its row in the same pull request.
+
+## Start here for design 3.0
+
+[Design 3.0](docs/DESIGN_3.md) is the canonical planning target. [V3.md](docs/V3.md) records which parts exist in code. The only active calendar is the proposed 90-day sequence in [ROADMAP.md](ROADMAP.md). The design keeps M0–M3, the editor and evaluation steps, and adds a reader boundary, a world journal sidecar and one rehearsal case.
+
+- ERGT is private and stays outside this repository. Never copy ERGT code, checkpoints or NT3 data here. NT3 data is CLUTRR-derived and CC-BY-NC 4.0. Reach a local install only through `NOVOX_ERGT_HOME` and the [ReaderPort contract](docs/specifications/reader-port.md).
+- A fixture reader result always says `provider: fixture`. Never relabel it as V3 or real. A missing real reader returns a status. Never fall back.
+- Current private readers cover A3 and NT3 kinship text. Report the real reader as unavailable for code tasks.
+- Keep lanes independent: follow the dependency table in [docs/COLLABORATION.md](docs/COLLABORATION.md), one lane per pull request.
+- Write V3 records through `core/orchestration/world.py`. Leave the M1 journal and the editor reminder store as they are.
 
 ## Start here for the three-action VS Code pilot
 
-For editor work, follow [the editor integration plan](docs/CLAUDE_VSCODE_PLAN.md). E1 passed on Windows. macOS, Linux and the native Forget modal remain. Use it with the [reviewed component map](docs/architecture/VSCODE_REUSE.md). Run the Node adapter checks in addition to the seven offline suites. The editor preview runs alongside the core milestones. Its SQLite store holds personal reminders only. Keep the untrusted workspace gate, confirm writes and never infer that a static review proves behavior.
+For editor work, follow [the editor integration plan](docs/CLAUDE_VSCODE_PLAN.md). E1 passed on Windows, including the native Forget modal and the design 3.0 rehearsal command. macOS and Linux remain. Use it with the [reviewed component map](docs/architecture/VSCODE_REUSE.md). Run the Node adapter checks in addition to the seven offline suites. The editor preview runs alongside the core milestones. Its SQLite store holds personal reminders only. Keep the untrusted workspace gate, confirm writes and never infer that a static review proves behavior.
 
 ## Start here for graph-driven orchestration
 
@@ -35,7 +45,7 @@ python -B scripts/orchestration_demo.py --planner fixed --check
 
 For the skill-transfer study, follow the [evaluation roadmap](docs/CLAUDE_ROADMAP.md) and the [source and license review](docs/INTEGRATION_REVIEW.md). Follow the first unfinished dependency, check existing worktrees and preserve frozen evidence. Keep third-party formats outside the MIT core. The [paired availability audit](research/experiments/skill-transfer/skill-effect-audit/README.md) runs offline. [Optional format probes](scripts/interop/README.md) have separate dependencies.
 
-[docs/STRATEGY.md](docs/STRATEGY.md) is an independent review with **proposed** status. It grants no authority to publish, change policy or run external jobs. Read it before working on skill transfer, evaluation or the 90-day plan.
+[docs/STRATEGY.md](docs/STRATEGY.md) is an independent review with **proposed** status. It grants no authority to publish, change policy or run external jobs. Read it before working on skill transfer or evaluation.
 
 The central open question is whether a node can learn when to use a shared skill, reserve local search time or ask for more evidence. Keep fixed-budget comparisons separate from extra-budget diagnostics, and report results per task family.
 

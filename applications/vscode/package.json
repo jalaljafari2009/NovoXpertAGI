@@ -19,7 +19,8 @@
       { "command": "novoxpert.check", "title": "Check My Fix", "category": "NovoXpert" },
       { "command": "novoxpert.remember", "title": "Remember This", "category": "NovoXpert" },
       { "command": "novoxpert.handoff", "title": "Continue Elsewhere", "category": "NovoXpert" },
-      { "command": "novoxpert.forget", "title": "Forget Checks for Active File", "category": "NovoXpert" }
+      { "command": "novoxpert.forget", "title": "Forget Checks for Active File", "category": "NovoXpert" },
+      { "command": "novoxpert.rehearseV3", "title": "Check My Fix (V3 rehearsal, invented data)", "category": "NovoXpert" }
     ],
     "viewsContainers": {
       "activitybar": [{ "id": "novoxpert", "title": "NovoXpert", "icon": "media/mark.svg" }]

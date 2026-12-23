@@ -161,3 +161,57 @@ test('a local vscode-userdata profile is accepted, remote and web storage are no
   assert.ok(fs.existsSync(path.join(dir,'profile','checks-v1.sqlite3')));
   assert.equal(last().error,undefined);
 });
+
+// Design 3.0: the rehearsal command reaches the same service as the CLI.
+test('V3 rehearsal is labelled, cancellable and never writes reminders',async t=>{
+  const {host,go,vscode,dir} = mock(t);
+  vscode.ProgressLocation={Notification:15};
+  vscode.window.withProgress=async(options,task)=>{host.progress=options;
+    return task({report(){}},{onCancellationRequested(){}});};
+  assert.deepEqual(await go('rehearseV3'),{decision:'rejected',provider:'fixture',actions:1});
+  assert.equal(host.progress.cancellable,true);
+  assert.ok(host.draft.content.includes('provider: fixture'));
+  assert.ok(host.draft.content.includes('Observed      783'));
+  host.include=true;
+  assert.deepEqual(await go('rehearseV3'),{decision:'verified',provider:'fixture',actions:1});
+  assert.ok(host.draft.content.includes('Observed      883'));
+  host.draft=undefined;
+  vscode.window.withProgress=async(options,task)=>{let stop;
+    const run=task({report(){}},{onCancellationRequested(fn){stop=fn;}});stop();return run;};
+  const warnings=host.warnings.length;
+  assert.equal(await go('rehearseV3'),undefined);
+  assert.equal(host.draft,undefined);
+  assert.equal(host.warnings.length,warnings);
+  host.cancel=true;
+  assert.equal(await go('rehearseV3'),undefined);
+  host.cancel=false;
+  vscode.workspace.isTrusted=false;
+  assert.equal(await go('rehearseV3'),undefined);
+  assert.match(host.warnings.at(-1),/trusted/);
+  assert.equal(fs.existsSync(path.join(dir,'profile')),false);
+});
+
+// T27: the editor worker forwards a v3 handoff. Its approval binds bytes and destination.
+test('a forwarded handoff approval is void for other bytes or another destination',async t=>{
+  const crypto = require('node:crypto');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'novo-approval-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const db = path.join(dir,'checks-v1.sqlite3');
+  const hex = value => crypto.createHash('sha256').update(value).digest('hex');
+  // Python side: digest(canonical([destination, sha256(bytes)])).
+  const approval = (bytes, destination) => hex(JSON.stringify([destination, hex(bytes)]));
+  const ask = initial => worker(root, db, {v:1, op:'v3', scope:'0'.repeat(64), request:{v:1,
+    op:'handoff', initial, execute:true, implementation:'issuer_and_number',
+    orders:[['shop-a',27,100,'api'],['shop-a',27,100,'api']]}}).then(out=>out.result);
+  const first = await ask(1000), second = await ask(999);
+  assert.equal(first.transmitted,false);
+  assert.equal(first.approval_destination,'local-file');
+  const bytes = Buffer.from(first.preview,'utf8');
+  assert.equal(first.approval_digest, approval(bytes,'local-file'));
+  assert.notEqual(first.approval_digest, approval(bytes,'usb-drive'));
+  assert.notEqual(first.approval_digest, approval(Buffer.concat([bytes,Buffer.from('\n')]),'local-file'));
+  assert.notEqual(first.approval_digest, hex(bytes));
+  assert.notEqual(second.preview, first.preview);
+  assert.notEqual(second.approval_digest, first.approval_digest);
+  assert.equal(fs.existsSync(db),false);
+});

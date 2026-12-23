@@ -21,6 +21,8 @@ Describe a reusable recipe in terms that an independent receiver can validate be
 
 For a catalogue preview, a formatter can produce a draft. A separate check determines whether the draft respects the field role. The [offline example](../../core/orchestration/README.md) illustrates this distinction. The local [Skill record](../../core/orchestration/model.py) includes these four fields. The simulation checks maintained facts at entry and rejects stale decisions. Continuous monitoring remains a runtime requirement. This proposed contract does not change the [existing exchange format](../../docs/specifications/README.md).
 
+**In [Design 3.0, section 7](../../docs/DESIGN_3.md#7-how-experience-becomes-a-skill),** a lesson is not yet a skill. `propose_lesson` in [service.py](../../core/orchestration/service.py) stores a condition, effect, contrast, exception and applicable versions as a proposal without any executable step. Turning a tested lesson into this contract is proposed.
+
 ## First acceptance test
 
 Offer a recipe requiring two allowed steps and a third unknown operation. The receiver must reject the entire recipe before starting even the first step.

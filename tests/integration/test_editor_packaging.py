@@ -33,5 +33,28 @@ class PackagedLineEndings(unittest.TestCase):
                 self.assertTrue(line.endswith(": eol: lf"), line)
 
 
+class PackagedRuntime(unittest.TestCase):
+    def test_v3_operation_runs_from_the_packaged_file_list_alone(self):
+        import json
+        import sys
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, path in build.inputs().items():
+                if name.startswith("runtime/"):
+                    dst = Path(tmp) / name
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(path, dst)
+            request = {"v": 1, "op": "v3", "scope": "0" * 64, "request": {
+                "v": 1, "op": "check", "initial": 1000, "execute": True,
+                "implementation": "none", "orders": [["shop-a", 27, 100, "api"]] * 2}}
+            worker = Path(tmp) / "runtime/applications/cli/editor_worker.py"
+            out = subprocess.run([sys.executable, "-I", "-S", "-B", str(worker),
+                                  str(Path(tmp) / "store.sqlite3")], input=json.dumps(request),
+                                 capture_output=True, text=True, timeout=30, cwd=tmp)
+            result = json.loads(out.stdout)
+        self.assertEqual(result.get("result", {}).get("decision"), "rejected", result)
+        self.assertEqual(result["result"]["provider"], "fixture")
+
+
 if __name__ == "__main__":
     unittest.main()

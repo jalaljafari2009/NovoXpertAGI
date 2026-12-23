@@ -4,6 +4,8 @@
 
 [Integration review](INTEGRATION_REVIEW.md) · [Paired availability audit](../research/experiments/skill-transfer/skill-effect-audit/README.md) · [Skill transfer study](CLAUDE_ROADMAP.md) · [Current engineering plan](ORCHESTRATION_PLAN.md)
 
+**How to read this page now.** This is a dated review of the evidence before [design 3.0](DESIGN_3.md). Its findings about the skill-transfer lab stand, and its freedom tests are still proposals. Design 3.0 took up its main recommendations: one complete learning loop, rival explanations kept side by side, a comparison with simpler memory, and a second owner who tests a lesson again. It added two things this review did not cover: a dedicated reader builds the geometry of each observation, and a seed gives a new node a useful start. The active calendar is the [roadmap](../ROADMAP.md).
+
 **Recommendation.** Investigate one complete learning loop. Keep conflicting explanations in the private world model. Let the local capability graph identify producers of a missing fact, then build a plan for the current goal and grants. Delegate only a step whose requirements still hold. Preserve a rejected prediction and the observation that invalidated it so the next decision can change.
 
 **Update of 22 December 2026.** The [catalogue demonstration](../core/orchestration/README.md) exercises this mechanism in a small, hand-defined domain. A fixed procedure with access to the same objections can also avoid a repeated mistake. To test the value of planning, change which capability can produce a required fact, freeze the router and distinguish finding a new plan from executing and verifying it.
@@ -37,7 +39,7 @@ These are synthetic text transformations with 14 primitives and six reusable tri
 
 ## What to build in 90 days
 
-The original 90-day research proposal below supplies evaluation milestones for the [orchestration plan](ORCHESTRATION_PLAN.md). Use the [architecture](architecture/README.md) and [world-model trial](../core/world-model/trial.py) to design controls. Keep the public catalogue examples out of the blind test set.
+**Historical calendar.** The windows below date from 21 December 2026 and are no longer a schedule. Their work now sits inside the phases of the [roadmap](../ROADMAP.md#the-active-sequence-proposed). The decision evidence still applies. The original proposal supplies evaluation milestones for the [orchestration plan](ORCHESTRATION_PLAN.md). Use the [architecture](architecture/README.md) and [world-model trial](../core/world-model/trial.py) to design controls. Keep the public catalogue examples out of the blind test set.
 
 | Window | Work | Decision evidence |
 |---|---|---|

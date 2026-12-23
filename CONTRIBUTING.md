@@ -1,21 +1,29 @@
 # Contributing to NovoXpertAGI
 
-[Project](README.md) · [Governance](GOVERNANCE.md) · [Privacy](PRIVACY.md)
+[Project](README.md) · [Design 3.0](docs/DESIGN_3.md) · [Governance](GOVERNANCE.md) · [Privacy](PRIVACY.md)
 
 A person who knows why an answer fails in their community can teach the graph something its designers missed. Bring one example in the language you know best. A proposed test, a negative result and a translation are all useful contributions.
 
+In [design 3.0](docs/DESIGN_3.md) a node learns by finding the case where two explanations disagree. That case is the most valuable thing you can bring: a rule, a setting where it holds and a setting where it fails.
+
 English is the working language of this repository: write issues, pull requests, documentation, code comments and commit messages in English. Examples may involve any language or script as test data, preferably written with escapes such as `\u06f1` in source files.
+
+## Work independently, from anywhere
+
+NovoXpertAGI is built so that contributors in any country or time zone can own one part without waiting for anyone else. Pick a `ready` task on the [task board](docs/TASKS.md), which shows what is done and what is open, or a lane in the [collaboration guide](docs/COLLABORATION.md). Change it through its contract and run its own tests offline.
 
 ## Reproduce a decision in minutes
 
-Run `python -B scripts/orchestration_demo.py --trace`. Explain why `042` changes for a count and stays intact for an identifier. Propose one invented case that should change a decision and one that must remain unaffected. A missing condition is a useful contribution even if you cannot write a checker. For code, follow the [engineering plan](docs/ORCHESTRATION_PLAN.md) and [source map](docs/architecture/SOURCE_MAP.md). Keep third-party packages optional and retain previous findings.
+Run `python -B applications/cli/v3.py check`. Two receipts fit both one charge and two, so the program stops and names the next observation. Add `--execute --implementation none` to see the balance settle it. The reader here is a labelled test double, and [no ERGT reader for code exists yet](docs/V3.md).
+
+Then run `python -B scripts/orchestration_demo.py --trace`. Explain why `042` changes for a count and stays intact for an identifier. Propose one invented case that should change a decision and one that must remain unaffected. A missing condition is a useful contribution even if you cannot write a checker. For code, follow the [engineering plan](docs/ORCHESTRATION_PLAN.md) and [source map](docs/architecture/SOURCE_MAP.md). Keep third-party packages optional and retain previous findings.
 
 ## Choose a first question
 
 | Background | A manageable first contribution |
 |---|---|
 | Education or local expertise | Describe two settings where the same input should lead to different actions. Invent all names and data. |
-| Research or statistics | Reproduce a result on a fresh workload. Report failures, budgets and what would change your conclusion. |
+| Research or statistics | Reproduce a result on a fresh workload. Report failures, budgets and what would change your conclusion. The [100-record audit](docs/TASKS.md) will also need a second labeller. |
 | Software engineering | Add a regression test for an operation that loses meaning in a different script or project. |
 | Distributed systems | Specify what two peers should retain if they receive conflicting evidence in opposite orders. |
 | Accessibility or translation | Make a decision or failure message understandable to someone using a screen reader or a right-to-left script. |

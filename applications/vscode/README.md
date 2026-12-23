@@ -16,6 +16,10 @@ A three-action VS Code desktop preview for one local, Git-tracked text file. The
 - **Remember This** keeps up to 20 one-line reminders of at most 280 characters per repository path and relative file. They are owner statements. They do not become verified facts. Use **NovoXpert: Forget Checks for Active File** to erase that file's reminders. The same path across branches shares reminders. Moving a checkout or renaming a file creates a different scope.
 - **Continue Elsewhere** recomputes an editable summary for the current buffer. The default draft omits paths, source, commit IDs, prompts and private notes. Even an abstract summary may reveal business information. No previous agent conversation is read.
 
+## Design 3.0 rehearsal (invented data)
+
+**NovoXpert: Check My Fix (V3 rehearsal, invented data)** runs the design 3.0 service on invented shop receipts. It reads nothing from your project and writes no reminder. Pick a scenario, watch the cancellable progress notification and read the result in an unsaved text document. Every result names its provider, which is `fixture` in this preview. A real ERGT reader is not part of the extension.
+
 ## Local boundaries
 
 Python runs as a short-lived isolated-mode interpreter. The worker is trusted local code with normal OS permissions. This is not a sandbox. There is no workspace scan, background test run, built-in telemetry, network client or model call. Existing Git and VS Code services, other extensions, editor backups, clipboard software and external agents have their own data paths. Only use trusted local folders and tools.

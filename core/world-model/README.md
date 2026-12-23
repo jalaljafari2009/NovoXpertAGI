@@ -16,6 +16,8 @@ The proposed world and evidence view records what was observed, disputed or left
 
 In the [catalogue demonstration](../../research/experiments/orchestration/catalogue.py), the field role changes the interpretation of leading zeros. The checker can reject a draft even when the formatting operation completed normally.
 
+**In [Design 3.0, section 6](../../docs/DESIGN_3.md#6-a-correction-must-reach-the-right-decisions),** this component also carries corrections and withdrawals to the decisions that used them. [world.py](../../core/orchestration/world.py) implements the versioned record, withdrawal and full rebuild. Rebuilding only the affected dependents is proposed.
+
 ## First acceptance test
 
 Simulate retrying an event. Compare appending every delivery with inserting once under a unique event ID. Then reuse one ID for two distinct events. A rule that suppresses the second event must lose its claim to work for that case.

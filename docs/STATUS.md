@@ -2,6 +2,10 @@
 
 [Contributor start](CONTRIBUTOR_ONE.md) · [Engineering plan](ORCHESTRATION_PLAN.md) · [Editor plan](CLAUDE_VSCODE_PLAN.md) · [Evaluation roadmap](CLAUDE_ROADMAP.md) · [Agent notes](../CLAUDE.md)
 
+**Design 3.0 transition of 23 December 2026.** The canonical target is now [design 3.0](DESIGN_3.md), and [V3.md](V3.md) tracks what is built. The migration branch adds a rehearsal slice and a private reader boundary. All earlier rows below are unchanged.
+
+**Task board.** Every open and finished task, with its state and what it waits for, is on the [task board](TASKS.md). Start there to see what you can take.
+
 **Snapshot of 22 December 2026.** This page records what is finished, what was measured, what is still unproven and what comes next, in dependency order. Update it in the same pull request whenever a milestone or gate changes. Everything below runs offline on invented data.
 
 ## Where the three plans stand
@@ -16,7 +20,9 @@
 | | M5 to M7 · exchange, graph comparison, deployment decision | Not started | | M6 needs independent families |
 | [Editor](CLAUDE_VSCODE_PLAN.md) | Three-action VS Code preview | Done | `b819608` | 5 Node tests, worker and review tests |
 | | E1 · real Extension Development Host | **Done on Windows**, two defects fixed | `8dfbdca` | [host_e1.cjs](../tests/editor/host_e1.cjs), record in the editor plan |
-| | E1 on macOS and Linux, native Forget modal by hand | Open | | |
+| | Native Forget modal, cancel and confirm | **Done on Windows**, 23 December 2026, answered through UI Automation outside test mode | | `forget` phase in [host_e1.cjs](../tests/editor/host_e1.cjs), record in the editor plan |
+| | Progress Cancel button of the V3 rehearsal | **Met on Windows**, 24 December 2026, [T06](TASKS.md), in review. The cancellation step passed in all 12 recorded runs, the whole phase in 8 | | `cancel` phase in [host_e1.cjs](../tests/editor/host_e1.cjs), record in the editor plan |
+| | E1 on macOS and Linux | Open, [T04 and T05](TASKS.md) | | |
 | | E2 · pilot with 12 volunteers | Open, needs people | | |
 | | E3 and E4 | Not started | | E3 only if E2 justifies it |
 | [Evaluation](CLAUDE_ROADMAP.md) | Step 1 · frozen development protocol and manifest | Local part done | `c274b5d` | [protocol](../research/benchmarks/skill-transfer-v1/protocol.md), 5 tests |
@@ -27,6 +33,21 @@
 
 The integration merge `71736e5` joins the core milestones and the editor. Both started from `d487457`, merged without conflicts, and keep the editor's reminder store separate from the M1 journal.
 
+## Design 3.0 gates
+
+| Gate | State | Evidence |
+|---|---|---|
+| Reader boundary (ReaderPort, `NOVOX_ERGT_HOME`) | Done, adapter side | [reader-port.md](specifications/reader-port.md), [test_reader.py](../tests/unit/test_reader.py) |
+| Real ERGT reader for code | **Unavailable**. Private readers cover A3 and NT3 kinship text only. NT3 inference also needs PyTorch, absent on the migration host | Private wrapper outside the repository answers `unsupported_task` for code |
+| Rehearsal: receipt case 800 / 900 / 883, relay, revocation, version sets | Done with the fixture provider | [test_v3_service.py](../tests/integration/test_v3_service.py) |
+| World journal sidecar, shadow import, rollback drill | Done on invented data | [test_world.py](../tests/integration/test_world.py) |
+| Data-only exchange and withdrawal | Done in a local journal. No signatures or transport | [test_exchange.py](../tests/integration/test_exchange.py) |
+| 100-record audit | **Open**. 0 reviewed, 100 missing | [V3 study](../research/benchmarks/v3-transfer-v1/protocol.md) |
+| Export approval | **Defect fixed, in review**. The approval digest covered the bytes but not the destination, so an approval could be relabelled. It now binds both, which changes the digest format: approvals made before the change are void | [test_export_approval.py](../tests/privacy/test_export_approval.py) |
+| Causality, revocation, early withdrawal and stale replay | In review, invented data | [test_causality.py](../tests/integration/test_causality.py), [test_v3_service.py](../tests/integration/test_v3_service.py), [test_exchange.py](../tests/integration/test_exchange.py) |
+| Non-learned AST baseline for code | In review. A separate program, never selected as the ERGT reader | [reader-port.md](specifications/reader-port.md#providers) |
+| Editor command for the V3 service | **Done in a real Windows host** from the checkout and the rebuilt VSIX: same outcomes as the CLI, fixture label, refused in restricted mode, no reminder writes. The notification's Cancel button was pressed in a real Windows host on 24 December, see T06 above. The full set of host phases predates the approval change above and has not been repeated | [actions.test.cjs](../tests/editor/actions.test.cjs), packaged-runtime test |
+
 ## Measured so far (development evidence only)
 
 | Finding | Number | Limit |
@@ -36,8 +57,11 @@ The integration merge `71736e5` joins the core milestones and the editor. Both s
 | Full view rebuild | About 17 ms for 10,000 observations and 200 skills. Search takes about 100 ms on the same input | One Windows host, synthetic chain |
 | Shared library on 364 tasks at 1,500 operations | 85 solutions gained, 31 lost against personal | [Strategy replay](../research/experiments/skill-transfer/lab/STRATEGY_REPLAY.md). Grouping was examined after the experiment |
 | One shared skill | Enabled 11 solutions and displaced 17 | [Paired audit](../research/experiments/skill-transfer/skill-effect-audit/README.md) |
+| The same 364 tasks, resampled by their six clusters | Pass-rate difference against personal, 95% interval. `shared_6`: +0.069 (−0.005 to +0.141) at 600 and +0.148 (−0.130 to +0.312) at 1,500. All four intervals include zero | [Strategy replay](../research/experiments/skill-transfer/lab/STRATEGY_REPLAY.md). Six clusters make a percentile interval crude |
 | Five frozen mixes of 120 tasks at equal budget | At 600 operations `personal` wins at 0% related (14 against 7 for `shared_6`) and 25% (13 against 11). `shared_6` wins from 50% (17 against 10) to 100% (21 against 3). The fixed probe wins at no mix. At 1,500, `shared_6` loses 18 to 22 personal solutions in every mix | [Mixed replay](../research/experiments/skill-transfer/lab/MIXED_REPLAY.md). Development families by the policy designers, nested mixes, no intervals |
+| Design 3.0 rehearsal worker, one request | Peak working set about 21.5 MiB, peak private memory about 14 MiB, about 0.5 s wall time including interpreter start, three runs | One Windows host, worker process only, fixture reader. Editor and total process memory not included. Says nothing about a real reader |
 | Editor on VS Code 1.145.2 for Windows | The supplied VSIX did nothing. The rebuilt one passed the whole E1 matrix from the checkout and as an installed VSIX | One machine |
+| Design 3.0 VSIX on VS Code 1.145.2 for Windows, 23 December 2026 | All seven E1 phases passed, including `v3` and the native Forget modal. One of four `first` runs failed at a clipboard paste; the other three passed | One machine. Modal answered by UI Automation, not a person |
 
 **Not established.** No independent evaluation exists. There is no measurement of token or money savings, no user adoption result, no production sandbox, no claim of general intelligence and no evidence that the graph beats a simpler control. macOS and Linux desktops are untested.
 
@@ -50,37 +74,37 @@ The queue holds the steps that one contributor can run now on a Windows host wit
 | # | Step | State | Where | Notes |
 |---:|---|---|---|---|
 | 1 | Submit evaluation step 2 for review | **Done**. Merge waits for the owner | [PR #29](https://github.com/jalaljafari2009/NovoXpertAGI/pull/29), [comment on issue #2](https://github.com/jalaljafari2009/NovoXpertAGI/issues/2#issuecomment-7949899655) | `check.py` passes 156 tests and 705 links. The 5 Node tests pass on Node 24.24.0 |
-| 2 | Finish E1 on Windows. Build the VSIX, rerun the [host_e1](../tests/editor/host_e1.cjs) phases on VS Code 1.146.0, answer the native Forget modal by hand twice | Not started | | Needs a person at the desktop for the two modal answers |
-| 3 | Family-level paired intervals with a cluster bootstrap | Not started | [Issue #6](https://github.com/jalaljafari2009/NovoXpertAGI/issues/6) | Gives M4 an honest estimate of the rule to beat |
-| 4 | M4 design proposal, task C in the [contributor guide](CONTRIBUTOR_ONE.md) | Not started | | Documents only. The owner reviews it |
+| 2 | Finish E1 on Windows. Build the VSIX, rerun the [host_e1](../tests/editor/host_e1.cjs) phases on VS Code 1.146.0, answer the native Forget modal by hand twice | **Done on 1.145.2**, 23 December 2026 | [Editor plan](CLAUDE_VSCODE_PLAN.md) | 1.146.0 is not installed on this host. The modal was answered through UI Automation |
+| 3 | Family-level paired intervals with a cluster bootstrap | In review ([T10](TASKS.md)) | [Issue #6](https://github.com/jalaljafari2009/NovoXpertAGI/issues/6) | Covers the wrapped suite only, where every task is related. The mixes, on which the rule M4 must beat is defined, still have no intervals ([T32](TASKS.md)) |
+| 4 | M4 design proposal, task C in the [contributor guide](CONTRIBUTOR_ONE.md) | Drafted, waits for the owner | [Proposal](specifications/reuse-policy.md) | Documents only. The owner reviews it |
 | 5 | M4 policy table on development data | Not started | | Waits for an approved step 4 |
-| 6 | M5 exchange proposal: claim format and privacy tests | Not started | | Documents only. The owner reviews it |
+| 6 | M5 exchange proposal: claim format and privacy tests | Drafted, waits for the owner | [Proposal](specifications/exchange-claim.md) | Documents only. The owner reviews it |
 | 7 | M5 exchange between simulated owners | Not started | | Waits for an approved step 6. No transport is enabled |
 | 8 | M6 synthetic harness checks, with the study labeled pending | Not started | | Depends on steps 5 and 7 |
-| — | E2 preparation documents (optional) | Not started | | For the owner: a volunteer instruction page for testing one change of their choice and an opt-in coarse-count sheet. Nobody is contacted |
+| — | E2 preparation documents (optional) | Drafted, waits for the owner | [Guide](E2_VOLUNTEER_GUIDE.md), [sheet](E2_COUNT_SHEET.md) | For the owner: a volunteer instruction page for testing one change of their choice and an opt-in coarse-count sheet. Nobody is contacted |
 
-**Partial so far:** none in this queue. Outside it, E1 is done on Windows except the native Forget modal, and evaluation step 1 is done locally but lacks independent families.
+**Partial so far:** none in this queue. Outside it, E1 is done on Windows including the native Forget modal, and evaluation step 1 is done locally but lacks independent families.
 
 ### Execution order
 
-Run step 2 next, then steps 3 to 8 in order. The order follows the dependencies:
+Step 2 is done on Windows. Run steps 3 to 8 in order. The [task board](TASKS.md) gives each step an ID and a state. The order follows the dependencies:
 
 - Step 3 comes before step 4 because the proposal must say which fixed rule M4 has to beat and how uncertain that estimate is. At 600 operations the rule is `personal` at 0% and 25% related and `shared_6` from 50% upward.
 - Steps 5 and 7 each wait for owner approval of the proposal before them.
 - Step 8 needs M4 and M5. It can check the harness, but it cannot report a held-out result.
 
-Step 2 is independent of steps 3 to 8, so it can move later if no one can answer the modal.
 
 ### Blocked now and why
 
 | Item | Limitation |
 |---|---|
-| E1 on macOS and Linux | No macOS or Linux desktop is available. The current host is a Windows virtual machine without administrator rights or nested virtualization, so it cannot run WSL2, Docker or a Linux virtual machine |
+| E1 on macOS and Linux ([T04, T05](TASKS.md)) | The owner has no macOS or Linux machine, so support is claimed for Windows only until a volunteer runs the phases. No macOS or Linux desktop is available. The current host is a Windows virtual machine without administrator rights or nested virtualization, so it cannot run WSL2, Docker or a Linux virtual machine |
 | E2 pilot | The owner must recruit and consent 12 volunteers. Contributors support with fixes, never with collected code or transcripts |
 | E3 and E4 | E3 starts only if E2 justifies it. E4 needs owner decisions on Marketplace listing, signing and release |
 | Three independent families ([issue #9](https://github.com/jalaljafari2009/NovoXpertAGI/issues/9)) | Needs a designer who did not write the policies. No volunteer has taken the issue yet |
 | Evaluation split, held-out M6 comparison, roadmap steps 7 to 9 and M7 | All need sealed independent families |
 | Model track and real-task pilot | Needs model access authorized by the owner, volunteer teams and an isolated environment |
+| Design 3.0 100-record audit ([design 3.0](V3.md)) | Needs a permitted source, 20 independent controls and a second labeller. 0 of 100 reviewed |
 | Merging PR #29 and closing issue #2 | The owner's decision |
 
 ## Decisions that stay with the project owner
@@ -101,7 +125,8 @@ python -B research/experiments/skill-transfer/lab/strategy_replay.py --check
 python -B research/experiments/skill-transfer/skill-effect-audit/skill_effect_audit.py --check
 python -B research/benchmarks/skill-transfer-v1/generate.py --check
 python -B research/experiments/skill-transfer/lab/mixed_replay.py --check
+python -B applications/cli/v3.py status
 git diff --check
 ```
 
-At this snapshot the run gives 156 Python tests in seven suites, 5 Node tests and about 700 resolved local links. The VSIX is not stored in the repository. Build it with a locally reviewed `@vscode/vsce` 4.1.1 as the editor plan describes.
+At this snapshot the run gives 156 Python tests in seven suites, 5 Node tests and about 700 resolved local links. The VSIX is not stored in the repository. Build it with a locally reviewed `@vscode/vsce` 4.1.1 as the editor plan describes. With design 3.0 integrated the same run gives 242 Python tests in seven suites, 7 Node tests and 1229 resolved local links.

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1010" viewBox="0 0 960 1010" role="img" aria-labelledby="title desc">
+  <title id="title">The Design 3.0 decision loop, with what runs today and what is proposed</title>
+  <desc id="desc">Local observations go through the reader, ERGT, which builds the working geometry. Its readings and a public seed feed a versioned world model. The owner sets the goal, budget and permissions. The graph then picks one action: use a local skill, check a doubtful relation, or ask a teacher if allowed. An independent check compares the prediction with the result, and that new observation returns to the start. Only with the owner's approval does a lesson go to a peer, who holds it in quarantine and tests it locally. A reply or objection returns as untrusted data. Solid teal borders mark parts that run today in one local rehearsal with an invented case and a stand-in reader. Dashed amber borders and arrows mark proposals: there is no ERGT reader for code yet, no public seed exists, no question is sent to a teacher, and peer exchange is a local data-only step with no transport.</desc>
+  <defs>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#B7791F"/>
+    </marker>
+    <style>
+      text { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #12304A; }
+      .now { fill: #FFFFFF; stroke: #0F766E; stroke-width: 2; }
+      .plan { fill: #FFF8EB; stroke: #B7791F; stroke-width: 2; stroke-dasharray: 7 5; }
+      .flow { fill: none; stroke: #0F766E; stroke-width: 2; }
+      .flowPlan { fill: none; stroke: #B7791F; stroke-width: 2; stroke-dasharray: 7 5; }
+      .label { font-size: 18px; font-weight: 600; text-anchor: middle; }
+      .small { font-size: 15px; fill: #41525F; text-anchor: middle; }
+      .today { font-size: 14.5px; font-weight: 600; fill: #0F766E; text-anchor: middle; }
+      .later { font-size: 14.5px; font-weight: 600; fill: #8A5A10; text-anchor: middle; }
+      .tag { font-size: 14px; font-weight: 700; letter-spacing: 1.4px; fill: #0F766E; }
+      .key { font-size: 15px; fill: #12304A; }
+      .edge { font-size: 14.5px; font-weight: 600; fill: #0F766E; }
+      .edgePlan { font-size: 14.5px; font-weight: 600; fill: #8A5A10; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="1008" rx="18" fill="#FFFFFF" stroke="#D6DEE6" stroke-width="2"/>
+
+  <!-- Heading and key -->
+  <text x="64" y="45" class="tag">DESIGN 3.0 DECISION LOOP</text>
+  <rect x="350" y="31" width="34" height="18" rx="5" class="now"/>
+  <text x="394" y="45" class="key">Runs today, in one local rehearsal</text>
+  <rect x="664" y="31" width="34" height="18" rx="5" class="plan"/>
+  <text x="708" y="45" class="key">Proposed, not built</text>
+
+  <!-- Row 1: what comes in -->
+  <rect x="64" y="76" width="242" height="112" rx="12" class="now"/>
+  <text x="185" y="105" class="label">Local observations</text>
+  <text x="185" y="130" class="small">text, code, recorded results</text>
+  <text x="185" y="170" class="today">Today: invented receipts</text>
+
+  <rect x="350" y="76" width="242" height="112" rx="12" class="plan"/>
+  <text x="471" y="105" class="label">Reader (ERGT)</text>
+  <text x="471" y="130" class="small">builds the working geometry</text>
+  <text x="471" y="152" class="today">Today: contract and stand-in</text>
+  <text x="471" y="172" class="later">No ERGT reader for code yet</text>
+
+  <rect x="636" y="76" width="242" height="112" rx="12" class="plan"/>
+  <text x="757" y="105" class="label">Public seed</text>
+  <text x="757" y="130" class="small">reviewed starting knowledge</text>
+  <text x="757" y="170" class="later">Proposed: no seed exists yet</text>
+
+  <path d="M306 132 H346" class="flow" marker-end="url(#arrowTeal)"/>
+  <path d="M471 189 V232" class="flow" marker-end="url(#arrowTeal)"/>
+  <text x="483" y="216" class="edge">readings</text>
+  <path d="M757 189 V232" class="flowPlan" marker-end="url(#arrowAmber)"/>
+
+  <!-- Row 2: owner and world model -->
+  <rect x="64" y="236" width="242" height="104" rx="12" fill="#EAF5F2" stroke="#0F766E" stroke-width="2"/>
+  <text x="185" y="265" class="label">Owner</text>
+  <text x="185" y="290" class="small">sets goal, budget, permissions</text>
+  <text x="185" y="322" class="today">Today: rechecked at each step</text>
+
+  <rect x="350" y="236" width="528" height="104" rx="12" fill="#12304A"/>
+  <text x="614" y="267" class="label" style="fill:#FFFFFF;font-size:20px">Versioned world model</text>
+  <text x="614" y="293" class="small" style="fill:#FFFFFF">events, evidence for and against, scoped lessons, withdrawals</text>
+  <text x="614" y="322" class="today" style="fill:#9EE6D8">Today: a local journal that can be rebuilt</text>
+
+  <path d="M185 341 V384" class="flow" marker-end="url(#arrowTeal)"/>
+  <text x="197" y="368" class="edge">limits</text>
+  <path d="M614 341 V384" class="flow" marker-end="url(#arrowTeal)"/>
+  <text x="626" y="368" class="edge">what is known, what is missing</text>
+
+  <!-- Row 3: one decision -->
+  <rect x="64" y="388" width="814" height="70" rx="35" fill="#DDF1EC" stroke="#0F766E" stroke-width="2"/>
+  <text x="471" y="417" class="label" style="font-size:20px">The graph picks ONE next action</text>
+  <text x="471" y="442" class="small">or stops and names the missing condition</text>
+
+  <path d="M185 459 V502" class="flow" marker-end="url(#arrowTeal)"/>
+  <path d="M471 459 V502" class="flow" marker-end="url(#arrowTeal)"/>
+  <path d="M757 459 V502" class="flowPlan" marker-end="url(#arrowAmber)"/>
+
+  <!-- Row 4: the three kinds of action -->
+  <rect x="64" y="506" width="242" height="112" rx="12" class="now"/>
+  <text x="185" y="535" class="label">Use a local skill</text>
+  <text x="185" y="560" class="small">predict the effect, then run</text>
+  <text x="185" y="582" class="today">Today: built-in checks</text>
+  <text x="185" y="602" class="later">Proposed: learned skills</text>
+
+  <rect x="350" y="506" width="242" height="112" rx="12" class="now"/>
+  <text x="471" y="535" class="label">Check a doubtful relation</text>
+  <text x="471" y="560" class="small">settle who or what is meant</text>
+  <text x="471" y="582" class="today">Today: asks the owner</text>
+  <text x="471" y="602" class="later">Proposed: reads the span again</text>
+
+  <rect x="636" y="506" width="242" height="112" rx="12" class="plan"/>
+  <text x="757" y="535" class="label">Ask a teacher, if allowed</text>
+  <text x="757" y="560" class="small">one question we can verify</text>
+  <text x="757" y="582" class="today">Today: local draft, budget 0</text>
+  <text x="757" y="602" class="later">Proposed: sending it</text>
+
+  <path d="M185 619 V662" class="flow" marker-end="url(#arrowTeal)"/>
+  <path d="M471 619 V662" class="flow" marker-end="url(#arrowTeal)"/>
+  <path d="M757 619 V662" class="flowPlan" marker-end="url(#arrowAmber)"/>
+
+  <!-- Row 5: independent check and the return path -->
+  <rect x="64" y="666" width="814" height="70" rx="12" class="now"/>
+  <text x="471" y="695" class="label" style="font-size:20px">Independent check</text>
+  <text x="471" y="720" class="small">compares the prediction with what was observed</text>
+  <path d="M64 701 H42 V132 H60" class="flow" marker-end="url(#arrowTeal)"/>
+  <text transform="translate(31 416) rotate(-90)" class="edge" text-anchor="middle">a new observation returns</text>
+
+  <!-- Peer exchange -->
+  <rect x="20" y="794" width="920" height="196" rx="16" fill="#F2F5F8" stroke="#D6DEE6" stroke-width="1.5"/>
+  <text x="350" y="822" class="tag" style="fill:#3E5C76">VOLUNTARY PEER EXCHANGE</text>
+  <text x="350" y="844" class="key">Today: data-only records on one machine, no transport</text>
+
+  <path d="M878 288 H904 V916 H882" class="flow" marker-end="url(#arrowTeal)"/>
+  <text transform="translate(925 560) rotate(-90)" class="edge" text-anchor="middle">only with the owner's approval</text>
+
+  <rect x="636" y="862" width="242" height="108" rx="12" class="now"/>
+  <text x="757" y="892" class="label">A lesson to share</text>
+  <text x="757" y="918" class="small">the owner sees the exact text</text>
+  <text x="757" y="938" class="small">and where it would go</text>
+
+  <rect x="350" y="862" width="242" height="108" rx="12" class="now"/>
+  <text x="471" y="892" class="label">Peer: quarantine</text>
+  <text x="471" y="918" class="small">held as untrusted data,</text>
+  <text x="471" y="938" class="small">with no right to run anything</text>
+
+  <rect x="64" y="862" width="242" height="108" rx="12" class="now"/>
+  <text x="185" y="892" class="label">Peer: own local test</text>
+  <text x="185" y="918" class="small">keep it, object to it, or drop</text>
+  <text x="185" y="938" class="small">it when it is withdrawn</text>
+
+  <path d="M636 916 H596" class="flowPlan" marker-end="url(#arrowAmber)"/>
+  <path d="M350 916 H310" class="flow" marker-end="url(#arrowTeal)"/>
+  <path d="M185 861 V740" class="flowPlan" marker-end="url(#arrowAmber)"/>
+  <text x="197" y="770" class="edgePlan">Proposed: a reply or objection returns as untrusted data</text>
+</svg>

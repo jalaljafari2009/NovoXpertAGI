@@ -2,6 +2,8 @@
 
 [Overview](../README.md) · [Current orchestration plan](ORCHESTRATION_PLAN.md) · [Evaluation tasks](CLAUDE_ROADMAP.md)
 
+**Design 3.0 (23 December 2026).** The target is now the [full design](DESIGN_3.md), and [V3.md](V3.md) tracks what is built. The twelve branches and directories below keep their names. The reader boundary belongs to the foundation lane, and the world journal belongs to the world model lane. No lane builds the private ERGT reader. The [collaboration guide](COLLABORATION.md#twelve-contribution-routes-proposed) gives each lane its first design 3.0 task. Where pages disagree on direction, follow design 3.0 and the [status page](STATUS.md).
+
 A **branch** names a line of commits. A **worktree** is a local checkout containing its own files, index and current branch. The twelve linked directories share one repository’s objects and references. A push can publish the branches. Every developer creates their own directories. Nothing requires all twelve groups to use the same machine.
 
 ## Create the local layout

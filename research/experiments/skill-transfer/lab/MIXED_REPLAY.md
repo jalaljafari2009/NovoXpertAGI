@@ -17,6 +17,8 @@ python -B research/experiments/skill-transfer/lab/mixed_replay.py --table
 
 `--check` rebuilds all four files in memory and compares their bytes with [the frozen copies](mixed_results/skill-transfer-v1/). Before any search runs, it requires the manifest to equal the generator output for this lab byte for byte and to pass the step 1 validator. A drifted lab file, an edited program, a changed order or a claim of independence stops the replay. To write a separate copy, use `--out` with a directory that does not exist yet.
 
+An [automated rerun on a clean archive of `b1f1003`](../../../reproductions/2026-12-24-b1f1003-t09-t22.md) matched all four files. It supports, but does not replace, a human second review.
+
 ## What ran
 
 - **Tasks.** The five frozen mixes of 120 tasks at 0, 25, 50, 75 and 100 percent related. Mix p takes the first p% of `related_order` and the first (100 − p)% of `unrelated_order`. The related tasks are the first 20 of each of the six wrapped clusters. The unrelated tasks are all 30 of `lab-other` and all 90 of `dev-unrelated-v1`. That gives 240 distinct tasks.
