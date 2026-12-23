@@ -1,8 +1,10 @@
 # Welcome, first contributor
 
-[Project status](STATUS.md) · [Contributing](../CONTRIBUTING.md) · [Agent notes](../CLAUDE.md) · [Start-here issue](https://github.com/jalaljafari2009/NovoXpertAGI/issues/26)
+[Project status](STATUS.md) · [Task board](TASKS.md) · [Contributing](../CONTRIBUTING.md) · [Agent notes](../CLAUDE.md) · [Start-here issue](https://github.com/jalaljafari2009/NovoXpertAGI/issues/26)
 
 You are the first developer to take NovoXpertAGI forward independently. This page tells you how to set up, what to read, what to build first and where to ask. The [status page](STATUS.md) is the single record of progress. Keep it current.
+
+**The design you are building.** In [design 3.0](DESIGN_3.md) a reader builds the working geometry of each observation, a world model keeps the evidence, and a graph picks one useful next action within the owner's limits. A public seed should make a new node useful, and peers exchange tested lessons voluntarily. The reader for code and the seed do not exist yet. [Built or proposed](V3.md) shows the state of each part, and the [collaboration guide](COLLABORATION.md) describes the lanes you can own independently.
 
 ## 1. Set up and verify (about 30 minutes)
 
@@ -19,19 +21,22 @@ You need Python 3.10+ with SQLite, Git and Node 22+. Desktop VS Code is needed f
 
 1. [STATUS.md](STATUS.md), what is done, measured and open.
 2. [CLAUDE.md](../CLAUDE.md), the project rules. AI coding agents read it automatically.
-3. [ORCHESTRATION_PLAN.md](ORCHESTRATION_PLAN.md), milestones M0 to M7, and the [core guide](../core/orchestration/README.md).
-4. [CLAUDE_VSCODE_PLAN.md](CLAUDE_VSCODE_PLAN.md) with its E1 record, and the [extension guide](../applications/vscode/README.md).
-5. [CLAUDE_ROADMAP.md](CLAUDE_ROADMAP.md) and the [frozen protocol](../research/benchmarks/skill-transfer-v1/protocol.md).
+3. [DESIGN_3.md](DESIGN_3.md), the full design, then [V3.md](V3.md) for what is built, and the one active sequence in the [roadmap](../ROADMAP.md).
+4. [ORCHESTRATION_PLAN.md](ORCHESTRATION_PLAN.md), milestones M0 to M7, and the [core guide](../core/orchestration/README.md).
+5. [CLAUDE_VSCODE_PLAN.md](CLAUDE_VSCODE_PLAN.md) with its E1 record, and the [extension guide](../applications/vscode/README.md).
+6. [CLAUDE_ROADMAP.md](CLAUDE_ROADMAP.md) and the [frozen protocol](../research/benchmarks/skill-transfer-v1/protocol.md).
 
 ## 3. Your first three tasks
 
-**Task A · Finish E1 on your machine (first pull request, small).**
+Pick any `ready` row on the [task board](TASKS.md) instead if it suits you better. The board is the current list.
+
+**Task A · Finish E1 on your machine (first pull request, small).** Done on Windows, including the Forget modal. Still open on macOS ([T04](TASKS.md)) and Linux ([T05](TASKS.md)).
 - Build the VSIX as the editor plan describes, using a locally reviewed `@vscode/vsce` 4.1.1 in a temporary folder.
-- Run [host_e1.cjs](../tests/editor/host_e1.cjs) phases `first`, `other`, `restart`, `limits` and `restricted` against fixtures made by `scripts/make_editor_demo.py`, in a fresh `--user-data-dir`.
+- Run [host_e1.cjs](../tests/editor/host_e1.cjs) phases `first`, `other`, `restart`, `limits`, `restricted` and `v3` against fixtures made by `scripts/make_editor_demo.py`, in a fresh `--user-data-dir`.
 - Answer the native **Forget Checks for Active File** modal by hand, once to cancel and once to confirm. Cancel must keep the note and confirm must remove it.
 - Add one row per OS to the E1 record. Any defect needs a regression test under `tests/editor/` and the smallest fix.
 
-**Task B · Evaluation step 2, mixed workloads at equal budget.**
+**Task B · Evaluation step 2, mixed workloads at equal budget.** Done on development data in the [mixed replay](../research/experiments/skill-transfer/lab/MIXED_REPLAY.md). The list below records what was asked.
 - Add `research/experiments/skill-transfer/lab/mixed_replay.py`. It reads the frozen [manifest](../research/benchmarks/skill-transfer-v1/manifest.json) and runs `solve()` from the strategy replay for `personal`, `shared_6` and `probe` on the five mixes at 600 and 1,500 operations.
 - Write the results to a new versioned directory with a byte-identical `--check`, and add a test.
 - Report passes, hidden failures and abstentions per mix and per cap, plus the paired difference against `personal` at 600. Losses go next to gains.

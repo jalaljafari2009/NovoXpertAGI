@@ -34,4 +34,4 @@ python -B -m unittest discover -s tests/reproducibility -p test_manifest.py -v
 
 `--check` rebuilds the manifest from the lab code and compares bytes. The [tests](../../../tests/reproducibility/test_manifest.py) also corrupt copies of the manifest to show that the validator rejects false independence, digest mismatches, duplicate or foreign task IDs, wrong mix sizes, missing tasks, wrong relations and overlapping orders.
 
-**Next step (roadmap step 2).** Run the three arms on the five mixes with equal budgets in a new results directory, with a byte-identical `--check` replay. This is development evidence only.
+**Roadmap step 2, development evidence only.** The [mixed replay](../../experiments/skill-transfer/lab/MIXED_REPLAY.md) runs the three arms on the five mixes at both caps, writes [new result files](../../experiments/skill-transfer/lab/mixed_results/skill-transfer-v1/) and reproduces them byte for byte with `--check`. It reads this manifest without changing it. At 600 operations `personal` wins at 0% and 25% related and `shared_6` from 50% upward. The fixed probe wins at no mix.

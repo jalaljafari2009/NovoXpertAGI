@@ -1,0 +1,10 @@
+{
+  "name": "novoxpert-e1-driver",
+  "publisher": "local",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Runs one host_e1 phase outside extension-test mode, where VS Code shows native dialogs.",
+  "engines": {"vscode": "^1.80.0"},
+  "main": "./driver.js",
+  "activationEvents": ["onStartupFinished"]
+}

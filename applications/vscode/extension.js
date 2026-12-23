@@ -143,8 +143,65 @@ function activate(context) {
       post();
     }
   }
+  // Design 3.0 rehearsal on invented receipts. Nothing in the project is read or run.
+  const cases = [
+    {label:'Defective retry debits twice', description:'Inspect an invented shop', implementation:'none', execute:true},
+    {label:'Correct issuer-scoped fix', description:'Inspect an invented shop', implementation:'issuer_and_number', execute:true},
+    {label:'Plausible number-only fix', description:'Inspect an invented shop', implementation:'number_only', execute:true},
+    {label:'Receipts only', description:'Preview the next check, run nothing', execute:false}
+  ];
+  async function rehearse() {
+    if (busy) return;
+    const store = storageDir(context.globalStorageUri, vscode.env.remoteName);
+    if (!workspace.isTrusted || !store) {
+      void window.showWarningMessage('Use a trusted folder in a local VS Code desktop window.');
+      return;
+    }
+    const choice = await window.showQuickPick(cases, {ignoreFocusOut:true,
+      title:'Check My Fix · V3 rehearsal. Invented receipts, fixture reader, nothing in your project is read'});
+    if (!choice) return;
+    busy = true;
+    controller = new AbortController();
+    const signal = controller.signal;
+    post();
+    try {
+      const request = {v:1, op:'check', initial:1000, execute:choice.execute,
+        orders:[['shop-a',27,100,'api'], ['shop-a',27,100,'api'], ['shop-b',27,17,'api']]};
+      if (choice.execute) request.implementation = choice.implementation;
+      const py = workspace.getConfiguration('novoxpert').inspect('pythonPath')?.globalValue;
+      const out = await window.withProgress({location:vscode.ProgressLocation.Notification,
+        title:'NovoXpert V3 rehearsal', cancellable:true}, (progress, token) => {
+        token.onCancellationRequested(() => controller?.abort());
+        progress.report({message:'Planning one local check'});
+        return worker(runtime, path.join(store, 'checks-v1.sqlite3'),
+          {v:1, op:'v3', scope:'0'.repeat(64), request}, py, signal);
+      });
+      if (signal.aborted || !out.result) return;
+      const r = out.result;
+      const lines = ['NovoXpert V3 rehearsal (provider: ' + r.provider + ', invented data, offline)', '',
+        'Decision      ' + r.decision + (r.reason ? ' (' + r.reason + ')' : ''),
+        'Next check    ' + (r.next ?? '-'),
+        'Expected      ' + (r.expected ?? '-'),
+        'Observed      ' + (r.observed ?? 'not observed'),
+        'Hypotheses    ' + Object.entries(r.hypotheses).map(([k, v]) => k + '=' + v).join(', '),
+        'Planned       ' + (r.planned.join(' -> ') || '-') + ' (cost ' + r.planned_cost + ')',
+        'Actions run   ' + r.actions_executed + ' · external calls ' + r.external_calls, ''];
+      const doc = await workspace.openTextDocument({language:'plaintext', content:lines.join('\n')});
+      await window.showTextDocument(doc, {preview:false, viewColumn:vscode.ViewColumn.Beside});
+      return {decision:r.decision, provider:r.provider, actions:r.actions_executed};
+    } catch (e) {
+      if (!signal.aborted) {
+        void window.showWarningMessage(e instanceof Notice ? e.message : 'V3 rehearsal unavailable. Check your Python setting.');
+      }
+    } finally {
+      busy = false;
+      controller = undefined;
+      post();
+    }
+  }
   for (const [id, op] of Object.entries(ids)) {
     context.subscriptions.push(commands.registerCommand('novoxpert.' + id, () => perform(op)));
   }
+  context.subscriptions.push(commands.registerCommand('novoxpert.rehearseV3', rehearse));
 }
 module.exports = {activate};

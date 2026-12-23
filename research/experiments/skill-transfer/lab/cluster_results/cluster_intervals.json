@@ -1,0 +1,414 @@
+{
+  "suite": "wrapped",
+  "cluster_key": "middle triple",
+  "clusters": 6,
+  "tasks": 364,
+  "results": [
+    {
+      "budget": 600,
+      "policy": "personal",
+      "clusters": [
+        {
+          "middle_triple": "collapse casefold dash_spaces",
+          "tasks": 53,
+          "passed": 16,
+          "hidden_fail": 0,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "digits_ascii drop_groups drop_space",
+          "tasks": 43,
+          "passed": 0,
+          "hidden_fail": 0,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct digits_ascii collapse",
+          "tasks": 56,
+          "passed": 0,
+          "hidden_fail": 1,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct under_to_dash uppercase",
+          "tasks": 69,
+          "passed": 0,
+          "hidden_fail": 0,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "normalize casefold strip_edges",
+          "tasks": 66,
+          "passed": 1,
+          "hidden_fail": 1,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "slash single_slash trim_slashes",
+          "tasks": 77,
+          "passed": 0,
+          "hidden_fail": 0,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        }
+      ],
+      "total": {
+        "tasks": 364,
+        "passed": 17,
+        "hidden_fail": 2,
+        "wins_vs_personal": 0,
+        "losses_vs_personal": 0
+      }
+    },
+    {
+      "budget": 600,
+      "policy": "shared_6",
+      "clusters": [
+        {
+          "middle_triple": "collapse casefold dash_spaces",
+          "tasks": 53,
+          "passed": 11,
+          "hidden_fail": 0,
+          "wins_vs_personal": 1,
+          "losses_vs_personal": 6
+        },
+        {
+          "middle_triple": "digits_ascii drop_groups drop_space",
+          "tasks": 43,
+          "passed": 7,
+          "hidden_fail": 2,
+          "wins_vs_personal": 7,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct digits_ascii collapse",
+          "tasks": 56,
+          "passed": 9,
+          "hidden_fail": 2,
+          "wins_vs_personal": 9,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct under_to_dash uppercase",
+          "tasks": 69,
+          "passed": 12,
+          "hidden_fail": 8,
+          "wins_vs_personal": 12,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "normalize casefold strip_edges",
+          "tasks": 66,
+          "passed": 1,
+          "hidden_fail": 8,
+          "wins_vs_personal": 1,
+          "losses_vs_personal": 1
+        },
+        {
+          "middle_triple": "slash single_slash trim_slashes",
+          "tasks": 77,
+          "passed": 2,
+          "hidden_fail": 1,
+          "wins_vs_personal": 2,
+          "losses_vs_personal": 0
+        }
+      ],
+      "total": {
+        "tasks": 364,
+        "passed": 42,
+        "hidden_fail": 21,
+        "wins_vs_personal": 32,
+        "losses_vs_personal": 7
+      },
+      "pass_rate_difference": {
+        "estimate": 0.068681,
+        "low": -0.00542,
+        "high": 0.140541,
+        "level": 0.95,
+        "method": "percentile cluster bootstrap",
+        "seed": 20260101,
+        "resamples": 10000,
+        "distinct_resamples": 449
+      }
+    },
+    {
+      "budget": 600,
+      "policy": "probe",
+      "clusters": [
+        {
+          "middle_triple": "collapse casefold dash_spaces",
+          "tasks": 53,
+          "passed": 17,
+          "hidden_fail": 0,
+          "wins_vs_personal": 1,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "digits_ascii drop_groups drop_space",
+          "tasks": 43,
+          "passed": 0,
+          "hidden_fail": 1,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct digits_ascii collapse",
+          "tasks": 56,
+          "passed": 0,
+          "hidden_fail": 1,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct under_to_dash uppercase",
+          "tasks": 69,
+          "passed": 3,
+          "hidden_fail": 1,
+          "wins_vs_personal": 3,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "normalize casefold strip_edges",
+          "tasks": 66,
+          "passed": 0,
+          "hidden_fail": 1,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 1
+        },
+        {
+          "middle_triple": "slash single_slash trim_slashes",
+          "tasks": 77,
+          "passed": 0,
+          "hidden_fail": 0,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        }
+      ],
+      "total": {
+        "tasks": 364,
+        "passed": 20,
+        "hidden_fail": 4,
+        "wins_vs_personal": 4,
+        "losses_vs_personal": 1
+      },
+      "pass_rate_difference": {
+        "estimate": 0.008242,
+        "low": -0.005714,
+        "high": 0.025496,
+        "level": 0.95,
+        "method": "percentile cluster bootstrap",
+        "seed": 20260101,
+        "resamples": 10000,
+        "distinct_resamples": 449
+      }
+    },
+    {
+      "budget": 1500,
+      "policy": "personal",
+      "clusters": [
+        {
+          "middle_triple": "collapse casefold dash_spaces",
+          "tasks": 53,
+          "passed": 47,
+          "hidden_fail": 1,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "digits_ascii drop_groups drop_space",
+          "tasks": 43,
+          "passed": 0,
+          "hidden_fail": 2,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct digits_ascii collapse",
+          "tasks": 56,
+          "passed": 1,
+          "hidden_fail": 2,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct under_to_dash uppercase",
+          "tasks": 69,
+          "passed": 0,
+          "hidden_fail": 1,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "normalize casefold strip_edges",
+          "tasks": 66,
+          "passed": 3,
+          "hidden_fail": 2,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "slash single_slash trim_slashes",
+          "tasks": 77,
+          "passed": 0,
+          "hidden_fail": 0,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        }
+      ],
+      "total": {
+        "tasks": 364,
+        "passed": 51,
+        "hidden_fail": 8,
+        "wins_vs_personal": 0,
+        "losses_vs_personal": 0
+      }
+    },
+    {
+      "budget": 1500,
+      "policy": "shared_6",
+      "clusters": [
+        {
+          "middle_triple": "collapse casefold dash_spaces",
+          "tasks": 53,
+          "passed": 17,
+          "hidden_fail": 0,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 30
+        },
+        {
+          "middle_triple": "digits_ascii drop_groups drop_space",
+          "tasks": 43,
+          "passed": 13,
+          "hidden_fail": 5,
+          "wins_vs_personal": 13,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct digits_ascii collapse",
+          "tasks": 56,
+          "passed": 16,
+          "hidden_fail": 2,
+          "wins_vs_personal": 15,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct under_to_dash uppercase",
+          "tasks": 69,
+          "passed": 24,
+          "hidden_fail": 9,
+          "wins_vs_personal": 24,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "normalize casefold strip_edges",
+          "tasks": 66,
+          "passed": 12,
+          "hidden_fail": 10,
+          "wins_vs_personal": 10,
+          "losses_vs_personal": 1
+        },
+        {
+          "middle_triple": "slash single_slash trim_slashes",
+          "tasks": 77,
+          "passed": 23,
+          "hidden_fail": 4,
+          "wins_vs_personal": 23,
+          "losses_vs_personal": 0
+        }
+      ],
+      "total": {
+        "tasks": 364,
+        "passed": 105,
+        "hidden_fail": 30,
+        "wins_vs_personal": 85,
+        "losses_vs_personal": 31
+      },
+      "pass_rate_difference": {
+        "estimate": 0.148352,
+        "low": -0.130435,
+        "high": 0.31202,
+        "level": 0.95,
+        "method": "percentile cluster bootstrap",
+        "seed": 20260101,
+        "resamples": 10000,
+        "distinct_resamples": 449
+      }
+    },
+    {
+      "budget": 1500,
+      "policy": "probe",
+      "clusters": [
+        {
+          "middle_triple": "collapse casefold dash_spaces",
+          "tasks": 53,
+          "passed": 41,
+          "hidden_fail": 0,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 6
+        },
+        {
+          "middle_triple": "digits_ascii drop_groups drop_space",
+          "tasks": 43,
+          "passed": 0,
+          "hidden_fail": 3,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct digits_ascii collapse",
+          "tasks": 56,
+          "passed": 1,
+          "hidden_fail": 2,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "drop_punct under_to_dash uppercase",
+          "tasks": 69,
+          "passed": 3,
+          "hidden_fail": 1,
+          "wins_vs_personal": 3,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "normalize casefold strip_edges",
+          "tasks": 66,
+          "passed": 3,
+          "hidden_fail": 2,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        },
+        {
+          "middle_triple": "slash single_slash trim_slashes",
+          "tasks": 77,
+          "passed": 0,
+          "hidden_fail": 0,
+          "wins_vs_personal": 0,
+          "losses_vs_personal": 0
+        }
+      ],
+      "total": {
+        "tasks": 364,
+        "passed": 48,
+        "hidden_fail": 8,
+        "wins_vs_personal": 3,
+        "losses_vs_personal": 6
+      },
+      "pass_rate_difference": {
+        "estimate": -0.008242,
+        "low": -0.051873,
+        "high": 0.022277,
+        "level": 0.95,
+        "method": "percentile cluster bootstrap",
+        "seed": 20260101,
+        "resamples": 10000,
+        "distinct_resamples": 449
+      }
+    }
+  ]
+}

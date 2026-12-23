@@ -12,7 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 CLIENT = ROOT / "applications/vscode"
 RUNTIME = ("applications/cli/editor_review.py", "applications/cli/editor_worker.py",
            "core/__init__.py", "core/orchestration/model.py", "core/orchestration/planning.py",
-           "agents/__init__.py", "agents/orchestrator/dispatch.py")
+           "agents/__init__.py", "agents/orchestrator/dispatch.py",
+           # Design 3.0 rehearsal, reached through the worker's "v3" operation.
+           "applications/cli/v3.py", "core/orchestration/reader.py",
+           "core/orchestration/rehearsal.py", "core/orchestration/service.py",
+           "core/orchestration/world.py", "core/orchestration/learning.py")
 CLIENT_FILES = ("README.md", "extension.js", "local.js", "media/mark.svg", "media/view.html", "package.json")
 
 

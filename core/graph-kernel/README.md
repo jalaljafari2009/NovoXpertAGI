@@ -16,6 +16,8 @@ Index the revisions used by each local plan. A changed fact or skill should iden
 
 The synchronization layer can hold incomplete records outside the committed graph until all required endpoints arrive.
 
+**In [Design 3.0, section 6](../../docs/DESIGN_3.md#6-a-correction-must-reach-the-right-decisions),** the typed history is a versioned journal and every graph is rebuilt from it. [world.py](../../core/orchestration/world.py) implements idempotent records with conflicts and withdrawal floors. It has no edges and no expected base revision, so the atomic node and edge batch above remains proposed.
+
 ## First acceptance test
 
 Commit two nodes and one edge. Replay the same batch and verify that the revision and counts stay unchanged. Submit a batch with a missing endpoint and verify that none of its nodes appear.

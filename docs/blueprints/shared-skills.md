@@ -4,6 +4,8 @@
 
 **Shared skills · Product design, architecture and initial experiment · Build and test plan, 21 December 2026**
 
+> **Relation to design 3.0.** This is the product blueprint of 21 December 2026. Its experiment results and pilot proposal stay as written. [Design 3.0](../DESIGN_3.md) now sets the direction. It starts with recurring software faults and three editor actions ([section 3](../DESIGN_3.md#3-the-first-useful-session)), and its unit of exchange is a guarded lesson with an exception and a counterexample, which may exist before any runnable recipe ([section 7](../DESIGN_3.md#7-how-experience-becomes-a-skill)). [V3.md](../V3.md) tracks what is built.
+
 A project can offer a tested method to another person. The recipient decides whether the method should change the next step in a local plan. The owner decides what stays on their device, what is published and what work is sent to an external model.
 
 Sections 2–5 cover system design, sections 6–7 evidence and limitations, and sections 8–10 the pilot, economics and execution plan.
@@ -242,6 +244,8 @@ This original product pilot describes a possible rollout after the relevant [eng
 | **Weeks 7–9** | Manual sharing between two volunteer teams. Package preview, target approval, the option to reject, withdrawal and independent review. | Without access to the first team's files, the second team reproduces the result on a new problem. |
 | **Weeks 10–12** | Prepare the paired pilot, define the baseline, record groups and costs, limited runs and a consent audit. | If recording quality or repository diversity is insufficient, sample collection continues. |
 | **After the pilot** | If the criteria are met, add a mirrorable public catalog, independent repositories and volunteer evaluation. | Before adding any new language or domain, repeat the transfer and cost experiment for that domain. |
+
+The weeks above describe a product pilot. They are not the [90-day research proposal](../DESIGN_3.md#16-the-first-90-days) of design 3.0, which begins with a data audit. The thresholds in section 8 belong to this pilot, and the [transfer study](../../research/benchmarks/v3-transfer-v1/protocol.md) has its own margins.
 
 ### Sustainability and ownership
 

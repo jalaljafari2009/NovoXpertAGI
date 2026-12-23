@@ -18,6 +18,15 @@ The [one-request worker](editor_worker.py) and [review projection](editor_review
 
 Run `python -B scripts/orchestration_demo.py` from the repository root to inspect the [catalogue example](../../scripts/orchestration_demo.py). This is a demonstration of local planning. The general inspection and release commands above are proposed.
 
+## Design 3.0 rehearsal
+
+[v3.py](v3.py) follows one invented receipt case from a labelled fixture reading to one checked observation, and returns the same result as the editor route. Without `--execute` it only previews. With `--reader real` it reports that no reader is configured unless a private install exists. See [Design 3.0, section 3](../../docs/DESIGN_3.md#3-the-first-useful-session) and [what is built](../../docs/V3.md).
+
+```sh
+python -B applications/cli/v3.py status
+python -B applications/cli/v3.py check --execute --implementation none
+```
+
 ## Patch preview on invented deliveries (M3)
 
 [preview.py](preview.py) asks for a deduplication patch that suppresses a repeat delivery and keeps every distinct intention, using the invented events of the [duplicate-message trial](../../core/world-model/trial.py). Candidate rules are data, a list of visible fields. A fixed interpreter applies them and a [separately authored check](../../adapters/test_runners/fixture.py) replays the cases. Nothing is written to any project and no project code runs.

@@ -28,6 +28,8 @@ def validate(data):
         "handoff": {"before", "after", "language", "includeNotes"},
         "remember": {"note"},
         "forget": set(),
+        # Design 3.0 rehearsal: forwarded unchanged to the shared CLI service.
+        "v3": {"request"},
     }
     if action not in shape or data.keys() != shape[action] | {"op", "v", "scope"}:
         raise ValueError
@@ -112,6 +114,10 @@ def draft(result, notes):
 def handle(data, path):
     validate(data)
     op = data["op"]
+    if op == "v3":
+        # Never touches the reminder store. The editor sees the CLI's exact result.
+        from applications.cli.v3 import handle as v3_handle
+        return {"v": 1, "op": op, "result": v3_handle(data["request"])}
     notes = reminders(path, data["scope"], op, data.get("note"))
     out = {"v": 1, "op": op, "notes": notes}
     if op in {"review", "handoff"}:

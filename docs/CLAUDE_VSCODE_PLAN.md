@@ -2,6 +2,8 @@
 
 [User guide](../applications/vscode/README.md) · [Seven-source review](architecture/VSCODE_REUSE.md) · [Pinned source inventory](architecture/vscode-pins.json) · [Core roadmap](ORCHESTRATION_PLAN.md) · [Contribution rules](../CLAUDE.md)
 
+**Design 3.0 (23 December 2026).** The canonical target is now [design 3.0](V3.md). This page stays valid for its milestones and identifiers. Where the two disagree on direction, follow design 3.0 and the [status page](STATUS.md).
+
 **Scope of this branch.** Review one local change, let the owner retain one useful expectation and prepare a portable, editable question. Measure whether the owner comes back to do it again. The current product preview runs alongside M0 of the core plan. The small reminder database does not implement the M1 execution journal. Keep the two concerns separate.
 
 ## 1. Begin with the existing integration
@@ -93,9 +95,46 @@ If a real-host failure occurs, add a reproducer under `tests/editor/`, fix the s
 
 The [E1 host test](../tests/editor/host_e1.cjs) answers the real Quick Pick and input box through workbench commands. Each phase ran in a fresh profile against disposable fixtures, first from the checkout and then from the rebuilt VSIX installed with the VS Code CLI. Passed: review with the boundary at line 3 and the visible "No tests were run" gap; a cancelled and a duplicate reminder; recall after a full restart; no recall in another repository with the same filename; private and opt-in drafts without source, path, commit or note leaks; a cancelled draft; edits and a new HEAD during a dialog refuse the result; Markdown gives a line-only review; invalid syntax is `incomplete`; files over the limit and untracked files are refused; restricted mode runs nothing, and the installed extension does not even register its commands there. A window capture confirmed the real sidebar. **Still manual:** the native modal for Forget, which automation cannot answer. Its cancel and confirm paths pass only in the simulated host. macOS and Linux desktops remain untested. Test on each platform before claiming support there. Record failed and skipped checks. No publication or automatic merge.
 
+**E1 rerun for design 3.0, 23 December 2026, same host and versions, VS Code 1.145.2 (VS Code 1.146.0 is not installed here).** The VSIX was rebuilt from the review branch with `@vscode/vsce` 4.1.1, installed offline from the local npm cache, and `--verify-only` passed. Each phase ran in a fresh `--user-data-dir` and `--extensions-dir`, separate from any open editor. Passed from the checkout and from the installed VSIX: the new `v3` phase (defective retry rejected at 783, issuer-scoped fix verified at 883, number-only fix rejected at 900, receipts only `unresolved` with no action; every draft says `provider: fixture` and `external calls 0`; a cancelled Quick Pick opens nothing; a later review in the same profile recalls no reminder; the source file is unchanged) and `restricted`, where the rehearsal command also runs nothing and opens no draft. From the installed VSIX: `first`, `other`, `restart` and `limits`. The CLI gives the same three outcomes. One of four `first` runs failed at the clipboard paste of the reminder note. The other three passed. The test shares the system clipboard with the desktop session, so treat that step as timing-sensitive. **The native Forget modal now passes on Windows.** In extension-test mode VS Code skips modal dialogs and answers them as cancelled, so the new `forget` phase runs through the [E1 driver](../tests/editor/e1_driver/driver.js) in a normal window. [answer_task_dialog.ps1](../tests/editor/answer_task_dialog.ps1) presses the dialog's buttons through Windows UI Automation, only inside the test instance. It read the real dialog text, "Forget all local checks for orders.py?". Cancel kept the reminder and "Forget checks" removed it. A person did not press the buttons. Not covered in a real host: pressing the progress notification's own Cancel button, because the worker finishes in about half a second. That path passes in the simulated host with the real worker process. macOS and Linux remain untested.
+
+To repeat the Forget phase on Windows after a `first` phase in the same fresh profile, start the answerer, then open the fixture with the driver instead of `--extensionTestsPath`:
+
+```powershell
+Start-Process powershell -ArgumentList '-NoProfile','-File','tests/editor/answer_task_dialog.ps1','-ProfileDir','<profile>','-Log','<log>','-Plan','Cancel=2;Forget checks=100'
+$env:NOVO_E1_PHASE='forget'; $env:NOVO_E1_OUT='<result.json>'
+code --new-window --disable-workspace-trust --user-data-dir <profile>/user --extensions-dir <profile>/ext --extensionDevelopmentPath="$PWD/tests/editor/e1_driver" <fixture>
+```
+
+**E1 progress Cancel button, 24 December 2026, Windows Server 2022, VS Code 1.145.2, Python 3.13.10.** This closes the Windows gap named in the 23 December record. The new `cancel` phase runs in a normal window through the E1 driver. [make_slow_python.py](../tests/editor/make_slow_python.py) makes a disposable interpreter whose worker waits 4 seconds, and [press_progress_cancel.ps1](../tests/editor/press_progress_cancel.ps1) presses the button through the UI Automation Invoke pattern, only inside the test instance. The shipped extension is unchanged.
+
+| Step in one window | Observed each time the step passed |
+|---|---|
+| Slowed worker, Cancel pressed | The button named "Cancel" sat in the notification "NovoXpert V3 rehearsal: Planning one local check". The worker process was gone 38 to 468 ms after the press and never passed its wait. The command returned nothing, no draft opened and no reminder store existed |
+| Same slowed worker, no press | It finished, the decision was `verified` and one draft opened |
+| Normal worker, no press | `verified`, one draft. A review then recalled 0 reminders. The source file was unchanged |
+
+With all three window flags below and the press waiting for the worker to start, 12 full runs were made. All 12 passed the first step. Eight passed the whole phase: four from the checkout and four from the installed VSIX, rebuilt from this branch with `--verify-only` passing. Four failed later. In two, the next Quick Pick closed without starting a worker, and a longer wait did not remove this. In one, the test buffer had gained three characters that the phase did not type. In one, the review was `incomplete`, before the phase recorded buffer changes. A person was using the desktop and the test window takes focus, so stray typing is the likely cause, but it is not proven. Run this phase on an idle desktop. Four earlier full runs shaped the harness: one passed, two never found the button because the covered window did not refresh its accessibility tree, and in one the press landed before the worker had logged its start. A person did not press the button. macOS and Linux remain untested.
+
+To repeat it on Windows from the checkout, with `<dir>` a new absolute folder path outside the repository:
+
+```powershell
+New-Item -ItemType Directory '<dir>/profile/user/User' -Force
+python -B scripts/make_editor_demo.py '<dir>/fixture'
+$py = python -B tests/editor/make_slow_python.py '<dir>/python'
+[IO.File]::WriteAllText('<dir>/profile/user/User/settings.json', (@{'editor.accessibilitySupport'='on'; 'novoxpert.pythonPath'=$py} | ConvertTo-Json))
+$profileDir = (Resolve-Path '<dir>/profile').Path
+Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','tests/editor/press_progress_cancel.ps1','-ProfileDir',$profileDir,'-Log','<dir>/python/press.log','-WorkerLog','<dir>/python/workers.log'
+$env:NOVO_E1_PHASE='cancel'; $env:NOVO_E1_OUT='<dir>/result.json'
+code --new-window --disable-workspace-trust --disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --user-data-dir "$profileDir\user" --extensions-dir "$profileDir\ext" --extensionDevelopmentPath="$PWD/tests/editor/e1_driver" --extensionDevelopmentPath="$PWD/applications/vscode" '<dir>/fixture'
+```
+
+For the VSIX, first install it with `code --user-data-dir "$profileDir\user" --extensions-dir "$profileDir\ext" --install-extension <file.vsix>` and leave out the second `--extensionDevelopmentPath`. The phase passed when `error` is `null` in `result.json`.
+
 ### E2 · Make a second use valuable
 
 After E1, ask 12 volunteers already working with coding agents to test one change of their choice. Avoid intake of repositories, trace logs or screenshots. Collect opt-in coarse counts. Record whether each person changed a test or decision, reused a reminder or exported a draft. A proposed gate is six first uses and three voluntary second uses on distinct changes within seven days, including one demonstrable decision change. These are exploratory thresholds. Observe which button gets repeated.
+
+Draft materials for owner review, with nobody contacted: [volunteer instructions](E2_VOLUNTEER_GUIDE.md) and an [opt-in coarse-count sheet](E2_COUNT_SHEET.md). Recruitment and consent stay with the owner.
 
 If handoff dominates, add an optional manually authored goal and next step to the draft with an exact preview. If reminders dominate, implement per-note deletion and local backup before expanding the schema. If review dominates, prioritize E3. Do not combine these experiments into a single large release.
 
