@@ -31,7 +31,7 @@ You need Python 3.10+ with SQLite, Git and Node 22+. Desktop VS Code is needed f
 - Answer the native **Forget Checks for Active File** modal by hand, once to cancel and once to confirm. Cancel must keep the note and confirm must remove it.
 - Add one row per OS to the E1 record. Any defect needs a regression test under `tests/editor/` and the smallest fix.
 
-**Task B · Evaluation step 2, mixed workloads at equal budget.**
+**Task B · Evaluation step 2, mixed workloads at equal budget.** Done on development data in the [mixed replay](../research/experiments/skill-transfer/lab/MIXED_REPLAY.md). The list below records what was asked.
 - Add `research/experiments/skill-transfer/lab/mixed_replay.py`. It reads the frozen [manifest](../research/benchmarks/skill-transfer-v1/manifest.json) and runs `solve()` from the strategy replay for `personal`, `shared_6` and `probe` on the five mixes at 600 and 1,500 operations.
 - Write the results to a new versioned directory with a byte-identical `--check`, and add a test.
 - Report passes, hidden failures and abstentions per mix and per cap, plus the paired difference against `personal` at 600. Losses go next to gains.

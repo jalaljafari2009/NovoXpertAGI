@@ -85,7 +85,7 @@ Read the [ten cases](../research/experiments/orchestration/README.md). In the la
 
 ### M4 · Learn when to reuse, investigate or abstain
 
-**Status: next.** Run evaluation step 2 on the [frozen manifest](../research/benchmarks/skill-transfer-v1/protocol.md) first. See the [status page](STATUS.md).
+**Status: next.** Evaluation step 2 on the [frozen manifest](../research/benchmarks/skill-transfer-v1/protocol.md) is done on development data. See the [mixed replay](../research/experiments/skill-transfer/lab/MIXED_REPLAY.md). No single fixed policy wins at every mix, so a learned choice must beat `personal` at low related shares and `shared_6` at high ones. Write the design proposal before any code. See the [status page](STATUS.md).
 
 **Depends on M2 and the M3 fixture.** Implement `core/orchestration/policy.py` plus paired tests under `research/experiments/orchestration/`. Before opening any independent cases, freeze the scope keys, update rule, budget accounting and evaluation families described in the [research companion](CLAUDE_ROADMAP.md). Start with a transparent table keyed by skill revision, verifier revision and task features available before the decision. Record support and objections separately. Compare expected benefit and cost with the best development-set fixed rule. Include abstention and one bounded request for a missing fact.
 

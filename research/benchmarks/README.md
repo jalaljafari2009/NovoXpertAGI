@@ -2,7 +2,7 @@
 
 [Research](../../RESEARCH.md) · [Roadmap](../../ROADMAP.md) · [Data splits](../datasets/README.md) · [Lab](../experiments/skill-transfer/lab/README.md)
 
-**Frozen development protocol.** [skill-transfer-v1](skill-transfer-v1/protocol.md) fixes 520 development tasks, five mixes, three arms, two caps and the scoring rules. Its evaluation split is empty until independent families arrive.
+**Frozen development protocol.** [skill-transfer-v1](skill-transfer-v1/protocol.md) fixes 520 development tasks, five mixes, three arms, two caps and the scoring rules. Its evaluation split is empty until independent families arrive. The [equal-budget baselines](../experiments/skill-transfer/lab/MIXED_REPLAY.md) on the five mixes are development evidence only.
 
 ## Offline checks before a pilot
 
