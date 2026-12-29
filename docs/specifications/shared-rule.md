@@ -76,7 +76,8 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 | His own rule with another result | His rule answers and lists hers in `contested_by` |
 | Two received rules with different results | `conflict`, until Ben teaches one himself |
 | His own rules lead to one answer and hers to another one, over another path | His answer, with `received_disagrees` |
-| His own rule is under doubt, or his own rules are in conflict | A received rule does not settle that |
+| His own rules are in conflict | A received rule does not settle that |
+| His own rule is under doubt | A received rule for the same two relations does not settle that. Over another path a received rule may answer, and `held` then shows the doubt beside the answer |
 
 - **A challenge works as for any rule.** Ben can also challenge a received rule with the story that Alice used.
 - **A confirmation that needs a received teaching is weaker.** The state is `confirmed`, but one challenge still puts the rule under doubt, and it does not outweigh another rule of Ben. Otherwise Alice could stop his answer later by taking her teaching back. For that strength he needs two independent teachings of his own.
@@ -95,7 +96,7 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 ## Passing on and taking back
 
 - **Passing on.** Ben can share what he received. The file then carries his name and Alice's `check` and origins. In a circle from Alice to Ben to Cleo and back, the rule keeps its one origin.
-- **Alice takes back.** Her teaching stops counting. The copy that came through Cleo is equal in content, so it is on hold, and `ask` names it in `on_hold`. Ben can let it count again with `release --origin`. If nothing else is missing, `ask` says so, and that he has to check the copy first.
+- **Alice takes back.** Her teaching stops counting. The copy that came through Cleo is equal in content, so it is on hold, and `ask` names it in `on_hold`. If several people sent that copy, `ask` names each of them, also when another rule answers. Ben can let it count again with `release --origin`. If nothing else is missing, `ask` says so, and that he has to check the copy first.
 - **Cleo takes back what she passed on.** By the same rule Alice's original is then on hold in Ben's brain, until he releases it.
 - **A takeback reaches only the people it is sent to.** If Ben passed the rule on, `receive` reminds him with `takeback_to_send`. Nobody can delete a file that somebody else has kept.
 - **Sharing again.** After a takeback Alice can share her own teaching again, with a new `check`. What she only passed on, she cannot share again under the same name.

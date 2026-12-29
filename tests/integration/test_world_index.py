@@ -68,7 +68,7 @@ def without_index():
     return mock.patch.object(world_module, "Index", measure.Plain)
 
 
-PEOPLE, WORDS = ["Ann", "Ben", "Cem", "Dan", "Eve"], ["son", "sister", "father"]
+PEOPLE, WORDS = ["Ann", "Ben", "Cem", "Dan", "Eve", "Fay", "Gus"], ["son", "sister", "father"]
 STORIES, NAMES, BOOKS = [f"story {i}" for i in range(6)], ["Mina", "Omid", "Sara"], ["book one", "book two"]
 SCOPE = v3.GRAPH_SCOPE
 
@@ -102,7 +102,8 @@ class History:
                             {"reference": rnd.choice(BOOKS)}])
         ask = {"question": self.question(rnd), **rnd.choice([{}, {}, {"source": rnd.choice(STORIES[:3])}])}
         kind = rnd.choices(["read", "again", "confirm", "teach", "challenge", "withdraw", "release", "pursue", "send",
-                            "take back", "revoke", "note", "correct", "share", "receive"], [2, 2, 9, 9, 4, 3, 3, 3, 3, 2, 1, 1, 2, 2, 4])[0]
+                            "take back", "revoke", "note", "correct", "share", "receive", "make", "withdraw by name"],
+                           [2, 2, 9, 9, 4, 3, 3, 3, 3, 2, 1, 1, 2, 2, 4, 6, 4])[0]
         if kind == "read":
             return "read", self.text(), rnd.choice(STORIES)
         if kind == "again":                          # The same text under another name.
@@ -126,6 +127,11 @@ class History:
             return kind, rnd.choice(["Alice", "Cleo"]), rule, rnd.choice([True, True, False]), rnd.randrange(3), rnd.choice(self.texts)
         if kind == "correct":
             return kind, "peer", rnd.choice(PEOPLE), self.number
+        if kind == "make":                           # From one or two stored records. It says the same or something else.
+            return kind, rnd.choice(["peer", "node"]), [rnd.random() for _ in range(rnd.choice([1, 1, 2]))], rnd.choice(
+                [True, False]), self.number
+        if kind == "withdraw by name":
+            return kind, rnd.choice(["peer", "node", None]), rnd.random(), self.number
         return kind, rnd.choice(["peer", "node"]), rnd.choice(STORIES), rnd.random(), self.number
 
     def question(self, rnd):
@@ -174,6 +180,28 @@ class History:
                     Key(v3.OWNER, "from " + who, "invented/1", "corrected", number), "observation", SCOPE,
                     {"head": person, "relation": "son", "tail": "Hal", "source": "corrected"},
                     {"provider": "peer", "supplier": who}, "supported", root=f"{who}:corrected {number}").outcome
+            if kind == "make":
+                who, picks, same, number = rest
+                bound = [r for r in sorted(w.project(v3.OWNER, SCOPE)["records"], key=lambda r: r["key"])
+                         if r["kind"] == "observation" and "head" in r["payload"] and w.bound_to(r["key"])]
+                if not bound:
+                    return None
+                sources = [bound[int(pick * len(bound))] for pick in picks]
+                p = sources[0]["payload"]
+                said = {k: p.get(k) for k in ("head", "relation", "tail", "source")}
+                return w.admit_evidence(
+                    Key(v3.OWNER, "from " + who, "invented/1", f"made {number % 7}", number), "observation", SCOPE,
+                    said if same else {**said, "head": p["tail"], "tail": p["head"], "source": "made"},
+                    {"provider": "peer", "supplier": who}, "supported", upstream=[r["key"] for r in sources]).outcome
+            if kind == "withdraw by name":           # Also a record that has not arrived yet.
+                who, pick, number = rest
+                names = sorted({tuple(json.loads(r["key"])[1:4:2]) for r in w.project(v3.OWNER, SCOPE)["records"]
+                                if json.loads(r["key"])[1].startswith("from ")})
+                store, record = [*names, ("from peer", f"{number + 2}-0")][int(pick * (len(names) + 1))]
+                try:
+                    return w.withdraw(v3.OWNER, store, store + "/" + record, number, by=who)
+                except WithdrawalRefused as refused:
+                    return str(refused)
             who, name, pick, number = rest
             if kind == "send":                       # A participant sends a story that is or is not known here.
                 edges = self.texts[int(pick * len(self.texts))]
@@ -211,7 +239,7 @@ class History:
 
     def state(self, path):
         with World(path) as w:
-            return w.project(v3.OWNER), w.evidence(v3.OWNER, SCOPE), w.counts()
+            return w.project(v3.OWNER), w.evidence(v3.OWNER, SCOPE), w.counts(), w._schema()
 
     def compare(self, test, step=None):
         rnd = random.Random(repr(step))              # The questions do not change the history.
@@ -433,6 +461,65 @@ class SameWithAndWithout(unittest.TestCase):
                     with without_index():
                         self.assertEqual(here, history.answers(history.paths[1], question), step)
                 self.assertEqual((one["status"], here[0]["status"]), ("released", "answered"), one)
+
+    def test_what_was_made_from_a_record_waits_and_a_record_that_says_the_same_replaces_it(self):
+        """Dana and Eve read the same in two stories together. Neither story alone leads to their records."""
+        path = str(Path(self.folder) / "made")
+
+        def admit(who, words, source, *upstream):
+            key = Key(v3.OWNER, "from " + who, "invented/1", "relation", 1)
+            with World(path) as w:
+                w.admit_evidence(key, "observation", SCOPE, dict(zip(("head", "relation", "tail"), words), source=source),
+                                 {"provider": "peer", "supplier": who}, "supported", upstream=upstream)
+            return key
+
+        def asked():
+            one = v3.handle({"v": 1, "op": "ask", "world": path, "question": ["Eve", "Dan"]}, {})
+            with without_index():
+                self.assertEqual(one, v3.handle({"v": 1, "op": "ask", "world": path, "question": ["Eve", "Dan"]}, {}))
+            return one["status"]
+        with World(path) as w:
+            stories = [admit_story(w, v3.OWNER, SCOPE, f"sent {i}", f"Invented text {i}.", root=f"peer:{i}", supplier="peer")[0]
+                       for i in (1, 2)]
+        read = admit("dana", ["Dan", "son", "Eve"], "sent 1", *stories)
+        admit("node", ["Eve", "father", "Dan"], "made", read)
+        self.assertEqual(asked(), "answered")
+        with World(path) as w:
+            w.withdraw(v3.OWNER, read.store, read.store + "/relation", 1, by="dana")
+        self.assertEqual(asked(), "missing")
+        real = index_module.links
+
+        def without(*sorts):
+            return mock.patch.object(index_module, "links", lambda *a: [w for w in real(*a) if w[0] not in sorts])
+        with without("made"), mock.patch.object(index_module.Index, "sources", lambda *_: []), self.assertRaises(AssertionError):
+            asked()
+        admit("eve", ["Dan", "son", "Eve"], "sent 1", *stories)
+        self.assertEqual(asked(), "answered")
+        with without("made"):
+            self.assertEqual(asked(), "answered")
+        with without("made", "same"), self.assertRaises(AssertionError):
+            asked()
+
+    def test_a_longer_path_is_told_although_it_is_far_away(self):
+        """Two paths of six links. The slice holds one of them, and when it does not count, the other one is found."""
+        path = str(Path(self.folder) / "long")
+        ways = [["Ann", *(f"{name}{i}" for i in range(5)), "Zoe"] for name in ("P", "Q")]
+        with World(path) as w:
+            for i, way in enumerate(ways):
+                edges = [(a, "son", b) for a, b in zip(way, way[1:])]
+                store_reading(w, v3.OWNER, SCOPE, Region(f"way {i}", told_as_text(edges), "kinship_text"), ReadResult(
+                    "ergt", "proposed", "invented", "ergt-nt3/invented", "sha256:" + "0" * 64,
+                    Reading(f"way {i}", tuple(Binding(a, b, r, (0, 5), None) for a, r, b in edges))))
+                for edge in edges:
+                    self.assertTrue(v3._confirm(w, SCOPE, {"relation": list(edge), "source": f"way {i}", "by": "Mina"})["ok"])
+        request = {"v": 1, "op": "ask", "world": path, "question": ["Ann", "Zoe"]}
+        for gone, told in ((None, True), ("way 0", True), ("way 1", False)):
+            if gone:
+                self.assertTrue(v3.handle({"v": 1, "op": "withdraw", "world": path, "story": gone, "by": "Mina"}, {})["ok"])
+            one = v3.handle(request, {})
+            self.assertEqual("search_limit" in one, told, gone)
+            with without_index():
+                self.assertEqual(one, v3.handle(request, {}))
 
     def test_deliberate_faults_are_caught(self):
         """Each fault leaves out one thing that the index must know. The fixed steps below then show a difference."""

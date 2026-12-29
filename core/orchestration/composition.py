@@ -9,7 +9,7 @@ never proposes a rule as true. A tie or two different answers gives ``conflict``
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .world import Key, World
 
@@ -154,45 +154,99 @@ def _own_first(table, received):
     return {**table, **_without(table, received)}
 
 
+def _walks(edges, start, goal):
+    """Every way from start of at most MAX_HOPS links that meets nobody twice and stops at the goal, or at the limit."""
+    out = {}
+    for edge in edges:
+        out.setdefault(edge[0], []).append(edge)
+
+    def walk(node, seen, path):
+        if path and (node == goal or len(path) == MAX_HOPS):
+            yield path
+            return
+        for edge in sorted(out.get(node, ()), key=lambda e: e[1:]):
+            if edge[2] not in seen:
+                yield from walk(edge[2], seen | {edge[2]}, (*path, edge))
+    return walk(start, {start}, ())
+
+
+def paths(edges, start, goal):
+    """The paths that ``answer`` composes, as tuples of edges."""
+    return (path for path in _walks(edges, start, goal) if path[-1][2] == goal)
+
+
+def longer_path(edges, start, goal) -> bool:
+    """Does a path of more than MAX_HOPS links lead there too? ``answer`` does not look at it."""
+    into = {}
+    for head, _, tail, _ in edges:
+        into.setdefault(tail, set()).add(head)
+
+    def leads_there(avoid=frozenset()):
+        """Everybody from whom the goal can be reached without the people in avoid."""
+        found, todo = {goal}, [goal]
+        while todo:
+            new = into.get(todo.pop(), set()) - found - avoid
+            found |= new
+            todo.extend(new)
+        return found
+
+    near = leads_there() if start != goal else ()          # Nobody is met twice, so no path leads back to the start.
+    return any(path[-1][2] in near and path[-1][2] in leads_there({start, *(edge[2] for edge in path[:-1])})
+               for path in _walks(edges, start, goal) if path[-1][2] != goal)
+
+
+def search_limit(edges, start, goal) -> dict:
+    """What ``ask``, ``read``, ``draft`` and ``pursue`` say about a longer path: one field, or nothing."""
+    return {"search_limit": {"links": MAX_HOPS, "hint": (
+        f"Only paths of up to {MAX_HOPS} links are followed. A longer path also joins these two people. "
+        "It was not looked at, and it may lead to an answer or to a different one.")}
+    } if longer_path(edges, start, goal) else {}
+
+
+def _reduce(seq, keys, table, met):
+    """All results of composing seq in any bracketing, with the records used. met: takes every pair that is needed."""
+    if len(seq) == 1:
+        return {seq[0]: keys}
+    results = {}
+    for cut in range(1, len(seq)):
+        left, right = _reduce(seq[:cut], keys[:cut], table, met), _reduce(seq[cut:], keys[cut:], table, met)
+        for a, ka in left.items():
+            for b, kb in right.items():
+                met.add((a, b))
+                for res, rule_key in table.get((a, b), {}).items():
+                    results.setdefault(res, ka + kb + (rule_key,))
+    return results
+
+
+def _compose(edges, table, start, goal):
+    """({result: records used}, every pair that a path needs a rule for)."""
+    found, met = {}, set()
+    for path in paths(edges, start, goal):
+        results = _reduce(tuple(e[1] for e in path), tuple(e[3] for e in path), table, met)
+        for res, used in results.items():
+            found.setdefault(res, tuple(sorted(set(used))))
+    return found, met
+
+
+def pairs_met(edges, table, start, goal) -> set:
+    """Every pair of relations that comes up on a path, with a rule in the table or without one."""
+    return _compose(edges, table, start, goal)[1]
+
+
+def leads_to(edges, table, start, goal) -> set:
+    """Every relation that a path composes to. More edges and more rules never make it smaller."""
+    return set(_compose(edges, table, start, goal)[0])
+
+
 def answer(edges, table, start, goal) -> Answer:
     """edges: (head, relation, tail, key). Every simple path of at most MAX_HOPS is composed."""
-    out = {}
-    for h, r, t, k in edges:
-        out.setdefault(h, []).append((r, t, k))
-    found, missing = {}, set()
-
-    def reduce(seq, keys):
-        """All results of composing seq in any bracketing, with the records used."""
-        if len(seq) == 1:
-            return {seq[0]: keys}
-        results = {}
-        for cut in range(1, len(seq)):
-            left, right = reduce(seq[:cut], keys[:cut]), reduce(seq[cut:], keys[cut:])
-            for a, ka in left.items():
-                for b, kb in right.items():
-                    if (a, b) not in table:
-                        missing.add((a, b))
-                    for res, rule_key in table.get((a, b), {}).items():
-                        results.setdefault(res, ka + kb + (rule_key,))
-        return results
-
-    def walk(node, seen, seq, keys):
-        if node == goal and seq:
-            for res, used in reduce(seq, keys).items():
-                found.setdefault(res, tuple(sorted(set(used))))
-            return
-        if len(seq) == MAX_HOPS:
-            return
-        for r, t, k in sorted(out.get(node, ())):
-            if t not in seen:
-                walk(t, seen | {t}, seq + (r,), keys + (k,))
-    walk(start, {start}, (), ())
+    found, met = _compose(edges, table, start, goal)
     if len(found) == 1:
         (rel, used), = found.items()
         return Answer("answered", rel, used)
     if found:
         return Answer("conflict", None, tuple(sorted({k for v in found.values() for k in v})))
-    return Answer("missing", None, (), tuple(sorted(missing)))
+    return Answer("missing", None, (), tuple(sorted(met - set(table))))
 
 
 def settled_answer(edges, table, start, goal, held=None, received=frozenset()) -> Answer:
@@ -208,13 +262,15 @@ def settled_answer(edges, table, start, goal, held=None, received=frozenset()) -
 
     received: the keys from ``received_only``. An answer or a conflict that follows without them
     is given as it is. They count only where there is neither, so that no file and no takeback
-    changes what this brain knows by itself.
+    changes what this brain knows by itself. If a rule of its own is under doubt, ``held`` names
+    it also beside an answer that came from a file.
     """
     if received:
         own = settled_answer(edges, _without(table, received), start, goal, _without(held or {}, received))
         if own.status in ("answered", "conflict"):
             return own
-        held = _own_first(held or {}, received)
+        now = settled_answer(edges, table, start, goal, _own_first(held or {}, received))
+        return replace(now, held=tuple(sorted({*own.held, *now.held})))
     now = answer(edges, table, start, goal)
     rivals = {k for results in table.values() if len(results) > 1 for k in results.values()}
     if now.status == "answered" and rivals & set(now.used):

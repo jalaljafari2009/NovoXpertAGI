@@ -484,8 +484,8 @@ class CopiesInTheCommands(unittest.TestCase):
             self.receive(f"sent-{i}", root=f"mallory:{i}")
         self.direct("withdraw", story="asked", by="Mina")
         status, suggested, out = self.advice()
-        self.assertEqual((status, suggested), ("missing", ["mallory:1", "mallory:2"]))
-        self.assertIn("One of them is enough", out["hint"])
+        self.assertEqual((status, suggested, len(out["on_hold"])), ("missing", ["mallory:1"], 2))
+        self.assertNotIn("needed", out["hint"])
         self.direct("release", origin="mallory:2", by="Mina", note="I own the book")
         self.assertEqual(self.advice()[:2], ("answered", None))
 
@@ -501,14 +501,15 @@ class CopiesInTheCommands(unittest.TestCase):
         self.assertIn("All of them are needed", out["hint"])
 
     def test_the_work_for_a_suggestion_is_limited(self):
-        """A participant can send many copies. ``ask`` tries only the first few of them."""
+        """A participant can send many copies. ``ask`` tries only the first few of them, and says so."""
         self.prepare()
         for i in range(12):
             self.receive(f"sent-{i:02}", root=f"mallory:{i:02}")
         self.direct("withdraw", story="asked", by="Mina")
         with mock.patch.object(World, "copy", autospec=True, side_effect=World.copy) as copies:
             status, suggested, out = self.advice()
-        self.assertEqual((status, len(suggested), len(out["on_hold"])), ("missing", 8, 12))
+        self.assertEqual((status, suggested, len(out["on_hold"])), ("missing", ["mallory:00"], 12))
+        self.assertIn("12 sources on hold could help, and only 8 of them were tried", out["hint"])
         self.assertLessEqual(copies.call_count, 17)
 
     def test_only_ask_makes_a_suggestion(self):

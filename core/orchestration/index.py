@@ -2,12 +2,13 @@
 """Find the few records that one request needs, without reading the whole world journal.
 
 The index is a reverse lookup and nothing else. For every record it holds what the record is
-about: its name, person, story, pair of relations, origin and content. It holds no state and no
+about: its name, person, story, pair of relations, origin, content and sources. It holds no state and no
 answer. Those are worked out by the code in world.py and above it, which stays as it is and
 runs on a **slice**: the records that the request names and everything that decides about them.
 
 A slice is closed. With a record come all revisions of its name, every record that shows one of
-its origins, every origin with the same content, the notes about them, and all teachings,
+its origins, every origin with the same content, the notes about them, what it was made from and
+what was made from it, records that say the same on the same origins, and all teachings,
 confirmations and challenges of its pair. While a slice is open, two temporary views named
 ``records`` and ``bindings`` stand before the tables, so an unchanged query reads the slice.
 Code that has to see the whole table says ``main.records``.
@@ -114,7 +115,10 @@ def _bindable(p):
         _LINK <= set(p) or "compose" in p or p.get("schema") == TAUGHT or p.get("confirmed") is not None)
 
 
-def _filed_origins(kind, original, content, clauses):
+def _filed_origins(kind, original, content, clauses, value, sources):
+    yield "same", [value, clauses]
+    for source in sources:
+        yield "made", source
     for root in sorted({r for c in clauses for r in c}):
         yield "use", root
     if original or (kind == "observation" and len(clauses) == 1 and len(clauses[0]) == 1):
@@ -128,9 +132,12 @@ def _about_root(root):
     return [("show", root), ("note", root), ("content", sha256(_canonical(root).encode()).hexdigest())]
 
 
-def links(key, p, content=None, clauses=()):
+def links(key, p, content=None, clauses=(), value=None, sources=()):
     """(sort, value) of everything that decides about one record or is shown with it."""
-    out = [("line", line_of(key)), ("confirmed", key), ("note", key)]
+    out = [("line", line_of(key)), ("confirmed", key), ("note", key), ("made", key)]
+    out += [("line", line_of(source)) for source in sources]
+    if clauses:                            # Another record that says the same can stand in for a source.
+        out.append(("same", [value, [list(c) for c in clauses]]))
     roots = {r for c in clauses for r in c}
     if content is not None:
         out.append(("content", content))
@@ -186,14 +193,14 @@ class Index:
         self._db.executemany("INSERT INTO ix_meta VALUES (?, ?)", [("version", VERSION), ("generation", "")])
         rooted, seen, rows = self._exists("bindings"), set(), []
         found = self._db.execute(
-            "SELECT r.key, r.owner, r.scope, r.lineage, r.revision, r.kind, r.payload, "
+            "SELECT r.key, r.owner, r.scope, r.lineage, r.revision, r.kind, r.payload, r.digest, "
             + ("b.original, b.content, b.clauses FROM main.records r LEFT JOIN main.bindings b ON b.key=r.key "
                if rooted else "NULL, NULL, NULL FROM main.records r ") + "ORDER BY r.rowid")
-        for n, (key, owner, scope, lineage, revision, kind, payload, original, content, clauses) in enumerate(found, 1):
+        for n, (key, owner, scope, lineage, revision, kind, payload, value, original, content, clauses) in enumerate(found, 1):
             p = json.loads(payload)
             filed = list(_filed(lineage, revision, kind, p))
             if clauses is not None:
-                filed += _filed_origins(kind, original, content, json.loads(clauses))
+                filed += _filed_origins(kind, original, content, json.loads(clauses), value, self.sources(key))
             elif _bindable(p):
                 filed.append(("open", None))
             twin = _token(owner, scope, "revision", [lineage, revision])
@@ -213,6 +220,11 @@ class Index:
         """{(token, record key)}: what the index says, without its internal numbers. For checks."""
         return {(token.hex(), key) for token, key in self._db.execute(
             "SELECT l.token, k.key FROM ix_look l JOIN ix_key k ON k.n=l.n")}
+
+    def sources(self, key):
+        """The records that one record was made from."""
+        return [source for source, in self._db.execute("SELECT source FROM made_from WHERE key=? ORDER BY source", (key,))
+                ] if self._exists("made_from") else []
 
     # One write -------------------------------------------------------------------
     def begin(self):
@@ -256,11 +268,12 @@ class Index:
         if self._fill is not None:
             self._take(key)
 
-    def file_origins(self, key, owner, scope, lineage, kind, original, content, clauses):
+    def file_origins(self, key, owner, scope, lineage, kind, original, content, clauses, value, sources):
         """The origins of a record that is filed already."""
         n, = self._db.execute("SELECT k.n FROM ix_look l CROSS JOIN ix_key k ON k.n=l.n WHERE l.token=? AND k.key=?",
                               (_token(owner, scope, "line", lineage), key)).fetchone()
-        self._put(n, owner, scope, _filed_origins(kind, original, content, clauses))
+        self._put(n, owner, scope, _filed_origins(
+            kind, original, content, json.loads(_canonical(clauses)), value, sorted(set(sources))))
         self._db.execute("DELETE FROM ix_look WHERE token=? AND n=?", (_token(owner, scope, "open", None), n))
 
     # The slice -------------------------------------------------------------------
@@ -375,10 +388,11 @@ class Near:
                 if key in ix._keys:
                     continue
                 ix._take(key)
-                own, payload = db.execute("SELECT scope, payload FROM main.records WHERE key=?", (key,)).fetchone()
+                own, payload, value = db.execute(
+                    "SELECT scope, payload, digest FROM main.records WHERE key=?", (key,)).fetchone()
                 bound = rooted and db.execute("SELECT content, clauses FROM main.bindings WHERE key=?", (key,)).fetchone()
                 todo += [(own, *link) for link in links(
-                    key, json.loads(payload), *((bound[0], json.loads(bound[1])) if bound else ()))]
+                    key, json.loads(payload), *((bound[0], json.loads(bound[1]), value, ix.sources(key)) if bound else ()))]
 
     def reach_what_rests_on_it(self):
         """Also the records that rest on an origin of the slice, as far as it has been chosen."""

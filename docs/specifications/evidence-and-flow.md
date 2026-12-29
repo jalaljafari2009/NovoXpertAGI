@@ -45,11 +45,11 @@ A plain record is withdrawn by its name. If the same receipt was stored a second
 | Record | Bound with | Falls when |
 |---|---|---|
 | Original observation | `root`, one canonical origin named by trusted local provenance | It is withdrawn, or its root is revoked |
-| Copy or other derivative | `upstream`, the records it was made from, in the same scope | One of the roots it inherits is revoked, taken back by all its suppliers, or replaced |
+| Copy or other derivative | `upstream`, the records it was made from, in the same scope | One of the roots it inherits is revoked, taken back by all its suppliers, or replaced. It [waits](#made-from-a-record-that-was-taken-back) when one of these records is itself taken back |
 | Lesson | `clauses`, complete sets of roots, each at least as large as `quorum` | No complete set is left |
 
 - `admit_evidence` stores a record with its origins. `bind` adds them to an older record once. A binding never changes.
-- `withdraw` on an original observation revokes its root for good in that scope. A bound copy that arrives later gets the outcome `revoked` and supports nothing. `remove_alias` deletes one name and leaves the source. `revoke_root` also works before anything has arrived. `evidence` lists active, disputed, revoked and unbound records, and what is [on hold](#copies-on-hold).
+- `withdraw` on an original observation revokes its root for good in that scope. A bound copy that arrives later gets the outcome `revoked` and supports nothing. `remove_alias` deletes one name and leaves the source. `withdraw` and `revoke_root` also work before anything has arrived. What arrives after its withdrawal is stored, gets the outcome `withdrawn` and never counts. `evidence` lists active, disputed, revoked and unbound records, and what is [on hold](#copies-on-hold).
 - A record that names an unknown source waits in quarantine and is admitted when the source arrives. Two different payloads of one root are disputed and support nothing.
 
 **File format.** A journal without bindings keeps schema `novoxpert.world.v1` and projects as before. The first binding or root revocation makes it `novoxpert.world.v2`. Older code refuses that file, because it would ignore the revocations.
@@ -77,6 +77,26 @@ A record can name its `supplier` in its provenance. The local program that admit
 python -B -m unittest discover -s tests/integration -p test_withdrawal_authority.py
 ```
 
+### Made from a record that was taken back
+
+Alice sends a story. Dana reads a relation in it, and Ben makes a record of his own from Dana's reading. Then Dana takes her reading back, because she misread the story. The story still stands, but Ben's record rests on a misreading. So it does not count any more. It is not deleted: it is on hold, and `project` shows why:
+
+```json
+{"state": "on_hold", "reason": "made from a record that was taken back",
+ "made_from": [{"record": "[\"local-owner\",\"reader:dana\",...]", "taken_back_by": ["dana"]}]}
+```
+
+- **It counts again** while another record that stands says the same about the same origins, for example because Ben reads the story himself or Eve reads it as Dana did. "The same" means an equal payload and equal origins. Records that support each other in a circle do not count for this.
+- **Everything further on waits too:** what was made from Ben's record, and from that. Each names the record at the beginning.
+- **Who took it back** does not matter. `null` stands for the local owner. `remove_alias` takes only a name and has no such effect.
+- **An original is different.** What was made from it stands while anybody stands behind its origin, see [who may withdraw](#who-may-withdraw).
+- **`release` does not apply.** It is about two sources that are equal, and here a record is wrong. [`ask`](reader-port.md#a-copy-of-a-withdrawn-story) lists such a record in `on_hold` with the reason.
+- **Order and files.** The same messages give the same state in every order. The first hold of this kind makes the file `novoxpert.world.v5`. Older code refuses it, because it would count the record. A record stored by an older program does not say what it was made from, so it stays as it was.
+
+```sh
+python -B -m unittest discover -s tests/integration -p test_made_from_taken_back.py
+```
+
 ### Copies on hold
 
 A withdrawn source must not come back under another name. An origin whose content equals that of a withdrawn origin of the same scope is **on hold**: its records stay visible with the state `on_hold`, and no answer and no rule rests on them. A rule that has another complete support set still counts.
@@ -85,7 +105,7 @@ A withdrawn source must not come back under another name. An origin whose conten
 
 | Record | What is compared |
 |---|---|
-| Story | The text without its name. Spaces and line breaks do not count. Programs use `admit_story` in [origins.py](../../adapters/readers/origins.py) |
+| Story | The text without its name. How many spaces or line breaks stand between two words does not count. Whether there is one does: "north side" and "northside" are two texts. Programs use `admit_story` in [origins.py](../../adapters/readers/origins.py) |
 | Teaching, challenge | Person, rule and the origin it rests on. The note is not compared |
 | Any other record | `content` if it is given, otherwise the whole payload |
 
@@ -104,14 +124,14 @@ Pass the whole evidence as `content` and not only its verdict. Two independent c
 - **Not a copy.** The supplier who took a source back may supply it again as a new revision under the same name. Therefore a person can teach a rule again after `withdraw --rule`. A new revision does not undo a withdrawal by the owner.
 - **Files.** The first hold or release makes the file `novoxpert.world.v4`. Older code refuses it, because it would count the copy. A file from before is read with the hold and marked at the next write.
 
-**The price.** The store cannot know who copied from whom. Mallory can copy a story of Alice under a new root and withdraw the copy, and then the story of Alice is on hold. In the test, with invented participants, Mallory does this to eight stories of Alice and eight of the owner. The 8 rules that rest on Alice stop until the owner releases her stories. The 8 that rest on the owner stay. A hold adds no relation and no rule, but it can also silence an **objection**. If the source on hold spoke against a rule, `ask` may answer where it said `conflict` before. It then still names the source on hold and the cause.
+**The price.** The store cannot know who copied from whom. Mallory can copy a story of Alice under a new root and withdraw the copy, and then the story of Alice is on hold. In the test, with invented participants, Mallory does this to eight stories of Alice and eight of the owner. The 8 rules that rest on Alice stop until the owner releases her stories. The 8 that rest on the owner stay. A hold adds no relation and no rule, but it can also silence an **objection**. If the source on hold spoke against a rule, `ask` may answer where it said `conflict` or `held` before. It then still names the source on hold and the cause.
 
 **What is not detected**
 
 - A **reworded**, translated or shortened copy. Its content is different, so it counts as a new origin.
 - A program that passes something else as `content`, or a story that arrives as a general reference.
 - Two live origins with equal content. They count as two until one of them is withdrawn.
-- A copy of a record that the owner withdrew *by name* before it arrived. Its content was never stored. `revoke_root` does not have this gap.
+- A copy of a record that the owner withdrew *by name* before it arrived, if an older program stored that withdrawal. It did not note whether the source was meant or only the name.
 - A false root. The local program must assign it. If the owner withdrew a root before anything arrived there, a participant who is let in under that root with a text of the owner puts the owner's source on hold. Once participants gave such a root several contents, a hold from it no longer reaches what the owner supplied.
 
 ```sh
@@ -123,7 +143,7 @@ python -B -m unittest discover -s tests/integration -p test_copies_on_hold.py
 - Protection is opt-in for programs. Plain `admit` binds nothing. The [commands](reader-port.md#withdraw-a-story-or-a-reference) bind for you, through [origins.py](../../adapters/readers/origins.py).
 - The store cannot detect a source that claims to be two origins. It notices a copy that hides where it came from only when the content is equal and one of the two is withdrawn, see [copies on hold](#copies-on-hold).
 - A bound observation counts as evidence whether its state is `proposed` or `supported`. The caller decides what to bind.
-- Withdrawing a name before its first arrival blocks that name only. Use `revoke_root` for the origin.
+- Withdrawing a record by name before it arrives cannot stop its origin before it is known. When the record arrives, its origin falls with it, as in the other order. Use `revoke_root` if you know the origin already.
 
 ```sh
 python -B -m unittest discover -s tests/integration -p test_world_roots.py -v
