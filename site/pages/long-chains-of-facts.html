@@ -66,6 +66,8 @@
 
 <h2>What we measured</h2>
 <ul class="results">
+<li><strong class="big">510 of 512</strong><div><h3>Following 32 links</h3>
+<p>The program was trained on problems of 2 to 8 links. On new problems with 32 links it solved 510 of 512, counted over four training runs. These are synthetic problems, written as lists of facts and not as stories. Where the chains also branched, a form that it had not seen in training, it solved 492 of 512. <a href="https://github.com/jalaljafari2009/ERGT-R1/blob/main/evidence/E2_A3.csv">Record: E2_A3 in ERGT-R1</a></p></div></li>
 <li><strong class="big">90 of 100</strong><div><h3>Reading and following together</h3>
 <p>Our reader turns a short story into facts, and an exact solver answers. It was right in 0.903 of the cases. Trained without the weighted links that it computes between words it reached 0.787, but that version also differs in one training setting, so the links do not explain the whole gap. <a href="{{repository}}blob/main/research/records/kinship-reading/README.md">Record: Kinship text</a></p></div></li>
 <li><strong class="big">485 of 485</strong><div><h3>Following a changed link</h3>
@@ -75,7 +77,7 @@
 <li><strong class="big">65 of 100</strong><div><h3>Noticing a wrong link</h3>
 <p>This is the weak place. Many facts have a reverse: if the bus meets the train, the train meets the bus. A missing or contradicting reverse pointed to 65 % of the reading errors, and 75 % of these warnings were right. Errors that agree with each other stayed hidden. <a href="{{repository}}blob/main/research/records/brain-01.1/README.md">Record: Brain 01.1</a></p></div></li>
 </ul>
-<p>The first test and the last one use invented stories. The second and the third use lists of facts and a search for a path. The results belong to different tests, so they cannot be multiplied or compared with each other.</p>
+<p>The second test and the last one use invented stories. The other three use lists of facts and a search for a path. The results belong to different tests, so they cannot be multiplied or compared with each other.</p>
 <p><strong>One idea failed.</strong> We let the program read a doubtful place again. The facts became cleaner in 80 stories and worse in 6. But 3 answers were gained and 3 were lost, so the answers were no better.</p>
 
 <h2>What we do not know</h2>
@@ -87,5 +89,5 @@
 </ul>
 
 <h2>Check it yourself</h2>
-<p>The code, the data and the trained models of the second and the third test are public in <a href="https://github.com/jalaljafari2009/ERGT-R1">ERGT-R1</a>, with a guide that names the file behind each table. If you know a cheap way to notice a wrong link, <a href="{{repository}}issues/new/choose">please tell us</a>. It is one of our open problems.</p>
+<p>The code, the data and the trained models of the three tests with lists of facts are public in <a href="https://github.com/jalaljafari2009/ERGT-R1">ERGT-R1</a>, with a guide that names the file behind each table. If you know a cheap way to notice a wrong link, <a href="{{repository}}issues/new/choose">please tell us</a>. It is one of our open problems.</p>
 </article>
