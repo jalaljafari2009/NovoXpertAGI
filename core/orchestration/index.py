@@ -83,7 +83,7 @@ def _odd(p):
 
 
 def _filed(lineage, revision, kind, p):
-    """(sort, value) of everything a record is found by, without its origins."""
+    """(sort, value) of everything a record is found by, without the origins that it is bound to."""
     yield "line", lineage
     yield "revision", [lineage, revision]
     if _odd(p):
@@ -100,6 +100,8 @@ def _filed(lineage, revision, kind, p):
     for field in ("withdrawn", "withdrawn_origin"):
         if p.get(field) is not None:
             yield "note", p[field]
+    for root in sorted(set(p.get("origin_roots", ()))):       # A teaching may wait for its origin without a rule.
+        yield "use", root
     if p.get("schema") == ORIGIN:
         yield "name", [p["kind"], p["name"]]
     if p.get("schema") == SHARED:

@@ -115,7 +115,8 @@ class History:
             what = rnd.choice([where, where, {"rule": rule[:2]}, {"challenge": rule}, None])
             return "command", kind, {"by": by, **(what or {})}, rnd.random() if what is None else None
         if kind == "release":
-            return "command", kind, {"by": by, "note": "Really two", **where}, None
+            return "command", kind, {"by": by, "note": "Really two", **rnd.choice([where, {"origin": "text:" + text_digest(
+                "kinship_text", told_as_text(rnd.choice(self.texts)))}])}, None
         if kind == "pursue":
             return "command", kind, {"budget": 2, **ask}, None
         self.number += 1
@@ -411,6 +412,27 @@ class SameWithAndWithout(unittest.TestCase):
             self.assertEqual(old, new)
             for name in history.paths:
                 Path(name).unlink()
+
+    def test_a_teaching_that_arrived_during_the_hold_counts_after_the_release(self):
+        """No rule is stored for it while it waits, so only the teaching itself names its origin."""
+        told, rule = [("Ann", "son", "Ben"), ("Ben", "sister", "Cem")], ["son", "sister", "niece"]
+        for name in ({"story": "copy"}, {"origin": "text:" + text_digest("kinship_text", told_as_text(told))}):
+            with self.subTest(name):
+                history = History(self.folder, str(*name))
+                steps = [("send", "peer", "sent", 0, 1), ("read", told, "copy"),
+                         *(("command", "confirm", {"by": "Mina", "relation": list(edge), "source": "copy"}, None) for edge in told),
+                         ("revoke", "peer", None, "peer:1", 2),              # by the owner
+                         ("receive", "Alice", rule, True, 0, told),
+                         ("command", "release", {"by": "Mina", "note": "Really two", **name}, None)]
+                history.texts = [told]
+                for step in steps:
+                    one, other = history.do(step)
+                    self.assertEqual(one, other, step)
+                    question = [{"question": ["Ann", "Cem"], "source": "copy"}]
+                    here = history.answers(history.paths[0], question)
+                    with without_index():
+                        self.assertEqual(here, history.answers(history.paths[1], question), step)
+                self.assertEqual((one["status"], here[0]["status"]), ("released", "answered"), one)
 
     def test_deliberate_faults_are_caught(self):
         """Each fault leaves out one thing that the index must know. The fixed steps below then show a difference."""
