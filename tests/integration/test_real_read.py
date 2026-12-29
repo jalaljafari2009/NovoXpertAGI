@@ -208,6 +208,13 @@ class RealRead(unittest.TestCase):
         with World(self.world) as w:
             return learn_rule(w, v3.OWNER, scope, ("brother", "daughter"), "niece", {"case": "bench"}, "bench")
 
+    def test_a_proposal_says_that_a_longer_path_was_not_looked_at(self):
+        people = ["Ava", "Ben", "Dora", "Emil", "Finn", "Cleo"]
+        row = [(a, "sibling", b) for a, b in zip(people, people[1:])]
+        out = self.ask(reply(edges=row), text=" and ".join(f"[{p}]" for p in people), world=self.world)
+        self.assertEqual((out["proposal"]["status"], out["proposal"]["search_limit"]["links"]), ("missing", 4))
+        self.assertNotIn("search_limit", out["answer"])                  # No relation of it is supported yet.
+
     def test_a_proposal_is_never_shown_as_the_answer(self):
         out = self.ask(reply(), world=self.world)
         self.assertEqual((out["answer"]["status"], out["proposal"]["missing"]),
