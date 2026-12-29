@@ -257,6 +257,8 @@ A renamed copy that `read` stores has the same origin and falls with the story. 
               "same_content_as": [{"origin": "text:5f1c...", "kind": "story", "names": ["story-1"], "withdrawn_by": ["Mina"]}]}]}
 ```
 
+The list also names a relation or a rule that was [made from a record that was taken back](evidence-and-flow.md#made-from-a-record-that-was-taken-back), with a `reason` in place of `same_content_as`. No release makes it count.
+
 If the two are really independent, a person can release the source. The note is required, and both are stored:
 
 ```sh
