@@ -1,8 +1,11 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question or criticize our approach
+    url: https://github.com/jalaljafari2009/NovoXpertAGI/discussions
+    about: You need no task and no code for this.
   - name: Start here - open work for volunteers
     url: https://github.com/jalaljafari2009/NovoXpertAGI/issues/26
-    about: Pick a scoped experiment, documentation task or workstream.
+    about: What you can do in an hour, an evening or a few days.
   - name: Contribution guide
     url: https://github.com/jalaljafari2009/NovoXpertAGI/blob/main/CONTRIBUTING.md
     about: How to propose a test, run the checks and submit a pull request.

@@ -1,6 +1,6 @@
 # Contributing to NovoXpertAGI
 
-[Project](README.md) · [Design 3.0](docs/DESIGN_3.md) · [Governance](GOVERNANCE.md) · [Privacy](PRIVACY.md)
+[Project](README.md) · [Design 3.0](docs/DESIGN_3.md) · [Governance](GOVERNANCE.md) · [Privacy](PRIVACY.md) · [How we treat each other](CODE_OF_CONDUCT.md) · [Discussions](https://github.com/jalaljafari2009/NovoXpertAGI/discussions)
 
 A person who knows why an answer fails in their community can teach the graph something its designers missed. Bring one example in the language you know best. A proposed test, a negative result and a translation are all useful contributions.
 

@@ -1,0 +1,41 @@
+# The same suites as `python -B scripts/check.py`, side by side and on two systems.
+# Offline, standard library only, no secrets.
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  suite:
+    name: ${{ matrix.suite }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        suite: [unit, integration, distributed, privacy, reproducibility, skill-transfer, skill-transfer-lab, links, data]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: |
+          case "${{ matrix.suite }}" in
+            skill-transfer) cd research/experiments/skill-transfer && python -B -m unittest discover -s tests ;;
+            skill-transfer-lab) cd research/experiments/skill-transfer/lab && python -B -m unittest discover -s . ;;
+            links) python -B -c "import sys; sys.path.insert(0, 'scripts'); import check; check.check_links()" ;;
+            data) python -B research/data/check_data.py ;;
+            *) python -B -m unittest discover -s "tests/${{ matrix.suite }}" ;;
+          esac

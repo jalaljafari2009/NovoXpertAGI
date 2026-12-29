@@ -250,6 +250,49 @@ class Install(unittest.TestCase):
                 self.assertEqual(self.rules(), {tuple(r) for r in RULES["always"]})
                 self.assertEqual(self.install()["status"], "already_installed")
 
+    def carry(self, rule, sender, receiver, name="alice", **more):
+        """Share a rule from one journal, and store the file in another one."""
+        self.world = sender
+        out = self.direct("share", rule=rule, **{"as": name}, **more)
+        self.assertTrue(out["ok"], out)
+        path = self.home / f"{len(list(self.home.iterdir()))}.json"
+        path.write_text(out["file"], encoding="utf-8", newline="")
+        self.world = receiver
+        self.assertTrue(self.direct("receive", file=str(path), accept=True, **{"from": name})["ok"])
+        return out["file"]
+
+    def test_a_shared_rule_of_the_package_names_the_sender_and_not_the_package(self):
+        alice, ben = str(self.home / "alice.sqlite3"), str(self.home / "ben.sqlite3")
+        self.world = alice
+        self.empty()
+        self.install()
+        self.world = ben
+        self.story("one")
+        file = self.carry(NIECE, alice, ben)
+        self.assertNotIn(NAME, file)                           # Only the digest of the reference is in it.
+        sent = {"story": None, "reference": None, "taught_by": "alice", "received": True}
+        rule = self.direct("ask", question=["Ava", "Cleo"])["rules"][0]
+        self.assertEqual((rule["state"], rule["use"], rule["origins"]), ("provisional", "received", [sent]))
+        # Ben has the same package. It is still one origin, and his own copy stays when Alice takes hers back.
+        self.assertEqual(self.install()["installed"], 38)
+        self.assertEqual((self.view()["state"], self.view()["origins"]), ("provisional", [ORIGIN, sent]))
+        self.carry(NIECE, alice, ben, withdraw=True)
+        self.assertEqual((self.view()["state"], self.view()["origins"]), ("provisional", [ORIGIN]))
+        self.assertEqual(self.direct("ask", question=["Ava", "Cleo"])["relation"], "niece")
+
+    def test_a_received_rule_does_not_keep_a_rule_of_the_package_out(self):
+        dora, ben = str(self.home / "dora.sqlite3"), str(self.home / "ben.sqlite3")
+        self.world = dora
+        self.story("theirs")
+        self.direct("teach", rule=[*PAIR, "cousin"], story="theirs", by="Dora")
+        self.world = ben
+        self.story("one")
+        self.carry([*PAIR, "cousin"], dora, ben, name="dora")
+        self.assertEqual(self.direct("ask", question=["Ava", "Cleo"])["relation"], "cousin")
+        out = self.install()
+        self.assertEqual((out["installed"], out["skipped"]), (38, []))
+        self.assertEqual(self.direct("ask", question=["Ava", "Cleo"])["relation"], "niece")
+
     def test_malformed_requests(self):
         self.assertEqual(self.direct("install", package=NAME, by="Mina")["reason"], "world_missing")
         self.empty()

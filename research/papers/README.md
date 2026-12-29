@@ -22,4 +22,4 @@ python -B scripts/docs/build_design_pdf.py
 
 ## Citing
 
-Cite the edition you read, with its date. The [migration record](../../docs/MIGRATION.md) explains how to resolve a conflict between an earlier paper and the active plan.
+Cite the edition you read, with its date. The article *Distributed Collective Intelligence*, its PDF and its TeX source, is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The code of this repository is under the [MIT license](../../LICENSE). The [text for a DOI](zenodo-entry.md) is prepared, and nothing is registered yet. The [migration record](../../docs/MIGRATION.md) explains how to resolve a conflict between an earlier paper and the active plan.

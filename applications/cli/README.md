@@ -36,7 +36,7 @@ python -B applications/cli/v3.py read a3_problem_text --text-file problem.txt
 python -B -m unittest discover -s tests/integration -p test_real_read.py -v
 ```
 
-`v3.py confirm`, `teach`, `ask` and `withdraw` work on the stored relations. A person confirms a relation or teaches a rule, and the name given with `--by` is recorded. Nothing is confirmed automatically. `withdraw --story` takes a story back together with its renamed copies and the rules taught on it. A copy that another program stored under a new origin is on hold until a person uses `release`. See the [full sequence](../../docs/specifications/reader-port.md#confirm-teach-ask-and-withdraw).
+`v3.py confirm`, `teach`, `ask` and `withdraw` work on the stored relations. A person confirms a relation or teaches a rule, and the name given with `--by` is recorded. Nothing is confirmed automatically. `withdraw --story` takes a story back together with its renamed copies and the rules taught on it. A copy that another program stored under a new origin is on hold until a person uses `release`. `share` and `receive` pass [one rule to another person](../../docs/specifications/shared-rule.md) in a file. See the [full sequence](../../docs/specifications/reader-port.md#confirm-teach-ask-and-withdraw).
 
 ```sh
 python -B -m unittest discover -s tests/integration -p test_graph_commands.py -v

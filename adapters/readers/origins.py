@@ -127,7 +127,7 @@ def holds(world: World, owner, scope) -> dict:
 
     def about(root):
         called = [_called(o) for o in stored.get(root, ())]
-        return {"origin": root, "kind": called[0][0] if called else "record", "names": sorted({n for _, n in called})}
+        return {"origin": root, "kind": called[0][0] if called else "record", "names": sorted({n for _, n in called} - {None})}
     return {root: dict(
         about(root), supplied_by=sorted({o["supplier"] or "local owner" for o in stored.get(root, ())}),
         same_content_as=[dict(about(other), withdrawn_by=sorted({
@@ -190,7 +190,7 @@ def withdraw_origin(world: World, owner, scope, kind, name, by, note, taught_sch
         roots = {reference_root(name)} & {o["payload"]["root"] for o in origins}
     if not roots:
         return None
-    names = {o["payload"]["name"] for o in origins if o["payload"]["root"] in roots}
+    names = {o["payload"]["name"] for o in origins if o["payload"]["root"] in roots} - {None}   # None: from a file.
     before = world.project(owner, scope)["records"]
     for root in sorted(roots):          # The note goes first, as for every other withdrawal.
         world.admit(Key(owner, "withdrawal:" + by, "novoxpert.withdrawal/1", digest([scope, root])[:32], 1),

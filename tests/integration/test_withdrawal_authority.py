@@ -33,6 +33,14 @@ def rule(*clauses, name="rule", quorum=1):
                                       {"provider": "local"}, "supported", clauses=clauses, quorum=quorum).outcome
 
 
+def made_from(who="alice", by="alice", name="receipt"):
+    """A relation that somebody read in that source. It is bound to the source and has no origin of its own."""
+    source = Key(ME, f"peer:{who}", "invented/1", name, 1)
+    return lambda w: w.admit_evidence(Key(ME, f"reader:{by}", "invented/1", "relation", 1), "observation", SCOPE,
+                                      {"text": "read in A"}, {"provider": "reader", **({"supplier": by} if by else {})},
+                                      "supported", upstream=[source]).outcome
+
+
 def attempt(call):
     try:
         return call()
@@ -84,6 +92,78 @@ class WithdrawalAuthority(unittest.TestCase):
             left, results = self.after(supply("alice"), rule(["A"]), step)
             self.assertEqual(left, [])
             self.assertEqual((results[-1].status, results[-1].still_supplied_by), ("withdrawn", ()))
+
+    def test_what_was_made_from_a_source_falls_when_its_supplier_takes_it_back(self):
+        """Whoever made it. The same holds for a rule that rests on the same origin, and in every order."""
+        for by in ("alice", "bob", None):
+            for step in (take_back("alice", by="alice"), revoke("alice")):
+                states = set()
+                for order in permutations((supply("alice"), made_from(by=by), step)):
+                    path, _ = self.run_steps(*order, rule(["A"]))
+                    with World(path) as w:
+                        evidence = w.evidence(ME, SCOPE)
+                        self.assertEqual((shown(w), evidence["active"], evidence["revoked"]), ([], {}, ["A"]))
+                        states.add(state(w))
+                self.assertEqual(len(states), 1)
+
+    def test_what_was_made_from_a_source_stays_while_somebody_stands_behind_it(self):
+        relation, copy = "reader:alice/relation", "peer:mallory/receipt"
+        left, results = self.after(supply("alice"), supply("mallory"), made_from(), revoke("alice"))
+        self.assertEqual((left, results[-1].still_supplied_by), ([copy, relation], ("mallory",)))
+        left, _ = self.after(supply("alice"), made_from(), revoke("alice"), supply("mallory"))
+        self.assertEqual(left, [copy, relation])                       # Somebody new supplies the origin.
+        left, _ = self.after(supply(None), supply("alice"), made_from(), revoke("alice"))
+        self.assertEqual(left, ["peer:None/receipt", relation])        # The owner has it too.
+        left, _ = self.after(supply("alice"), made_from(), revoke("mallory"))
+        self.assertEqual(left, ["peer:alice/receipt", relation])
+
+    def test_what_was_made_from_a_source_falls_when_its_supplier_replaces_it(self):
+        """The same as for a rule on that origin when nothing was made from it."""
+        for made in ((), (made_from(),), (made_from(by=None),)):
+            states = set()
+            for order in permutations((supply("alice"), *made, supply("alice", root="B", revision=2))):
+                path, _ = self.run_steps(*order, rule(["A"]), rule(["B"], name="new"))
+                with World(path) as w:
+                    self.assertEqual((shown(w), list(w.evidence(ME, SCOPE)["active"])), (["peer:alice/receipt", "rules/new"], ["B"]))
+                    states.add(state(w))
+            self.assertEqual(len(states), 1)
+
+    def test_what_was_made_from_an_older_text_of_the_origin_does_not_count(self):
+        """Alice corrects her story. The origin and its rules stay. What was read in the old text is shown and not used."""
+        states = set()
+        for order in permutations((supply("alice"), made_from(), supply("alice", content="corrected", revision=2))):
+            path, _ = self.run_steps(*order, rule(["A"]))
+            with World(path) as w:
+                found = {json.loads(r["key"])[1]: r["state"] for r in w.project(ME, SCOPE)["records"]}
+                self.assertEqual(found, {"peer:alice": "supported", "reader:alice": "disputed", "rules": "supported"})
+                self.assertEqual((list(w.evidence(ME, SCOPE)["active"]), w.evidence(ME, SCOPE)["disputed"]), (["A"], []))
+                states.add(state(w))
+        self.assertEqual(len(states), 1)
+        path, _ = self.run_steps(supply("alice"), made_from(), supply("alice", revision=2))
+        with World(path) as w:                                          # The same text again: nothing changes.
+            self.assertEqual({r["state"] for r in w.project(ME, SCOPE)["records"]}, {"supported"})
+
+    def test_a_record_made_from_two_names_of_one_origin_puts_nothing_in_dispute(self):
+        both = [Key(ME, f"peer:{who}", "invented/1", "receipt", 1) for who in ("alice", "mallory")]
+
+        def summary(w):
+            return w.admit_evidence(Key(ME, "reader:bob", "invented/1", "summary", 1), "observation", SCOPE, {"text": "read in both"},
+                                    {"provider": "reader", "supplier": "bob"}, "supported", upstream=both).outcome
+        everything = ["peer:alice/receipt", "peer:mallory/receipt", "reader:bob/summary", "rules/rule"]
+        for order in permutations((supply("alice"), supply("mallory"), summary)):
+            path, _ = self.run_steps(*order, rule(["A"]))
+            with World(path) as w:
+                self.assertEqual((shown(w), w.evidence(ME, SCOPE)["disputed"]), (everything, []))
+                self.assertEqual({r["state"] for r in w.project(ME, SCOPE)["records"]}, {"supported"})
+        path, _ = self.run_steps(supply("alice"), supply("mallory", content="something else"), summary, rule(["A"]))
+        with World(path) as w:                                          # Two suppliers who really disagree.
+            self.assertEqual(w.evidence(ME, SCOPE)["disputed"], ["A"])
+
+    def test_removing_a_name_still_leaves_what_was_made_from_the_source(self):
+        for by in ("alice", None):
+            left, _ = self.after(supply("alice"), made_from(), rule(["A"]),
+                                 lambda w: w.remove_alias(ME, "peer:alice", "peer:alice/receipt", 1, by=by))
+            self.assertEqual(left, ["reader:alice/relation", "rules/rule"])
 
     def test_the_local_owner_withdraws_anything(self):
         for step in (take_back("alice"), revoke()):

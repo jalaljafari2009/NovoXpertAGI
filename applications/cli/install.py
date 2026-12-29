@@ -100,7 +100,8 @@ def _install(world, owner, scope, request, schema, teach, views):
         mine = any(t["rule"] == rule and t["by"] == name for t in teachings(world, owner, scope, schema, rule[:2]))
         stored = views(world, scope, rule[:2])
         if not mine:
-            others = [stored[r]["rule"] for r in sorted(stored) if r != rule[2]]
+            # As in ``teach``: what only came in a file, and says so in its hint, stands in nobody's way.
+            others = [stored[r]["rule"] for r in sorted(stored) if r != rule[2] and "hint" not in stored[r]]
             if others:
                 skipped.append({"rule": rule, "reason": "another_rule_is_stored", "stored": others})
                 continue

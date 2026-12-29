@@ -4,6 +4,8 @@
 
 # NovoXpertAGI
 
+[![checks](https://github.com/jalaljafari2009/NovoXpertAGI/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/jalaljafari2009/NovoXpertAGI/actions/workflows/checks.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#start-with-an-ordinary-computer) [![discussions](https://img.shields.io/badge/discussions-open-brightgreen.svg)](https://github.com/jalaljafari2009/NovoXpertAGI/discussions)
+
 > ### 📄 Start with the article: [Distributed Collective Intelligence](research/papers/distributed-collective-intelligence.pdf)
 > The complete design of the brain in one document, about 100 pages: from the first word of an input to a decision, a question, a learned rule and its withdrawal. With formulas, code addresses, results, failures and the evidence that would prove us wrong. The first two pages are written for every reader. [PDF](research/papers/distributed-collective-intelligence.pdf) · [TeX source](research/papers/distributed-collective-intelligence.tex)
 
@@ -11,7 +13,7 @@
 
 **NovoXpertAGI is an open architecture for the next generation of artificial general intelligence: self-improving, distributed, and owned by the people who use it.** It learns from single checked experiences. It doubts, asks, corrects itself and can give knowledge back.
 
-[What we learned](research/FINDINGS.md) · [Experiment records](research/records/README.md) · [Row data: check our numbers](research/data/README.md) · [The ERGT engine](https://github.com/jalaljafari2009/ERGT) · [Design 3.0](docs/DESIGN_3.md) · [Project status](docs/STATUS.md) · [Task board](docs/TASKS.md) · [Join us](CONTRIBUTING.md)
+[What we learned](research/FINDINGS.md) · [Experiment records](research/records/README.md) · [Row data: check our numbers](research/data/README.md) · [The ERGT engine](https://github.com/jalaljafari2009/ERGT) · [Design 3.0](docs/DESIGN_3.md) · [Project status](docs/STATUS.md) · [Task board](docs/TASKS.md) · [Discussions](https://github.com/jalaljafari2009/NovoXpertAGI/discussions) · [Join us](CONTRIBUTING.md)
 
 A large language model stores what it knows inside billions of weights. To make it much stronger, its maker trains a new generation on large GPU clusters. We separate two things that such a model mixes: **the skill of reading** and **the knowledge gained**.
 
@@ -269,6 +271,8 @@ AI assistants help to write code, tests and text. People decide what is accepted
 ## An open invitation to humanity
 
 **Bring one problem from a part of the world this graph cannot yet understand.** Write down the expected outcome, the conditions that matter and one way your explanation could be wrong. Use invented data. Community translations are welcome. Use English in the canonical repository and invented examples for other scripts.
+
+**Not convinced? Tell us why.** Questions and criticism are welcome in the [discussions](https://github.com/jalaljafari2009/NovoXpertAGI/discussions), without a task and without code.
 
 **A first contribution you can make today:** [share one tested solution](https://github.com/jalaljafari2009/NovoXpertAGI/issues/new?template=tested-solution.yml) with one result worth saving from a question that cost you time or tokens. Describe what worked, what failed and how a stranger could test it. If you measured tokens or time, report the original effort and the cost of reuse. Leave out private prompts, credentials and customer data. You need no GPU or programming experience, and you may use public results even if you share nothing. Volunteers can ask for a scoped task from the [pinned *Start here* issue](https://github.com/jalaljafari2009/NovoXpertAGI/issues/26).
 
