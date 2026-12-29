@@ -98,7 +98,7 @@ This page collects the lessons of our own experiments, including the failures an
 | **Withdrawing by origin works.** On the same stored bytes 16 of 16 rules survived before and 0 of 16 after | Demonstrated | [Brain 01.5](records/brain-01.5/README.md) | The "withdraw by origin" change to `core/orchestration/world.py` |
 | **A lesson can be held under challenge without being overwritten.** 77 held, 0 overwritten with a false checker. It answers less meanwhile | Demonstrated in simulation | [Brain 01.9](records/brain-01.9/README.md) | A challenged lesson keeps a protected copy |
 | **A source that pretends to be two is not detected** | Open | [Brain 01.5](records/brain-01.5/README.md) | Who may register a source is an open design question |
-| **A flat table keeps answers whose support is gone.** 342 after a late withdrawal, against 0 in the graph | Demonstrated in simulation | [Parallel-01](records/parallel-01/README.md) | A lesson travels with its origins, never as a bare value |
+| **A flat table keeps answers whose support is gone.** 342 after a late withdrawal, against 0 in the graph. 336 of them were still true, 5 were wrong and 1 answered a question without an answer. The graph removed missing support, not 342 errors | Demonstrated in simulation | [Parallel-01](records/parallel-01/README.md) | A lesson travels with its origins, never as a bare value |
 | **Withdrawing the check behind a taught rule left its answers in place.** 3 of 3, at three sizes | Demonstrated defect, fixed later in `main` by [pull request 45](https://github.com/jalaljafari2009/NovoXpertAGI/pull/45) | [Parallel-01](records/parallel-01/README.md) | Each teaching now has its own origin |
 
 ## Cost
@@ -151,6 +151,7 @@ This page collects the lessons of our own experiments, including the failures an
 | In LEARN02-B one seed trained without edges had a net gain of 120 | The rows give 132. The note had also subtracted 12 new wrong answers. No verdict changes | [LEARN02-B](records/learn02b/README.md) |
 | A rebuild takes 3.5 to 5 times as long as an update | The raw file gives 3.7 to 6.1 | [Persistent geometry](records/persistent-geometry/README.md) |
 | Withdrawing evidence restored the old geometry exactly in 10 of 10 cases | The script compared a stored value and did not run the reader again. Undoing an edit of the text was measured, 5 of 5. The article still says that the change was reversed after withdrawal ("Persistent knowledge" and "Research record"). Read it with this limit until the next edition | [Persistent geometry](records/persistent-geometry/README.md) |
+| The report of Parallel-01 counted 0 unsupported answers in the graph by comparing the graph with itself, so that zero was automatic | A comparison with the answers of a brain without any lesson also gives 0, and 342 for the flat table. [check_data.py](data/check_data.py) recomputes both | [Parallel-01](records/parallel-01/README.md) |
 
 ## How we work now
 

@@ -95,8 +95,9 @@ Every step answered one question and set the next. The failures are part of the 
 | [Brain 01.6](research/records/brain-01.6/README.md) | Can it doubt a lesson it already accepted? | One question about the rule raised right minus wrong answers from 22 to 61. Without the lesson it would have been 86, so prevention still beats repair |
 | [Brain 01.7](research/records/brain-01.7/README.md), [01.8](research/records/brain-01.8/README.md) | Can it relearn the wrong half of a lesson? | Yes, from two fresh families, with some new errors. Which policy is best stayed open |
 | [Brain 01.9](research/records/brain-01.9/README.md) | Does a well-chosen third question help? | The panel could not tell. It showed something more important: two checks help only if they are truly independent |
-| [Parallel-01](research/records/parallel-01/README.md) | Is a planned pair of questions better? Do shared lessons and 100,000 records work? | No gain was shown for the pair, and shared lessons were not shown to equal own learning. After a withdrawal the graph dropped every unsupported answer, while a flat table kept 342. All replies were simulated |
-| **Next** | Two checkers with different mechanisms and different errors | The largest known risk depends on it |
+| [Parallel-01](research/records/parallel-01/README.md) | Is a planned pair of questions better? Do shared lessons and 100,000 records work? | No gain was shown for the pair, and shared lessons were not shown to equal own learning. Two checked questions did help against no lesson, and with an index ordinary work stayed fast at 100,000 records. After a withdrawal the graph dropped every answer that had lost its support, while a flat table kept 342. Most of those 342 were still true, but nothing vouched for them any more. All replies were simulated |
+| **Under way** | Do two checkers that were really built apart make different mistakes? | The largest known risk depends on it. A volunteer is [writing the second checker](https://github.com/jalaljafari2009/NovoXpertAGI/issues/25), and the [comparison](https://github.com/jalaljafari2009/NovoXpertAGI/pull/62) is in review. No result yet |
+| **Under way** | Can anyone train the reader on open data? | The first of four training runs is done. On its development set the reader answered [485 of 600 questions correctly, none wrongly, and left 115 open](https://github.com/jalaljafari2009/NovoXpertAGI/issues/43). All 115 stories contain one wording that it had not seen in training. The final test panels are still closed |
 
 [What we learned](research/FINDINGS.md) tells the whole story by topic, with the claims we later corrected.
 
@@ -137,14 +138,28 @@ Read [the full design](docs/DESIGN_3.md) or its [printable PDF](docs/NovoXpertAG
 | Part | Runs today, with tests | Proposed or missing |
 |---|---|---|
 | Reader | The [contract](docs/specifications/reader-port.md), a labelled test double, a small non-learned baseline for code and an adapter for a local [ERGT](https://github.com/jalaljafari2009/ERGT) install | **No ERGT reader for code exists.** A request for it stops with a reason and never falls back to the test double |
-| World model | A local [journal](core/orchestration/world.py) with evidence, corrections and withdrawals | Rebuilding views from real readings |
-| Choosing an action | A [planner and dispatcher](core/orchestration/README.md) that take one permitted step and replan | A learned policy for when to reuse, investigate or stop |
-| Learning | Comparison of fixed rival rules, and a question drafted locally | The rule learning of the brain experiments, connected end to end for ordinary users |
-| Seed | Nothing | The starting package and its 100-record audit |
+| World model | A local [journal](core/orchestration/world.py) with evidence, corrections and withdrawals. Only the supplier of a source or the owner may withdraw it, and an exact copy of a withdrawn story stays [on hold](docs/specifications/evidence-and-flow.md#copies-on-hold) until the owner releases it | Recognizing a reworded copy. The index for 100,000 records |
+| Choosing an action | A [planner and dispatcher](core/orchestration/README.md) that take one permitted step and replan. `pursue` [follows one question](docs/specifications/reader-port.md#follow-one-goal) until it is answered, has to be asked or must stop | A learned policy for when to reuse, investigate or stop |
+| Learning | A person teaches a rule. It is [provisional](docs/specifications/reader-port.md#provisional-and-confirmed) until a second independent origin confirms it, and it can be [challenged](docs/specifications/reader-port.md#challenge-a-rule). `draft` prepares the one missing question | Deriving a rule from several answers, as in the experiments, and proposing a better rule after a challenge |
+| Seed | Nothing in `main`. A first [package of family rules](https://github.com/jalaljafari2009/NovoXpertAGI/pull/57) is in review | A reviewed package for other fields and its 100-record audit |
 | Peer exchange | Preview, exact approval, import and withdrawal between local journals | Signatures, transport and any live network |
 | Editor | Three local actions in [VS Code](applications/vscode/README.md), checked on Windows | macOS and Linux checks, and a volunteer pilot |
 
 The [status page](docs/STATUS.md) links the evidence for each row, and [From research to the application](docs/RESEARCH_TO_PRODUCT.md) shows which experiment stands behind each part and which task comes next. Transfer between people and cost savings are unproven.
+
+### The life of a rule, in commands
+
+These commands work on the relations that `read` stored. None of them starts a reader, contacts anybody or teaches by itself.
+
+| Command | What it does |
+|---|---|
+| `confirm`, `teach` | A person confirms a relation or teaches a rule, on one named story |
+| `ask` | Answers from the graph and names every relation and rule it used, or says what is missing |
+| `draft`, `pursue` | Prepares the one missing question, or follows a goal within a budget of questions |
+| `challenge` | Puts a rule under doubt. It is held, and nothing is deleted |
+| `withdraw`, `release` | Takes back a rule, or a story with everything that rests on it. `release` lets a held copy count again |
+
+`python -B applications/cli/v3.py --help` shows each one with an example. **One limit comes first:** `read` needs a local ERGT install with a trained reader, and we do not supply one yet. The [open reader](https://github.com/jalaljafari2009/NovoXpertAGI/issues/43) is meant to close that gap.
 
 ## Follow one fix through the loop
 
@@ -245,7 +260,7 @@ To try a deliberate exchange, [follow the two-peer exercise](research/experiment
 
 | Collaborator | What they brought |
 |---|---|
-| **Fatemeh** ([@Fateme-shhmhmdi](https://github.com/Fateme-shhmhmdi)) | Rules that need a [second origin](https://github.com/jalaljafari2009/NovoXpertAGI/pull/45), can be [challenged](https://github.com/jalaljafari2009/NovoXpertAGI/pull/51) and are [taken back only by those who gave them](https://github.com/jalaljafari2009/NovoXpertAGI/pull/53). Also the [equal-budget comparison](https://github.com/jalaljafari2009/NovoXpertAGI/pull/29) and parts of Design 3.0 |
+| **Fatemeh** ([@Fateme-shhmhmdi](https://github.com/Fateme-shhmhmdi)) | Rules that need a [second origin](https://github.com/jalaljafari2009/NovoXpertAGI/pull/45), can be [challenged](https://github.com/jalaljafari2009/NovoXpertAGI/pull/51) and are [taken back only by those who gave them](https://github.com/jalaljafari2009/NovoXpertAGI/pull/53). A withdrawn source [cannot return as a copy](https://github.com/jalaljafari2009/NovoXpertAGI/pull/60) unnoticed. Also the [equal-budget comparison](https://github.com/jalaljafari2009/NovoXpertAGI/pull/29) and parts of Design 3.0 |
 | **Farhad** ([@Farhad-Valipour](https://github.com/Farhad-Valipour)) | The brain [asks the one question it is missing](https://github.com/jalaljafari2009/NovoXpertAGI/pull/44) and [follows a goal](https://github.com/jalaljafari2009/NovoXpertAGI/pull/52) until it can answer or has to stop |
 | **Nasibeh** ([@NasibehAramideh](https://github.com/NasibehAramideh)) | The [first reader trained on open data](https://github.com/jalaljafari2009/NovoXpertAGI/issues/43), and the discovery of a [counting error](https://github.com/jalaljafari2009/ERGT/pull/2) in our reports |
 

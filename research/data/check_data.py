@@ -457,13 +457,17 @@ def parallel_01():
         d = [x["1"] - x["0"] for x in harm.values()]
         expect(f"Brain 01.10, harm avoided in the channel model at p = {p}: mean, blocks above, below, at 0", [round(sum(d) / len(d), 4), sum(v > 1e-12 for v in d), sum(v < -1e-12 for v in d), sum(abs(v) <= 1e-12 for v in d)], [published, 7, 0, 2])
     expect("collective, shared graph minus local learning", contrast("coll/main/paired-primary"), [1, 139, 0.0004, -0.0373, 0.0369])
-    stale = Counter()
+    stale, kept = Counter(), Counter()
+    gold = {(r["block"], r["case"]): r["gold"] for r in rows(at + "coll/main/paired-primary.jsonl.gz")}
     for r in rows(at + "coll/main/episodes.jsonl.gz"):
         A = r["arms"]
         if A["shared_graph"]["without_first"]["sent"]:
             for arm in ("shared_flat", "shared_graph"):
-                stale[arm] += sum(v != A["no_lesson"]["answers"][u] for u, v in A[arm]["without_first"]["answers"].items())
+                late = {u: v for u, v in A[arm]["without_first"]["answers"].items() if v != A["no_lesson"]["answers"][u]}
+                stale[arm] += len(late)
+                kept.update(grade(gold[r["block"], u], v) for u, v in late.items())
     expect("collective, answers that outlive their support: flat table, graph", [stale["shared_flat"], stale["shared_graph"]], [342, 0])
+    expect("collective, those answers: still true, wrong, answer to an unanswerable question", [kept["right"], kept["wrong"], kept["accepted"]], [336, 5, 1])
     M = rows(at + "coll/mech/rows.jsonl.gz")
     expect("collective, mechanics: cells, runs, failed runs", [len({(r["case"], r["type"]) for r in M}), len(M), sum(bool(r["failures"]) for r in M)], [102, 10200, 0])
     for n, published in ((1000, [84, 264]), (10000, [88, 1056]), (100000, [138, 13899])):
