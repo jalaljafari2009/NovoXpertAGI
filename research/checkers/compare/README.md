@@ -6,7 +6,7 @@
 
 A second checker helps only if it is wrong in *other* places than the first. This program runs two checkers on the same invented families and shows where they agree and differ. It does not say who is right.
 
-**Status: the program is ready, the comparison has not been made.** The second checker does not exist yet. The example report compares our checker with a copy of itself that has two deliberate mistakes. These two share all their code and are **not independent**.
+**Status: the program is ready, the comparison has not been made.** The second checker does not exist yet. The [example report](example/report.md) compares our checker with a copy of itself that has two deliberate mistakes. These two share all their code and are **not independent**.
 
 ## Frozen plan
 

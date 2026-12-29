@@ -1,0 +1,1167 @@
+{
+ "plan": {
+  "seed": "checkers-1",
+  "families_per_kind": 100,
+  "questions_per_family": 30,
+  "unlinked_questions_per_family": 3,
+  "seconds_per_family": 10,
+  "bytes_per_family": 1000000,
+  "hangs_before_stopping": 4,
+  "agreements_to_check": 100
+ },
+ "note": "Example only. Both checkers are ours and share all their code, so they are not independent.",
+ "checkers": {
+  "one": "ours",
+  "two": "faulty"
+ },
+ "runs": {
+  "one": {
+   "ok": 300,
+   "crashed": 0,
+   "hung": 0,
+   "flooded": 0,
+   "not_started": 0,
+   "not_run": 0,
+   "unreadable_lines": 0
+  },
+  "two": {
+   "ok": 300,
+   "crashed": 0,
+   "hung": 0,
+   "flooded": 0,
+   "not_started": 0,
+   "not_run": 0,
+   "unreadable_lines": 0
+  }
+ },
+ "questions": 8821,
+ "without_answer": {
+  "one": {
+   "no answer": 0,
+   "unknown": 1725
+  },
+  "two": {
+   "no answer": 0,
+   "unknown": 1722
+  }
+ },
+ "outcomes": {
+  "ordinary": {
+   "same answer": 2613,
+   "different answers": 354,
+   "only one answers": 0,
+   "neither answers": 0
+  },
+  "blended": {
+   "same answer": 2729,
+   "different answers": 198,
+   "only one answers": 0,
+   "neither answers": 0
+  },
+  "unknown_facts": {
+   "same answer": 975,
+   "different answers": 227,
+   "only one answers": 3,
+   "neither answers": 1722
+  }
+ },
+ "after_decisions": {
+  "differences": {
+   "one": 0,
+   "two": 0,
+   "both": 0,
+   "nobody": 0,
+   "definition": 0,
+   "open": 782
+  },
+  "agreements_checked": {
+   "nobody": 0,
+   "both": 0,
+   "definition": 0,
+   "open": 100
+  },
+  "share_of_errors_made_together": null,
+  "note": "Not computed while decisions are open."
+ },
+ "answers": [
+  {
+   "one": "aunt",
+   "two": "niece",
+   "questions": 162
+  },
+  {
+   "one": "brother",
+   "two": "brother",
+   "questions": 165
+  },
+  {
+   "one": "brother",
+   "two": "other",
+   "questions": 36
+  },
+  {
+   "one": "daughter",
+   "two": "daughter",
+   "questions": 188
+  },
+  {
+   "one": "daughter-in-law",
+   "two": "daughter-in-law",
+   "questions": 143
+  },
+  {
+   "one": "father",
+   "two": "father",
+   "questions": 197
+  },
+  {
+   "one": "father-in-law",
+   "two": "father-in-law",
+   "questions": 142
+  },
+  {
+   "one": "granddaughter",
+   "two": "granddaughter",
+   "questions": 127
+  },
+  {
+   "one": "grandfather",
+   "two": "grandfather",
+   "questions": 137
+  },
+  {
+   "one": "grandmother",
+   "two": "grandmother",
+   "questions": 125
+  },
+  {
+   "one": "grandson",
+   "two": "grandson",
+   "questions": 130
+  },
+  {
+   "one": "husband",
+   "two": "husband",
+   "questions": 179
+  },
+  {
+   "one": "mother",
+   "two": "mother",
+   "questions": 207
+  },
+  {
+   "one": "mother-in-law",
+   "two": "mother-in-law",
+   "questions": 135
+  },
+  {
+   "one": "nephew",
+   "two": "uncle",
+   "questions": 185
+  },
+  {
+   "one": "niece",
+   "two": "aunt",
+   "questions": 191
+  },
+  {
+   "one": "other",
+   "two": "other",
+   "questions": 3758
+  },
+  {
+   "one": "sister",
+   "two": "other",
+   "questions": 33
+  },
+  {
+   "one": "sister",
+   "two": "sister",
+   "questions": 136
+  },
+  {
+   "one": "son",
+   "two": "son",
+   "questions": 216
+  },
+  {
+   "one": "son-in-law",
+   "two": "son-in-law",
+   "questions": 141
+  },
+  {
+   "one": "uncle",
+   "two": "nephew",
+   "questions": 172
+  },
+  {
+   "one": "unknown",
+   "two": "other",
+   "questions": 3
+  },
+  {
+   "one": "unknown",
+   "two": "unknown",
+   "questions": 1722
+  },
+  {
+   "one": "wife",
+   "two": "wife",
+   "questions": 191
+  }
+ ],
+ "kinds_of_disagreement": [
+  {
+   "about": "uncle | nephew | parent > parent > child x2",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child x2",
+   "questions": 116,
+   "example": "ordinary-034/P03-P05",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | parent > child > child x2",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child x2",
+   "questions": 113,
+   "example": "ordinary-034/P05-P03",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | parent > child > child x2",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child x2",
+   "questions": 109,
+   "example": "ordinary-027/P03-P05",
+   "decision": null
+  },
+  {
+   "about": "aunt | niece | parent > parent > child x2",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child x2",
+   "questions": 100,
+   "example": "ordinary-009/P02-P01",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "partner > parent > child > child x2",
+   "questions": 38,
+   "example": "ordinary-085/P02-P03",
+   "decision": null
+  },
+  {
+   "about": "aunt | niece | parent > parent > child > partner x2",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2",
+   "questions": 37,
+   "example": "unknown_facts-016/P07-P06",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "partner > parent > child > child x2",
+   "questions": 37,
+   "example": "ordinary-019/P05-P07",
+   "decision": null
+  },
+  {
+   "about": "brother | other | parent > child",
+   "outcome": "different answers",
+   "one": "brother",
+   "two": "other",
+   "link": "parent > child",
+   "questions": 36,
+   "example": "unknown_facts-016/P02-P11",
+   "decision": null
+  },
+  {
+   "about": "sister | other | parent > child",
+   "outcome": "different answers",
+   "one": "sister",
+   "two": "other",
+   "link": "parent > child",
+   "questions": 33,
+   "example": "unknown_facts-018/P09-P07",
+   "decision": null
+  },
+  {
+   "about": "uncle | nephew | parent > parent > child > partner x2",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner x2",
+   "questions": 31,
+   "example": "ordinary-085/P03-P02",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | parent > child > child",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child",
+   "questions": 13,
+   "example": "unknown_facts-000/P09-P12",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | parent > child > child",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child",
+   "questions": 12,
+   "example": "unknown_facts-028/P03-P04",
+   "decision": null
+  },
+  {
+   "about": "aunt | niece | parent > parent > child",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child",
+   "questions": 9,
+   "example": "unknown_facts-028/P04-P03",
+   "decision": null
+  },
+  {
+   "about": "uncle | nephew | parent > parent > child",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child",
+   "questions": 8,
+   "example": "unknown_facts-010/P05-P03",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | parent > child > partner > child x2 or partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+   "questions": 7,
+   "example": "unknown_facts-042/P13-P06",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | partner > parent > child > child",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "partner > parent > child > child",
+   "questions": 7,
+   "example": "unknown_facts-092/P02-P03",
+   "decision": null
+  },
+  {
+   "about": "uncle | nephew | parent > parent > child > partner",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner",
+   "questions": 7,
+   "example": "unknown_facts-046/P09-P13",
+   "decision": null
+  },
+  {
+   "about": "aunt | niece | parent > parent > child > partner x2 or parent > partner > parent > child x2",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2 or parent > partner > parent > child x2",
+   "questions": 6,
+   "example": "unknown_facts-040/P01-P07",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | parent > child > child > partner x2 or partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child > partner x2 or partner > parent > child > child x2",
+   "questions": 6,
+   "example": "ordinary-013/P10-P13",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | partner > parent > child > child",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "partner > parent > child > child",
+   "questions": 6,
+   "example": "unknown_facts-095/P07-P01",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | parent > child > partner > child x2 or partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+   "questions": 5,
+   "example": "unknown_facts-040/P07-P01",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | parent > child > child > partner x2 or partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child > partner x2 or partner > parent > child > child x2",
+   "questions": 5,
+   "example": "ordinary-033/P20-P06",
+   "decision": null
+  },
+  {
+   "about": "uncle | nephew | parent > parent > child > partner x2 or partner > parent > parent > child x2",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner x2 or partner > parent > parent > child x2",
+   "questions": 5,
+   "example": "ordinary-026/P17-P13",
+   "decision": null
+  },
+  {
+   "about": "aunt | niece | parent > parent > child > partner",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner",
+   "questions": 3,
+   "example": "unknown_facts-088/P12-P07",
+   "decision": null
+  },
+  {
+   "about": "aunt | niece | parent > parent > child > partner x2 or partner > parent > parent > child x2",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2 or partner > parent > parent > child x2",
+   "questions": 3,
+   "example": "ordinary-033/P13-P10",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | parent > child > child x2 or partner > child > partner",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child x2 or partner > child > partner",
+   "questions": 3,
+   "example": "blended-019/P12-P32",
+   "decision": null
+  },
+  {
+   "about": "aunt | niece | parent > parent > child x2 or partner > parent > partner",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child x2 or partner > parent > partner",
+   "questions": 2,
+   "example": "unknown_facts-089/P03-P10",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | child > partner > parent > child or partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "child > partner > parent > child or partner > parent > child > child x2",
+   "questions": 2,
+   "example": "blended-071/P13-P22",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | parent > child > partner > child or partner > parent > child > child",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > partner > child or partner > parent > child > child",
+   "questions": 2,
+   "example": "blended-018/P57-P23",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | parent > child > partner > child x2 or partner > parent > child > child",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child",
+   "questions": 2,
+   "example": "unknown_facts-086/P05-P02",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | parent > child > child x2 or partner > child > partner",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child x2 or partner > child > partner",
+   "questions": 2,
+   "example": "blended-046/P17-P33",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | parent > child > partner > child x2 or partner > parent > child > child",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child",
+   "questions": 2,
+   "example": "unknown_facts-094/P19-P03",
+   "decision": null
+  },
+  {
+   "about": "aunt | niece | parent > parent > child > partner or parent > parent > partner > child",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner or parent > parent > partner > child",
+   "questions": 1,
+   "example": "unknown_facts-041/P30-P63",
+   "decision": null
+  },
+  {
+   "about": "aunt | niece | parent > parent > child > partner x2 or partner > parent > parent > child",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2 or partner > parent > parent > child",
+   "questions": 1,
+   "example": "unknown_facts-044/P22-P17",
+   "decision": null
+  },
+  {
+   "about": "nephew | uncle | parent > partner > child > child or partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > partner > child > child or partner > parent > child > child x2",
+   "questions": 1,
+   "example": "blended-071/P40-P32",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | child > partner > parent > child or partner > parent > child > child x2 or partner > partner > child > partner",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "child > partner > parent > child or partner > parent > child > child x2 or partner > partner > child > partner",
+   "questions": 1,
+   "example": "blended-018/P12-P25",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | child > partner > parent > child x2 or partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "child > partner > parent > child x2 or partner > parent > child > child x2",
+   "questions": 1,
+   "example": "blended-041/P05-P34",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | child > partner > parent > child x3 or partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "child > partner > parent > child x3 or partner > parent > child > child x2",
+   "questions": 1,
+   "example": "blended-001/P31-P26",
+   "decision": null
+  },
+  {
+   "about": "niece | aunt | parent > child > child > partner x2 or parent > child > partner > child x2 or partner > parent > child > child x2",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child > partner x2 or parent > child > partner > child x2 or partner > parent > child > child x2",
+   "questions": 1,
+   "example": "blended-018/P42-P07",
+   "decision": null
+  },
+  {
+   "about": "uncle | nephew | parent > child > partner > parent or parent > parent > child > partner x2 or partner > parent > parent > child x2",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > child > partner > parent or parent > parent > child > partner x2 or partner > parent > parent > child x2",
+   "questions": 1,
+   "example": "blended-049/P25-P18",
+   "decision": null
+  },
+  {
+   "about": "uncle | nephew | parent > child > partner > parent x2 or parent > parent > child > partner x2",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > child > partner > parent x2 or parent > parent > child > partner x2",
+   "questions": 1,
+   "example": "blended-044/P20-P02",
+   "decision": null
+  },
+  {
+   "about": "uncle | nephew | parent > parent > child > partner or parent > partner > parent > child x2",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner or parent > partner > parent > child x2",
+   "questions": 1,
+   "example": "unknown_facts-024/P15-P14",
+   "decision": null
+  },
+  {
+   "about": "uncle | nephew | parent > parent > child > partner x2 or partner > parent > partner > partner",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner x2 or partner > parent > partner > partner",
+   "questions": 1,
+   "example": "blended-071/P02-P38",
+   "decision": null
+  },
+  {
+   "about": "uncle | nephew | parent > parent > child x2 or partner > parent > partner",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child x2 or partner > parent > partner",
+   "questions": 1,
+   "example": "blended-017/P27-P34",
+   "decision": null
+  },
+  {
+   "about": "unknown | other | parent > child",
+   "outcome": "only one answers",
+   "one": "unknown",
+   "two": "other",
+   "link": "parent > child",
+   "questions": 3,
+   "example": "unknown_facts-018/P07-P09",
+   "decision": null
+  }
+ ],
+ "agreements_to_check": [
+  {
+   "about": "blended-015/P08-P07",
+   "answer": "son",
+   "link": "child"
+  },
+  {
+   "about": "blended-028/P02-P05",
+   "answer": "husband",
+   "link": "partner"
+  },
+  {
+   "about": "blended-028/P09-P06",
+   "answer": "brother",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "blended-030/P05-P04",
+   "answer": "other",
+   "link": "parent > child > partner > parent x2"
+  },
+  {
+   "about": "blended-032/P05-P04",
+   "answer": "other",
+   "link": "child > child > partner > parent or child > partner > child > parent x2"
+  },
+  {
+   "about": "blended-032/P18-P01",
+   "answer": "daughter-in-law",
+   "link": "child > partner or partner > child"
+  },
+  {
+   "about": "blended-033/P06-P07",
+   "answer": "other",
+   "link": "child > partner > parent > child x2"
+  },
+  {
+   "about": "blended-033/P12-P09",
+   "answer": "grandson",
+   "link": "child > child"
+  },
+  {
+   "about": "blended-038/P15-P18",
+   "answer": "mother",
+   "link": "parent"
+  },
+  {
+   "about": "blended-047/P16-P22",
+   "answer": "other",
+   "link": "parent > parent > partner > parent"
+  },
+  {
+   "about": "blended-063/P23-P24",
+   "answer": "mother",
+   "link": "parent"
+  },
+  {
+   "about": "blended-069/P05-P03",
+   "answer": "son-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "blended-074/P03-P06",
+   "answer": "son",
+   "link": "child"
+  },
+  {
+   "about": "blended-074/P05-P07",
+   "answer": "husband",
+   "link": "partner"
+  },
+  {
+   "about": "blended-076/P11-P10",
+   "answer": "father-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "blended-077/P04-P19",
+   "answer": "daughter",
+   "link": "child"
+  },
+  {
+   "about": "blended-082/P13-P07",
+   "answer": "father",
+   "link": "parent"
+  },
+  {
+   "about": "blended-087/P01-P07",
+   "answer": "grandmother",
+   "link": "parent > parent"
+  },
+  {
+   "about": "blended-087/P03-P04",
+   "answer": "husband",
+   "link": "partner"
+  },
+  {
+   "about": "blended-087/P06-P09",
+   "answer": "sister",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "blended-091/P03-P06",
+   "answer": "husband",
+   "link": "partner"
+  },
+  {
+   "about": "blended-092/P17-P06",
+   "answer": "father-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "blended-092/P17-P10",
+   "answer": "grandfather",
+   "link": "parent > parent"
+  },
+  {
+   "about": "blended-099/P08-P12",
+   "answer": "wife",
+   "link": "partner"
+  },
+  {
+   "about": "ordinary-001/P07-P02",
+   "answer": "brother",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "ordinary-002/P02-P09",
+   "answer": "mother",
+   "link": "parent"
+  },
+  {
+   "about": "ordinary-009/P02-P06",
+   "answer": "daughter",
+   "link": "child"
+  },
+  {
+   "about": "ordinary-009/P05-P08",
+   "answer": "grandmother",
+   "link": "parent > parent"
+  },
+  {
+   "about": "ordinary-009/P08-P05",
+   "answer": "granddaughter",
+   "link": "child > child"
+  },
+  {
+   "about": "ordinary-010/P06-P05",
+   "answer": "grandmother",
+   "link": "parent > parent"
+  },
+  {
+   "about": "ordinary-011/P08-P07",
+   "answer": "daughter-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "ordinary-012/P04-P08",
+   "answer": "daughter",
+   "link": "child"
+  },
+  {
+   "about": "ordinary-012/P08-P10",
+   "answer": "brother",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "ordinary-019/P07-P08",
+   "answer": "son-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "ordinary-020/P18-P19",
+   "answer": "mother-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "ordinary-021/P11-P06",
+   "answer": "father-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "ordinary-023/P03-P08",
+   "answer": "grandson",
+   "link": "child > child"
+  },
+  {
+   "about": "ordinary-024/P04-P03",
+   "answer": "wife",
+   "link": "partner"
+  },
+  {
+   "about": "ordinary-035/P01-P06",
+   "answer": "wife",
+   "link": "partner"
+  },
+  {
+   "about": "ordinary-036/P03-P18",
+   "answer": "mother-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "ordinary-040/P07-P04",
+   "answer": "sister",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "ordinary-042/P22-P29",
+   "answer": "father",
+   "link": "parent"
+  },
+  {
+   "about": "ordinary-042/P27-P03",
+   "answer": "other",
+   "link": "no short link"
+  },
+  {
+   "about": "ordinary-044/P09-P06",
+   "answer": "sister",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "ordinary-045/P07-P04",
+   "answer": "son",
+   "link": "child"
+  },
+  {
+   "about": "ordinary-048/P04-P08",
+   "answer": "sister",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "ordinary-049/P02-P10",
+   "answer": "granddaughter",
+   "link": "child > child"
+  },
+  {
+   "about": "ordinary-049/P05-P07",
+   "answer": "daughter-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "ordinary-056/P08-P03",
+   "answer": "son",
+   "link": "child"
+  },
+  {
+   "about": "ordinary-056/P09-P04",
+   "answer": "grandson",
+   "link": "child > child"
+  },
+  {
+   "about": "ordinary-059/P07-P02",
+   "answer": "grandfather",
+   "link": "parent > parent"
+  },
+  {
+   "about": "ordinary-060/P02-P07",
+   "answer": "mother-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "ordinary-061/P08-P03",
+   "answer": "grandson",
+   "link": "child > child"
+  },
+  {
+   "about": "ordinary-062/P03-P07",
+   "answer": "grandmother",
+   "link": "parent > parent"
+  },
+  {
+   "about": "ordinary-065/P02-P09",
+   "answer": "brother",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "ordinary-065/P05-P03",
+   "answer": "daughter",
+   "link": "child"
+  },
+  {
+   "about": "ordinary-070/P07-P01",
+   "answer": "father-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "ordinary-073/P11-P04",
+   "answer": "father-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "ordinary-075/P02-P05",
+   "answer": "son-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "ordinary-081/P02-P07",
+   "answer": "grandfather",
+   "link": "parent > parent"
+  },
+  {
+   "about": "ordinary-086/P07-P06",
+   "answer": "father",
+   "link": "parent"
+  },
+  {
+   "about": "ordinary-087/P07-P05",
+   "answer": "father-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "ordinary-095/P03-P01",
+   "answer": "daughter-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "ordinary-097/P06-P03",
+   "answer": "sister",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "unknown_facts-010/P10-P08",
+   "answer": "granddaughter",
+   "link": "child > child"
+  },
+  {
+   "about": "unknown_facts-013/P15-P14",
+   "answer": "grandmother",
+   "link": "parent > parent"
+  },
+  {
+   "about": "unknown_facts-024/P14-P11",
+   "answer": "daughter",
+   "link": "child"
+  },
+  {
+   "about": "unknown_facts-028/P06-P07",
+   "answer": "mother",
+   "link": "parent"
+  },
+  {
+   "about": "unknown_facts-029/P07-P04",
+   "answer": "unknown",
+   "link": "no short link"
+  },
+  {
+   "about": "unknown_facts-029/P07-P05",
+   "answer": "father",
+   "link": "parent"
+  },
+  {
+   "about": "unknown_facts-036/P13-P15",
+   "answer": "granddaughter",
+   "link": "child > child"
+  },
+  {
+   "about": "unknown_facts-037/P18-P09",
+   "answer": "unknown",
+   "link": "no short link"
+  },
+  {
+   "about": "unknown_facts-037/P34-P03",
+   "answer": "unknown",
+   "link": "child > parent > partner > parent"
+  },
+  {
+   "about": "unknown_facts-044/P23-P04",
+   "answer": "granddaughter",
+   "link": "child > child"
+  },
+  {
+   "about": "unknown_facts-049/P04-P19",
+   "answer": "brother",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "unknown_facts-050/P02-P18",
+   "answer": "grandfather",
+   "link": "parent > parent"
+  },
+  {
+   "about": "unknown_facts-050/P19-P01",
+   "answer": "grandfather",
+   "link": "parent > parent"
+  },
+  {
+   "about": "unknown_facts-055/P03-P02",
+   "answer": "mother-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "unknown_facts-055/P06-P07",
+   "answer": "daughter-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "unknown_facts-058/P06-P09",
+   "answer": "daughter",
+   "link": "child"
+  },
+  {
+   "about": "unknown_facts-058/P07-P03",
+   "answer": "grandson",
+   "link": "child > child"
+  },
+  {
+   "about": "unknown_facts-060/P09-P04",
+   "answer": "grandfather",
+   "link": "parent > parent"
+  },
+  {
+   "about": "unknown_facts-060/P11-P12",
+   "answer": "wife",
+   "link": "partner"
+  },
+  {
+   "about": "unknown_facts-060/P16-P12",
+   "answer": "mother-in-law",
+   "link": "partner > parent"
+  },
+  {
+   "about": "unknown_facts-064/P03-P02",
+   "answer": "daughter-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "unknown_facts-066/P04-P06",
+   "answer": "son-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "unknown_facts-067/P27-P23",
+   "answer": "unknown",
+   "link": "child > partner > parent > child > partner x4"
+  },
+  {
+   "about": "unknown_facts-068/P10-P03",
+   "answer": "mother",
+   "link": "parent"
+  },
+  {
+   "about": "unknown_facts-072/P16-P09",
+   "answer": "son-in-law",
+   "link": "child > partner"
+  },
+  {
+   "about": "unknown_facts-076/P11-P10",
+   "answer": "granddaughter",
+   "link": "child > child"
+  },
+  {
+   "about": "unknown_facts-077/P05-P02",
+   "answer": "father",
+   "link": "parent"
+  },
+  {
+   "about": "unknown_facts-077/P05-P03",
+   "answer": "husband",
+   "link": "partner"
+  },
+  {
+   "about": "unknown_facts-079/P13-P06",
+   "answer": "son",
+   "link": "child"
+  },
+  {
+   "about": "unknown_facts-082/P03-P06",
+   "answer": "grandmother",
+   "link": "parent > parent"
+  },
+  {
+   "about": "unknown_facts-082/P09-P11",
+   "answer": "wife",
+   "link": "partner"
+  },
+  {
+   "about": "unknown_facts-083/P17-P16",
+   "answer": "brother",
+   "link": "parent > child x2"
+  },
+  {
+   "about": "unknown_facts-090/P10-P05",
+   "answer": "father",
+   "link": "parent"
+  },
+  {
+   "about": "unknown_facts-096/P04-P15",
+   "answer": "grandson",
+   "link": "child > child"
+  },
+  {
+   "about": "unknown_facts-096/P06-P08",
+   "answer": "husband",
+   "link": "partner"
+  },
+  {
+   "about": "unknown_facts-096/P07-P01",
+   "answer": "unknown",
+   "link": "child > partner > parent > child x2"
+  }
+ ]
+}
