@@ -37,8 +37,8 @@ def story(seed, number):
     return f"story-{number:06}", edges
 
 
-def read_in(world, seed, number):
-    name, edges = story(seed, number)
+def read_in(world, seed, number, told=story):
+    name, edges = told(seed, number)
     region = Region(name, " ".join(f"{b} is the {r} of {a}." for a, r, b in edges), "kinship_text")
     reading = Reading(name, tuple(Binding(a, b, r, (0, 5), None) for a, r, b in edges))
     store_reading(world, v3.OWNER, SCOPE, region, ReadResult(
@@ -46,9 +46,9 @@ def read_in(world, seed, number):
     return name, edges
 
 
-def add(world, seed, number, confirmed=True):
+def add(world, seed, number, confirmed=True, told=story):
     """One story through the functions of the commands."""
-    name, edges = read_in(world, seed, number)
+    name, edges = read_in(world, seed, number, told)
     for edge in edges if confirmed else ():
         done = v3._confirm(world, SCOPE, {"relation": list(edge), "source": name, "by": "Mina"})
         assert done["ok"], done
@@ -61,16 +61,28 @@ def teach(world):
         assert done["ok"], done
 
 
-def rows_of(job):
+def rows_of(job, told=story):
     """The rows of some stories, each from a journal of its own."""
     seed, numbers, confirmed = job
     out = {table: [] for table in TABLES}
     for number in numbers:
         with World(":memory:") as world:
-            add(world, seed, number, confirmed)
+            add(world, seed, number, confirmed, told)
             for table in TABLES if world.rooted else TABLES[:1]:
                 out[table] += world._db.execute(f"SELECT * FROM {table}").fetchall()
     return out
+
+
+def copy_in(world, found):
+    """Put the rows of ``rows_of`` into one journal, in one transaction."""
+    db, generation = world._db, world.generation
+    db.execute("BEGIN IMMEDIATE")
+    for table, rows in found.items():
+        if rows:                                # The generation is the last column of both tables.
+            db.executemany(f"INSERT INTO {table} VALUES ({', '.join('?' * len(rows[0]))})",
+                           [(*row[:-1], generation) for row in rows])
+    db.execute("UPDATE meta SET value=? WHERE key='generation'", (str(generation + 1),))
+    db.execute("COMMIT")
 
 
 def build(path, seed, records, spare=0, at_once=AT_ONCE):
@@ -88,14 +100,6 @@ def build(path, seed, records, spare=0, at_once=AT_ONCE):
     parts = [(seed, range(n, min(n + 50, count)), True) for n in range(0, count, 50)]
     parts += [(seed, range(count, count + spare), False)] if spare else []
     with World(path) as world, ProcessPoolExecutor(at_once) as pool:
-        db, generation = world._db, world.generation
         for found in pool.map(rows_of, parts):
-            db.execute("BEGIN IMMEDIATE")
-            for table, rows in found.items():
-                if rows:                        # The generation is the last column of both tables.
-                    db.executemany(f"INSERT INTO {table} VALUES ({', '.join('?' * len(rows[0]))})",
-                                   [(*row[:-1], generation) for row in rows])
-            db.execute("UPDATE meta SET value=? WHERE key='generation'", (str(generation + 1),))
-            db.execute("COMMIT")
-            generation += 1
+            copy_in(world, found)
     return range(count), range(count, count + spare)

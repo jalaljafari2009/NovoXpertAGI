@@ -21,6 +21,7 @@ from core.orchestration.world import Key, WithdrawalRefused, World, digest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "research/benchmarks/world-index-1"))
 import journals  # noqa: E402
 import measure  # noqa: E402
+import reviews  # noqa: E402
 
 SEEDS, STEPS = int(os.environ.get("NOVOX_INDEX_SEEDS", 2)), 20      # More seeds by hand, see the report.
 
@@ -55,6 +56,12 @@ class Journals(unittest.TestCase):
         self.assertGreaterEqual(out["records"], 150)
         self.assertEqual({t["runs"] for t in out["times"].values()}, {2})
         self.assertEqual(len(out["times"]), 7)
+
+    def test_both_ways_agree_after_a_takeback_and_beside_many_relatives(self):
+        """``compare`` stops if a state or an answer differs."""
+        with TemporaryDirectory() as folder:
+            out = reviews.compare(folder, stored=(100,), sizes=(8,), runs=2)
+        self.assertEqual((len(out["storing"]), out["relatives"][0]["records"] > index_module.SMALL), (1, True))
 
 
 def without_index():
