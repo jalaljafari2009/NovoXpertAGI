@@ -122,51 +122,96 @@ class Comparison(unittest.TestCase):
                 for a, b in changed:
                     self.assertIn(f"| {a} | {b} |", text)
 
-    def test_nothing_is_judged_without_a_person(self):
-        found = report(said_by(faulty.with_faults(["aunt_is_niece"])))
-        self.assertIsNone(found["after_decisions"]["share_of_errors_made_together"])
-        self.assertEqual(sum(v for k, v in found["after_decisions"]["differences"].items() if k != "open"), 0)
+    def judged(self, other, right, people=("Mina", "Omid")):
+        """Every case of the sheet, decided by each person. ``right`` gives the right answers for one of our answers."""
+        rows = compare.rows_of(CASES, OURS, other)
+        ours_said = {**{n: m[0]["one"] for n, m in compare.disagreements(rows).items()},
+                     **{n: r["one"] for n, r in compare.sample(rows, SMALL).items()}}
+        return {c["about"]: [dict(c, right=right(ours_said[c["about"]], by), by=by, reason="by hand") for by in people]
+                for c in compare.sheet(rows, SMALL)}
 
-    def decided(self, other, wrong, agreed):
-        """A decision for everything. ``agreed`` decides about one agreed answer."""
-        found = report(other)
-        by = {"by": "Mina", "reason": "checked by hand"}
-        return {**{k["about"]: dict(by, about=k["about"], wrong=wrong) for k in found["kinds_of_disagreement"]},
-                **{a["about"]: dict(by, about=a["about"], wrong=agreed(a["answer"])) for a in found["agreements_to_check"]}}
+    def test_nothing_is_judged_without_two_people(self):
+        other = said_by(faulty.with_faults(["aunt_is_niece"]))
+        for people in ((), ("Mina",)):
+            after = report(other, self.judged(other, lambda word, by: [word], people) if people else {})["after_decisions"]
+            self.assertIsNone(after["errors"])
+            self.assertEqual((sum(after["differences"].values()), after["checked"]["nobody"]), (after["differences"]["open"], 0))
+
+    def test_the_sheet_tells_no_answer_and_not_whether_they_agreed(self):
+        other = said_by(faulty.with_faults(["aunt_is_niece"]))
+        rows = compare.rows_of(CASES, OURS, other)
+        lines = compare.sheet(rows, SMALL)
+        kinds = sum(compare.differ(m[0]) for m in compare.disagreements(rows).values())
+        self.assertEqual(len(lines), kinds + 40)
+        self.assertEqual({tuple(x) for x in lines}, {("about", "family", "question", "link", "right", "by", "reason")})
+        self.assertEqual({(tuple(x["right"]), x["by"], x["reason"]) for x in lines}, {((), "", "")})
+        self.assertEqual([x["about"] for x in lines], sorted(x["about"] for x in lines))
 
     def test_errors_made_together_are_counted_after_the_decisions(self):
         other = said_by(faulty.with_faults(["aunt_is_niece"]))
-        differences = sum(k["questions"] for k in report(other)["kinds_of_disagreement"])
-        fathers = sum(row.count("father") for row in OURS.values())
-        after = report(other, self.decided(other, "two", lambda word: "both" if word == "father" else "nobody"))["after_decisions"]
-        self.assertEqual((after["errors_one"], after["errors_two"], after["errors_together"]),
-                         (fathers, fathers + differences, fathers))
-        self.assertEqual(after["share_of_errors_made_together"], round(fathers / (fathers + differences), 3))
-        self.assertLess(after["share_if_unrelated"], after["share_of_errors_made_together"])
-        after = report(other, self.decided(other, "definition", lambda word: "nobody"))["after_decisions"]
-        self.assertEqual((after["errors_one"], after["errors_two"]), (0, 0))
-        self.assertEqual(after["differences"]["definition"], differences)
+        rows = compare.rows_of(CASES, OURS, other)
+        differences, agreed = sum(map(compare.differ, rows)), sum(map(compare.same, rows))
+        found = sum(r["one"] == "other" for r in compare.sample(rows, SMALL).values())
+        self.assertGreater(found, 0)
+        got = report(other, self.judged(other, lambda word, by: ["father" if word == "other" else word]))
+        after, together = got["after_decisions"], found / 40 * agreed
+        self.assertEqual(after["checked"]["both"], found)
+        self.assertEqual((after["errors"]["one"], after["errors"]["two"], after["errors"]["together"]),
+                         (round(together, 1), round(differences + together, 1), round(together, 1)))
+        self.assertEqual(after["errors"]["share_together"], round(together / (together + differences), 3))
+        self.assertGreater(after["errors"]["share_together_at_most"], after["errors"]["share_together"])
+        self.assertIn(f"| {after['errors']['together']} | {after['errors']['share_together']:.1%} |", compare.as_text(got))
+        self.assertIn("Decided by Mina, Omid.", compare.as_text(got))
+
+    def test_no_shared_error_found_is_reported_with_its_limit(self):
+        other = said_by(faulty.with_faults(["aunt_is_niece"]))
+        got = report(other, self.judged(other, lambda word, by: [word]))
+        after = got["after_decisions"]["errors"]
+        self.assertEqual((after["one"], after["together"], after["share_together"]), (0, 0, 0))
+        self.assertAlmostEqual(after["agreements_wrong_at_most"], 3 / 40, delta=.004)
+        self.assertGreater(after["together_at_most"], 0)
+        self.assertIn("No shared error was found in 40 checked agreements. That does not mean that there is none", compare.as_text(got))
+        for k, n, limit in ((0, 200, .0149), (0, 100, .0295), (1, 100, .0466), (5, 200, .0518), (3, 3, 1)):
+            self.assertAlmostEqual(compare.upper_limit(k, n), limit, places=3)
+
+    def test_two_words_that_can_both_be_right_are_no_error(self):
+        other = said_by(faulty.with_faults(["full_siblings_only"]))
+        after = report(other, self.judged(other, lambda word, by: [word, "other"]))["after_decisions"]
+        self.assertGreater(after["differences"]["nobody"], 0)
+        self.assertEqual((after["errors"]["one"], after["errors"]["two"], after["errors"]["share_together"]), (0, 0, None))
+
+    def test_two_people_who_differ_leave_the_case_disputed_until_it_is_settled(self):
+        other = said_by(faulty.with_faults(["aunt_is_niece"]))
+        given = self.judged(other, lambda word, by: [word] if by == "Mina" else ["other"])
+        after = report(other, given)["after_decisions"]
+        self.assertGreater(after["differences"]["disputed"], 0)
+        self.assertIsNone(after["errors"])
+        for about, two in given.items():
+            two.append(dict(two[0], by="Sara", settles=True))
+        self.assertIsNotNone(report(other, given)["after_decisions"]["errors"])
 
     def test_a_wrong_guess_against_unknown_is_an_error(self):
         other = said_by(faulty.with_faults(["guesses"]))
-        after = report(other, self.decided(other, "two", lambda word: "nobody"))["after_decisions"]
+        after = report(other, self.judged(other, lambda word, by: [word]))["after_decisions"]
         guessed = sum(a != b for i, row in OURS.items() for a, b in zip(row, other[i]))
         self.assertGreater(guessed, 200)
-        self.assertEqual((after["errors_one"], after["errors_two"]), (0, guessed))
+        self.assertEqual((after["errors"]["one"], after["errors"]["two"]), (0, guessed))
 
-    def test_decisions_need_a_name_a_reason_and_a_question(self):
-        good = {"about": "x", "wrong": "one", "by": "Mina", "reason": "seen"}
+    def test_decisions_need_a_name_a_reason_and_a_case(self):
+        good = {"about": "x", "right": ["aunt"], "by": "Mina", "reason": "seen"}
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "decisions.json"
-            for bad in ([dict(good, reason=" ")], [dict(good, by=None)], [dict(good, wrong="maybe")], [good, good]):
-                path.write_text(json.dumps(bad), encoding="utf-8")
+            one, two = Path(folder) / "one.json", Path(folder) / "two.json"
+            two.write_text(json.dumps([dict(good, by="Omid"), {"about": "y", "right": [], "by": "", "reason": ""}]), encoding="utf-8")
+            for bad in ([dict(good, reason=" ")], [dict(good, by=None)], [dict(good, right=[])], [dict(good, right=["cousin"])],
+                        [good, dict(good, by="mina ")], [good, dict(good, by="Sara")]):
+                one.write_text(json.dumps(bad), encoding="utf-8")
                 with self.subTest(bad=bad), self.assertRaises(ValueError):
-                    compare.read_decisions(path)
+                    compare.read_decisions([one, two])
+            one.write_text(json.dumps([good]), encoding="utf-8")
+            both = compare.read_decisions([one, two])
+        self.assertEqual([d["by"] for d in both["x"]], ["Mina", "Omid"])
         with self.assertRaises(ValueError):
-            report(OURS, {"x": good})
-        agreed = report(OURS)["agreements_to_check"][0]["about"]
-        with self.assertRaises(ValueError):
-            report(OURS, {agreed: dict(good, about=agreed)})
+            report(OURS, both)
 
 
 class Running(unittest.TestCase):
@@ -222,7 +267,7 @@ class Running(unittest.TestCase):
                 subprocess.run([sys.executable, "-B", "-c", script, str(compare.HERE), folder, "run", "--one", "ours={python} -B {here}/ours.py",
                                 "--two", "faulty={python} -B {here}/faulty.py --fault aunt_is_niece --fault rubbish",
                                 "--out", str(out)], check=True, capture_output=True)
-                seen.append([(out / f).read_bytes() for f in ("report.json", "report.md")])
+                seen.append([(out / f).read_bytes() for f in ("report.json", "report.md", "sheet.json")])
             self.assertEqual(seen[0], seen[1])
 
 

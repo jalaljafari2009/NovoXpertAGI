@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+import hashlib
 import json
+import math
 from pathlib import Path
 import random
 import shlex
@@ -20,10 +22,9 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from cases import KINDS, all_cases  # noqa: E402
-from run import NOTHING, WORDS, run  # noqa: E402
+from run import ANSWERS, NOTHING, WORDS, run  # noqa: E402
 
 SILENT = (NOTHING, "unknown")
-VERDICTS = ("one", "two", "both", "definition")
 RESULTS = ("same answer", "different answers", "only one answers", "neither answers")
 
 
@@ -49,11 +50,6 @@ def rows_of(cases, one, two):
     return rows
 
 
-def kind_of(row):
-    """What a person decides about at once: the two answers and the link between the people."""
-    return f"{row['one']} | {row['two']} | {row['link']}"
-
-
 def same(row):
     """Both gave one answer. ``unknown`` is an answer here: it can be wrong too."""
     return row["one"] == row["two"] != NOTHING
@@ -63,93 +59,128 @@ def differ(row):
     return row["one"] != row["two"] and NOTHING not in (row["one"], row["two"])
 
 
-def sample(rows, plan):
-    """Agreements for a person to check. Every answer gets its turn, so that rare ones are there too."""
-    rnd, by_word = random.Random(plan["seed"] + "/agreements"), {}
+def name_of(text):
+    """The name of a case. It does not tell whether the checkers agreed."""
+    return "case-" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]
+
+
+def disagreements(rows):
+    """[(name, rows)]: the same two answers, the same link, and facts complete or not."""
+    groups = {}
     for row in rows:
-        if same(row):
-            by_word.setdefault(row["one"], []).append(row)
-    for mine in by_word.values():
-        rnd.shuffle(mine)
-    out = []
-    while len(out) < plan["agreements_to_check"] and any(by_word.values()):
-        for word in sorted(by_word):
-            if by_word[word] and len(out) < plan["agreements_to_check"]:
-                out.append(by_word[word].pop())
-    return sorted(out, key=lambda r: r["id"])
+        if row["one"] != row["two"]:
+            gaps = row["families"] == "unknown_facts"
+            groups.setdefault(name_of(json.dumps([row["one"], row["two"], row["link"], gaps])), []).append(row)
+    return {name: sorted(mine, key=lambda r: (r["people"], r["id"])) for name, mine in groups.items()}
 
 
-def read_decisions(path):
-    """{what: decision}. A decision without a name and a reason is refused."""
+def sample(rows, plan):
+    """{name: row}: a plain random sample of the agreements. Only so does the upper limit hold for all of them."""
+    agreed = [r for r in rows if same(r)]
+    rnd = random.Random(plan["seed"] + "/agreements")
+    return {name_of(r["id"]): r for r in rnd.sample(agreed, min(len(agreed), plan["agreements_to_check"]))}
+
+
+def sheet(rows, plan):
+    """What a person gets: the questions in mixed order, without any answer of a checker."""
+    ask = {**{name: mine[0] for name, mine in disagreements(rows).items() if differ(mine[0])}, **sample(rows, plan)}
+    return [{"about": name, "family": ask[name]["id"].split("/")[0], "question": ask[name]["id"].split("/")[1].split("-"),
+             "link": ask[name]["link"], "right": [], "by": "", "reason": ""} for name in sorted(ask)]
+
+
+def read_decisions(paths):
+    """{case: [decision]}. One decision per person and case, each with a name, a reason and the right answers."""
     out = {}
-    for d in json.loads(Path(path).read_text(encoding="utf-8")):
-        if d.get("wrong") not in (*VERDICTS, "nobody") or not all(
-                isinstance(d.get(k), str) and d[k].strip() for k in ("about", "by", "reason")):
-            raise ValueError("A decision needs about, by, reason and wrong: " + ", ".join((*VERDICTS, "nobody")))
-        if d["about"] in out:
-            raise ValueError("Two decisions about " + d["about"])
-        out[d["about"]] = d
+    for path in paths:
+        for d in json.loads(Path(path).read_text(encoding="utf-8")):
+            if d.get("right") == [] and not d.get("by"):
+                continue                                    # A line of the sheet that is still empty.
+            if not all(isinstance(d.get(k), str) and d[k].strip() for k in ("about", "by", "reason")):
+                raise ValueError("A decision needs about, by and reason")
+            if type(d.get("right")) is not list or not d["right"] or set(d["right"]) - ANSWERS:
+                raise ValueError("Give at least one right answer from the list of words: " + d["about"])
+            if d["by"].strip().casefold() in {e["by"].strip().casefold() for e in out.get(d["about"], ())}:
+                raise ValueError(f"Two decisions by {d['by']} about {d['about']}")
+            out.setdefault(d["about"], []).append(d)
+    for about, given in out.items():
+        if sum(bool(d.get("settles")) for d in given) > 1 or sum(not d.get("settles") for d in given) > 2:
+            raise ValueError("Two people decide, and one more may settle: " + about)
     return out
 
 
-def shared_errors(rows, checked, decisions):
-    """Errors by decision. A decision about one question goes before one about its kind."""
-    n, used = Counter(), set()
-    for row in [r for r in rows if differ(r)] + checked:
-        about = next((a for a in (row["id"], kind_of(row)) if a in decisions), None)
-        used.add(about)
-        verdict = decisions[about]["wrong"] if about else "open"
-        if same(row) and verdict in ("one", "two"):
-            raise ValueError("Both gave the same answer, so one alone cannot be wrong: " + row["id"])
-        if row["outcome"] == RESULTS[1] and verdict == "nobody":
-            raise ValueError("Two different words: use definition if both can be right: " + row["id"])
-        n["agreement" if same(row) else "difference", verdict] += 1
-    if set(decisions) - used:
-        raise ValueError("No such question or kind: " + sorted(set(decisions) - used)[0])
-    out = {"differences": {v: n["difference", v] for v in ("one", "two", "both", "nobody", "definition", "open")},
-           "agreements_checked": {v: n["agreement", v] for v in ("nobody", "both", "definition", "open")}}
-    if n["difference", "open"] or n["agreement", "open"] or not checked:
-        return dict(out, share_of_errors_made_together=None, note="Not computed while decisions are open.")
-    # The sample stands for all agreements. Each answer has its own weight, because rare ones are taken more often.
-    agree = Counter(r["one"] for r in rows if same(r))
-    taken = Counter(r["one"] for r in checked)
-    together = n["difference", "both"] + sum(
-        agree[r["one"]] / taken[r["one"]] for r in checked
-        if decisions[r["id"] if r["id"] in decisions else kind_of(r)]["wrong"] == "both")
-    one, two = n["difference", "one"] + together, n["difference", "two"] + together
-    total = sum(same(r) or differ(r) for r in rows)
-    either = one + two - together
-    apart = one * two / total if total else 0
-    return dict(out, errors_one=round(one, 1), errors_two=round(two, 1), errors_together=round(together, 1),
-                share_of_errors_made_together=round(together / either, 3) if either else None,
-                share_if_unrelated=round(apart / (one + two - apart), 3) if either else None,
-                note="Errors in agreements are estimated from the checked sample.")
+def verdict(row, given):
+    """Who is wrong: one, two, both or nobody. ``open`` with less than two people, ``disputed`` if they differ."""
+    def wrong(d):
+        a, b = row["one"] not in d["right"], row["two"] not in d["right"]
+        return "both" if a and b else "one" if a else "two" if b else "nobody"
+    settled = [wrong(d) for d in given if d.get("settles")]
+    said = [wrong(d) for d in given if not d.get("settles")]
+    if len(said) < 2:
+        return "open"
+    return said[0] if said[0] == said[1] else settled[0] if settled else "disputed"
+
+
+def upper_limit(k, n):
+    """95 %, one-sided and exact: the largest share that still gives k or fewer in n. About 3/n for k = 0."""
+    if k >= n:
+        return 1.0
+    low, high = k / n, 1.0
+    for _ in range(60):
+        p = (low + high) / 2
+        if sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1)) > .05:
+            low = p
+        else:
+            high = p
+    return high
+
+
+def after_decisions(rows, plan, decisions):
+    groups, checked = {n: m for n, m in disagreements(rows).items() if differ(m[0])}, sample(rows, plan)
+    if set(decisions) - set(groups) - set(checked):
+        raise ValueError("No such case: " + sorted(set(decisions) - set(groups) - set(checked))[0])
+    different, agreed = Counter(), Counter()
+    for name, mine in groups.items():
+        different[verdict(mine[0], decisions.get(name, ()))] += len(mine)
+    for name, row in checked.items():
+        agreed[verdict(row, decisions.get(name, ()))] += 1
+    names = ("one", "two", "both", "nobody", "disputed", "open")
+    n, total = len(checked), sum(map(same, rows))
+    out = {"people": sorted({d["by"] for given in decisions.values() for d in given}),
+           "differences": {v: different[v] for v in names}, "agreements": total, "agreements_checked": n,
+           "checked": {v: agreed[v] for v in ("both", "nobody", "disputed", "open")}, "errors": None}
+    if not n or any(c[v] for c in (different, agreed) for v in ("open", "disputed")):
+        return out
+    most = upper_limit(agreed["both"], n)
+    alone, seen = different["one"] + different["two"], different["both"]
+    together, at_most = seen + agreed["both"] / n * total, seen + most * total
+    one, two = different["one"] + together, different["two"] + together
+    apart = one * two / (total + sum(different.values()))
+
+    def share(part, rest):
+        return round(part / (part + rest), 3) if part + rest else None
+    return dict(out, errors={
+        "one": round(one, 1), "two": round(two, 1), "together": round(together, 1), "either": round(together + alone, 1),
+        "share_together": share(together, alone), "share_if_unrelated": share(apart, one + two - 2 * apart),
+        "agreements_wrong_at_most": round(most, 4), "together_at_most": round(at_most, 1),
+        "share_together_at_most": share(at_most, alone)})
 
 
 def report(plan, cases, names, said, ends, decisions, note):
     rows = rows_of(cases, *said)
-    checked = sample(rows, plan)
-    groups = {}
-    for row in rows:
-        if row["one"] != row["two"]:
-            groups.setdefault(kind_of(row), []).append(row)
-    kinds = []
-    for about, mine in groups.items():
-        least = min(mine, key=lambda r: (r["people"], r["id"]))
-        kinds.append({"about": about, "outcome": least["outcome"], "one": least["one"], "two": least["two"],
-                      "link": least["link"], "questions": len(mine), "example": least["id"],
-                      "decision": decisions.get(about)})
-    kinds.sort(key=lambda k: (RESULTS.index(k["outcome"]), -k["questions"], k["about"]))
+    kinds = [{"case": name, "outcome": mine[0]["outcome"], "one": mine[0]["one"], "two": mine[0]["two"], "link": mine[0]["link"],
+              "facts_missing": mine[0]["families"] == "unknown_facts", "questions": len(mine), "example": mine[0]["id"],
+              "wrong": verdict(mine[0], decisions.get(name, ())) if differ(mine[0]) else None,
+              "decisions": [{k: d[k] for k in ("by", "right", "reason")} for d in decisions.get(name, ())]}
+             for name, mine in disagreements(rows).items()]
+    kinds.sort(key=lambda k: (RESULTS.index(k["outcome"]), -k["questions"], k["case"]))
     return {"plan": plan, "note": note, "checkers": {"one": names[0], "two": names[1]},
             "runs": {"one": ends[0], "two": ends[1]}, "questions": len(rows),
             "without_answer": {side: {w: sum(r[side] == w for r in rows) for w in SILENT} for side in ("one", "two")},
             "outcomes": {k: {o: sum(r["families"] == k and r["outcome"] == o for r in rows) for o in RESULTS} for k in KINDS},
-            "after_decisions": shared_errors(rows, checked, decisions),
+            "after_decisions": after_decisions(rows, plan, decisions),
             "answers": [{"one": a, "two": b, "questions": n} for (a, b), n in
                         sorted(Counter((r["one"], r["two"]) for r in rows).items())],
-            "kinds_of_disagreement": kinds,
-            # What was answered stands apart from who said it: here both said the same.
-            "agreements_to_check": [{"about": r["id"], "answer": r["one"], "link": r["link"]} for r in checked]}
+            "kinds_of_disagreement": kinds}
 
 
 def table(head, rows):
@@ -157,9 +188,32 @@ def table(head, rows):
             *("| " + " | ".join(str(c).replace("|", "/") for c in row) + " |" for row in rows), ""]
 
 
+def errors_as_text(after, one, two):
+    lines = table(["Different answers", "Questions"], zip(
+        (f"{one} wrong", f"{two} wrong", "both wrong", "both can be right", "disputed", "open"), after["differences"].values()))
+    lines += table([f"Same answer, {after['agreements_checked']} of {after['agreements']} checked", "Questions"], zip(
+        ("both wrong", "right", "disputed", "open"), after["checked"].values()))
+    e, n = after["errors"], after["agreements_checked"]
+    if e is None:
+        return [*lines, "Errors are counted when two people have decided every case and no case is disputed.", ""]
+    lines += ["Decided by " + ", ".join(after["people"]) + ".", ""]
+    if not after["checked"]["both"]:
+        lines += [f"**No shared error was found in {n} checked agreements. That does not mean that there is none:** up to "
+                  f"{e['agreements_wrong_at_most']:.1%} of all agreements can still be wrong (95 %).", ""]
+    if not e["either"] and not e["together_at_most"]:
+        return lines
+
+    def part(value):
+        return "none" if value is None else f"{value:.1%}"
+    return lines + table(["Errors", "Questions", "Share of all questions with an error"], [
+        [one, e["one"], ""], [two, e["two"], ""], ["At least one of them", e["either"], ""],
+        ["**Both together**, estimated", e["together"], part(e["share_together"])],
+        ["Both together, at most (95 %)", e["together_at_most"], part(e["share_together_at_most"])],
+        ["Both together, if errors were unrelated", "", part(e["share_if_unrelated"])]])
+
+
 def as_text(r):
     one, two = r["checkers"]["one"], r["checkers"]["two"]
-    after = r["after_decisions"]
     lines = [f"# {one} and {two}", ""] + ([f"**{r['note']}**", ""] if r["note"] else [])
     lines += [f"{r['questions']} questions. This report lists differences and does not say who is right.", "",
               "## 1. Without an answer", ""]
@@ -167,24 +221,17 @@ def as_text(r):
                    [[name, *r["without_answer"][s].values(), *r["runs"][s].values()] for s, name in (("one", one), ("two", two))])
     lines += ["The columns after `unknown` count runs, one per family, and unreadable lines.", "", "## 2. Agreement", ""]
     lines += table(["Families", *RESULTS], [[k, *v.values()] for k, v in r["outcomes"].items()])
-    lines += ["## 3. After the decisions of a person", "", after["note"], ""]
-    lines += table(["Different answers: who is wrong", "Questions"], after["differences"].items())
-    lines += table(["Checked agreements: who is wrong", "Questions"], after["agreements_checked"].items())
-    if after["share_of_errors_made_together"] is not None:
-        lines += table(["Errors of " + one, "Errors of " + two, "Together", "Share together", "Share if unrelated"],
-                       [[after[k] for k in ("errors_one", "errors_two", "errors_together", "share_of_errors_made_together",
-                                            "share_if_unrelated")]])
+    lines += ["## 3. After the decisions of two people", "", *errors_as_text(r["after_decisions"], one, two)]
     lines += ["## 4. Every kind of disagreement", "", "The link is read from the second person of a question to the first.", ""]
-    lines += table([one, two, "Link", "Questions", "Smallest example", "Decision"], [
-        [k["one"], k["two"], k["link"], k["questions"], f"`{k['example']}`",
-         f"{k['decision']['wrong']}: {k['decision']['reason']} ({k['decision']['by']})" if k["decision"] else ""]
+    lines += table([one, two, "Link", "Facts missing", "Questions", "Smallest example", "Decision"], [
+        [k["one"], k["two"], k["link"], "yes" if k["facts_missing"] else "", k["questions"], f"`{k['example']}`",
+         "; ".join([f"wrong: {k['wrong']}"] + [f"{d['by']}: {d['reason']}" for d in k["decisions"]]) if k["decisions"] else ""]
         for k in r["kinds_of_disagreement"]])
     both = {(a["one"], a["two"]): a["questions"] for a in r["answers"]}
-    words = [*WORDS, "other", "unknown", NOTHING]
     lines += ["## 5. Both answers for each relation", ""]
     lines += table([f"{one} says", "Questions", f"{two} says the same", f"{two} says something else"], [
         [w, sum(n for (a, _), n in both.items() if a == w), both.get((w, w), 0),
-         ", ".join(f"{b} {both[a, b]}" for a, b in sorted(both) if a == w != b)] for w in words])
+         ", ".join(f"{b} {both[a, b]}" for a, b in sorted(both) if a == w != b)] for w in [*WORDS, "other", "unknown", NOTHING]])
     return "\n".join(lines)
 
 
@@ -195,7 +242,7 @@ def main():
     go.add_argument("--one", required=True)
     go.add_argument("--two", required=True)
     go.add_argument("--out", required=True, type=Path)
-    go.add_argument("--decisions", type=Path)
+    go.add_argument("--decisions", type=Path, action="append", default=[], help="Repeat it for the file of each person")
     go.add_argument("--note", default="")
     show.add_argument("family")
     args = parser.parse_args()
@@ -209,13 +256,14 @@ def main():
         return
     try:
         checkers = [command_of(args.one), command_of(args.two)]
-        decisions = read_decisions(args.decisions) if args.decisions else {}
+        decisions = read_decisions(args.decisions)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     said, ends = zip(*(run(command, cases, plan) for _, command in checkers))
     result = report(plan, cases, [name for name, _ in checkers], said, ends, decisions, args.note)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "report.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
+    (args.out / "sheet.json").write_text(json.dumps(sheet(rows_of(cases, *said), plan), indent=1) + "\n", encoding="utf-8", newline="\n")
     (args.out / "report.md").write_text(as_text(result), encoding="utf-8", newline="\n")
     print(json.dumps({"runs": result["runs"], "outcomes": result["outcomes"]}))
 
