@@ -112,11 +112,12 @@ def pursue(world, owner, scope, request, answered):
             return changed
     out.update(status=status, spent=kept["spent"], **_told(kept))
     if status == "done":
-        return dict(out, relation=answered["relation"], facts=answered["facts"], rules=answered["rules"])
+        return dict(out, relation=answered["relation"], facts=answered["facts"], rules=answered["rules"],
+                    **{k: answered[k] for k in ("held", "search_limit") if k in answered})
     if status in ("asked", "waiting"):
         return {**drafted, **out}
     out["reason"] = reason
-    return dict(out, **{k: drafted[k] for k in ("missing_rule", "missing_rules", "held") if k in drafted})
+    return dict(out, **{k: drafted[k] for k in ("missing_rule", "missing_rules", "held", "search_limit") if k in drafted})
 
 
 def _still_told(fallen, now, last):

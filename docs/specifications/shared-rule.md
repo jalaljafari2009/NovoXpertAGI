@@ -94,7 +94,7 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 ## Passing on and taking back
 
 - **Passing on.** Ben can share what he received. The file then carries his name and Alice's `check` and origins. In a circle from Alice to Ben to Cleo and back, the rule keeps its one origin.
-- **Alice takes back.** Her teaching stops counting. The copy that came through Cleo is equal in content, so it is on hold, and `ask` names it in `on_hold`. Ben can let it count again with `release --origin`. If nothing else is missing, `ask` says so, and that he has to check the copy first.
+- **Alice takes back.** Her teaching stops counting. The copy that came through Cleo is equal in content, so it is on hold, and `ask` names it in `on_hold`. If several people sent that copy, `ask` names each of them, also when another rule answers. Ben can let it count again with `release --origin`. If nothing else is missing, `ask` says so, and that he has to check the copy first.
 - **Cleo takes back what she passed on.** By the same rule Alice's original is then on hold in Ben's brain, until he releases it.
 - **A takeback reaches only the people it is sent to.** If Ben passed the rule on, `receive` reminds him with `takeback_to_send`. Nobody can delete a file that somebody else has kept.
 - **Sharing again.** After a takeback Alice can share her own teaching again, with a new `check`. What she only passed on, she cannot share again under the same name.

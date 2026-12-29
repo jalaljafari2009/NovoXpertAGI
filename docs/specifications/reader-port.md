@@ -133,6 +133,13 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 - A contested, disputed or unadmitted relation cannot be confirmed.
 - `teach` needs a story that is stored in the same scope, or `--reference TEXT` for a rule that comes from no story. One teaching makes a rule `provisional`, see [provisional and confirmed](#provisional-and-confirmed).
 - `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule.
+- **`ask` follows paths of at most four links.** If a longer path joins the two people too, `ask` says so in the field `search_limit`, whatever the status is:
+
+  ```json
+  {"search_limit": {"links": 4, "hint": "Only paths of up to 4 links are followed. A longer path also joins these two people. It was not looked at, and it may lead to an answer or to a different one."}}
+  ```
+
+  The status stays as it is. No path meets a person twice, so a way that only leads back is not mentioned. `read`, `draft` and `pursue` use the same field.
 - `withdraw` restores the earlier answer. A withdrawn relation does not come back when the text is read again. `withdraw --rule` removes every result, confirmation and teaching of that pair and lists the results in `rules_stopped`. If it is interrupted, run it again. A rule can be taught again by a new command.
 - `--by` is recorded as given. Nobody checks that name. `--scope` is `kinship_text` unless you set it.
 - Exit code 0 means done, 1 refused with a `reason`, 2 malformed. `ask` exits 0 for `answered`, `missing`, `conflict` and `held` alike.
@@ -183,7 +190,7 @@ python -B applications/cli/v3.py draft --world world.sqlite3 --question Dan Fred
 | `status` | Meaning |
 |---|---|
 | `drafted` | One missing rule can complete the answer |
-| `no_single_rule` | No single rule can. With the reason `several_rules_needed`, `missing_rules` lists the missing pairs, which can also be alternatives to each other. With `no_path`, a relation is missing and not a rule. With `conflicting_rules`, one more rule would lead somewhere, but only on top of results that contradict each other, so settle those first. No rivals are given |
+| `no_single_rule` | No single rule can. With the reason `several_rules_needed`, `missing_rules` lists the missing pairs, which can also be alternatives to each other. With `no_path`, a relation is missing and not a rule, or the only path is too long, and then `search_limit` says so. With `conflicting_rules`, one more rule would lead somewhere, but only on top of results that contradict each other, so settle those first. No rivals are given |
 | `already_answered`, `conflict` | `ask` has an answer, or the rules disagree. Both commands use the same decision. Nothing is drafted |
 
 The exit code is 0 for each of these. A reworded copy about other names counts as another story.
@@ -209,7 +216,7 @@ The same command, four times, for the family of the example above. Main fields o
 
 | `status` | Meaning |
 |---|---|
-| `done` | The graph has an answer. `facts` and `rules` are those of `ask`, with the state of each rule. An answer on a `provisional` rule counts |
+| `done` | The graph has an answer. `facts` and `rules` are those of `ask`, with the state of each rule, and so are `held` and `search_limit` if they are there. An answer on a `provisional` rule counts |
 | `asked` | One question for a person, with the fields of `draft`. It costs one unit |
 | `waiting` | The question is still open. It is shown again and costs nothing, also when something unrelated was taught |
 | `stopped` | With a `reason`: `budget_spent`, `no_path`, `several_rules_needed`, `conflicting_rules` or `conflict`. A later call goes on when the graph has changed |
@@ -242,7 +249,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --story story-1 
 
 A renamed copy that `read` stores has the same origin and falls with the story. Another program can also store a story that a participant sent, with [`admit_story`](../../adapters/readers/origins.py) and under an origin of its own. If the text is the same, that source is [on hold](evidence-and-flow.md#copies-on-hold), whether it came before or after the withdrawal. No answer rests on it. `confirm`, `teach` and `challenge` refuse it with `source_on_hold`.
 
-`withdraw` lists in `on_hold` what waits because of it. `ask` lists there the sources that concern the question:
+`withdraw` lists in `on_hold` what waits because of it. `ask` lists there **every** such source that concerns the question, also when there is an answer or a conflict. A source concerns the question with a relation on a path between the two people, or with a teaching or a challenge about two relations that meet on such a path:
 
 ```json
 {"status": "missing", "relation": null,
@@ -268,7 +275,7 @@ When the answer is missing **only** because of a hold, `ask` also says which sou
 - `ask` releases nothing. It tries the release on a copy of the journal in memory, and the file stays as it is. Whether the source is really independent, only a person can check.
 - It names only sources on hold, never the origin that was withdrawn.
 - It suggests nothing if something else is missing too, if a rule is under doubt, or if the sources on hold lead to different answers. `on_hold` still lists them.
-- With several sources the hint says whether one of them is enough or all of them are needed. At most the first eight in `on_hold` are tried.
+- With several sources the hint says whether one of them is enough or all of them are needed. At most eight are tried, one of each kind first, so many copies of one rule do not hide another source that is needed.
 
 **Limits.** A reworded or translated copy is a different text, so it counts as another origin and is **not** put on hold. `withdraw --relation` still removes one record only, and a rule taught on that story stays. A story stored before December 28, 2026 has no text digest. Its relations, confirmations and rules are bound when the story is withdrawn, but its renamed copies are not recognized. The first `confirm` or `teach` turns the journal into schema `novoxpert.world.v2`, which older code refuses to open.
 
