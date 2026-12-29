@@ -132,7 +132,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 - `confirm` and `withdraw` act on one record. If several match, the command lists them and changes nothing. Choose with `--source` or `--record`.
 - A contested, disputed or unadmitted relation cannot be confirmed.
 - `teach` needs a story that is stored in the same scope, or `--reference TEXT` for a rule that comes from no story. One teaching makes a rule `provisional`, see [provisional and confirmed](#provisional-and-confirmed).
-- `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule.
+- `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule. If several paths give the same answer, `facts` and `rules` are those of one of them.
 - **`ask` follows paths of at most four links.** If a longer path joins the two people too, `ask` says so in the field `search_limit`, whatever the status is:
 
   ```json
@@ -263,7 +263,7 @@ If the two are really independent, a person can release the source. The note is 
 python -B applications/cli/v3.py release --world world.sqlite3 --story sent --by Mina --note "Both own the book"
 ```
 
-`release` also takes `--reference TEXT`, or `--origin` as `ask` prints it. It refuses with `not_found`, `not_on_hold` or `source_withdrawn`. `draft`, `pursue` and the answers of `read` treat such a source as missing and do not list it. `ask` names it.
+`release` also takes `--reference TEXT`, or `--origin` as `ask` prints it. It refuses with `not_found`, `not_on_hold` or `source_withdrawn`. The two commands answer a repetition differently: releasing a source twice is accepted with `already_released`, and withdrawing a story twice is refused with `not_found`. `draft`, `pursue` and the answers of `read` treat such a source as missing and do not list it. `ask` names it.
 
 When the answer is missing **only** because of a hold, `ask` also says which source the owner could release:
 
@@ -341,9 +341,9 @@ The entry also has the fields `taught_by`, `story` and `reference` of the first 
 
 **Which status wins**
 
-1. An answer that needs no held rule is given, for example over another path.
-2. Two results against each other are a `conflict`, also when one of them is held. Doubt about one result does not make its rival right. Only a confirmed result that is not held answers beside a rival.
-3. Otherwise the status is `held`. If another rule is missing on the same path too, it is `missing`, and `held` names the rule under doubt.
+1. An answer that needs no held rule is given, for example over another path. It comes without a word about the doubt, unless it rests on a rule [from a file](shared-rule.md#what-a-received-rule-may-do) while a rule of the owner is under doubt. Then `held` names that rule beside the answer.
+2. Two results against each other are a `conflict`, also when one of them is held. Doubt about one result does not make its rival right. Only a confirmed result that is not held answers beside a rival. In a conflict, a held rule that has a rival stands in `rules`, marked with `"held": true` and `challenged_by`. One without a rival stands in the field `held`.
+3. Otherwise the status is `held`. The field `held` then names the rules under doubt, and `rules` lists the other rules on the way, which are not under doubt. If another rule is missing on the same path too, it is `missing`, and `held` names the rule under doubt.
 
 **What lifts a hold**
 

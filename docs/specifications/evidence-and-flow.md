@@ -85,7 +85,7 @@ A withdrawn source must not come back under another name. An origin whose conten
 
 | Record | What is compared |
 |---|---|
-| Story | The text without its name. Spaces and line breaks do not count. Programs use `admit_story` in [origins.py](../../adapters/readers/origins.py) |
+| Story | The text without its name. How many spaces or line breaks stand between two words does not count. Whether there is one does: "north side" and "northside" are two texts. Programs use `admit_story` in [origins.py](../../adapters/readers/origins.py) |
 | Teaching, challenge | Person, rule and the origin it rests on. The note is not compared |
 | Any other record | `content` if it is given, otherwise the whole payload |
 

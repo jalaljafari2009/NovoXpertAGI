@@ -75,7 +75,8 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 | His own rule with another result | His rule answers and lists hers in `contested_by` |
 | Two received rules with different results | `conflict`, until Ben teaches one himself |
 | His own rules lead to one answer and hers to another one, over another path | His answer, with `received_disagrees` |
-| His own rule is under doubt, or his own rules are in conflict | A received rule does not settle that |
+| His own rules are in conflict | A received rule does not settle that |
+| His own rule is under doubt | A received rule for the same two relations does not settle that. Over another path a received rule may answer, and `held` then shows the doubt beside the answer |
 
 - **A challenge works as for any rule.** Ben can also challenge a received rule with the story that Alice used.
 - **A confirmation that needs a received teaching is weaker.** The state is `confirmed`, but one challenge still puts the rule under doubt, and it does not outweigh another rule of Ben. Otherwise Alice could stop his answer later by taking her teaching back. For that strength he needs two independent teachings of his own.
