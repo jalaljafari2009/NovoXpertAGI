@@ -18,3 +18,4 @@ private/
 .pytest_cache/
 worktrees/
 .cache/
+_site/
