@@ -161,6 +161,13 @@ class Website(unittest.TestCase):
         self.assertIn(page.meta("citation_title"), written)
         self.assertIn("not peer reviewed", " ".join(page.words))
 
+    def test_the_licence_of_the_article_is_the_one_in_the_citation_file(self):
+        self.assertIn("license: CC-BY-4.0", (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+        for path in self.pages:
+            for link in re.findall(r"https?://creativecommons\.org/[^\"<\s]*", self.raw[path]):
+                self.assertEqual(link, "https://creativecommons.org/licenses/by/4.0/", path)
+        self.assertIn("creativecommons.org", self.raw["article/"])
+
     def test_every_result_names_its_record(self):
         for path, _ in self.pages.items():
             for block in re.findall(r'<li><strong class="big">.*?</li>', self.raw[path], re.S):
