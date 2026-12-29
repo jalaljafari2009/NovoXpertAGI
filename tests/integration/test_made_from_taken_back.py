@@ -94,6 +94,22 @@ class MadeFromTakenBack(unittest.TestCase):
         self.assertEqual({tuple(who) for _, ((_, who),) in why.values()}, {("dana",)})     # Each names the first cause.
         self.assertEqual(self.every_order(tell, read, turn, second, back, look=look)[0]["reader:eve/second"], "on_hold")
 
+    def test_a_chain_of_any_length_can_be_taken_back_and_comes_back(self):
+        """Longer than Python lets a function call itself. The withdrawal must not fail there and leave all of it standing."""
+        with World(":memory:") as w:
+            tell(w), read(w)
+            before = DANA
+            for i in range(1200):
+                made("ben", {"step": i}, before, name=f"r{i}")(w)
+                before = ("reader:ben", f"r{i}")
+            self.assertEqual(back(w).status, "withdrawn")
+            self.assertEqual(made("ben", {"step": 1200}, before, name="r1200")(w), "on_hold")       # It arrives afterwards.
+            found, why = look(w)
+            self.assertEqual((found.pop("peer:alice/story"), set(found.values()), len(why)), ("supported", {"on_hold"}, 1201))
+            self.assertEqual({str(reason) for reason in why.values()}, {str((REASON, [("reader:dana/relation", ["dana"])]))})
+            made("eve", READ, STORY)(w)
+            self.assertEqual(look(w)[1], {})
+
     def test_a_record_that_was_taken_back_stays_so_when_its_own_source_is_replaced(self):
         """Eve takes hers back, and Cleo says the same. Dana took back what she had made from Eve's, so Ben's waits."""
         steps = (tell, made("eve", READ, STORY), made("dana", TURNED, ("reader:eve", "relation")),

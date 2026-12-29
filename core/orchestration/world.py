@@ -579,15 +579,17 @@ class World:
             doubtful -= new - set(gone)                      # What was taken back itself stays so.
             progress = bool(new)
 
-        def causes(key, seen):
-            """The records at the beginning: those that were taken back."""
-            for source in sources.get(key, ()):
-                if not rests(source) and source not in seen:
-                    seen.add(source)
-                    yield from [source] if source in gone else causes(source, seen)
+        causes = {key: [] for key in waiting}                # Which records at the beginning, sorted.
+        for first in sorted(source for source in gone if not rests(source)):
+            reached, todo = set(), [first]
+            while todo:
+                new = {key for key in made.get(todo.pop(), ()) if key in waiting} - reached
+                reached |= new
+                todo.extend(key for key in new if key in made and key not in gone and not rests(key))
+            for key in reached:
+                causes[key].append({"record": first, "taken_back_by": gone[first]})
         for key in waiting & set(live):
-            live[key].update(state="on_hold", reason=MADE_FROM_TAKEN_BACK, made_from=[
-                {"record": source, "taken_back_by": gone[source]} for source in sorted(causes(key, set()))])
+            live[key].update(state="on_hold", reason=MADE_FROM_TAKEN_BACK, made_from=causes[key])
 
     # Suppliers -----------------------------------------------------------------
     def _take_back(self, owner, by, target, revision) -> TakenBack:
