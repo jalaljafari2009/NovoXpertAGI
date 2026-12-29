@@ -60,10 +60,11 @@ def confirmed_rules(world: World, owner, scope) -> set:
 
 def live_challenges(world: World, owner, scope) -> list:
     """The records of challenges whose check and origin still stand."""
-    revoked = set(world.evidence(owner, scope)["revoked"])
+    evidence = world.evidence(owner, scope)
+    fallen = {*evidence["revoked"], *evidence["held"]}
     return [r for r in world.project(owner, scope)["records"]
             if r["kind"] == "observation" and r["state"] == "supported"
-            and r["payload"].get("schema") == CHALLENGE and not revoked & set(r["payload"]["origin_roots"])]
+            and r["payload"].get("schema") == CHALLENGE and not fallen & set(r["payload"]["origin_roots"])]
 
 
 def held_rules(world: World, owner, scope) -> dict:

@@ -10,9 +10,10 @@ import sys
 import unittest
 from unittest import mock
 
+from adapters.readers import origins, teachings
 from applications.cli import install, v3
 from core.orchestration.composition import stored_rules
-from core.orchestration.world import World
+from core.orchestration.world import Key, World
 sys.path.insert(0, str(Path(__file__).parent))
 import test_graph_commands as base  # noqa: E402
 from test_real_read import reply  # noqa: E402
@@ -166,6 +167,67 @@ class Install(unittest.TestCase):
         self.assertIn("newer version", out["hint"])
         self.assertEqual((self.state(), self.rules()), (before, set()))
         self.assertEqual(self.install(scope="elsewhere")["installed"], 38)
+
+    def put(self, name, payload, root, content):
+        """Store what the invented participant Mallory sent, under an origin that the local program assigns."""
+        key = Key(v3.OWNER, "peer:mallory", payload["schema"], name, 1)
+        with World(self.world) as w:
+            return key, w.admit_evidence(
+                key, "observation", v3.GRAPH_SCOPE, payload, {"provider": "peer", "supplier": "mallory"}, "supported",
+                root=root or teachings._check_root(key), content=content).outcome
+
+    def book(self, root="mallory:book"):
+        """The reference of the package once more, under another root."""
+        name = ORIGIN["reference"]
+        return self.put("book", {"schema": origins.ORIGIN, "kind": "reference", "name": "a copy", "root": root}, root,
+                        origins.reference_root(name))[1]
+
+    def rule_of_the_package(self, name, root):
+        """The rule once more: the same person, result and content. Its origin is ``root``."""
+        payload = {"schema": v3.TAUGHT, "rule": NIECE, "taught_by": NAME, "story": None, "reference": "a copy",
+                   "note": "sent", "origin_roots": [root]}
+        out = self.put(name, payload, None, teachings.content_of(payload))[1]
+        with World(self.world) as w:
+            teachings.settle_all(w, v3.OWNER, v3.GRAPH_SCOPE, v3.TAUGHT)
+        return out
+
+    def test_a_copy_of_a_withdrawn_package_revives_nothing_and_a_person_still_counts(self):
+        for copy_first in (True, False):
+            with self.subTest(copy_first=copy_first):
+                self.setUp()
+                self.story("one")
+                self.install()
+                same = origins.reference_root(ORIGIN["reference"])
+                steps = [lambda: self.direct("withdraw", reference=ORIGIN["reference"], by="Sara"),
+                         lambda: (self.book(), self.rule_of_the_package("on-the-copy", "mallory:book"),
+                                  self.rule_of_the_package("on-the-same", same))]
+                for step in steps[::-1] if copy_first else steps:
+                    step()
+                self.assertEqual(self.rules(), set())
+                self.assertEqual(self.direct("ask", question=["Ava", "Cleo"])["status"], "missing")
+                with World(self.world) as w:
+                    self.assertEqual(set(origins.holds(w, v3.OWNER, v3.GRAPH_SCOPE)), {"mallory:book"})
+                # The same rule from a person with a story is no copy. It counts, and the copy does not confirm it.
+                taught = self.direct("teach", rule=NIECE, story="one", by="Omid")
+                self.assertEqual((taught["status"], taught["state"], [o["taught_by"] for o in taught["origins"]]),
+                                 ("taught", "provisional", ["Omid"]))
+                self.assertEqual(self.direct("ask", question=["Ava", "Cleo"])["relation"], "niece")
+                self.assertEqual(self.install()["reason"], "package_withdrawn")
+                # The owner may release the copy. The package itself stays withdrawn.
+                self.direct("release", origin="mallory:book", by="Mina", note="They wrote it on their own")
+                self.assertEqual(self.direct("teach", rule=NIECE, story="one", by="Omid")["state"], "confirmed")
+                self.assertEqual(self.install()["reason"], "package_withdrawn")
+
+    def test_a_package_on_hold_is_not_installed(self):
+        self.story("one")
+        self.book()
+        with World(self.world) as w:
+            w.revoke_root(v3.OWNER, v3.GRAPH_SCOPE, "mallory:book")
+        out = self.install()
+        self.assertEqual((out["ok"], out["reason"], out["groups"]), (False, "package_on_hold", ["always"]))
+        self.assertEqual((self.rules(), self.install()["reason"]), (set(), "package_on_hold"))
+        self.assertTrue(self.direct("release", reference=ORIGIN["reference"], by="Mina", note="Independent")["ok"])
+        self.assertEqual((self.install()["installed"], len(self.rules())), (38, 38))
 
     def test_an_interrupted_installation_is_finished_by_the_same_command(self):
         plain = World._bump

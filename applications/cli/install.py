@@ -19,7 +19,7 @@ import json
 from pathlib import Path
 import re
 
-from adapters.readers.origins import reference_root, revoked
+from adapters.readers.origins import held, open_reference, reference_root, revoked
 from adapters.readers.teachings import teachings
 
 DATA = Path(__file__).with_name("data")
@@ -83,6 +83,14 @@ def _install(world, owner, scope, request, schema, teach, views):
         return {"ok": False, "status": "refused", "reason": "package_withdrawn", "package": name, "groups": gone,
                 "hint": "This version was withdrawn in this scope, and that is final. Nothing was installed. "
                         "Install a newer version of the package, or use another scope."}
+    if dead:                                                # Only a withdrawal can put an origin on hold.
+        for g in groups:
+            open_reference(world, owner, scope, reference(package, g))
+        waiting = [g for g in groups if reference_root(reference(package, g)) in held(world, owner, scope)]
+        if waiting:
+            return {"ok": False, "status": "refused", "reason": "package_on_hold", "package": name, "groups": waiting,
+                    "hint": "A withdrawn source has the same content. No rule was installed. If the package is "
+                            "independent of it, use release --reference and install again."}
     note = f"Installed by {by}." + (f" {request['note']}" if request.get("note") else "")
     installed, already, skipped = [], [], []
     for entry in package["rules"]:
@@ -105,7 +113,7 @@ def _install(world, owner, scope, request, schema, teach, views):
             skipped.append({"rule": rule, "reason": done["reason"]})
         else:
             (already if done["status"] == "already_taught" else installed).append(rule)
-    held = [rule for rule in installed + already if views(world, scope, rule[:2])[rule[2]].get("held")]
+    doubted = [rule for rule in installed + already if views(world, scope, rule[:2])[rule[2]].get("held")]
     return {"ok": True, "status": "installed" if installed else "already_installed", "package": name,
             "installed_by": by, "groups": {g: reference(package, g) for g in groups}, "installed": len(installed),
-            "already_installed": len(already), "skipped": skipped, "under_doubt": sorted(held), "remark": REMARK}
+            "already_installed": len(already), "skipped": skipped, "under_doubt": sorted(doubted), "remark": REMARK}

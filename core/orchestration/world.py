@@ -26,6 +26,11 @@ that admits the record sets it, never the sender. ``withdraw``, ``remove_alias``
 anything. A named participant takes back only what it supplied itself, before or after the
 arrival. An origin counts while one supplier still stands behind it. A name is not a proof
 of identity: the calling program must have checked who sent the message.
+
+Copies (schema v4). An origin whose content equals that of a withdrawn origin of the same scope
+is on hold: it stays visible with the state ``on_hold``, and nothing may rest on it. This is
+worked out when the records are read, so neither the order of arrival nor a restart matters.
+The local owner can release one origin with ``release_root``. A reworded copy is not found.
 """
 from __future__ import annotations
 
@@ -40,6 +45,8 @@ import sqlite3
 SCHEMA = "novoxpert.world.v1"
 ROOTED_SCHEMA = "novoxpert.world.v2"
 SUPPLIED_SCHEMA = "novoxpert.world.v3"
+HELD_SCHEMA = "novoxpert.world.v4"
+_SCHEMAS = (SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA, HELD_SCHEMA)     # Each one can read all before it.
 LEGACY_SCHEMA = "novoxpert.journal.v1"
 KINDS = frozenset({"observation", "prediction", "objection", "lesson", "decision"})
 STATES = frozenset({"proposed", "supported", "disputed"})
@@ -79,6 +86,11 @@ _SUPPLIER_TABLE = """
 CREATE TABLE IF NOT EXISTS supplier_floors (owner TEXT NOT NULL, supplier TEXT NOT NULL,
                        target TEXT NOT NULL, revision INTEGER NOT NULL, generation INTEGER NOT NULL,
                        PRIMARY KEY (owner, supplier, target))
+"""
+_RELEASE_TABLE = """
+CREATE TABLE IF NOT EXISTS releases (owner TEXT NOT NULL, scope TEXT NOT NULL, root TEXT NOT NULL,
+                       released_by TEXT, reason TEXT NOT NULL, generation INTEGER NOT NULL,
+                       PRIMARY KEY (owner, scope, root))
 """
 _MAX_CLAUSES = 64
 
@@ -136,7 +148,7 @@ class Key:
 
 @dataclass(frozen=True)
 class Admitted:
-    outcome: str  # imported, already_seen, conflict, withdrawn; bound records also revoked, unresolved
+    outcome: str  # imported, already_seen, conflict, withdrawn; bound records also revoked, unresolved, on_hold
     key: str
 
 
@@ -181,7 +193,7 @@ class World:
         if "meta" not in tables:
             raise UnsupportedWorld("A foreign database is not a world journal")
         row = self._db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
-        if row is None or row[0] not in (SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA):
+        if row is None or row[0] not in _SCHEMAS:
             raise UnsupportedWorld(f"Unsupported world schema {row and row[0]!r}")
 
     def close(self):
@@ -307,6 +319,7 @@ class World:
             row = self._db.execute(
                 "SELECT revision FROM floors WHERE owner=? AND origin=? AND lineage=?",
                 (owner, origin, lineage)).fetchone()
+            self._mark_holds(owner)
             if row and row[0] >= revision:
                 return ()
             self._db.execute(
@@ -334,14 +347,15 @@ class World:
 
     @property
     def rooted(self):
-        return self._schema() in (ROOTED_SCHEMA, SUPPLIED_SCHEMA)
+        return self._schema() != SCHEMA
 
-    def _enable_roots(self):
-        if not self.rooted:
-            for statement in _ROOT_TABLES.split(";"):
-                if statement.strip():
-                    self._db.execute(statement)
-            self._db.execute("UPDATE meta SET value=? WHERE key='schema'", (ROOTED_SCHEMA,))
+    def _enable(self, schema):
+        """Raise the format of the file, never lower it, and create the tables that belong to it."""
+        now, wanted = _SCHEMAS.index(self._schema()), _SCHEMAS.index(schema)
+        if now < wanted:
+            for table in (*_ROOT_TABLES.split(";")[:-1], _SUPPLIER_TABLE, _RELEASE_TABLE)[:2 + wanted]:
+                self._db.execute(table)
+            self._db.execute("UPDATE meta SET value=? WHERE key='schema'", (schema,))
 
     def _own_roots(self, owner, origin, lineage, revision):
         if not self.rooted:
@@ -351,8 +365,13 @@ class World:
             "AND r.origin=? AND r.lineage=? AND r.revision<=? AND b.original=1",
             (owner, origin, lineage, revision))})
 
+    def bound_to(self, key) -> list[list[str]]:
+        """The support sets of one record, by key text. Empty when it is not bound."""
+        row = self.rooted and self._db.execute("SELECT clauses FROM bindings WHERE key=?", (key,)).fetchone()
+        return json.loads(row[0]) if row else []
+
     def _revoke(self, owner, scope, root, reason):
-        self._enable_roots()
+        self._enable(ROOTED_SCHEMA)
         self._db.execute("INSERT OR IGNORE INTO root_floors VALUES (?, ?, ?, ?, ?)",
                          (owner, scope, root, reason, self._bump()))
 
@@ -369,6 +388,84 @@ class World:
             return self._take_back(owner, by, ["root", scope, root], 0)
         with self._transaction():
             self._revoke(owner, scope, root, reason)
+            self._mark_holds(owner)
+
+    # Copies of withdrawn origins ---------------------------------------------------
+    def release_root(self, owner, scope, root, reason, *, released_by=None):
+        """Let one origin count although its content equals that of a withdrawn origin.
+
+        This is a decision of the local owner, so there is no ``by`` for a participant.
+        released_by: the recorded name of the person. The first release stays, also against
+        later copies and before the origin arrives. A withdrawal of this origin still wins.
+        """
+        for value, label in ((owner, "owner"), (scope, "scope"), (root, "root"), (reason, "reason")):
+            _text(value, label)
+        if released_by is not None:
+            _text(released_by, "name of the person")
+        with self._transaction():
+            self._enable(HELD_SCHEMA)
+            self._db.execute("INSERT OR IGNORE INTO releases VALUES (?, ?, ?, ?, ?, ?)",
+                             (owner, scope, root, released_by, reason, self._bump()))
+
+    def _released(self, owner, scope):
+        return {} if self._schema() != HELD_SCHEMA else {
+            root: {"released_by": who, "reason": reason} for root, who, reason in self._db.execute(
+                "SELECT root, released_by, reason FROM releases WHERE owner=? AND scope=? ORDER BY root", (owner, scope))}
+
+    def _held(self, owner, scope, present=None) -> dict:
+        """{origin on hold: {withdrawn origin with equal content: who withdrew it}}. None is the local owner.
+
+        A withdrawal by the owner holds every other origin with that content. A withdrawal by
+        a participant never holds what the owner supplied. An owner's withdrawal of an origin
+        does not either, when participants alone gave it more than one content: otherwise one of
+        them could silence the owner by sending the owner's text under a withdrawn root.
+        """
+        if not self.rooted:
+            return {}
+        floors = self._revoked(owner, scope)
+        rows = {}
+        if floors or self._schema() in (SUPPLIED_SCHEMA, HELD_SCHEMA):
+            gone = self._taken_back(owner, False)
+            for key, p, origin, lineage, revision, c, content in self._db.execute(
+                    "SELECT r.key, r.provenance, r.origin, r.lineage, r.revision, b.clauses, b.content FROM records r "
+                    "JOIN bindings b ON b.key=r.key WHERE r.owner=? AND r.scope=? AND b.original=1", (owner, scope)):
+                rows.setdefault(json.loads(c)[0][0], []).append(
+                    (key in gone, _supplier(p), (origin, lineage), revision, content))
+        if not floors and not any(row[0] for found in rows.values() for row in found):
+            return {}
+        present = self._present(owner, scope) if present is None else present
+        withdrawn = {}              # content: [(origin, who withdrew it, does it reach the owner, {name: revision})]
+        for root, found in rows.items():
+            if root not in floors and root in present:
+                continue            # Somebody still stands behind it.
+            contents = {content for *_, content in found}
+            for by in {None} if root in floors else {who for back, who, *_ in found if back}:
+                own = [row for row in found if row[1] == by]
+                for content in contents if root in floors else {row[4] for row in own if row[0]}:
+                    withdrawn.setdefault(content, []).append((
+                        root, by, root in floors and (len(contents) == 1 or any(row[4] == content for row in own)),
+                        {name: revision for _, _, name, revision, c in sorted(own, key=lambda row: row[3], reverse=True)
+                         if c == content}))
+        out, released = {}, self._released(owner, scope)
+        for root, contents in present.items():
+            if root in floors or root in released or len(contents) != 1:
+                continue
+            live = [row for row in rows.get(root, ()) if not row[0]]
+            for other, by, reaches_owner, names in withdrawn.get(next(iter(contents)), ()):
+                if other == root or (not reaches_owner and any(who is None for _, who, *_ in live)):
+                    continue
+                # The same supplier says it again under the same name. That is no copy.
+                if any(who == by and revision > names.get(name, revision) for _, who, name, revision, _ in live):
+                    continue
+                out.setdefault(root, {}).setdefault(other, set()).add(by)
+        return {root: {other: sorted(who, key=lambda w: (w is None, w or "")) for other, who in sorted(found.items())}
+                for root, found in sorted(out.items())}
+
+    def _mark_holds(self, owner):
+        """Older code would count a copy on hold, so the first one changes the format of the file."""
+        if self.rooted and self._schema() != HELD_SCHEMA and any(self._held(owner, scope) for scope, in self._db.execute(
+                "SELECT DISTINCT scope FROM records WHERE owner=?", (owner,)).fetchall()):
+            self._enable(HELD_SCHEMA)
 
     # Suppliers -----------------------------------------------------------------
     def _take_back(self, owner, by, target, revision) -> TakenBack:
@@ -378,9 +475,7 @@ class World:
         _text(name, "root" if kind == "root" else "lineage")
         with self._transaction():
             generation = self._bump()
-            self._enable_roots()
-            self._db.execute(_SUPPLIER_TABLE)
-            self._db.execute("UPDATE meta SET value=? WHERE key='schema'", (SUPPLIED_SCHEMA,))
+            self._enable(SUPPLIED_SCHEMA)
             self._db.execute(
                 "INSERT INTO supplier_floors VALUES (?, ?, ?, ?, ?) ON CONFLICT(owner, supplier, target) "
                 "DO UPDATE SET revision=MAX(revision, excluded.revision)",
@@ -407,6 +502,7 @@ class World:
             live = {r["key"] for r in self.project(owner)["records"]}
             others = {who for key, who, scope, root in originals
                       if (scope, root) in roots and key in live and key not in gone and who != by}
+            self._mark_holds(owner)
         if refused:
             raise WithdrawalRefused("Only the supplier or the local owner can withdraw this")
         return TakenBack("withdrawn" if mine else "waiting", mine, tuple(sorted(others, key=lambda w: (w is None, w or ""))))
@@ -417,12 +513,19 @@ class World:
             "SELECT r.key, r.provenance, r.scope, b.clauses FROM records r JOIN bindings b ON b.key=r.key "
             "WHERE r.owner=? AND b.original=1", (owner,))]
 
+    def originals(self, owner, scope) -> list[dict]:
+        """Every stored original observation of one scope, the withdrawn ones too. For names, not as evidence."""
+        return [{"key": key, "supplier": _supplier(p), "root": json.loads(c)[0][0], "payload": json.loads(payload)}
+                for key, p, payload, c in (self._db.execute(
+                    "SELECT r.key, r.provenance, r.payload, b.clauses FROM records r JOIN bindings b ON b.key=r.key "
+                    "WHERE r.owner=? AND r.scope=? AND b.original=1 ORDER BY r.key", (owner, scope)) if self.rooted else ())]
+
     def _taken_back(self, owner, replaced=True) -> set:
         """Keys of the records that their own supplier withdrew. Worked out from what is stored.
 
         replaced: with the older revisions that the same supplier had put a withdrawn one over.
         """
-        if self._schema() != SUPPLIED_SCHEMA:
+        if self._schema() not in (SUPPLIED_SCHEMA, HELD_SCHEMA):
             return set()
         floors = {(who, target): revision for who, target, revision in self._db.execute(
             "SELECT supplier, target, revision FROM supplier_floors WHERE owner=?", (owner,))}
@@ -478,14 +581,15 @@ class World:
                 raise WorldError("Too many support sets")
             content = contents[0] if len(contents) == 1 else None
             return [list(c) for c in sorted(joined)], False, content, quorum
-        known = self._present(owner, scope)
+        # Known once it has arrived, also when it was withdrawn or replaced since. Whether it counts is decided later.
+        known = {*self._present(owner, scope), *(root for _, _, sc, root in self._originals(owner) if sc == scope)}
         found = {tuple(sorted(set(c))) for c in clauses}
         if len(found) > _MAX_CLAUSES:
             raise WorldError("Too many support sets")
         for c in found:
             if len(c) < quorum:
                 raise WorldError("A support set has fewer independent origins than the quorum")
-            if not set(c) <= set(known):
+            if not set(c) <= known:
                 return None
         return [list(c) for c in sorted(found)], False, None, quorum
 
@@ -528,7 +632,7 @@ class World:
         origins = dict(root=root, upstream=upstream, clauses=[sorted(set(c)) for c in clauses], quorum=quorum,
                        content=None if content is None else digest(content))
         with self._transaction():
-            self._enable_roots()
+            self._enable(ROOTED_SCHEMA)
             generation = self._bump()
             admitted = self._admit_bound(key, kind, scope, payload, provenance, state, origins, generation)
             if admitted.outcome == "unresolved" and (upstream or clauses):
@@ -536,7 +640,14 @@ class World:
                     key.text, digest(payload), key.owner, scope, canonical([kind, payload, provenance, state, origins])))
             elif admitted.outcome in ("imported", "revoked"):
                 self._settle(key.owner, scope, generation)
-            return self._unless_taken_back(admitted, key.owner)
+            admitted = self._unless_taken_back(admitted, key.owner)
+            if admitted.outcome == "imported" and kind == "observation":
+                held = self._held(key.owner, scope)           # Nothing outside this scope has changed.
+                if held:
+                    self._enable(HELD_SCHEMA)
+                if {r for c in self.bound_to(key.text) for r in c} & set(held):
+                    return Admitted("on_hold", key.text)
+            return admitted
 
     def _admit_bound(self, key, kind, scope, payload, provenance, state, origins, generation):
         self._db.execute("SAVEPOINT evidence")
@@ -581,7 +692,7 @@ class World:
     def bind(self, key: Key, *, root=None, upstream=(), clauses=(), quorum=1, content=None) -> str:
         """Give a record from before v2 its origins, resolved from trusted local provenance."""
         with self._transaction():
-            self._enable_roots()
+            self._enable(ROOTED_SCHEMA)
             row = self._db.execute(
                 "SELECT owner, scope, kind, digest FROM records WHERE key=?", (key.text,)).fetchone()
             if row is None:
@@ -591,6 +702,7 @@ class World:
                                  clauses, quorum, None if content is None else digest(content), generation)
             if outcome == "bound":
                 self._settle(row[0], row[1], generation)
+                self._mark_holds(row[0])
             return outcome
 
     def _revoked(self, owner, scope):
@@ -614,16 +726,22 @@ class World:
         return out
 
     def evidence(self, owner, scope) -> dict:
-        """Active, disputed and revoked origins of one scope, and records without a known origin."""
+        """Active, disputed, revoked and held origins of one scope, and records without a known origin.
+
+        held: the origins on hold, each with the withdrawn origins of equal content and who withdrew
+        them. released: the origins that the owner let count again, with the name and the reason.
+        """
         if not self.rooted:
-            return {"active": {}, "disputed": [], "revoked": [], "unbound": [
+            return {"active": {}, "disputed": [], "revoked": [], "held": {}, "released": {}, "unbound": [
                 r["key"] for r in self.project(owner, scope)["records"]]}
         revoked, present = self._revoked(owner, scope), self._present(owner, scope)
         bound, gone = {k for k, in self._db.execute("SELECT key FROM bindings")}, self._taken_back(owner, False)
         # An origin that all its suppliers took back is withdrawn, until somebody new supplies it.
         left = {root for key, _, sc, root in self._originals(owner) if key in gone and sc == scope} - set(present)
+        held = self._held(owner, scope, present)
         return {"active": {r: next(iter(c)) for r, c in sorted(present.items())
-                           if len(c) == 1 and r not in revoked},
+                           if len(c) == 1 and r not in revoked and r not in held},
+                "held": held, "released": self._released(owner, scope),
                 "disputed": sorted(r for r, c in present.items() if len(c) > 1 and r not in revoked),
                 "revoked": sorted(revoked | left),
                 "unbound": [r["key"] for r in self.project(owner, scope)["records"] if r["key"] not in bound]}
@@ -657,7 +775,10 @@ class World:
         return {"records": [best[k] for k in sorted(best)], "conflicts": conflicts}
 
     def _apply_roots(self, owner, best):
-        """Drop bound records without a live support set. A superseded revision never returns."""
+        """Drop bound records without a live support set. A superseded revision never returns.
+
+        A record that would stand if its origins were not on hold stays visible as ``on_hold``.
+        """
         bindings = {k: (q, json.loads(c)) for k, q, c in self._db.execute(
             "SELECT key, quorum, clauses FROM bindings")}
         states = {}
@@ -667,12 +788,15 @@ class World:
             scope = item["scope"]
             if scope not in states:
                 present, revoked = self._present(owner, scope), self._revoked(owner, scope)
-                states[scope] = ({r for r, c in present.items() if len(c) == 1} - revoked, set(present) - revoked)
-            active, unrevoked = states[scope]
+                sound = {r for r, c in present.items() if len(c) == 1} - revoked
+                states[scope] = sound - set(self._held(owner, scope, present)), sound, set(present) - revoked
+            active, sound, unrevoked = states[scope]
             quorum, clauses = bindings[item["key"]]
             if any(len(c) >= quorum and set(c) <= active for c in clauses):
                 continue
-            if item["kind"] == "observation" and any(set(c) <= unrevoked for c in clauses):
+            if any(len(c) >= quorum and set(c) <= sound for c in clauses):
+                item["state"] = "on_hold"
+            elif item["kind"] == "observation" and any(set(c) <= unrevoked for c in clauses):
                 item["state"] = "disputed"                  # shown, never counted as evidence
             else:
                 del best[lineage]

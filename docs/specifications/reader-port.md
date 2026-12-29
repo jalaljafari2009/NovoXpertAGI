@@ -137,6 +137,13 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 - `--by` is recorded as given. Nobody checks that name. `--scope` is `kinship_text` unless you set it.
 - Exit code 0 means done, 1 refused with a `reason`, 2 malformed. `ask` exits 0 for `answered`, `missing`, `conflict` and `held` alike.
 
+**Under doubt or on hold.** These are two different things, and `ask` names them in two fields:
+
+| Field in `ask` | What it is about | What ends it |
+|---|---|---|
+| `held` | A **rule under doubt**, because somebody [challenged](#challenge-a-rule) it | Withdrawing the challenge, or a new independent teaching of a provisional rule |
+| `on_hold` | A **source on hold**, because its content equals that of a [withdrawn source](#a-copy-of-a-withdrawn-story) | `release` by a person |
+
 ### Draft the missing question
 
 When `ask` says `missing`, `draft` prepares one question for a person. It takes the same options as `ask` and changes nothing. Example with an invented family: Dan's mother is Eva, Eva's father is Fred, and no rule joins `mother` and `father`.
@@ -231,7 +238,27 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --story story-1 
 
 `withdraw --reference TEXT` does the same for rules taught from a general reference. A rule stays while another teaching supports it, and it is gone with the last one. Afterwards it can be taught again on another story.
 
-**Limits.** A reworded or translated copy is a different text, so it counts as another origin. `withdraw --relation` still removes one record only, and a rule taught on that story stays. A story stored before December 28, 2026 has no text digest. Its relations, confirmations and rules are bound when the story is withdrawn, but its renamed copies are not recognized. The first `confirm` or `teach` turns the journal into schema `novoxpert.world.v2`, which older code refuses to open.
+#### A copy of a withdrawn story
+
+A renamed copy that `read` stores has the same origin and falls with the story. Another program can also store a story that a participant sent, with [`admit_story`](../../adapters/readers/origins.py) and under an origin of its own. If the text is the same, that source is [on hold](evidence-and-flow.md#copies-on-hold), whether it came before or after the withdrawal. No answer rests on it. `confirm`, `teach` and `challenge` refuse it with `source_on_hold`.
+
+`withdraw` lists in `on_hold` what waits because of it. `ask` lists there the sources that concern the question:
+
+```json
+{"status": "missing", "relation": null,
+ "on_hold": [{"origin": "mallory:1", "kind": "story", "names": ["sent"], "supplied_by": ["mallory"],
+              "same_content_as": [{"origin": "text:5f1c...", "kind": "story", "names": ["story-1"], "withdrawn_by": ["Mina"]}]}]}
+```
+
+If the two are really independent, a person can release the source. The note is required, and both are stored:
+
+```sh
+python -B applications/cli/v3.py release --world world.sqlite3 --story sent --by Mina --note "Both own the book"
+```
+
+`release` also takes `--reference TEXT`, or `--origin` as `ask` prints it. It refuses with `not_found`, `not_on_hold` or `source_withdrawn`. `draft`, `pursue` and the answers of `read` treat such a source as missing and do not list it. `ask` names it.
+
+**Limits.** A reworded or translated copy is a different text, so it counts as another origin and is **not** put on hold. `withdraw --relation` still removes one record only, and a rule taught on that story stays. A story stored before December 28, 2026 has no text digest. Its relations, confirmations and rules are bound when the story is withdrawn, but its renamed copies are not recognized. The first `confirm` or `teach` turns the journal into schema `novoxpert.world.v2`, which older code refuses to open.
 
 ### Provisional and confirmed
 
@@ -333,7 +360,8 @@ The [package file](../../applications/cli/data/family-rules-1.json) gives the li
 - Every rule starts as `provisional`. A person who teaches the same rule on a story confirms it.
 - A pair with another stored result is left alone and listed in `skipped`. So is a rule under doubt that somebody else taught.
 - Installing again changes nothing, finishes an interrupted installation and brings back single rules that were withdrawn. It does not lift a doubt. `under_doubt` lists the package rules that are held.
-- `withdraw --rule brother daughter` removes one rule. `withdraw --reference "family-rules-1: usual"` removes a whole group for good. After that, `install` refuses this version in this scope with `package_withdrawn` and changes nothing. A newer version of the package, or another scope, is the way out.
+- `withdraw --rule brother daughter` removes one rule. `withdraw --reference "family-rules-1: usual"` removes a whole group for good. After that, `install` refuses this version in this scope with `package_withdrawn` and changes nothing. A newer version of the package, or another scope, is the way out. A copy of the withdrawn package that arrives under another origin is [on hold](evidence-and-flow.md#copies-on-hold). The same rule from a person with a story still counts.
+- If the package itself is on hold, because a withdrawn source has the same content, `install` refuses with `package_on_hold` until the reference is [released](#a-copy-of-a-withdrawn-story).
 
 ### Supplied or transferred
 

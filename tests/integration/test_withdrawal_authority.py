@@ -259,7 +259,7 @@ class WithdrawalAuthority(unittest.TestCase):
             with World(path) as w:
                 self.assertEqual(w._db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0], schema)
         db = sqlite3.connect(path)
-        db.execute("UPDATE meta SET value='novoxpert.world.v4' WHERE key='schema'")
+        db.execute("UPDATE meta SET value='novoxpert.world.v5' WHERE key='schema'")
         db.commit()
         db.close()
         with self.assertRaises(UnsupportedWorld):

@@ -24,7 +24,7 @@ import json
 
 from core.orchestration.composition import CONFIRMATION, RULE, confirmed_rules, held_rules, stored_rules
 from core.orchestration.world import Key, World, digest
-from .origins import open_reference, origin_roots, reference_root, revoked
+from .origins import held, open_reference, origin_roots, reference_root, revoked
 
 TAUGHT = "novoxpert.taught-rule/1"     # The label of a teaching. v3.py names it too and loads this module late.
 CHECK = "novoxpert.check/1"
@@ -46,18 +46,26 @@ def _rule_records(records, pair, result=None):
             and result in (None, r["payload"]["result"])]
 
 
-def teachings(world: World, owner, scope, schema, pair=None) -> list[dict]:
-    """The teachings that still count: the check is live and no origin was withdrawn.
+def content_of(payload):
+    """What makes two teachings equal: person, rule and origin. The note and the name of the story do not count."""
+    return {k: payload[k] for k in ("schema", "rule", "taught_by", "origin_roots")}
 
+
+def teachings(world: World, owner, scope, schema, pair=None, on_hold=False) -> list[dict]:
+    """The teachings that still count: the check is live, and no origin was withdrawn or is on hold.
+
+    on_hold: with those that wait only because of a hold.
     A teaching from before this module has no root of its own. It counts only while a rule
     cites it, because the earlier ``withdraw --rule`` removed the rule and left the teaching.
     """
     records, dead, out = world.project(owner, scope)["records"], revoked(world, owner, scope), []
+    dead |= set() if on_hold else held(world, owner, scope)
+    counts = ("supported", "on_hold") if on_hold else ("supported",)
     cited = {k for r in records if "compose" in r["payload"] and r["state"] == "supported"
              for k in r["payload"].get("depends_on", ())}
     for r in records:
         p = r["payload"]
-        if (p.get("schema") != schema or r["kind"] != "observation" or r["state"] != "supported"
+        if (p.get("schema") != schema or r["kind"] != "observation" or r["state"] not in counts
                 or (pair is not None and p["rule"][:2] != list(pair))):
             continue
         roots, rooted = p.get("origin_roots"), "origin_roots" in p
@@ -93,19 +101,19 @@ def _next(world, owner, store, schema, record):
     return Key(owner, store, schema, record, 1 + world.latest(owner, store, store + "/" + record))
 
 
-def observe(world: World, owner, scope, store, schema, about, payload, roots, by):
+def observe(world: World, owner, scope, store, schema, about, payload, roots, by, content_of):
     """Store what one person says on one origin, with a root of its own."""
     if payload["reference"] is not None:
         open_reference(world, owner, scope, payload["reference"])
-    roots = sorted(roots)
-    key = _next(world, owner, store, schema, digest([*about, roots])[:32])
-    _put(world, key, "observation", scope, dict(payload, origin_roots=roots), by, root=_check_root(key))
+    payload = dict(payload, origin_roots=sorted(roots))
+    key = _next(world, owner, store, schema, digest([*about, payload["origin_roots"]])[:32])
+    _put(world, key, "observation", scope, payload, by, root=_check_root(key), content=content_of(payload))
 
 
 def add(world: World, owner, scope, label, roots):
     """Store one teaching."""
     observe(world, owner, scope, "verifier:" + label["taught_by"], CHECK, [scope, *label["rule"][:2]], label, roots,
-            label["taught_by"])
+            label["taught_by"], content_of)
 
 
 def _support(found) -> dict:
@@ -148,9 +156,9 @@ def settle(world: World, owner, scope, schema, rule):
     if len(found) > 1:
         for t in found:
             if not t["rooted"]:          # The same content once more, now with a root of its own.
-                key = _next(world, *_lineage(t["key"]))
-                _put(world, key, "observation", scope, dict(t["payload"], origin_roots=t["roots"]), t["by"],
-                     root=_check_root(key))
+                key, payload = _next(world, *_lineage(t["key"])), dict(t["payload"], origin_roots=t["roots"])
+                _put(world, key, "observation", scope, payload, t["by"], root=_check_root(key),
+                     content=content_of(payload))
                 t.update(key=key.text, rooted=True)
     found = _ordered(found, known)
     support = _support(found)
@@ -200,9 +208,10 @@ def withdraw_rule(world: World, owner, scope, schema, pair, by, note) -> list | 
     """Withdraw every result, confirmation and teaching of one pair. Return the results, or None.
 
     The teachings go first. If the process stops in between, whatever is left is still shown
-    and still found, and the same command finishes the work.
+    and still found, and the same command finishes the work. What is on hold goes too, so that
+    a release does not bring the rule back.
     """
-    records, live = world.project(owner, scope)["records"], teachings(world, owner, scope, schema, pair)
+    records, live = world.project(owner, scope)["records"], teachings(world, owner, scope, schema, pair, on_hold=True)
     lessons = _rule_records(records, pair)
     if not lessons and not live:
         return None

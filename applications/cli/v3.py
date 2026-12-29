@@ -21,7 +21,7 @@ It exits 0 for a stored, usable reading, 1 for any other outcome and 2 for a mal
 command. The reason is always in the output. It needs NOVOX_ERGT_HOME, and
 NOVOX_ERGT_PYTHON when the reader needs another interpreter.
 
-Eight commands work on the relations that "read" stored. They start no reader:
+Nine commands work on the relations that "read" stored. They start no reader:
 
   v3.py confirm  --world W --source S --relation Ava brother Ben --by NAME
   v3.py teach    --world W --rule brother daughter niece --story S --by NAME
@@ -31,10 +31,12 @@ Eight commands work on the relations that "read" stored. They start no reader:
   v3.py install  --world W --package family-rules-1 --by NAME [--also usual]
   v3.py pursue   --world W --question Ava Cleo --budget 2 [--source S]
   v3.py withdraw --world W --rule brother daughter --by NAME
+  v3.py release  --world W --story S --by NAME --note WHY
 
 Nothing is confirmed or taught unless a person runs the command. The name given with --by
 is recorded, not verified. A rule is provisional until a second person teaches the same result
-from an independent origin. A challenge puts it under doubt and deletes nothing. They exit 0 when done, 1 when refused and 2 when malformed.
+from an independent origin. A challenge puts it under doubt and deletes nothing.
+A copy of a withdrawn story is on hold until a person releases it. They exit 0 when done, 1 when refused and 2 when malformed.
 """
 from __future__ import annotations
 
@@ -71,6 +73,7 @@ _TARGET = {"by", "note", "relation", "source", "record"}
 GRAPH_FIELDS = {"confirm": _GRAPH | _TARGET, "withdraw": _GRAPH | _TARGET | {"rule", "story", "reference", "challenge"},
                 "teach": _GRAPH | {"by", "note", "rule", "story", "reference"},
                 "challenge": _GRAPH | {"by", "note", "rule", "story", "reference"},
+                "release": _GRAPH | {"by", "note", "story", "reference", "origin"},
                 "ask": _GRAPH | {"question", "source"}, "draft": _GRAPH | {"question", "source"},
                 "pursue": _GRAPH | {"question", "source", "budget"},
                 "install": _GRAPH | {"by", "note", "package", "also"}}
@@ -297,23 +300,35 @@ def _rule_views(world, scope, pair):
 
 def _supplied(world, scope, request):
     """(roots, None) of the story or reference that a person names, or (None, refusal)."""
-    from adapters.readers.origins import reference_root, revoked, story_roots
+    from adapters.readers.origins import reference_root, story_roots
     from adapters.readers.world_bridge import graph
     story = request.get("story")
     if story is not None and story not in {r["payload"].get("source") for r, _ in graph(world, OWNER, scope)}:
         return None, _refused("unknown_story")    # A misspelled story would look like a reused rule.
     roots = story_roots(world, OWNER, scope, story) if story is not None else {reference_root(request["reference"])}
-    return (None, _refused("source_withdrawn")) if roots & revoked(world, OWNER, scope) else (roots, None)
+    reason = _out_of_use(world, scope, roots)
+    return (None, _refused(reason)) if reason else (roots, None)
+
+
+def _out_of_use(world, scope, roots):
+    """Why nothing new may rest on these origins, or None."""
+    from adapters.readers.origins import bind_origins, held, revoked
+    gone = revoked(world, OWNER, scope)
+    if not gone or roots & gone:
+        return "source_withdrawn" if roots & gone else None
+    bind_origins(world, OWNER, scope, TAUGHT)     # An origin has to be opened before it can be on hold.
+    return "source_on_hold" if roots & held(world, OWNER, scope) else None
 
 
 def _confirm(world, scope, request):
-    from adapters.readers.origins import bind_origins, revoked, root_of
+    from adapters.readers.origins import bind_origins, root_of
     by = request["by"]
     record, blocked, refusal = _find_relation(world, scope, request)
     if refusal:
         return refusal
-    if root_of(world, record) in revoked(world, OWNER, scope):
-        return _refused("source_withdrawn", target=_relation_view(record))
+    reason = _out_of_use(world, scope, {root_of(world, record)})
+    if reason:
+        return _refused(reason, target=_relation_view(record))
     if blocked:                    # A confirmation cannot settle a rival reading or replace admission.
         return _refused(blocked, target=_relation_view(record))
     target = Key(*json.loads(record["key"]))
@@ -421,10 +436,70 @@ def _ask(world, scope, request):
     out["rules"] = [dict(v, use=use(v["origins"])) for v in views]
     if "held" in out:
         out["held"] = [dict(_rule_views(world, scope, h[:2])[h[2]]) for h in out["held"]]
+    waiting = _on_hold(world, scope, request["question"], source, edges, records)
+    if waiting:
+        out["on_hold"] = waiting
     return dict(out, ok=True, question=request["question"], source=source)
 
 
+def _on_hold(world, scope, question, source, edges, records):
+    """The sources on hold that concern one question: a relation on a path to the answer, or a missing rule."""
+    from adapters.readers.origins import holds
+    from applications.cli.draft import _on_a_path
+    from core.orchestration.composition import answer, rules
+    views = holds(world, OWNER, scope)
+    if not views:
+        return []
+    waiting = [(r["payload"], r["key"]) for r in records.values() if r["state"] == "on_hold"]
+    told = edges + [(p["head"], p["relation"], p["tail"], key) for p, key in waiting
+                    if {"head", "relation", "tail"} <= set(p) and source in (None, p.get("source"))]
+    table = rules(world, OWNER, scope)
+    missing = set(answer(told, table, *question).missing)
+    keys = {edge[3] for edge in _on_a_path(told, *question)}
+    for p, key in waiting:
+        if "compose" in p:
+            table = {**table, tuple(p["compose"]): {**table.get(tuple(p["compose"]), {}), p["result"]: key}}
+            keys |= {key} if tuple(p["compose"]) in missing else set()
+    keys |= set(answer(told, table, *question).used)      # Also a rule that is needed only after another one.
+    found = {root for key in keys for clause in world.bound_to(key) for root in clause}
+    return [views[root] for root in sorted(found & set(views))]
+
+
+def _release(world, scope, request):
+    """Let a source on hold count again. Only the local owner can decide that two origins are really two."""
+    from adapters.readers import challenges, teachings
+    from adapters.readers.origins import holds, named_roots, revoked
+    from adapters.readers.world_bridge import graph
+    by, (kind, name) = request["by"], next((k, request[k]) for k in ("origin", "story", "reference") if k in request)
+    known = {o["root"] for o in world.originals(OWNER, scope)}
+    roots = known & {name} if kind == "origin" else named_roots(world, OWNER, scope, kind, name)
+    views, evidence = holds(world, OWNER, scope), world.evidence(OWNER, scope)
+    if roots & set(views):
+        for root in sorted(roots & set(views)):
+            world.release_root(OWNER, scope, root, request["note"], released_by=by)
+        teachings.settle_all(world, OWNER, scope, TAUGHT)
+        challenges.settle_all(world, OWNER, scope)
+        return {"ok": True, "status": "released", "released_by": by, "note": request["note"],
+                "target": [views[root] for root in sorted(roots & set(views))]}
+    if roots and roots <= revoked(world, OWNER, scope):
+        return _refused("source_withdrawn")
+    done = [dict(evidence["released"][root], origin=root) for root in sorted(roots & set(evidence["released"]))]
+    if done:
+        return {"ok": True, "status": "already_released", "target": done}
+    read_only = kind == "story" and any(r["payload"].get("source") == name for r, _ in graph(world, OWNER, scope))
+    return _refused("not_on_hold" if roots or read_only else "not_found")
+
+
 def _withdraw(world, scope, request):
+    """Withdraw one thing, and say which other sources wait from now on because their content is the same."""
+    from adapters.readers.origins import holds
+    before = holds(world, OWNER, scope)
+    out = _take_out(world, scope, request)
+    waiting = [view for root, view in holds(world, OWNER, scope).items() if root not in before]
+    return dict(out, on_hold=waiting) if waiting else out
+
+
+def _take_out(world, scope, request):
     by = request["by"]
     for kind in ("story", "reference"):
         if request.get(kind) is not None:         # The origin goes, and everything that rests on it.
@@ -482,13 +557,14 @@ def _pursue(world, scope, request):
 
 
 def stored_graph(request):
-    """Install, confirm, teach, challenge, ask, draft, pursue or withdraw on one existing world journal. No reader starts."""
+    """Install, confirm, teach, challenge, ask, draft, pursue, withdraw or release on one existing world journal. No reader starts."""
     op = request["op"]
     if set(request) - GRAPH_FIELDS[op]:
         raise ValueError(f"Unknown field in a {op} request")
     request = {k: v for k, v in request.items() if v is not None}
     scope = _word(request.get("scope", GRAPH_SCOPE), "scope", 200)
-    for name, limit in (("source", 200), ("record", 200), ("story", 200), ("reference", 500), ("note", 500)):
+    for name, limit in (("source", 200), ("record", 200), ("story", 200), ("reference", 500), ("note", 500),
+                        ("origin", 200)):
         if name in request:
             _word(request[name], name, limit)
     if op not in QUESTIONS:
@@ -502,6 +578,8 @@ def stored_graph(request):
         raise ValueError("Name the story the rule comes from, or a general reference, not both")
     elif op == "withdraw" and len({"rule", "relation", "story", "reference", "challenge"} & set(request)) != 1:
         raise ValueError("Withdraw one rule, one relation, one story, one reference or one challenge")
+    elif op == "release" and (len({"story", "reference", "origin"} & set(request)) != 1 or "note" not in request):
+        raise ValueError("Release one story, one reference or one origin, and say why in the note")
     if op == "install":
         from applications.cli.install import OPTIONAL, load
         load(_word(request.get("package"), "package"))
@@ -530,7 +608,7 @@ def stored_graph(request):
             return dict(out, **{"confirm": _confirm, "teach": _teach, "ask": _ask,
                                 "challenge": _challenge, "draft": _draft, "pursue": _pursue,
                                 "install": _install,
-                                "withdraw": _withdraw}[op](world, scope, request))
+                                "withdraw": _withdraw, "release": _release}[op](world, scope, request))
     except (WorldError, sqlite3.Error):
         return dict(out, **_refused("world_unusable"))
 
@@ -639,13 +717,14 @@ def graph_main(op, argv):
              "ask": "Ask a question of the confirmed relations and taught rules.",
              "draft": "Draft the one missing question when ask finds no answer. Changes nothing.",
              "pursue": "Take one step towards an answer: answer, ask, wait or stop. Stores the goal only.",
-             "withdraw": "Withdraw one rule, one relation, one challenge, or one story or reference with all that rests on it."}
+             "withdraw": "Withdraw one rule, one relation, one challenge, or one story or reference with all that rests on it.",
+             "release": "Let one source count that is on hold because its content equals that of a withdrawn one."}
     parser = argparse.ArgumentParser(prog="v3.py " + op, allow_abbrev=False, description=about[op])
     parser.add_argument("--world", required=True, help="Existing world journal file")
     parser.add_argument("--scope", help=f"Scope of the records. Default: {GRAPH_SCOPE}")
     if op not in QUESTIONS:
         parser.add_argument("--by", required=True, metavar="NAME", help="Who supplies this. Recorded, not verified")
-        parser.add_argument("--note", help="A short reason, recorded with the name")
+        parser.add_argument("--note", required=op == "release", help="A short reason, recorded with the name")
     if op in QUESTIONS:
         parser.add_argument("--question", nargs=2, metavar=("FROM", "TO"), required=True)
         parser.add_argument("--source", help="Use the relations of this one story only")
@@ -659,6 +738,11 @@ def graph_main(op, argv):
         origin = parser.add_mutually_exclusive_group(required=True)
         origin.add_argument("--story", help="The stored story (its source name) that this comes from")
         origin.add_argument("--reference", help="A general reference, when it comes from no story")
+    if op == "release":
+        target = parser.add_mutually_exclusive_group(required=True)
+        target.add_argument("--story", help="The story on hold")
+        target.add_argument("--reference", help="The general reference on hold")
+        target.add_argument("--origin", help="The origin, as ask and withdraw print it")
     if op in ("confirm", "withdraw"):
         target = parser.add_mutually_exclusive_group(required=True)
         target.add_argument("--relation", nargs=3, metavar=("HEAD", "RELATION", "TAIL"))

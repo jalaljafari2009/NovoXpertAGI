@@ -109,10 +109,13 @@ def _payload(binding, region, choice, contested):
             "choice": choice, "contested": contested}
 
 
+def text_digest(task, text):
+    """Identity of a text without its name. Line breaks and spacing matter in code only."""
+    return digest([task, text if task.startswith(CODE_TASKS) else " ".join(text.split())])
+
+
 def _text_digest(region):
-    """Identity of the text without its name. Line breaks and spacing matter in code only."""
-    code = region.task.startswith(CODE_TASKS)
-    return digest([region.task, region.text if code else " ".join(region.text.split())])
+    return text_digest(region.task, region.text)
 
 
 def store_reading(world: World, owner, scope, region: Region, result: ReadResult, *, revision=1,
@@ -179,7 +182,7 @@ def graph(world: World, owner, scope):
         p = r["payload"]
         if r["kind"] not in ("prediction", "observation") or not {"head", "relation", "tail"} <= set(p):
             continue
-        rows.append((r, "disputed" if r["state"] == "disputed" else
+        rows.append((r, r["state"] if r["state"] in ("disputed", "on_hold") else
                      "contested" if p.get("contested") else
                      "not_admitted" if "admission" in p and not _usable(admissions.get(p["admission"]))
                      else None))
@@ -190,7 +193,7 @@ def relations(world: World, owner, scope, *, supported_only=True):
     """The live normalized graph: sorted (head, relation, tail, record key)."""
     rows = []
     for r, blocked in graph(world, owner, scope):
-        if r["state"] == "disputed" or (supported_only and (r["state"] != "supported" or blocked)):
+        if r["state"] in ("disputed", "on_hold") or (supported_only and (r["state"] != "supported" or blocked)):
             continue
         p = r["payload"]
         rows.append((p["head"], p["relation"], p["tail"], r["key"]))

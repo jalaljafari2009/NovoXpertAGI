@@ -19,6 +19,11 @@ from core.orchestration.world import World
 from .teachings import describe, observe, settle_pairs
 
 
+def content_of(payload):
+    """What makes two challenges equal, as for teachings."""
+    return {k: payload[k] for k in ("schema", "refutes", "challenged_by", "origin_roots")}
+
+
 def challenges(world: World, owner, scope, rule=None) -> list[dict]:
     """The challenges that count, by name of the person."""
     found = []
@@ -55,7 +60,7 @@ def rule_views(world: World, owner, scope, schema, pair) -> dict:
 def add(world: World, owner, scope, rule, roots, by, story, reference, note):
     observe(world, owner, scope, "challenge:" + by, CHALLENGE, [scope, *rule], {
         "schema": CHALLENGE, "refutes": list(rule), "challenged_by": by, "story": story,
-        "reference": reference, "note": note}, roots, by)
+        "reference": reference, "note": note}, roots, by, content_of)
 
 
 def settle(world: World, owner, scope, rule):

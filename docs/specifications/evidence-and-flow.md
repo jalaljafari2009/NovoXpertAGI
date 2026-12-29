@@ -49,7 +49,7 @@ A plain record is withdrawn by its name. If the same receipt was stored a second
 | Lesson | `clauses`, complete sets of roots, each at least as large as `quorum` | No complete set is left |
 
 - `admit_evidence` stores a record with its origins. `bind` adds them to an older record once. A binding never changes.
-- `withdraw` on an original observation revokes its root for good in that scope. A bound copy that arrives later gets the outcome `revoked` and supports nothing. `remove_alias` deletes one name and leaves the source. `revoke_root` also works before anything has arrived. `evidence` lists active, disputed, revoked and unbound records.
+- `withdraw` on an original observation revokes its root for good in that scope. A bound copy that arrives later gets the outcome `revoked` and supports nothing. `remove_alias` deletes one name and leaves the source. `revoke_root` also works before anything has arrived. `evidence` lists active, disputed, revoked and unbound records, and what is [on hold](#copies-on-hold).
 - A record that names an unknown source waits in quarantine and is admitted when the source arrives. Two different payloads of one root are disputed and support nothing.
 
 **File format.** A journal without bindings keeps schema `novoxpert.world.v1` and projects as before. The first binding or root revocation makes it `novoxpert.world.v2`. Older code refuses that file, because it would ignore the revocations.
@@ -71,16 +71,57 @@ A record can name its `supplier` in its provenance. The local program that admit
 
 **What this protects against:** a participant that asks to remove what another one supplied, when the receiving program passes the right name.
 
-**What it does not protect against:** a false name, because a name is not a proof of identity; a program that leaves out `by`; a person who opens the file directly; and somebody who keeps an origin alive with a copy. Give each participant its own source store name. If two of them use the same record key, the first supplier stays, and the state then depends on who came first. [exchange.py](../../core/orchestration/exchange.py) keeps its own table and compares the publisher itself.
+**What it does not protect against:** a false name, because a name is not a proof of identity; a program that leaves out `by`; a person who opens the file directly; and somebody who keeps an origin alive with a copy under the same root. That way stays open on purpose: `still_supplied_by` shows it, and the owner can withdraw the whole origin. A copy under a new root is [on hold](#copies-on-hold). Give each participant its own source store name. If two of them use the same record key, the first supplier stays, and the state then depends on who came first. [exchange.py](../../core/orchestration/exchange.py) keeps its own table and compares the publisher itself.
 
 ```sh
 python -B -m unittest discover -s tests/integration -p test_withdrawal_authority.py
 ```
 
+### Copies on hold
+
+A withdrawn source must not come back under another name. An origin whose content equals that of a withdrawn origin of the same scope is **on hold**: its records stay visible with the state `on_hold`, and no answer and no rule rests on them. A rule that has another complete support set still counts.
+
+**Equal content** means an equal `content` digest. The program that admits a record chooses what goes in:
+
+| Record | What is compared |
+|---|---|
+| Story | The text without its name. Spaces and line breaks do not count. Programs use `admit_story` in [origins.py](../../adapters/readers/origins.py) |
+| Teaching, challenge | Person, rule and the origin it rests on. The note is not compared |
+| Any other record | `content` if it is given, otherwise the whole payload |
+
+Pass the whole evidence as `content` and not only its verdict. Two independent checks that both store just `"passed"` have equal content, so withdrawing one would hold the other.
+
+**Who withdrew decides what is held:**
+
+| Who withdrew | What is held |
+|---|---|
+| The local owner | Every other origin with equal content |
+| A participant | Equal content that participants supplied, never what the owner supplied. A record without a supplier belongs to the owner |
+
+- **Order.** The hold is worked out from the stored records when they are read. The same messages give the same state in every order and after a restart. `admit_evidence` returns `on_hold` when the copy arrives after the withdrawal.
+- **Cause.** `evidence(...)["held"]` maps each origin on hold to the withdrawn origins it equals and to who withdrew them. `None` stands for the local owner.
+- **Release.** Two people can really hold the same document. `release_root(owner, scope, root, reason, released_by=...)` lets one origin count again, also before it arrives, and everything that rests on it returns. This is a decision of the owner, so it takes no `by`. `evidence(...)["released"]` shows who released it and why. A release holds against further copies, covers no other origin, and loses against a withdrawal of the origin itself.
+- **Not a copy.** The supplier who took a source back may supply it again as a new revision under the same name. Therefore a person can teach a rule again after `withdraw --rule`. A new revision does not undo a withdrawal by the owner.
+- **Files.** The first hold or release makes the file `novoxpert.world.v4`. Older code refuses it, because it would count the copy. A file from before is read with the hold and marked at the next write.
+
+**The price.** The store cannot know who copied from whom. Mallory can copy a story of Alice under a new root and withdraw the copy, and then the story of Alice is on hold. In the test, with invented participants, Mallory does this to eight stories of Alice and eight of the owner. The 8 rules that rest on Alice stop until the owner releases her stories. The 8 that rest on the owner stay. A hold adds no relation and no rule, but it can also silence an **objection**. If the source on hold spoke against a rule, `ask` may answer where it said `conflict` before. It then still names the source on hold and the cause.
+
+**What is not detected**
+
+- A **reworded**, translated or shortened copy. Its content is different, so it counts as a new origin.
+- A program that passes something else as `content`, or a story that arrives as a general reference.
+- Two live origins with equal content. They count as two until one of them is withdrawn.
+- A copy of a record that the owner withdrew *by name* before it arrived. Its content was never stored. `revoke_root` does not have this gap.
+- A false root. The local program must assign it. If the owner withdrew a root before anything arrived there, a participant who is let in under that root with a text of the owner puts the owner's source on hold. Once participants gave such a root several contents, a hold from it no longer reaches what the owner supplied.
+
+```sh
+python -B -m unittest discover -s tests/integration -p test_copies_on_hold.py
+```
+
 **Limits.**
 
 - Protection is opt-in for programs. Plain `admit` binds nothing. The [commands](reader-port.md#withdraw-a-story-or-a-reference) bind for you, through [origins.py](../../adapters/readers/origins.py).
-- The store cannot detect a source that claims to be two origins, or a copy that hides where it came from.
+- The store cannot detect a source that claims to be two origins. It notices a copy that hides where it came from only when the content is equal and one of the two is withdrawn, see [copies on hold](#copies-on-hold).
 - A bound observation counts as evidence whether its state is `proposed` or `supported`. The caller decides what to bind.
 - Withdrawing a name before its first arrival blocks that name only. Use `revoke_root` for the origin.
 

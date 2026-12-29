@@ -11,6 +11,10 @@ that reference in the same way.
 ``bind_origins`` looks at what is stored and binds whatever is still open. It can be repeated
 and it also finishes an interrupted command and a journal from before this module.
 
+A program that receives a story from somebody else stores it with ``admit_story``, under the
+origin that it assigns. If the text equals that of a withdrawn story, the world journal puts the
+copy on hold, and ``holds`` names it with the cause.
+
 It cannot recognize a reworded copy. A relation that was stored before text digests were kept
 falls back to its region digest, which includes the story name.
 """
@@ -19,7 +23,7 @@ from __future__ import annotations
 import json
 
 from core.orchestration.world import Key, World, digest
-from .world_bridge import graph
+from .world_bridge import graph, text_digest
 
 ORIGIN = "novoxpert.origin/1"
 STORE = "origins"
@@ -30,7 +34,10 @@ def reference_root(text):
 
 
 def root_of(world, record):
-    """The origin of one relation record: its text, or its region when that is all we have."""
+    """The origin of one relation record: the one it is bound to, or its text, or its region."""
+    bound = world.bound_to(record["key"])
+    if len(bound) == 1 and len(bound[0]) == 1:
+        return bound[0][0]
     known = world.provenance(record["key"]).get("text_digest")
     if known:
         return "text:" + known
@@ -38,9 +45,10 @@ def root_of(world, record):
     return "region:" + region if region else None
 
 
-def _origins(world, owner, scope):
-    return [r for r in world.project(owner, scope)["records"]
-            if r["origin"] == STORE and r["payload"].get("schema") == ORIGIN]
+def _origins(world, owner, scope, received=False):
+    """The names under which origins were opened here. received: with those of other participants."""
+    return [r for r in world.project(owner, scope)["records"] if r["payload"].get("schema") == ORIGIN
+            and (r["origin"] == STORE or received)]
 
 
 def _open_origin(world, owner, scope, root, name, kind):
@@ -48,6 +56,19 @@ def _open_origin(world, owner, scope, root, name, kind):
     world.admit_evidence(key, "observation", scope, {"schema": ORIGIN, "kind": kind, "name": name, "root": root},
                          {"provider": "local-provenance"}, "supported", root=root, content=root)
     return key.text
+
+
+def admit_story(world: World, owner, scope, name, text, *, root, supplier, task="kinship_text"):
+    """Store a story that a participant sent. Return its key and the outcome.
+
+    The local program assigns the root and has checked who the supplier is. Bind the relations
+    of the story with ``upstream=[key]``. The text itself is not stored, only its digest.
+    """
+    key = Key(owner, STORE + ":" + supplier, ORIGIN, digest([scope, root, name])[:32], 1)
+    return key, world.admit_evidence(
+        key, "observation", scope, {"schema": ORIGIN, "kind": "story", "name": name, "root": root},
+        {"provider": "local-provenance", "supplier": supplier}, "supported", root=root,
+        content="text:" + text_digest(task, text)).outcome
 
 
 def story_roots(world: World, owner, scope, story) -> set:
@@ -68,6 +89,50 @@ def open_reference(world: World, owner, scope, text):
 
 def revoked(world: World, owner, scope) -> set:
     return set(world.evidence(owner, scope)["revoked"])
+
+
+def held(world: World, owner, scope) -> set:
+    return set(world.evidence(owner, scope)["held"])
+
+
+def _called(original):
+    """(kind, name) of one stored original, for a person."""
+    p = original["payload"]
+    if p.get("schema") == ORIGIN:
+        return p["kind"], p["name"]
+    for kind, rule, by in (("teaching", "rule", "taught_by"), ("challenge", "refutes", "challenged_by")):
+        if rule in p and by in p:
+            return kind, " ".join(p[rule]) + ", by " + p[by]
+    return "record", json.loads(original["key"])[3]
+
+
+def named_roots(world: World, owner, scope, kind, name) -> set:
+    """The origins that one name ever stood for, withdrawn ones and those of participants too."""
+    return {o["root"] for o in world.originals(owner, scope) if _called(o) == (kind, name)}
+
+
+def holds(world: World, owner, scope) -> dict:
+    """{origin on hold: what a person should see}: its names, who supplied it, and the withdrawn origins it equals."""
+    waiting = world.evidence(owner, scope)["held"]
+    if not waiting:
+        return {}
+    stored, people = {}, {}
+    for o in world.originals(owner, scope):
+        stored.setdefault(o["root"], []).append(o)
+    keys = {o["key"]: root for root, found in stored.items() for o in found}
+    for r in world.project(owner, scope)["records"]:          # Who gave the command, when the owner withdrew.
+        root = r["payload"].get("withdrawn_origin") or keys.get(r["payload"].get("withdrawn"))
+        if root:
+            people.setdefault(root, set()).add(r["payload"]["withdrawn_by"])
+
+    def about(root):
+        called = [_called(o) for o in stored.get(root, ())]
+        return {"origin": root, "kind": called[0][0] if called else "record", "names": sorted({n for _, n in called})}
+    return {root: dict(
+        about(root), supplied_by=sorted({o["supplier"] or "local owner" for o in stored.get(root, ())}),
+        same_content_as=[dict(about(other), withdrawn_by=sorted({
+            name for who in by for name in ([who] if who else people.get(other, ["local owner"]))}))
+            for other, by in equals.items()]) for root, equals in waiting.items()}
 
 
 def bind_origins(world: World, owner, scope, taught_schema):
@@ -118,7 +183,7 @@ def bind_origins(world: World, owner, scope, taught_schema):
 def withdraw_origin(world: World, owner, scope, kind, name, by, note, taught_schema):
     """Withdraw a story or a reference for good. Return what stopped with it, or None if unknown."""
     bind_origins(world, owner, scope, taught_schema)
-    origins = [o for o in _origins(world, owner, scope) if o["payload"]["kind"] == kind]
+    origins = [o for o in _origins(world, owner, scope, received=True) if o["payload"]["kind"] == kind]
     if kind == "story":
         roots = {o["payload"]["root"] for o in origins if o["payload"]["name"] == name}
     else:

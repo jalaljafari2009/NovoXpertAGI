@@ -20,8 +20,9 @@ def key(name, store="verifier:x", revision=1):
 
 
 def observe(w, name, root, value="v", scope=SCOPE):
+    """Every origin has content of its own. Equal content under two origins is the subject of T47."""
     return w.admit_evidence(key(name), "observation", scope, {"name": name, "value": value}, BY,
-                            "supported", root=root, content=value).outcome
+                            "supported", root=root, content=[root, value]).outcome
 
 
 def copy(w, name, *of, scope=SCOPE, **more):
