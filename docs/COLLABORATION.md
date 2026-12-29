@@ -11,7 +11,8 @@ Each lane can be developed, tested and reviewed on its own. The dependency rule 
 | Lane | Code | Contract | Own tests | May import |
 |---|---|---|---|---|
 | Reader boundary | [reader.py](../core/orchestration/reader.py) | [ReaderPort](specifications/reader-port.md) | [test_reader.py](../tests/unit/test_reader.py) | standard library |
-| World journal | [world.py](../core/orchestration/world.py) | Stable key plus digest, [design 3.0](V3.md) | [test_world.py](../tests/integration/test_world.py), [test_world_roots.py](../tests/integration/test_world_roots.py) | standard library |
+| World journal | [world.py](../core/orchestration/world.py) | Stable key plus digest, [design 3.0](V3.md) | [test_world.py](../tests/integration/test_world.py), [test_world_roots.py](../tests/integration/test_world_roots.py) | index |
+| Index of the world journal | [index.py](../core/orchestration/index.py) | Derived lookup tables. Every answer is the same without them | [test_world_index.py](../tests/integration/test_world_index.py) | standard library |
 | Exchange | [exchange.py](../core/orchestration/exchange.py) | Data-only records, withdrawal floors | [test_exchange.py](../tests/integration/test_exchange.py) | world |
 | Learning | [learning.py](../core/orchestration/learning.py) | Diagnose before asking, teacher budget 0 | [test_v3_service.py](../tests/integration/test_v3_service.py) | world |
 | Composition | [composition.py](../core/orchestration/composition.py) | Supported records only, one question from a failed derivation | [test_fact_loop.py](../tests/integration/test_fact_loop.py) | world |

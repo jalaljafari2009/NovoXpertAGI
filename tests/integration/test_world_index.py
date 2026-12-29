@@ -419,17 +419,18 @@ class SameWithAndWithout(unittest.TestCase):
                  ("command", "challenge", {"rule": rule, "by": "Sara", "reference": "book one"}, None),
                  ("command", "withdraw", {"challenge": rule, "by": "Sara"}, None),
                  ("send", "node", "told 3", 0, 1), ("send", "peer", "told 4", 0, 2),
+                 ("send", "peer", "told 5", 0, 3), ("send", "peer", "told 6", .9, 8),     # one origin, two texts
                  ("take back", "peer", None, "peer:2", 2),
                  ("command", "withdraw", {"story": "told 2", "by": "Mina"}, None),
                  ("command", "withdraw", {"story": "told 0", "by": "Mina"}, None)]
         questions = [{"question": ["Ann", "Cem"], "source": "told 1"}] + [
-            {"question": ["Dan", "Fay"], "source": name} for name in ("told 3", "told 4")]
+            {"question": ["Dan", "Fay"], "source": name} for name in ("told 3", "told 4", "told 5")]
         real, pair = index_module.links, index_module._pair
 
         def run(name):
             path = str(Path(self.folder) / f"fault {name}")
             history, out = History.__new__(History), []
-            history.texts = [[("Dan", "son", "Eve"), ("Eve", "sister", "Fay")]]
+            history.texts = [[("Dan", "son", "Eve"), ("Eve", "sister", "Fay")], [("Gus", "son", "Hal"), ("Hal", "sister", "Ida")]]
             for step in steps:
                 out.append((history.run(path, step), history.answers(path, questions), history.state(path)))
                 yield out[-1], path
