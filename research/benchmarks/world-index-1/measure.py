@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: MIT
 """How long do one change and one question take in a large journal?
 
-  python -B research/benchmarks/world-index-1/measure.py --records 1000 --out FILE
+  python -B research/benchmarks/world-index-1/measure.py --records 1000 --index yes --out FILE
 
 Every step opens the file again, as a command does. Starting Python is not included. An
 operation runs up to ``SAMPLES`` times and stops early after ``SECONDS``, but never before
 ``LEAST`` runs. The seed, the sizes and these numbers were committed before the first run.
+``--index no`` reads the whole journal, as before T45, with the same code and an index that does
+nothing. With ``--index yes`` the first write builds the index and is timed by itself.
 Run one size at a time on a quiet computer. Times from two computers cannot be compared.
 """
 from __future__ import annotations
@@ -23,10 +25,29 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import journals  # noqa: E402
 from journals import SCOPE, World, v3  # noqa: E402
+from core.orchestration import world as world_module  # noqa: E402
 from core.orchestration.world import Key  # noqa: E402
 
 SEED, SIZES = "index-1", (1000, 10000, 100000)
 SAMPLES, SECONDS, LEAST = 20, 60, 3
+
+
+class Plain:
+    """What the store did before T45: no lookup tables and no slice."""
+    sliced = False
+
+    def __init__(self, db):
+        pass
+
+    def begin(self):
+        return False
+
+    def open(self, *_):
+        return False
+
+    def nothing(self, *_):
+        pass
+    finish = ended = fresh = file = file_origins = close = nothing
 
 
 def timed(step, jobs):
@@ -74,7 +95,7 @@ class Steps:
             assert done.outcome == "imported", done
 
 
-def measure(records, folder):
+def measure(records, folder, index=True):
     path = Path(folder) / "world.sqlite3"
     at = time.perf_counter()
     stories, spare = journals.build(path, SEED, records, spare=SAMPLES)
@@ -84,8 +105,14 @@ def measure(records, folder):
     rnd = random.Random(f"{SEED}/{records}")
     chosen = rnd.sample(stories, min(len(stories) - 1, 4 * SAMPLES))
     part = [chosen[i::4] for i in range(4)]
-    out = {"records": have, "stories": len(stories), "file_mb": round(path.stat().st_size / 1e6, 1),
-           "build_s": round(built, 1), "times": {
+    size, at = path.stat().st_size, time.perf_counter()
+    steps.admit(1000)                               # The first write. It builds the index.
+    first = time.perf_counter() - at
+    with World(steps.path) as world:
+        assert not index or world._index.current()
+    out = {"records": have, "stories": len(stories), "file_mb": round(size / 1e6, 1),
+           "file_mb_after_first_write": round(path.stat().st_size / 1e6, 1), "first_write_s": round(first, 2),
+           "journal_built_in_s": round(built, 1), "times": {
                "question": timed(steps.ask, part[0]),
                "confirm one relation": timed(steps.confirm, spare),
                "admit one record": timed(steps.admit, range(SAMPLES)),
@@ -103,12 +130,17 @@ def measure(records, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--records", type=int, choices=SIZES, required=True)
+    parser.add_argument("--index", choices=("yes", "no"), required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.index == "no":
+        world_module.Index = Plain
     with tempfile.TemporaryDirectory() as folder:
-        result = {"index": "none", "seed": SEED, "python": platform.python_version(), "system": platform.system(),
-                  "processors": os.cpu_count(), **measure(args.records, folder)}
+        result = {"index": args.index, "seed": SEED, "python": platform.python_version(), "system": platform.system(),
+                  "processors": os.cpu_count(), **measure(args.records, folder, args.index == "yes")}
     args.out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"{result['records']:>7} first write {result['first_write_s']} s, file {result['file_mb']} MB, "
+          f"then {result['file_mb_after_first_write']} MB")
     for name, t in result["times"].items():
         print(f"{result['records']:>7} {name:<55} {t['median_ms']:>10} ms  p95 {t['p95_ms']:>10}  ({t['runs']} runs)")
 

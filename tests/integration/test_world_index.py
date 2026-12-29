@@ -1,16 +1,27 @@
 # SPDX-License-Identifier: MIT
-"""The large invented journals for the measurement of T45. Nothing here runs or measures ERGT."""
+"""T45: the index changes how long a request takes and nothing else. Nothing here runs or measures ERGT."""
+import json
+import os
 from pathlib import Path
+import random
+import sqlite3
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
 
+from adapters.readers.origins import admit_story
+from adapters.readers.world_bridge import graph, store_reading
 from applications.cli import v3
-from core.orchestration.world import World
+from applications.cli.near import about_question
+from core.orchestration import index as index_module, world as world_module
+from core.orchestration.reader import Binding, Reading, ReadResult, Region
+from core.orchestration.world import Key, WithdrawalRefused, World
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "research/benchmarks/world-index-1"))
 import journals  # noqa: E402
 import measure  # noqa: E402
+
+SEEDS, STEPS = int(os.environ.get("NOVOX_INDEX_SEEDS", 2)), 20      # More seeds by hand, see the report.
 
 
 class Journals(unittest.TestCase):
@@ -43,6 +54,392 @@ class Journals(unittest.TestCase):
         self.assertGreaterEqual(out["records"], 150)
         self.assertEqual({t["runs"] for t in out["times"].values()}, {2})
         self.assertEqual(len(out["times"]), 7)
+
+
+def without_index():
+    return mock.patch.object(world_module, "Index", measure.Plain)
+
+
+PEOPLE, WORDS = ["Ann", "Ben", "Cem", "Dan", "Eve"], ["son", "sister", "father"]
+STORIES, NAMES, BOOKS = [f"story {i}" for i in range(6)], ["Mina", "Omid", "Sara"], ["book one", "book two"]
+SCOPE = v3.GRAPH_SCOPE
+
+
+class History:
+    """The same random steps in two files. One has the index, the other does not."""
+
+    def __init__(self, folder, seed):
+        self.rnd = random.Random(seed)
+        self.paths = [str(Path(folder) / f"{seed}-{name}") for name in ("indexed", "plain")]
+        self.number = 0
+        for name in STORIES[:2]:
+            self.do(("read", self.text(), name))
+        for _ in range(3):
+            self.do(("command", "confirm", {"by": "Mina"}, self.rnd.random()))
+
+    def text(self):
+        """Few people and few words, so that stories meet and texts repeat."""
+        a, b, c, d = self.rnd.sample(PEOPLE, 4)
+        return [(a, self.rnd.choice(WORDS), b), (b, self.rnd.choice(WORDS), c), (c, self.rnd.choice(WORDS), d)][
+            :self.rnd.choice((2, 2, 3))]
+
+    def step(self):
+        rnd, by, told = self.rnd, self.rnd.choice(NAMES), self.rnd.choice(self.texts)
+        rule = [told[0][1], told[1][1], rnd.choice(["niece", "niece", "aunt"])]
+        where = rnd.choice([{"story": rnd.choice(STORIES[:3])}, {"story": rnd.choice(STORIES[:3])},
+                            {"reference": rnd.choice(BOOKS)}])
+        ask = {"question": self.question(rnd), **rnd.choice([{}, {}, {"source": rnd.choice(STORIES[:3])}])}
+        kind = rnd.choices(["read", "again", "confirm", "teach", "challenge", "withdraw", "release", "pursue", "send",
+                            "take back", "revoke", "note", "correct"], [2, 2, 9, 9, 4, 3, 3, 3, 3, 2, 1, 1, 2])[0]
+        if kind == "read":
+            return "read", self.text(), rnd.choice(STORIES)
+        if kind == "again":                          # The same text under another name.
+            return "read", None, rnd.choice(STORIES)
+        if kind == "confirm":
+            return "command", "confirm", {"by": by}, rnd.random()
+        if kind in ("teach", "challenge"):
+            return "command", kind, {"rule": rule, "by": by, **where}, None
+        if kind == "withdraw":
+            what = rnd.choice([where, where, {"rule": rule[:2]}, {"challenge": rule}, None])
+            return "command", kind, {"by": by, **(what or {})}, rnd.random() if what is None else None
+        if kind == "release":
+            return "command", kind, {"by": by, "note": "Really two", **where}, None
+        if kind == "pursue":
+            return "command", kind, {"budget": 2, **ask}, None
+        self.number += 1
+        if kind == "correct":
+            return kind, "peer", rnd.choice(PEOPLE), self.number
+        return kind, rnd.choice(["peer", "node"]), rnd.choice(STORIES), rnd.random(), self.number
+
+    def question(self, rnd):
+        """Most often one that a stored text and one rule could answer."""
+        told = rnd.choice(self.texts)
+        return [told[0][0], told[1][2]] if rnd.random() < .8 else rnd.sample(PEOPLE, 2)
+
+    def relations(self, w):
+        return sorted((r for r, _ in graph(w, v3.OWNER, SCOPE)), key=lambda r: r["key"])
+
+    def run(self, path, step):
+        kind, *rest = step
+        if kind == "command":
+            op, fields, pick = rest
+            if pick is not None:
+                with World(path) as w:
+                    found = self.relations(w)
+                if not found:
+                    return None
+                r = found[int(pick * len(found))]
+                fields = {**fields, "relation": [r["payload"][k] for k in ("head", "relation", "tail")],
+                          "source": r["payload"]["source"], "record": json.loads(r["key"])[3]}
+            return v3.handle({"v": 1, "op": op, "world": path, **fields}, {})
+        with World(path) as w:
+            if kind == "read":
+                edges, name = rest
+                text = " ".join(f"{b} is the {r} of {a}." for a, r, b in edges)
+                return store_reading(w, v3.OWNER, SCOPE, Region(name, text, "kinship_text"), ReadResult(
+                    "ergt", "proposed", "invented", "ergt-nt3/invented", "sha256:" + "0" * 64,
+                    Reading(name, tuple(Binding(a, b, r, (0, 5), None) for a, r, b in edges)))).outcomes
+            if kind == "correct":                    # A participant corrects one relation again and again.
+                who, person, number = rest
+                return w.admit_evidence(
+                    Key(v3.OWNER, "from " + who, "invented/1", "corrected", number), "observation", SCOPE,
+                    {"head": person, "relation": "son", "tail": "Hal", "source": "corrected"},
+                    {"provider": "peer", "supplier": who}, "supported", root=f"{who}:corrected {number}").outcome
+            who, name, pick, number = rest
+            if kind == "send":                       # A participant sends a story that is or is not known here.
+                edges = self.texts[int(pick * len(self.texts))]
+                text = " ".join(f"{b} is the {r} of {a}." for a, r, b in edges)
+                key, outcome = admit_story(w, v3.OWNER, SCOPE, name, text, root=f"{who}:{number % 5}", supplier=who)
+                return [outcome] + [w.admit_evidence(
+                    Key(v3.OWNER, "from " + who, "invented/1", f"{number}-{i}", 1), "observation", SCOPE,
+                    {"head": a, "relation": r, "tail": b, "source": name}, {"provider": "peer", "supplier": who},
+                    "supported", upstream=[key]).outcome for i, (a, r, b) in enumerate(edges)]
+            roots = sorted({o["root"] for o in w.originals(v3.OWNER, SCOPE)}) or ["nothing"]
+            root = pick if isinstance(pick, str) else roots[int(pick * len(roots))]
+            if kind == "take back":
+                try:
+                    return w.revoke_root(v3.OWNER, SCOPE, root, by=who)
+                except WithdrawalRefused as refused:
+                    return str(refused)
+            if kind == "revoke":
+                return w.revoke_root(v3.OWNER, SCOPE, root)
+            return w.admit(Key(v3.OWNER, who, "invented/1", str(number), 1), "decision", SCOPE, {"n": number},
+                           {"provider": "peer", "supplier": who}).outcome
+
+    texts = ()
+
+    def do(self, step):
+        """Take one step in both files. Return the two results."""
+        if step[0] == "read":
+            step = ("read", step[1] or self.texts[int(self.rnd.random() * len(self.texts))], step[2])
+            self.texts = [*self.texts, step[1]]
+        with_index = self.run(self.paths[0], step)
+        with without_index():
+            return with_index, self.run(self.paths[1], step)
+
+    def answers(self, path, questions):
+        return [v3.handle({"v": 1, "op": op, "world": path, **q}, {}) for q in questions for op in ("ask", "draft")]
+
+    def state(self, path):
+        with World(path) as w:
+            return w.project(v3.OWNER), w.evidence(v3.OWNER, SCOPE), w.counts()
+
+    def compare(self, test, step=None):
+        rnd = random.Random(repr(step))              # The questions do not change the history.
+        questions = [{"question": self.question(rnd)}, {"question": self.question(rnd), "source": rnd.choice(STORIES[:3])}]
+        here = self.answers(self.paths[0], questions), self.state(self.paths[0])
+        with without_index():
+            there = self.answers(self.paths[1], questions), self.state(self.paths[1])
+        test.assertEqual(here[0], there[0], step)
+        test.assertEqual(here[1], there[1], step)
+
+
+def built_again(path):
+    """(the index in the file, the index built from the records alone, does it say that it is current)"""
+    with World(path) as w:
+        old, current = w._index.contents(), w._index.current()
+        w._db.execute("BEGIN")
+        w._index.build()
+        new = w._index.contents()
+        w._db.execute("ROLLBACK")
+    return old, new, current
+
+
+class SameWithAndWithout(unittest.TestCase):
+    def setUp(self):
+        for patch in (mock.patch.object(index_module, "SMALL", 0),):
+            patch.start()
+            self.addCleanup(patch.stop)
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = folder.name
+
+    def test_random_histories(self):
+        """After every step: the same result, the same answers, the same state. And the index is what a new one would be."""
+        for seed in range(SEEDS):
+            history = History(self.folder, seed)
+            for at in range(STEPS):
+                step = history.step()
+                with self.subTest(seed=seed, at=at, step=step):
+                    one, other = history.do(step)
+                    self.assertEqual(one, other)
+                    history.compare(self, (seed, at))
+                    old, new, current = built_again(history.paths[0])
+                    self.assertTrue(current)
+                    self.assertEqual(old, new)
+
+    def small(self):
+        """A journal in which two stories are confirmed and one rule answers a question about each."""
+        history = History(self.folder, "small")
+        for number, people in enumerate((["Ann", "Ben", "Cem"], ["Dan", "Eve", "Fay"])):
+            a, b, c = people
+            history.do(("read", [(a, "son", b), (b, "sister", c)], f"told {number}"))
+            for relation in ([a, "son", b], [b, "sister", c]):
+                history.do(("command", "confirm", {"by": "Mina", "relation": relation, "source": f"told {number}"}, None))
+        for by, where in (("Omid", {"story": "told 1"}), ("Sara", {"reference": "book one"})):
+            one, _ = history.do(("command", "teach", {"rule": ["son", "sister", "niece"], "by": by, **where}, None))
+            self.assertTrue(one["ok"], one)
+        history.texts = [[("Ann", "son", "Ben"), ("Ben", "sister", "Cem")]]
+        return history
+
+    def ask(self, path, question=("Ann", "Cem")):
+        return v3.handle({"v": 1, "op": "ask", "world": path, "question": list(question)}, {})
+
+    def indexed(self, path):
+        db = sqlite3.connect(path)
+        try:
+            return db.execute("SELECT COUNT(*) FROM sqlite_master WHERE name LIKE 'ix%'").fetchone()[0] > 0
+        finally:
+            db.close()
+
+    def test_an_old_journal_gets_its_index_with_the_first_write(self):
+        _, old = self.small().paths
+        self.assertFalse(self.indexed(old))
+        before = Path(old).read_bytes()
+        answer = self.ask(old)
+        self.assertEqual((answer["status"], answer["relation"]), ("answered", "niece"))
+        v3.handle({"v": 1, "op": "draft", "world": old, "question": ["Ann", "Fay"]}, {})
+        self.assertEqual(Path(old).read_bytes(), before)       # A command that only reads writes nothing.
+        with World(old) as w:
+            state = w.project(v3.OWNER)
+            w._before_commit = mock.Mock(side_effect=RuntimeError("power cut"))
+            with self.assertRaises(RuntimeError):
+                w.revoke_root(v3.OWNER, SCOPE, "nothing")
+            w._before_commit = None
+            self.assertEqual(w.project(v3.OWNER), state)
+        self.assertFalse(self.indexed(old))                    # Interrupted: the journal is as it was.
+        with World(old) as w:
+            w.revoke_root(v3.OWNER, SCOPE, "nothing")
+        one, other, current = built_again(old)
+        self.assertTrue(current and one)
+        self.assertEqual(one, other)
+        self.assertEqual(self.ask(old), answer)
+
+    def test_a_deleted_index_and_a_write_by_older_code(self):
+        history = self.small()
+        path, _ = history.paths
+        answer = self.ask(path)
+        with World(path) as w:
+            index = w._index.contents()
+            w._index.drop()
+        before = Path(path).read_bytes()
+        self.assertEqual(self.ask(path), answer)
+        self.assertEqual(Path(path).read_bytes(), before)
+        with World(path) as w:
+            w.revoke_root(v3.OWNER, SCOPE, "nothing")
+            self.assertEqual(w._index.contents(), index)
+        with without_index():                                  # Older code knows nothing of the tables.
+            v3.handle({"v": 1, "op": "withdraw", "world": path, "relation": ["Ben", "sister", "Cem"],
+                       "source": "told 0", "by": "Mina"}, {})
+        self.assertFalse(built_again(path)[2])
+        self.assertEqual(self.ask(path)["status"], "missing")
+        history.do(("command", "confirm", {"by": "Omid", "relation": ["Ann", "son", "Ben"], "source": "told 0"}, None))
+        old, new, current = built_again(path)
+        self.assertTrue(current)
+        self.assertEqual(old, new)
+
+    def test_another_writer_while_a_slice_is_open(self):
+        for writer in (mock.patch.object(index_module, "SMALL", 0), without_index()):
+            history = self.small()
+            path, _ = history.paths
+            with World(path) as w, w.near(v3.OWNER, SCOPE, about_question("Ann", "Cem")) as sliced:
+                self.assertTrue(sliced)
+                self.assertEqual(v3._ask(w, SCOPE, {"question": ["Ann", "Cem"]})["status"], "answered")
+                with writer:
+                    v3.handle({"v": 1, "op": "withdraw", "world": path, "story": "told 0", "by": "Mina"}, {})
+                self.assertEqual(v3._ask(w, SCOPE, {"question": ["Ann", "Cem"]})["status"], "missing")
+            for name in history.paths:
+                Path(name).unlink()
+
+    def test_a_failed_write_does_not_bring_an_old_slice_back(self):
+        path, _ = self.small().paths
+        with World(path) as w, w.near(v3.OWNER, SCOPE, about_question("Ann", "Cem")):
+            with without_index():                              # Older code writes, so the slice is out of date.
+                v3.handle({"v": 1, "op": "withdraw", "world": path, "story": "told 1", "by": "Mina"}, {})
+            w._before_commit = mock.Mock(side_effect=RuntimeError("power cut"))
+            with self.assertRaises(RuntimeError):              # The index is built again, and this is undone.
+                w.revoke_root(v3.OWNER, SCOPE, "nothing")
+            w._before_commit = None
+            with World(path) as other:
+                self.assertEqual(w.project(v3.OWNER), other.project(v3.OWNER))
+
+    def test_an_interruption_at_every_write(self):
+        commands = [{"op": "confirm", "by": "Mina", "relation": ["Gus", "son", "Hal"], "source": "told 2"},
+                    {"op": "teach", "by": "Mina", "rule": ["son", "sister", "aunt"], "story": "told 0"},
+                    {"op": "challenge", "by": "Mina", "rule": ["son", "sister", "niece"], "story": "told 0"},
+                    {"op": "withdraw", "by": "Mina", "story": "told 1"},
+                    {"op": "withdraw", "by": "Mina", "rule": ["son", "sister"]}]
+        history = self.small()
+        history.do(("read", [("Gus", "son", "Hal"), ("Hal", "sister", "Ida")], "told 2"))
+        start = [Path(p).read_bytes() for p in history.paths]
+        real, stops = World._transaction, 0
+        for command in commands:
+            for stop in range(1, 40):
+                for path, content in zip(history.paths, start):
+                    Path(path).write_bytes(content)
+                outs = []
+                for path, patch in zip(history.paths, (mock.patch.object(index_module, "SMALL", 0), without_index())):
+                    count = 0
+
+                    def cut(world, hook=True):
+                        nonlocal count
+                        count += hook
+                        if count == stop:
+                            world._before_commit = mock.Mock(side_effect=sqlite3.OperationalError("power cut"))
+                        return real(world, hook)
+                    with patch:
+                        with mock.patch.object(World, "_transaction", cut):
+                            outs.append(v3.handle({"v": 1, "world": path, **command}, {}))
+                        outs.append(self.ask(path))
+                        outs.append(v3.handle({"v": 1, "world": path, **command}, {}))
+                self.assertEqual(outs[:3], outs[3:], (command, stop))
+                old, new, current = built_again(history.paths[0])
+                self.assertTrue(current)
+                self.assertEqual(old, new)
+                history.compare(self, (command, stop))
+                stops += 1
+                if count < stop:                              # The command ended before this write.
+                    break
+            else:
+                self.fail("A command with forty writes")
+        self.assertGreater(stops, 20)
+
+    def test_a_record_that_cannot_be_filed_makes_its_scope_slow_and_not_wrong(self):
+        for payload, schema in (({"head": "Ann", "relation": "son", "tail": 7}, "invented/1"), ({"n": 2}, "invented/2")):
+            history = self.small()
+            path, _ = history.paths
+            for name, patch in zip(history.paths, (mock.patch.object(index_module, "SMALL", 0), without_index())):
+                with patch, World(name) as w:
+                    w.admit(Key(v3.OWNER, "peer", "invented/1", "one", 1), "decision", SCOPE, {"n": 1}, {"provider": "peer"})
+                    w.admit(Key(v3.OWNER, "peer", schema, "one" if schema[-1] == "2" else "two", 1), "decision", SCOPE,
+                            payload, {"provider": "peer"})
+            with World(path) as w:
+                with w.near(v3.OWNER, SCOPE, about_question("Ann", "Cem")) as sliced:
+                    self.assertFalse(sliced)
+                with w.near(v3.OWNER, "elsewhere", about_question("Ann", "Cem")) as sliced:
+                    self.assertTrue(sliced)
+            history.compare(self, payload)
+            old, new, _ = built_again(path)
+            self.assertEqual(old, new)
+            for name in history.paths:
+                Path(name).unlink()
+
+    def test_deliberate_faults_are_caught(self):
+        """Each fault leaves out one thing that the index must know. The fixed steps below then show a difference."""
+        def told(people, name):
+            a, b, c = people
+            return [("read", [(a, "son", b), (b, "sister", c)], name)] + [
+                ("command", "confirm", {"by": "Mina", "relation": r, "source": name}, None)
+                for r in ([a, "son", b], [b, "sister", c])]
+        rule = ["son", "sister", "niece"]
+        steps = [*told(["Ann", "Ben", "Cem"], "told 0"), *told(["Ann", "Ben", "Cem"], "told 1"),
+                 *told(["Dan", "Eve", "Fay"], "told 2"),
+                 ("command", "teach", {"rule": rule, "by": "Omid", "story": "told 0"}, None),
+                 ("command", "challenge", {"rule": rule, "by": "Sara", "reference": "book one"}, None),
+                 ("command", "withdraw", {"challenge": rule, "by": "Sara"}, None),
+                 ("send", "node", "told 3", 0, 1), ("send", "peer", "told 4", 0, 2),
+                 ("take back", "peer", None, "peer:2", 2),
+                 ("command", "withdraw", {"story": "told 2", "by": "Mina"}, None),
+                 ("command", "withdraw", {"story": "told 0", "by": "Mina"}, None)]
+        questions = [{"question": ["Ann", "Cem"], "source": "told 1"}] + [
+            {"question": ["Dan", "Fay"], "source": name} for name in ("told 3", "told 4")]
+        real, pair = index_module.links, index_module._pair
+
+        def run(name):
+            path = str(Path(self.folder) / f"fault {name}")
+            history, out = History.__new__(History), []
+            history.texts = [[("Dan", "son", "Eve"), ("Eve", "sister", "Fay")]]
+            for step in steps:
+                out.append((history.run(path, step), history.answers(path, questions), history.state(path)))
+                yield out[-1], path
+
+        with without_index():
+            expected = [result for result, _ in run("plain")]
+        self.assertTrue(any("on_hold" in a for _, answers, _ in expected for a in answers))
+        self.assertTrue(any(a["status"] == "held" for _, answers, _ in expected for a in answers))
+
+        def caught(name):
+            for want, (have, path) in zip(expected, run(name)):
+                old, new, _ = built_again(path)
+                if want != have or old != new:
+                    return True
+            return False
+        self.assertFalse(caught("none"))
+        faults = {sort: [mock.patch.object(module, "links", lambda *a, sort=sort: [w for w in real(*a) if w[0] != sort])
+                         for module in (index_module, world_module)]
+                  for sort in ("show", "content", "note")}
+        faults["challenge"] = [mock.patch.object(index_module, "_pair", lambda p: None if "refutes" in p else pair(p))]
+        faults["origins"] = [mock.patch.object(index_module.Index, "file_origins", lambda *_: None)]
+        faults["dependents"] = [mock.patch.object(index_module.Near, "reach_what_rests_on_it", lambda *_: None)]
+        for name, patches in faults.items():
+            with self.subTest(name):
+                for patch in patches:
+                    patch.start()
+                try:
+                    self.assertTrue(caught(name))
+                finally:
+                    for patch in patches:
+                        patch.stop()
 
 
 if __name__ == "__main__":

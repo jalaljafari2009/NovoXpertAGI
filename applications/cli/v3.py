@@ -244,7 +244,9 @@ def read(request, environ=None):
                              **{k: stored.outcomes.count(k)
                                 for k in ("imported", "already_seen", "conflict", "withdrawn")}}
             if task == "kinship_text" and context.get("question"):
-                out.update(_answers(world, scope, stored, context["question"]))
+                from applications.cli.near import about_question
+                with world.near(OWNER, scope, about_question(*context["question"], keys=[k.text for k in stored.keys])):
+                    out.update(_answers(world, scope, stored, context["question"]))
     except sqlite3.Error:
         return dict(out, stored={"status": "failed", "reason": "world_unusable"})
     if out["stored"]["conflict"]:
@@ -539,14 +541,35 @@ def _take_out(world, scope, request):
     return {"ok": True, "status": "withdrawn", "withdrawn_by": by, "target": view}
 
 
+def _near_question(world, scope, request):
+    from applications.cli.near import about_question
+    return world.near(OWNER, scope, about_question(*request["question"], request.get("source")))
+
+
+def _near_ask(world, scope, request):
+    with _near_question(world, scope, request):
+        return _ask(world, scope, request)
+
+
 def _draft(world, scope, request):
     from applications.cli.draft import draft
-    return draft(world, OWNER, scope, request)
+    with _near_question(world, scope, request) as sliced:
+        out = draft(world, OWNER, scope, request)
+    # A question without an answer is compared with every stored story.
+    return out if not sliced or out["status"] in ("already_answered", "conflict") else draft(world, OWNER, scope, request)
 
 
 def _pursue(world, scope, request):
     from applications.cli.pursue import pursue
-    return pursue(world, OWNER, scope, request, _ask(world, scope, request))
+    return pursue(world, OWNER, scope, request, _near_ask(world, scope, request))
+
+
+def _change(op, command):
+    def run(world, scope, request):
+        from applications.cli.near import about_command
+        with world.near(OWNER, scope, about_command(world, op, request)):
+            return command(world, scope, request)
+    return run
 
 
 def stored_graph(request):
@@ -593,9 +616,11 @@ def stored_graph(request):
         return dict(out, **_refused("world_unusable"))
     try:
         with world:
-            return dict(out, **{"confirm": _confirm, "teach": _teach, "ask": _ask,
-                                "challenge": _challenge, "draft": _draft, "pursue": _pursue,
-                                "withdraw": _withdraw, "release": _release}[op](world, scope, request))
+            commands = {"confirm": _confirm, "teach": _teach, "challenge": _challenge, "withdraw": _withdraw,
+                        "release": _release}
+            run = _change(op, commands[op]) if op in commands else {
+                "ask": _near_ask, "draft": _draft, "pursue": _pursue}[op]
+            return dict(out, **run(world, scope, request))
     except (WorldError, sqlite3.Error):
         return dict(out, **_refused("world_unusable"))
 

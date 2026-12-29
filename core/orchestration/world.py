@@ -31,6 +31,10 @@ Copies (schema v4). An origin whose content equals that of a withdrawn origin of
 is on hold: it stays visible with the state ``on_hold``, and nothing may rest on it. This is
 worked out when the records are read, so neither the order of arrival nor a restart matters.
 The local owner can release one origin with ``release_root``. A reworded copy is not found.
+
+Speed. Every query below is written for the whole journal. ``near`` opens a slice of it, chosen
+with the lookup tables of index.py, and the same queries then see those records only. A query
+that must not be narrowed says ``main.records``. Each write opens the slice that it needs.
 """
 from __future__ import annotations
 
@@ -41,6 +45,8 @@ from itertools import product
 import json
 from math import prod
 import sqlite3
+
+from .index import Index, line_of, links
 
 SCHEMA = "novoxpert.world.v1"
 ROOTED_SCHEMA = "novoxpert.world.v2"
@@ -170,6 +176,7 @@ class World:
     def __init__(self, path, *, timeout=30.0):
         self._db = sqlite3.connect(str(path), timeout=timeout, isolation_level=None)
         self._before_commit = None  # Fault injection for tests only.
+        self._index = Index(self._db)
         try:
             self._open()
         except sqlite3.DatabaseError as exc:
@@ -209,13 +216,51 @@ class World:
     def _transaction(self, hook=True):
         self._db.execute("BEGIN IMMEDIATE")
         try:
+            if hook and self._index.begin():     # Built just now. The holds of an old journal are marked once.
+                for owner, in self._db.execute("SELECT DISTINCT owner FROM main.records").fetchall():
+                    self._mark_holds(owner)
             yield
-            if hook and self._before_commit is not None:
-                self._before_commit()
+            if hook:
+                self._index.finish()
+                if self._before_commit is not None:
+                    self._before_commit()
             self._db.execute("COMMIT")
         except BaseException:
             self._db.execute("ROLLBACK")
+            self._index.ended(False)
             raise
+        self._index.ended(True)
+
+    # The slice ---------------------------------------------------------------
+    @contextmanager
+    def near(self, owner, scope, fill):
+        """Run the block on the records that ``fill(near)`` reaches, and all that decides about them.
+
+        ``fill`` gets a ``Near`` of index.py. It must reach everything that the block asks about.
+        Without a current index the block reads the whole journal and gives the same result. The
+        value of the ``with`` says whether there is a slice.
+        """
+        opened = self._index.open(owner, scope, fill)
+        try:
+            yield self._index.sliced
+        finally:
+            if opened:
+                self._index.close()
+
+    def _reach(self, owner, scope, *wanted):
+        return self.near(owner, scope, lambda near: near.reach(wanted))
+
+    def _reach_new(self, key, kind, scope, payload, origins):
+        """A slice with everything that decides about a record that is about to get these origins."""
+        content = origins["content"] or (digest(payload) if kind == "observation" else None)
+        root = [] if origins["root"] is None else [[origins["root"]]]
+        wanted = [*links(key.text, payload, content, [*root, *origins["clauses"]]),
+                  *(("line", line_of(k)) for k in origins["upstream"])]
+
+        def fill(near):
+            near.expect(key.text, payload)
+            near.reach(wanted)
+        return self.near(key.owner, scope, fill)
 
     def _bump(self):
         generation = int(self._db.execute(
@@ -239,7 +284,7 @@ class World:
             (key.owner, key.store, lineage)).fetchone()
         if floor and key.revision <= floor[0]:
             return Admitted("withdrawn", text)
-        row = self._db.execute("SELECT digest FROM records WHERE key=?", (text,)).fetchone()
+        row = self._db.execute("SELECT digest FROM main.records WHERE key=?", (text,)).fetchone()
         if row:
             if row[0] == value:
                 return Admitted("already_seen", text)
@@ -247,15 +292,20 @@ class World:
                              (text, value, "conflict", generation))
             return Admitted("conflict", text)
         self._db.execute(
-            "INSERT INTO records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO main.records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (text, key.owner, key.store, key.schema, lineage, key.revision, kind, scope,
              state, value, canonical(payload), canonical(provenance), generation))
+        self._index.file(text, key.owner, scope, lineage, key.revision, kind, payload)
         return Admitted("imported", text)
 
     def admit(self, key: Key, kind, scope, payload, provenance, state="proposed") -> Admitted:
         """Admit one record. Provenance names the reader, verifier and policy versions."""
         self._check_provenance(provenance)
+        bare = dict(root=None, upstream=[], clauses=[], content=None)
         with self._transaction():
+            if self._index.sliced:                    # The caller reads on after this write.
+                with self._reach_new(key, kind, scope, payload, bare):
+                    pass
             generation = self._bump()
             admitted = self._admit(key, kind, scope, payload, provenance, state, generation)
             return self._unless_taken_back(admitted, key.owner)
@@ -269,7 +319,10 @@ class World:
 
     def _unless_taken_back(self, admitted, owner):
         """Stored in any case, so that the state does not depend on the order of arrival."""
-        gone = admitted.outcome == "imported" and admitted.key in self._taken_back(owner)
+        if admitted.outcome != "imported":
+            return admitted
+        with self._reach(owner, None, ("line", line_of(admitted.key))):
+            gone = admitted.key in self._taken_back(owner)
         return Admitted("withdrawn", admitted.key) if gone else admitted
 
     def quarantine(self, key: Key, payload, reason):
@@ -283,14 +336,14 @@ class World:
         """Mark a proposal supported, citing a different, already admitted record."""
         with self._transaction():
             rows = {r[0]: r for r in self._db.execute(
-                "SELECT key, origin, state FROM records WHERE key IN (?, ?)",
+                "SELECT key, origin, state FROM main.records WHERE key IN (?, ?)",
                 (key.text, evidence_key.text))}
             if key.text not in rows or evidence_key.text not in rows:
                 raise WorldError("Both records must be admitted")
             if rows[evidence_key.text][1] == rows[key.text][1]:
                 raise WorldError("Promotion needs evidence from an independent origin")
             self._bump()
-            self._db.execute("UPDATE records SET state='supported' WHERE key=?", (key.text,))
+            self._db.execute("UPDATE main.records SET state='supported' WHERE key=?", (key.text,))
 
     def withdraw(self, owner, origin, lineage, revision, *, by=None) -> tuple[str, ...] | TakenBack:
         """Revoke one lineage through a revision. Return the keys that became inactive.
@@ -311,7 +364,7 @@ class World:
 
     def _floor(self, owner, origin, lineage, revision, source):
         _text(lineage, "lineage")
-        with self._transaction():
+        with self._transaction(), self._reach(owner, None, ("line", lineage)):
             self._bump()
             # Before the early return: a name that was only removed can still be withdrawn later.
             for scope, root in self._own_roots(owner, origin, lineage, revision) if source else ():
@@ -331,14 +384,15 @@ class World:
 
     def latest(self, owner, origin, lineage) -> int:
         """Highest revision ever stored or withdrawn for one lineage, 0 when there is none."""
-        return self._db.execute(
-            "SELECT MAX(COALESCE((SELECT MAX(revision) FROM records WHERE owner=?1 AND origin=?2 "
-            "AND lineage=?3), 0), COALESCE((SELECT revision FROM floors WHERE owner=?1 AND origin=?2 "
-            "AND lineage=?3), 0))", (owner, origin, lineage)).fetchone()[0]
+        with self._reach(owner, None, ("line", lineage)):
+            return self._db.execute(
+                "SELECT MAX(COALESCE((SELECT MAX(revision) FROM records WHERE owner=?1 AND origin=?2 "
+                "AND lineage=?3), 0), COALESCE((SELECT revision FROM floors WHERE owner=?1 AND origin=?2 "
+                "AND lineage=?3), 0))", (owner, origin, lineage)).fetchone()[0]
 
     def provenance(self, key) -> dict:
         """The provenance stored with one record, by key text. Empty when there is no such record."""
-        row = self._db.execute("SELECT provenance FROM records WHERE key=?", (key,)).fetchone()
+        row = self._db.execute("SELECT provenance FROM main.records WHERE key=?", (key,)).fetchone()
         return json.loads(row[0]) if row else {}
 
     # Evidence roots ----------------------------------------------------------
@@ -367,7 +421,7 @@ class World:
 
     def bound_to(self, key) -> list[list[str]]:
         """The support sets of one record, by key text. Empty when it is not bound."""
-        row = self.rooted and self._db.execute("SELECT clauses FROM bindings WHERE key=?", (key,)).fetchone()
+        row = self.rooted and self._db.execute("SELECT clauses FROM main.bindings WHERE key=?", (key,)).fetchone()
         return json.loads(row[0]) if row else []
 
     def _revoke(self, owner, scope, root, reason):
@@ -386,7 +440,7 @@ class World:
             _text(value, label)
         if by is not None:
             return self._take_back(owner, by, ["root", scope, root], 0)
-        with self._transaction():
+        with self._transaction(), self._reach(owner, scope, ("show", root)):
             self._revoke(owner, scope, root, reason)
             self._mark_holds(owner)
 
@@ -473,7 +527,8 @@ class World:
         _text(by, "name of the caller")
         kind, place, name = target
         _text(name, "root" if kind == "root" else "lineage")
-        with self._transaction():
+        with self._transaction(), self._reach(
+                owner, place if kind == "root" else None, ("show" if kind == "root" else "line", name)):
             generation = self._bump()
             self._enable(SUPPLIED_SCHEMA)
             self._db.execute(
@@ -515,6 +570,7 @@ class World:
 
     def originals(self, owner, scope) -> list[dict]:
         """Every stored original observation of one scope, the withdrawn ones too. For names, not as evidence."""
+        self._index.fresh()
         return [{"key": key, "supplier": _supplier(p), "root": json.loads(c)[0][0], "payload": json.loads(payload)}
                 for key, p, payload, c in (self._db.execute(
                     "SELECT r.key, r.provenance, r.payload, b.clauses FROM records r JOIN bindings b ON b.key=r.key "
@@ -567,7 +623,7 @@ class World:
             parts, contents = [], []
             for key in upstream:
                 row = self._db.execute(
-                    "SELECT b.clauses, b.content, r.scope, r.owner, b.quorum FROM bindings b JOIN records r "
+                    "SELECT b.clauses, b.content, r.scope, r.owner, b.quorum FROM main.bindings b JOIN main.records r "
                     "ON r.key=b.key WHERE b.key=?", (key,)).fetchone()
                 if row is None or row[2] != scope or row[3] != owner:
                     return None
@@ -606,14 +662,15 @@ class World:
             content = value
         row = (key, int(original), quorum, content, canonical(support))
         old = self._db.execute(
-            "SELECT key, original, quorum, content, clauses FROM bindings WHERE key=?", (key,)).fetchone()
+            "SELECT key, original, quorum, content, clauses FROM main.bindings WHERE key=?", (key,)).fetchone()
         if old is not None:
             if old == row:
                 return "already_seen"
             self._db.execute("INSERT OR IGNORE INTO quarantine VALUES (?, ?, ?, ?)",
                              (key, digest(row), "binding_conflict", generation))
             return "conflict"
-        self._db.execute("INSERT INTO bindings VALUES (?, ?, ?, ?, ?, ?)", (*row, generation))
+        self._db.execute("INSERT INTO main.bindings VALUES (?, ?, ?, ?, ?, ?)", (*row, generation))
+        self._index.file_origins(key, owner, scope, line_of(key), kind, original, content, support)
         return "bound"
 
     def admit_evidence(self, key: Key, kind, scope, payload, provenance, state="proposed", *,
@@ -631,7 +688,7 @@ class World:
         upstream = [k.text if isinstance(k, Key) else k for k in upstream]
         origins = dict(root=root, upstream=upstream, clauses=[sorted(set(c)) for c in clauses], quorum=quorum,
                        content=None if content is None else digest(content))
-        with self._transaction():
+        with self._transaction(), self._reach_new(key, kind, scope, payload, origins):
             self._enable(ROOTED_SCHEMA)
             generation = self._bump()
             admitted = self._admit_bound(key, kind, scope, payload, provenance, state, origins, generation)
@@ -656,7 +713,7 @@ class World:
         if admitted.outcome in ("conflict", "withdrawn"):
             return done(admitted.outcome)
         if admitted.outcome == "already_seen" and self._db.execute(
-                "SELECT 1 FROM bindings WHERE key=?", (key.text,)).fetchone() is None:
+                "SELECT 1 FROM main.bindings WHERE key=?", (key.text,)).fetchone() is None:
             return done("unresolved")                       # an old record is bound through bind() only
         bound = self._bind(key.text, key.owner, scope, kind, digest(payload), generation=generation, **origins)
         if bound == "unresolved":
@@ -667,7 +724,7 @@ class World:
         if bound == "conflict":
             return done("conflict")
         roots = {r for c in json.loads(self._db.execute(
-            "SELECT clauses FROM bindings WHERE key=?", (key.text,)).fetchone()[0]) for r in c}
+            "SELECT clauses FROM main.bindings WHERE key=?", (key.text,)).fetchone()[0]) for r in c}
         if kind == "observation" and roots & self._revoked(key.owner, scope):
             return done("revoked")
         return done(admitted.outcome)
@@ -681,8 +738,9 @@ class World:
                     "SELECT key, digest, body FROM pending WHERE owner=? AND scope=? ORDER BY key, digest",
                     (owner, scope)).fetchall():
                 kind, payload, provenance, state, origins = json.loads(body)
-                now = self._admit_bound(Key(*json.loads(text)), kind, scope, payload, provenance, state,
-                                        origins, generation)
+                key = Key(*json.loads(text))
+                with self._reach_new(key, kind, scope, payload, origins):
+                    now = self._admit_bound(key, kind, scope, payload, provenance, state, origins, generation)
                 if now.outcome != "unresolved":
                     self._db.execute("DELETE FROM pending WHERE key=? AND digest=?", (text, value))
                     self._db.execute("DELETE FROM quarantine WHERE key=? AND digest=? "
@@ -691,18 +749,20 @@ class World:
 
     def bind(self, key: Key, *, root=None, upstream=(), clauses=(), quorum=1, content=None) -> str:
         """Give a record from before v2 its origins, resolved from trusted local provenance."""
+        origins = dict(root=root, upstream=[k.text if isinstance(k, Key) else k for k in upstream], clauses=clauses,
+                       quorum=quorum, content=None if content is None else digest(content))
         with self._transaction():
             self._enable(ROOTED_SCHEMA)
             row = self._db.execute(
-                "SELECT owner, scope, kind, digest FROM records WHERE key=?", (key.text,)).fetchone()
+                "SELECT owner, scope, kind, digest, payload FROM main.records WHERE key=?", (key.text,)).fetchone()
             if row is None:
                 raise WorldError("Unknown record")
-            generation = self._bump()
-            outcome = self._bind(key.text, *row, root, [k.text if isinstance(k, Key) else k for k in upstream],
-                                 clauses, quorum, None if content is None else digest(content), generation)
-            if outcome == "bound":
-                self._settle(row[0], row[1], generation)
-                self._mark_holds(row[0])
+            with self._reach_new(key, row[2], row[1], json.loads(row[4]), origins):
+                generation = self._bump()
+                outcome = self._bind(key.text, *row[:4], generation=generation, **origins)
+                if outcome == "bound":
+                    self._settle(row[0], row[1], generation)
+                    self._mark_holds(row[0])
             return outcome
 
     def _revoked(self, owner, scope):
@@ -731,6 +791,7 @@ class World:
         held: the origins on hold, each with the withdrawn origins of equal content and who withdrew
         them. released: the origins that the owner let count again, with the name and the reason.
         """
+        self._index.fresh()
         if not self.rooted:
             return {"active": {}, "disputed": [], "revoked": [], "held": {}, "released": {}, "unbound": [
                 r["key"] for r in self.project(owner, scope)["records"]]}
@@ -749,6 +810,7 @@ class World:
     # Projection ------------------------------------------------------------
     def project(self, owner, scope=None) -> dict:
         """Rebuild the active state: highest live revision per lineage, above floors."""
+        self._index.fresh()
         floors = {(o, l): r for o, l, r in self._db.execute(
             "SELECT origin, lineage, revision FROM floors WHERE owner=?", (owner,))}
         best, gone = {}, self._taken_back(owner)
@@ -805,7 +867,7 @@ class World:
         return digest(self.project(owner, scope))
 
     def counts(self):
-        return {"records": self._db.execute("SELECT COUNT(*) FROM records").fetchone()[0],
+        return {"records": self._db.execute("SELECT COUNT(*) FROM main.records").fetchone()[0],
                 "quarantine": self._db.execute("SELECT COUNT(*) FROM quarantine").fetchone()[0],
                 "floors": self._db.execute("SELECT COUNT(*) FROM floors").fetchone()[0]}
 
@@ -875,7 +937,7 @@ class World:
         old representation and stay preserved and flagged in this sidecar.
         """
         rows = self._db.execute(
-            "SELECT source_schema, COUNT(*) FROM records WHERE owner=? GROUP BY source_schema",
+            "SELECT source_schema, COUNT(*) FROM main.records WHERE owner=? GROUP BY source_schema",
             (owner,)).fetchall()
         compatible = sum(n for s, n in rows if s == LEGACY_SCHEMA)
         preserved = sum(n for s, n in rows if s != LEGACY_SCHEMA)

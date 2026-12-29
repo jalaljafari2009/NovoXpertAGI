@@ -16,7 +16,7 @@ RUNTIME = ("applications/cli/editor_review.py", "applications/cli/editor_worker.
            # Design 3.0 rehearsal, reached through the worker's "v3" operation.
            "applications/cli/v3.py", "core/orchestration/reader.py",
            "core/orchestration/rehearsal.py", "core/orchestration/service.py",
-           "core/orchestration/world.py", "core/orchestration/learning.py")
+           "core/orchestration/world.py", "core/orchestration/index.py", "core/orchestration/learning.py")
 CLIENT_FILES = ("README.md", "extension.js", "local.js", "media/mark.svg", "media/view.html", "package.json")
 
 
