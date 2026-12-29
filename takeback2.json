@@ -1,0 +1,1 @@
+{"checks":["33c4dad1ab58d8180733580ad10622cb","cd6982a60982fa6bf277bbc4837f610f"],"digest":"999d5bfb244f34fea9fbd05f6ed753e862b6bfe25be54953a84baa2577073390","kind":"withdrawal","publisher":"alice","rule":["brother","daughter","niece"],"schema":"novoxpert.shared-rule/1","scope":"kinship_text"}
