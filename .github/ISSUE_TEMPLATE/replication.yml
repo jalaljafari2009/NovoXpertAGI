@@ -1,0 +1,37 @@
+name: I repeated an experiment
+description: Your result for one of our experiments, equal or different.
+title: "Replication: "
+labels: ["replication"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A different result is at least as useful as an equal one. Please report it even if you do not know the reason.
+  - type: input
+    id: study
+    attributes:
+      label: Which experiment?
+      description: The link of the record or of the script.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: What did you run?
+      description: Commit, commands, seeds, versions and hardware, and everything that you changed.
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Your numbers beside ours
+      description: Please add failures, abstentions and runs that did not finish.
+    validations:
+      required: true
+  - type: textarea
+    id: independent
+    attributes:
+      label: How independent was it?
+      description: Did you use our code, our data or our rules, or did you write your own? Have you worked with us before?
+    validations:
+      required: true

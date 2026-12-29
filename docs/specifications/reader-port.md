@@ -258,6 +258,18 @@ python -B applications/cli/v3.py release --world world.sqlite3 --story sent --by
 
 `release` also takes `--reference TEXT`, or `--origin` as `ask` prints it. It refuses with `not_found`, `not_on_hold` or `source_withdrawn`. `draft`, `pursue` and the answers of `read` treat such a source as missing and do not list it. `ask` names it.
 
+When the answer is missing **only** because of a hold, `ask` also says which source the owner could release:
+
+```json
+{"release_after_check": ["mallory:1"],
+ "hint": "The answer is missing only because of a source on hold: mallory:1. Check first that it is a source of its own and not a copy. Only then can the owner let it count, with release --origin."}
+```
+
+- `ask` releases nothing. It tries the release on a copy of the journal in memory, and the file stays as it is. Whether the source is really independent, only a person can check.
+- It names only sources on hold, never the origin that was withdrawn.
+- It suggests nothing if something else is missing too, if a rule is under doubt, or if the sources on hold lead to different answers. `on_hold` still lists them.
+- With several sources the hint says whether one of them is enough or all of them are needed. At most the first eight in `on_hold` are tried.
+
 **Limits.** A reworded or translated copy is a different text, so it counts as another origin and is **not** put on hold. `withdraw --relation` still removes one record only, and a rule taught on that story stays. A story stored before December 28, 2026 has no text digest. Its relations, confirmations and rules are bound when the story is withdrawn, but its renamed copies are not recognized. The first `confirm` or `teach` turns the journal into schema `novoxpert.world.v2`, which older code refuses to open.
 
 ### Provisional and confirmed
@@ -357,7 +369,7 @@ python -B applications/cli/v3.py install --world world.sqlite3 --package family-
 The [package file](../../applications/cli/data/family-rules-1.json) gives the limits, the counts and a counterexample for each rule. [How it was checked](../../research/benchmarks/family-rules-1/README.md) also measures the effect against an empty journal.
 
 - **The package is the teacher.** `origins` shows `"taught_by": "family-rules-1"` and the reference `family-rules-1: always`. The name given with `--by` is kept in the note. The same package never counts twice, whoever installs it.
-- Every rule starts as `provisional`. A person who teaches the same rule on a story confirms it.
+- Every rule starts as `provisional`. A person who teaches the same rule on a story confirms it. **Installing is not a check:** a package and a [received rule](shared-rule.md) do not confirm each other, in either order.
 - A pair with another stored result is left alone and listed in `skipped`. So is a rule under doubt that somebody else taught.
 - **A rule of the package can be [shared](shared-rule.md).** The receiver sees the name of the sender and not the package, because the file does not say who taught a rule. A receiver who has the same package still has one origin. A rule that only came in a file does not keep a rule of the package out.
 - Installing again changes nothing, finishes an interrupted installation and brings back single rules that were withdrawn. It does not lift a doubt. `under_doubt` lists the package rules that are held.

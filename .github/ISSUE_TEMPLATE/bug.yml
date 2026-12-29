@@ -1,0 +1,30 @@
+name: Something does not work
+description: A command, test, page or result that behaves differently from what it says.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Please use invented data, and leave out private paths, names and credentials.
+        For a security problem write only "I need a private channel" and no details. See [SECURITY.md](https://github.com/jalaljafari2009/NovoXpertAGI/blob/main/SECURITY.md).
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: The exact command, or the page and the sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit, Python version and operating system
+      placeholder: "056fa79, Python 3.13, Ubuntu 24.04"
+    validations:
+      required: true

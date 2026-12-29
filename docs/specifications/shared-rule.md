@@ -70,6 +70,7 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 |---|---|
 | No rule of his own | The received rule answers. It is `provisional`, its `use` is `received`, and `origins` names `alice` |
 | His own teaching of the same rule, from another person and origin | The rule is `confirmed` |
+| A [package](reader-port.md#install-a-package-of-rules) with the same rule, installed before or after | `provisional`. Installing a package checks nothing, so the rule waits until a person teaches it here |
 | His own teaching on the same story | Still one origin, so `provisional` |
 | The same rule from `alice` and from `cleo` | `provisional`. Two names in two files are easy to make up |
 | His own rule with another result | His rule answers and lists hers in `contested_by` |
@@ -94,7 +95,7 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 ## Passing on and taking back
 
 - **Passing on.** Ben can share what he received. The file then carries his name and Alice's `check` and origins. In a circle from Alice to Ben to Cleo and back, the rule keeps its one origin.
-- **Alice takes back.** Her teaching stops counting. The copy that came through Cleo is equal in content, so it is on hold, and `ask` names it in `on_hold`. Ben can let it count again with `release --origin`.
+- **Alice takes back.** Her teaching stops counting. The copy that came through Cleo is equal in content, so it is on hold, and `ask` names it in `on_hold`. Ben can let it count again with `release --origin`. If nothing else is missing, `ask` says so, and that he has to check the copy first.
 - **Cleo takes back what she passed on.** By the same rule Alice's original is then on hold in Ben's brain, until he releases it.
 - **A takeback reaches only the people it is sent to.** If Ben passed the rule on, `receive` reminds him with `takeback_to_send`. Nobody can delete a file that somebody else has kept.
 - **Sharing again.** After a takeback Alice can share her own teaching again, with a new `check`. What she only passed on, she cannot share again under the same name.

@@ -13,6 +13,7 @@ import sqlite3
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 from adapters.readers import challenges, teachings
 from adapters.readers.origins import admit_story
@@ -334,6 +335,20 @@ class CopiesInTheCommands(unittest.TestCase):
     def short(self, out):
         return out["status"], out["relation"]
 
+    def test_a_copy_is_on_hold_although_relations_were_read_in_the_story_taken_back(self):
+        self.prepare()
+        self.direct("withdraw", story="asked", by="Mina")
+        for name, who in (("first", "alice"), ("second", "mallory")):
+            self.receive(name, "Another text.", who + ":1", who)
+        self.assertEqual(self.short(self.answer()), ("answered", "niece"))
+        with World(self.world) as w:
+            w.revoke_root(v3.OWNER, v3.GRAPH_SCOPE, "alice:1", by="alice")
+        out = self.answer()
+        self.assertEqual((self.short(out), [c["origin"] for c in out["on_hold"]]), (("missing", None), ["mallory:1"]))
+        self.direct("release", origin="mallory:1", by="Mina", note="I own the book")
+        out = self.answer()
+        self.assertEqual((self.short(out), {f["source"] for f in out["facts"]}), (("answered", "niece"), {"second"}))
+
     def test_ask_and_withdraw_name_a_story_on_hold_and_release_brings_it_back(self):
         self.prepare()
         self.assertEqual(self.receive(text="The  story in\nquestion. "), "imported")
@@ -369,6 +384,139 @@ class CopiesInTheCommands(unittest.TestCase):
         self.assertEqual(self.short(out), ("answered", "niece"))
         out = self.direct("ask", question=["Kim", "Mona"], source="other")
         self.assertNotIn("on_hold", out)                         # only the other story was asked
+
+    # ``ask`` says when a checked source could be released --------------------------------
+    def advice(self, **more):
+        out = self.direct("ask", question=["Kim", "Mona"], **more)
+        return out["status"], out.get("release_after_check"), out
+
+    def test_ask_says_that_a_source_could_be_released_after_a_check(self):
+        self.prepare()
+        self.receive()
+        self.assertNotIn("release_after_check", self.answer())
+        self.direct("withdraw", story="asked", by="Mina")
+        out = self.ask("Kim", "Mona")
+        self.assertEqual((self.short(out), out["release_after_check"]), (("missing", None), ["mallory:1"]))
+        self.assertIn("mallory:1", out["hint"])
+        self.assertLess(out["hint"].index("Check"), out["hint"].index("release --origin"))
+        self.assertEqual(self.advice(source="sent")[:2], ("missing", ["mallory:1"]))
+        self.assertEqual(self.direct("release", origin="mallory:1", by="Mina", note="I own the book")["status"], "released")
+        out = self.answer()
+        self.assertEqual((self.short(out), "release_after_check" in out, "hint" in out), (("answered", "niece"), False, False))
+
+    def test_ask_releases_nothing_by_itself(self):
+        self.prepare()
+        self.receive()
+        self.direct("withdraw", story="asked", by="Mina")
+        before = Path(self.world).read_bytes()
+        first = self.ask("Kim", "Mona")
+        self.assertEqual(first["release_after_check"], ["mallory:1"])
+        self.assertEqual(self.ask("Kim", "Mona"), first)
+        self.assertEqual(Path(self.world).read_bytes(), before)
+        with World(self.world) as w:
+            found = w.evidence(v3.OWNER, v3.GRAPH_SCOPE)
+        self.assertEqual((found["released"], list(found["held"])), ({}, ["mallory:1"]))
+
+    def test_the_withdrawn_source_itself_is_never_suggested(self):
+        """Neither side of a withdrawal names it: not alone, not beside its copy, not after the copy fell too."""
+        self.prepare()
+        out = self.direct("withdraw", story="asked", by="Mina")
+        self.assertEqual(self.advice()[:2], ("missing", None))               # Nothing is on hold.
+        self.receive()
+        status, suggested, out = self.advice()
+        (same,) = out["on_hold"][0]["same_content_as"]
+        self.assertEqual((suggested, same["names"]), (["mallory:1"], ["asked"]))
+        self.assertNotIn(same["origin"], out["hint"])
+        self.assertEqual(self.direct("release", origin=same["origin"], by="Mina", note="Because")["reason"], "source_withdrawn")
+        self.direct("withdraw", story="sent", by="Mina")
+        status, suggested, out = self.advice()
+        self.assertEqual((status, suggested, "hint" in out), ("missing", None, False))
+
+    def test_a_participant_who_took_it_back_is_not_suggested_either(self):
+        self.prepare()
+        self.direct("withdraw", story="asked", by="Mina")
+        self.receive("first", "Another text.", "alice:1", "alice", ())
+        self.receive("second", "Another text.", "mallory:1", "mallory")
+        self.assertEqual(self.short(self.answer()), ("answered", "niece"))
+        with World(self.world) as w:
+            w.revoke_root(v3.OWNER, v3.GRAPH_SCOPE, "alice:1", by="alice")
+        self.assertEqual(self.advice()[:2], ("missing", ["mallory:1"]))
+
+    def test_nothing_is_suggested_when_the_hold_is_not_the_only_reason(self):
+        self.asked()
+        self.receive()
+        self.direct("withdraw", story="asked", by="Mina")
+        status, suggested, out = self.advice()                               # The rule is missing as well.
+        self.assertEqual((status, suggested, [c["names"] for c in out["on_hold"]]), ("missing", None, [["sent"]]))
+        self.add("s1")
+        self.teach("Omid", story="s1")
+        self.assertEqual(self.advice()[:2], ("missing", ["mallory:1"]))
+        self.add("s2")
+        self.direct("challenge", rule=NIECE, story="s2", by="Reza")
+        self.assertEqual(self.advice()[:2], ("missing", None))               # The rule is under doubt.
+
+    def test_an_answer_or_a_conflict_brings_no_suggestion(self):
+        self.prepare()
+        self.receive("sent", "Alice's story.", "alice:1", "alice", ONE)
+        self.teach("Sara", rule=base.COUSIN, story="sent")
+        self.receive("copy", "Alice's story.", "mallory:1", "mallory", ())
+        with World(self.world) as w:
+            w.revoke_root(v3.OWNER, v3.GRAPH_SCOPE, "mallory:1", by="mallory")
+        status, suggested, out = self.advice()
+        self.assertEqual((status, suggested, len(out["on_hold"])), ("answered", None, 1))
+        self.direct("withdraw", story="s1", by="Mina")                       # Now only the rule on hold is left.
+        self.assertEqual(self.advice()[:2], ("missing", ["alice:1"]))
+
+    def test_sources_that_contradict_each_other_are_not_suggested(self):
+        self.asked()
+        for i, rule in enumerate((NIECE, base.COUSIN)):
+            self.receive(f"sent-{i}", f"Text {i}.", f"alice:{i}", "alice", ONE)
+            self.teach("Omid", rule=rule, story=f"sent-{i}")
+            self.receive(f"copy-{i}", f"Text {i}.", f"mallory:{i}", "mallory", ())
+            with World(self.world) as w:
+                w.revoke_root(v3.OWNER, v3.GRAPH_SCOPE, f"mallory:{i}", by="mallory")
+        status, suggested, out = self.advice()
+        self.assertEqual((status, suggested, len(out["on_hold"])), ("missing", None, 2))
+
+    def test_one_of_two_copies_is_enough_and_two_halves_are_both_needed(self):
+        self.prepare()
+        for i in (1, 2):
+            self.receive(f"sent-{i}", root=f"mallory:{i}")
+        self.direct("withdraw", story="asked", by="Mina")
+        status, suggested, out = self.advice()
+        self.assertEqual((status, suggested), ("missing", ["mallory:1", "mallory:2"]))
+        self.assertIn("One of them is enough", out["hint"])
+        self.direct("release", origin="mallory:2", by="Mina", note="I own the book")
+        self.assertEqual(self.advice()[:2], ("answered", None))
+
+        self.direct("withdraw", story="sent-2", by="Mina")
+        self.direct("withdraw", story="sent-1", by="Mina")
+        for i, edge in enumerate(ASKED):
+            self.receive(f"half-{i}", f"Half {i}.", f"alice:{i}", "alice", [edge])
+            self.receive(f"copy-{i}", f"Half {i}.", f"mallory:1{i}", "mallory", ())
+            with World(self.world) as w:
+                w.revoke_root(v3.OWNER, v3.GRAPH_SCOPE, f"mallory:1{i}", by="mallory")
+        status, suggested, out = self.advice()
+        self.assertEqual((status, suggested), ("missing", ["alice:0", "alice:1"]))
+        self.assertIn("All of them are needed", out["hint"])
+
+    def test_the_work_for_a_suggestion_is_limited(self):
+        """A participant can send many copies. ``ask`` tries only the first few of them."""
+        self.prepare()
+        for i in range(12):
+            self.receive(f"sent-{i:02}", root=f"mallory:{i:02}")
+        self.direct("withdraw", story="asked", by="Mina")
+        with mock.patch.object(World, "copy", autospec=True, side_effect=World.copy) as copies:
+            status, suggested, out = self.advice()
+        self.assertEqual((status, len(suggested), len(out["on_hold"])), ("missing", 8, 12))
+        self.assertLessEqual(copies.call_count, 17)
+
+    def test_only_ask_makes_a_suggestion(self):
+        self.prepare()
+        self.receive()
+        self.direct("withdraw", story="asked", by="Mina")
+        for op, more in (("draft", {}), ("pursue", {"budget": 0})):
+            self.assertNotIn("release_after_check", self.direct(op, question=["Kim", "Mona"], **more))
 
     def test_nothing_can_be_confirmed_or_taught_on_a_story_on_hold(self):
         self.prepare()

@@ -390,6 +390,7 @@ class SharedRule(unittest.TestCase):
                 (waiting,) = out["on_hold"]
                 self.assertEqual((out["status"], waiting["supplied_by"], waiting["same_content_as"][0]["withdrawn_by"]),
                                  ("missing", [left], [back]))
+                self.assertEqual(out["release_after_check"], [waiting["origin"]])    # Never what was taken back.
                 seen.add(json.dumps(out, sort_keys=True))
             self.assertEqual(len(seen), 1)
             ben.direct("release", origin=waiting["origin"], by="Mina", note="She checked it herself")

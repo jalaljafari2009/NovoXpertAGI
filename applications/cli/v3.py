@@ -38,7 +38,8 @@ Eleven commands work on the relations that "read" stored. They start no reader:
 Nothing is confirmed or taught unless a person runs the command. The name given with --by
 is recorded, not verified. A rule is provisional until a second person teaches the same result
 from an independent origin. A challenge puts it under doubt and deletes nothing.
-A copy of a withdrawn story is on hold until a person releases it. They exit 0 when done, 1 when refused and 2 when malformed.
+A copy of a withdrawn story is on hold until a person releases it. When nothing else is missing for
+an answer, ``ask`` says which source a person could release after a check. They exit 0 when done, 1 when refused and 2 when malformed.
 """
 from __future__ import annotations
 
@@ -82,6 +83,7 @@ GRAPH_FIELDS = {"confirm": _GRAPH | _TARGET, "withdraw": _GRAPH | _TARGET | {"ru
                 "install": _GRAPH | {"by", "note", "package", "also"}}
 QUESTIONS = ("ask", "draft", "pursue")       # They confirm and teach nothing, so they take no name.
 NAMED = {"share": "as", "receive": "from"}   # Who sends a file. Every other command says "by".
+MAX_TRIALS = 8                               # ``ask`` tries out a release on at most this many sources.
 
 
 def _orders(raw):
@@ -416,12 +418,18 @@ def _challenge(world, scope, request):
             "challenged_by": view.get("challenged_by", [])}
 
 
-def _ask(world, scope, request):
-    from adapters.readers.world_bridge import graph, relations
+def _supported(world, scope, source):
+    """The records of one scope, and the relations that an answer may rest on."""
+    from adapters.readers.world_bridge import relations
     records = {r["key"]: r for r in world.project(OWNER, scope)["records"]}
+    return records, [e for e in relations(world, OWNER, scope)
+                     if source in (None, records[e[3]]["payload"].get("source"))]
+
+
+def _ask(world, scope, request):
+    from adapters.readers.world_bridge import graph
     source = request.get("source")
-    edges = [e for e in relations(world, OWNER, scope)
-             if source in (None, records[e[3]]["payload"].get("source"))]
+    records, edges = _supported(world, scope, source)
     out = _composed(edges, world, scope, request["question"], "supported records")
     used = [records[k] for k in out.pop("used")]
     facts, taught = [r for r in used if "head" in r["payload"]], [r for r in used if "compose" in r["payload"]]
@@ -451,6 +459,41 @@ def _ask(world, scope, request):
     if waiting:
         out["on_hold"] = waiting
     return dict(out, ok=True, question=request["question"], source=source)
+
+
+def _ask_and_suggest(world, scope, request):
+    """``ask``, and which sources on hold are the only reason for a missing answer.
+
+    Each release is tried on a copy in memory. The journal stays as it is, and a person decides.
+    A withdrawn origin is never on hold itself, so it cannot be among the sources that are tried.
+    """
+    out = _near_ask(world, scope, request)
+    waiting = [view["origin"] for view in out.get("on_hold", ())][:MAX_TRIALS]
+    if out["status"] != "missing" or not waiting:
+        return out
+
+    def answer(origins):
+        with world.copy() as trial:
+            for origin in origins:
+                _change("release", _release)(trial, scope, {"by": "trial", "origin": origin, "note": "trial"})
+            with _near_question(trial, scope, request):
+                _, edges = _supported(trial, scope, request.get("source"))
+                found = _composed(edges, trial, scope, request["question"], out["basis"])
+            return found["relation"] if found["status"] == "answered" else None
+
+    relation = answer(waiting)
+    if relation is None:                          # Something else is missing too, or the sources disagree.
+        return out
+    needed, how = [origin for origin in waiting if answer([origin]) == relation], " One of them is enough."
+    if not needed:
+        needed, how = waiting, " All of them are needed."
+        for origin in waiting:
+            fewer = [other for other in needed if other != origin]
+            needed = fewer if answer(fewer) == relation else needed
+    return dict(out, release_after_check=needed, hint=(
+        f"The answer is missing only because of a source on hold: {', '.join(needed)}."
+        f"{how if len(needed) > 1 else ''} Check first that it is a source of its own and not a copy. "
+        "Only then can the owner let it count, with release --origin."))
 
 
 def _on_hold(world, scope, question, source, edges, records):
@@ -661,7 +704,7 @@ def stored_graph(request):
             commands = {"confirm": _confirm, "teach": _teach, "challenge": _challenge, "withdraw": _withdraw,
                         "release": _release, "share": _share}
             run = _change(op, commands[op]) if op in commands else {
-                "ask": _near_ask, "draft": _draft, "pursue": _pursue, "install": _install, "receive": _receive}[op]
+                "ask": _ask_and_suggest, "draft": _draft, "pursue": _pursue, "install": _install, "receive": _receive}[op]
             return dict(out, **run(world, scope, request))
     except (WorldError, sqlite3.Error):
         return dict(out, **_refused("world_unusable"))
