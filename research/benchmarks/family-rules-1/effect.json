@@ -1,0 +1,20 @@
+{"seed": "effect-1", "families": 500, "rows": [
+  {"families": "both_sides", "relations": 2, "journal": "empty", "questions": 500, "wrong": 0, "right": 0, "open_known": 393, "open_no_word": 107},
+  {"families": "both_sides", "relations": 2, "journal": "always", "questions": 500, "wrong": 0, "right": 63, "open_known": 330, "open_no_word": 107},
+  {"families": "both_sides", "relations": 2, "journal": "always_and_usual", "questions": 500, "wrong": 0, "right": 256, "open_known": 137, "open_no_word": 107},
+  {"families": "both_sides", "relations": 3, "journal": "empty", "questions": 500, "wrong": 0, "right": 0, "open_known": 347, "open_no_word": 153},
+  {"families": "both_sides", "relations": 3, "journal": "always", "questions": 500, "wrong": 0, "right": 8, "open_known": 339, "open_no_word": 153},
+  {"families": "both_sides", "relations": 3, "journal": "always_and_usual", "questions": 500, "wrong": 0, "right": 112, "open_known": 235, "open_no_word": 153},
+  {"families": "both_sides", "relations": 4, "journal": "empty", "questions": 500, "wrong": 0, "right": 0, "open_known": 326, "open_no_word": 174},
+  {"families": "both_sides", "relations": 4, "journal": "always", "questions": 500, "wrong": 0, "right": 0, "open_known": 326, "open_no_word": 174},
+  {"families": "both_sides", "relations": 4, "journal": "always_and_usual", "questions": 500, "wrong": 0, "right": 51, "open_known": 275, "open_no_word": 174},
+  {"families": "blended", "relations": 2, "journal": "empty", "questions": 500, "wrong": 0, "right": 0, "open_known": 389, "open_no_word": 111},
+  {"families": "blended", "relations": 2, "journal": "always", "questions": 500, "wrong": 0, "right": 52, "open_known": 337, "open_no_word": 111},
+  {"families": "blended", "relations": 2, "journal": "always_and_usual", "questions": 500, "wrong": 20, "right": 265, "open_known": 124, "open_no_word": 91},
+  {"families": "blended", "relations": 3, "journal": "empty", "questions": 500, "wrong": 0, "right": 0, "open_known": 323, "open_no_word": 177},
+  {"families": "blended", "relations": 3, "journal": "always", "questions": 500, "wrong": 0, "right": 6, "open_known": 317, "open_no_word": 177},
+  {"families": "blended", "relations": 3, "journal": "always_and_usual", "questions": 500, "wrong": 17, "right": 138, "open_known": 185, "open_no_word": 160},
+  {"families": "blended", "relations": 4, "journal": "empty", "questions": 500, "wrong": 0, "right": 0, "open_known": 268, "open_no_word": 232},
+  {"families": "blended", "relations": 4, "journal": "always", "questions": 500, "wrong": 0, "right": 0, "open_known": 268, "open_no_word": 232},
+  {"families": "blended", "relations": 4, "journal": "always_and_usual", "questions": 500, "wrong": 9, "right": 55, "open_known": 213, "open_no_word": 223}
+]}

@@ -10,13 +10,14 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
 
+from adapters.readers import sharing
 from adapters.readers.origins import admit_story
-from adapters.readers.world_bridge import graph, store_reading
+from adapters.readers.world_bridge import graph, store_reading, text_digest
 from applications.cli import v3
 from applications.cli.near import about_question
 from core.orchestration import index as index_module, world as world_module
 from core.orchestration.reader import Binding, Reading, ReadResult, Region
-from core.orchestration.world import Key, WithdrawalRefused, World
+from core.orchestration.world import Key, WithdrawalRefused, World, digest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "research/benchmarks/world-index-1"))
 import journals  # noqa: E402
 import measure  # noqa: E402
@@ -65,6 +66,10 @@ STORIES, NAMES, BOOKS = [f"story {i}" for i in range(6)], ["Mina", "Omid", "Sara
 SCOPE = v3.GRAPH_SCOPE
 
 
+def told_as_text(edges):
+    return " ".join(f"{b} is the {r} of {a}." for a, r, b in edges)
+
+
 class History:
     """The same random steps in two files. One has the index, the other does not."""
 
@@ -90,7 +95,7 @@ class History:
                             {"reference": rnd.choice(BOOKS)}])
         ask = {"question": self.question(rnd), **rnd.choice([{}, {}, {"source": rnd.choice(STORIES[:3])}])}
         kind = rnd.choices(["read", "again", "confirm", "teach", "challenge", "withdraw", "release", "pursue", "send",
-                            "take back", "revoke", "note", "correct"], [2, 2, 9, 9, 4, 3, 3, 3, 3, 2, 1, 1, 2])[0]
+                            "take back", "revoke", "note", "correct", "share", "receive"], [2, 2, 9, 9, 4, 3, 3, 3, 3, 2, 1, 1, 2, 2, 4])[0]
         if kind == "read":
             return "read", self.text(), rnd.choice(STORIES)
         if kind == "again":                          # The same text under another name.
@@ -107,6 +112,10 @@ class History:
         if kind == "pursue":
             return "command", kind, {"budget": 2, **ask}, None
         self.number += 1
+        if kind == "share":
+            return "command", kind, {"rule": rule, "as": "Mina", **rnd.choice([{}, {}, {"withdraw": True}])}, None
+        if kind == "receive":
+            return kind, rnd.choice(["Alice", "Cleo"]), rule, rnd.choice([True, True, False]), rnd.randrange(3), rnd.choice(self.texts)
         if kind == "correct":
             return kind, "peer", rnd.choice(PEOPLE), self.number
         return kind, rnd.choice(["peer", "node"]), rnd.choice(STORIES), rnd.random(), self.number
@@ -131,11 +140,23 @@ class History:
                 r = found[int(pick * len(found))]
                 fields = {**fields, "relation": [r["payload"][k] for k in ("head", "relation", "tail")],
                           "source": r["payload"]["source"], "record": json.loads(r["key"])[3]}
-            return v3.handle({"v": 1, "op": op, "world": path, **fields}, {})
+            numbers = iter(range(100))                 # A new check is random. Here both files get the same one.
+            with mock.patch.object(sharing, "token_hex", lambda n: digest([self.number, next(numbers)])[:2 * n]):
+                return v3.handle({"v": 1, "op": op, "world": path, **fields}, {})
+        if kind == "receive":
+            who, rule, lesson, check, edges = rest
+            body = {"schema": sharing.FORMAT, "publisher": who, "scope": SCOPE, "rule": rule}
+            checks = [digest([rule, check])[:32]]
+            body.update({"kind": "lesson", "teachings": [{"check": checks[0], "origins": [
+                "text:" + text_digest("kinship_text", told_as_text(edges))]}]} if lesson else {
+                    "kind": "withdrawal", "checks": checks})
+            file = Path(path + ".json")
+            file.write_bytes(sharing.pack(body))
+            return v3.handle({"v": 1, "op": kind, "world": path, "file": str(file), "from": who, "accept": True}, {})
         with World(path) as w:
             if kind == "read":
                 edges, name = rest
-                text = " ".join(f"{b} is the {r} of {a}." for a, r, b in edges)
+                text = told_as_text(edges)
                 return store_reading(w, v3.OWNER, SCOPE, Region(name, text, "kinship_text"), ReadResult(
                     "ergt", "proposed", "invented", "ergt-nt3/invented", "sha256:" + "0" * 64,
                     Reading(name, tuple(Binding(a, b, r, (0, 5), None) for a, r, b in edges)))).outcomes
@@ -148,7 +169,7 @@ class History:
             who, name, pick, number = rest
             if kind == "send":                       # A participant sends a story that is or is not known here.
                 edges = self.texts[int(pick * len(self.texts))]
-                text = " ".join(f"{b} is the {r} of {a}." for a, r, b in edges)
+                text = told_as_text(edges)
                 key, outcome = admit_story(w, v3.OWNER, SCOPE, name, text, root=f"{who}:{number % 5}", supplier=who)
                 return [outcome] + [w.admit_evidence(
                     Key(v3.OWNER, "from " + who, "invented/1", f"{number}-{i}", 1), "observation", SCOPE,

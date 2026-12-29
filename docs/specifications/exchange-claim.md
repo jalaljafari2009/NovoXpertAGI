@@ -4,6 +4,8 @@
 
 **Status: proposed (task T14).** This page needs the owner's approval before T15 starts. It grants no authority to enable transport, contact a peer, publish a record or connect a model. Nothing here is sent anywhere.
 
+A smaller format is in use beside this one: [share one rule](shared-rule.md) carries a composition rule in a file and names what it reuses from here.
+
 This page separates three things. **Implemented** means `exchange.py` does it today and a test pins it. **Proposed** means M5 should add it. **Open** means the owner has to decide.
 
 ## 1. What already exists

@@ -15,14 +15,20 @@ Two teachings are independent when their ``--by`` names and their origins differ
 one of them comes from a story, and the text of every story is known. ``--by`` is only a
 name. Nothing here can prove that two names are two people.
 
-A record holds at most MAX_SETS support sets. The surplus is left out. ``settle`` runs with
-every teaching and every withdrawal by command, and then takes in what was left out before.
+A teaching can also come from another person in a file, see sharing.py. It is stored in the same
+form under a root of its own, and two received ones never confirm each other. What this brain
+decides from its own teachings and challenges stays as it is, whatever arrives or is taken back.
+
+A record holds at most MAX_SETS support sets, own teachings first. The surplus is left out.
+``settle`` runs with every teaching and every withdrawal by command, and then takes in what was
+left out before.
 """
 from __future__ import annotations
 
 import json
 
-from core.orchestration.composition import CONFIRMATION, RULE, confirmed_rules, held_rules, stored_rules
+from core.orchestration.composition import (CONFIRMATION, RECEIVED, RULE, confirmed_rules, firm_rules, held_rules,
+                                             received_only, stored_rules)
 from core.orchestration.world import Key, World, digest
 from .origins import held, open_reference, origin_roots, reference_root, revoked
 
@@ -39,6 +45,18 @@ def _lineage(key):
 
 def _check_root(key: Key):
     return "check:" + digest(key.text)
+
+
+def received_root(sender, check):
+    """The root of a teaching from a file. It is made from the name that the receiver gave."""
+    return RECEIVED + digest([sender, check])
+
+
+def _root(teaching):
+    """The root of one teaching or challenge, beside its origins."""
+    if teaching.get("received"):
+        return received_root(teaching["by"], teaching["payload"]["check"])
+    return _check_root(Key(*json.loads(teaching["key"])))
 
 
 def _rule_records(records, pair, result=None):
@@ -77,7 +95,8 @@ def teachings(world: World, owner, scope, schema, pair=None, on_hold=False) -> l
         if set(roots) & dead:
             continue
         out.append({"key": r["key"], "payload": p, "rule": p["rule"], "by": p["taught_by"], "story": p.get("story"),
-                    "reference": p.get("reference"), "roots": roots, "rooted": rooted})
+                    "reference": p.get("reference"), "roots": roots, "rooted": rooted,
+                    "received": r["origin"].startswith(RECEIVED)})
     return out
 
 
@@ -86,8 +105,10 @@ def dependent(a, b) -> bool:
 
 
 def can_confirm(a, b) -> bool:
-    """Two teachings of one result that together confirm it."""
-    return (not dependent(a, b) and all(t["roots"] for t in (a, b)) and any(t["story"] for t in (a, b))
+    """Two teachings of one result that together confirm it. At least one of them was given here."""
+    return (not dependent(a, b) and all(t["roots"] for t in (a, b))
+            and not all(t.get("received") for t in (a, b))
+            and any(t["story"] or t.get("received") and t["roots"][0].startswith("text:") for t in (a, b))
             # A region root holds the story name, so a renamed copy would look independent.
             and not any(root.startswith("region:") for t in (a, b) for root in t["roots"]))
 
@@ -116,9 +137,23 @@ def add(world: World, owner, scope, label, roots):
             label["taught_by"], content_of)
 
 
+def observe_received(world: World, owner, scope, schema, sender, rule, teaching):
+    """Store one teaching from a file, supplied by the sender. Its origins are stored already.
+
+    Two different contents for one check of one sender are both kept, and then neither counts.
+    """
+    content = [list(rule), teaching["origins"], teaching["check"]]
+    return world.admit_evidence(
+        Key(owner, RECEIVED + sender, CHECK, digest([scope, *content])[:32], 1), "observation", scope,
+        {"schema": schema, "rule": list(rule), "taught_by": sender, "story": None, "reference": None, "note": None,
+         "origin_roots": teaching["origins"], "check": teaching["check"]},
+        {"provider": "shared-file", "supplier": sender}, "supported",
+        root=received_root(sender, teaching["check"]), content=content).outcome
+
+
 def _support(found) -> dict:
     """{key: roots} with the origins of a teaching or challenge and its check."""
-    return {t["key"]: [*t["roots"], _check_root(Key(*json.loads(t["key"])))] for t in found}
+    return {t["key"]: [*t["roots"], _root(t)] for t in found}
 
 
 def settle_pairs(world: World, owner, scope, schema, field, rule, found):
@@ -136,9 +171,9 @@ def settle_pairs(world: World, owner, scope, schema, field, rule, found):
 
 
 def _ordered(found, known):
-    """In the order of teaching: what the stored rule cites, then the rest."""
+    """Own teachings first. Then in the order of teaching: what the stored rule cites, then the rest."""
     place = {tuple(_lineage(k)): i for i, k in enumerate(known)}
-    return sorted(found, key=lambda t: (place.get(tuple(_lineage(t["key"])), len(place)), t["key"]))
+    return sorted(found, key=lambda t: (t["received"], place.get(tuple(_lineage(t["key"])), len(place)), t["key"]))
 
 
 def settle(world: World, owner, scope, schema, rule):
@@ -177,29 +212,48 @@ def settle_all(world: World, owner, scope, schema):
         settle(world, owner, scope, schema, rule)
 
 
+def _waits(origins):
+    """What is missing when a rule rests on nothing from this brain, in one sentence."""
+    names = sorted({o["taught_by"] for o in origins})
+    return f"received from {' and '.join(filter(None, (', '.join(names[:-1]), names[-1])))}, waits for a check of your own"
+
+
 def describe(world: World, owner, scope, schema, pair) -> dict:
-    """{result: state, origins and the results against it} for every live rule of one pair."""
+    """{result: state, origins and the results against it} for every live rule of one pair.
+
+    A result that rests on received teachings only stands behind the results of this brain.
+    """
     stored, sure = stored_rules(world, owner, scope).get(tuple(pair), {}), confirmed_rules(world, owner, scope)
     records, found = world.project(owner, scope)["records"], teachings(world, owner, scope, schema, pair)
     confirmed, held = {r for r in stored if (*pair, r) in sure}, held_rules(world, owner, scope).get(tuple(pair), {})
-    firm = confirmed - set(held)
+    sure, foreign = firm_rules(world, owner, scope), received_only(world, owner, scope)
+    firm, own = {r for r in stored if (*pair, r) in sure} - set(held), {r for r in stored if stored[r] not in foreign}
     origins = {}
     for result in stored:
         known = [k for r in _rule_records(records, pair, result) for k in r["payload"].get("depends_on", ())]
         lineages = [_lineage(k) for k in known]
-        origins[result] = [{"story": t["story"], "reference": t["reference"], "taught_by": t["by"]}
+        origins[result] = [{"story": t["story"], "reference": t["reference"], "taught_by": t["by"],
+                            **({"received": True} if t["received"] else {})}
                            for t in _ordered(found, known) if t["rule"][2] == result and _lineage(t["key"]) in lineages]
     out = {}
     for result in stored:
         others = [{"result": r, "origins": origins[r], **({"held": True} if r in held else {})}
                   for r in sorted(stored) if r != result]
+        # Results of one kind stand against each other. An own one always stands before a received one.
+        equal = [o for o in others if (o["result"] in own) == (result in own)]
         view = {"state": "confirmed" if result in confirmed else "provisional", "origins": origins[result]}
         if result in held:
             view["held"] = True
-        if others and len(firm) != 1:
-            view.update(state="conflict", rivals=others)
+        if own and result not in own:
+            view.update(state="contested", contested_by=others)
+        elif equal and len(firm) != 1:
+            view.update(state="conflict", rivals=equal)
+            if len(others) > len(equal):
+                view["contested_by"] = [o for o in others if o not in equal]
         elif others:
-            view.update(state=view["state"] if result in firm else "contested", contested_by=others)
+            view.update(state=view["state"] if result in firm or not equal else "contested", contested_by=others)
+        if result not in own:
+            view["hint"] = _waits(origins[result])
         out[result] = view
     return out
 

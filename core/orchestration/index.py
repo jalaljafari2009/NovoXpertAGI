@@ -29,7 +29,8 @@ import json
 
 VERSION = "novoxpert.world-index/1"
 SMALL = 64                                 # Up to so many records, reading all is faster than choosing.
-ORIGIN = "novoxpert.origin/1"              # The label of an opened origin, see adapters/readers/origins.py.
+# Labels from adapters/readers: an opened origin, a teaching, and what was shared in a file.
+ORIGIN, TAUGHT, SHARED = "novoxpert.origin/1", "novoxpert.taught-rule/1", "novoxpert.share/1"
 _TABLES = (
     "CREATE TABLE ix_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID",
     "CREATE TABLE ix_key (n INTEGER PRIMARY KEY, key TEXT NOT NULL)",
@@ -75,7 +76,8 @@ def _odd(p):
             or _LINK <= set(p) and not all(isinstance(p[f], str) for f in _LINK)
             or any(not isinstance(p.get(f), (str, type(None))) for f in (
                 "source", "story", "reference", "confirmed", "withdrawn", "withdrawn_origin", "admission"))
-            or p.get("schema") == ORIGIN and not all(isinstance(p.get(f), str) for f in ("kind", "name", "root"))
+            or p.get("schema") == ORIGIN and not (
+                isinstance(p.get("name"), (str, type(None))) and all(isinstance(p.get(f), str) for f in ("kind", "root")))
             or not _words(p.get("origin_roots", []))
             or not (_words(p.get("depends_on") or []) and all(map(line_of, p.get("depends_on") or []))))
 
@@ -100,11 +102,14 @@ def _filed(lineage, revision, kind, p):
             yield "note", p[field]
     if p.get("schema") == ORIGIN:
         yield "name", [p["kind"], p["name"]]
+    if p.get("schema") == SHARED:
+        yield "shared", None
 
 
 def _bindable(p):
     """Would ``bind_origins`` look at this record while it has no origin?"""
-    return not _odd(p) and (_LINK <= set(p) or bool(_pair(p)) or p.get("confirmed") is not None)
+    return not _odd(p) and (
+        _LINK <= set(p) or "compose" in p or p.get("schema") == TAUGHT or p.get("confirmed") is not None)
 
 
 def _filed_origins(kind, original, content, clauses):

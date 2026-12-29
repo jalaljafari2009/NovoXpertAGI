@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from adapters.readers.origins import reference_root, root_of
 from core.orchestration.composition import MAX_HOPS, answer
-from core.orchestration.index import line_of
+from core.orchestration.index import TAUGHT, line_of
 from .draft import _on_a_path
 
 
@@ -23,7 +23,9 @@ class _Rules(dict):
 
     def _load(self, pair):
         if not super().__contains__(pair):
-            self[pair] = {p["result"]: key for key, p in self._near.records("pair", list(pair)) if "compose" in p}
+            self[pair] = {
+                p["result"] if "compose" in p else p["rule"][2]: key
+                for key, p in self._near.records("pair", list(pair)) if "compose" in p or p.get("schema") == TAUGHT}
         return self[pair]
 
     def __contains__(self, pair):
@@ -57,14 +59,16 @@ def about_question(start, goal, source=None, keys=()):
 
 
 def about_command(world, op, request):
-    """What ``confirm``, ``teach``, ``challenge``, ``withdraw`` and ``release`` look at and may change."""
+    """What ``confirm``, ``teach``, ``challenge``, ``withdraw``, ``release`` and ``share`` look at and may change."""
     def fill(near):
         def told(records):
             """Relations with their text, which may be known as an origin although nothing is bound to it yet."""
             for key, p in records:
                 root = root_of(world, {"key": key, "payload": p})
                 near.reach([("line", line_of(key))] + ([("root", root)] if root else []))
-        if op != "withdraw" or {"story", "reference"} & set(request):
+        if op in ("withdraw", "share"):
+            near.reach([("shared", None)])                # A withdrawal says which shared rules to take back.
+        if op not in ("withdraw", "share") or {"story", "reference"} & set(request):
             told(near.records("open", None))               # ``bind_origins`` finishes what is still open.
         if "relation" in request:
             told((key, p) for key, p in near.records("head", request["relation"][0])

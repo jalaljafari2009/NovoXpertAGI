@@ -17,6 +17,7 @@ RULE = "novoxpert.composition-rule/1"
 CHALLENGE = "novoxpert.rule-challenge/1"
 REFUTATION = "novoxpert.rule-refutation/1"
 CONFIRMATION = "novoxpert.rule-confirmation/1"   # It has no field "compose", so it is never read as a rule.
+RECEIVED = "received:"                           # Begins the root of a teaching that somebody else sent.
 MAX_HOPS = 4
 
 
@@ -29,13 +30,31 @@ class Answer:
     held: tuple[tuple[str, str, str], ...] = ()   # rules under doubt that stand in the way
 
 
+def _own(world: World, owner, scope):
+    """A test for the key of one live record: does it also stand without anything received?"""
+    active = None
+
+    def own(key):
+        nonlocal active
+        sets = world.bound_to(key)
+        sent = [any(root.startswith(RECEIVED) for root in c) for c in sets]
+        if not any(sent):
+            return True
+        if active is None:
+            active = set(world.evidence(owner, scope)["active"])
+        return any(not s and set(c) <= active for c, s in zip(sets, sent))
+    return own
+
+
 def stored_rules(world: World, owner, scope) -> dict:
     """Every supported, live composition rule of one scope: {(first, second): {result: key}}.
+
+    If two records hold the same rule, one that stands without anything received is named.
 
     A rule stored before its teachings had roots of their own stays in the journal when the
     record it cites is withdrawn. It is left out here once none of the cited records is live.
     """
-    table, records = {}, world.project(owner, scope)["records"]
+    table, records, own = {}, world.project(owner, scope)["records"], _own(world, owner, scope)
     live = {r["key"].rpartition(",")[0] for r in records}          # any revision of the cited record
     for r in records:
         if r["kind"] == "lesson" and r["state"] == "supported" and "compose" in r["payload"]:
@@ -43,19 +62,37 @@ def stored_rules(world: World, owner, scope) -> dict:
             if cited and not any(k.rpartition(",")[0] in live for k in cited):
                 continue
             first, second = r["payload"]["compose"]
-            table.setdefault((first, second), {})[r["payload"]["result"]] = r["key"]
+            results = table.setdefault((first, second), {})
+            if r["payload"]["result"] not in results or own(r["key"]):
+                results[r["payload"]["result"]] = r["key"]
     return table
 
 
-def _paired(world, owner, scope, schema, field) -> set:
+def received_only(world: World, owner, scope) -> set:
+    """The keys of the stored rules that rest on nothing but teachings from other people."""
+    own = _own(world, owner, scope)
+    return {key for results in stored_rules(world, owner, scope).values() for key in results.values() if not own(key)}
+
+
+def _paired(world, owner, scope, schema, field, counts=lambda key: True) -> set:
     """Rules named by a live lesson on independent pairs. The world journal checks its quorum."""
     return {tuple(r["payload"][field]) for r in world.project(owner, scope)["records"]
-            if r["kind"] == "lesson" and r["state"] == "supported" and r["payload"].get("schema") == schema}
+            if r["kind"] == "lesson" and r["state"] == "supported" and r["payload"].get("schema") == schema
+            and counts(r["key"])}
 
 
 def confirmed_rules(world: World, owner, scope) -> set:
     """(first, second, result) of every live confirmation."""
     return _paired(world, owner, scope, CONFIRMATION, "confirms")
+
+
+def firm_rules(world: World, owner, scope) -> set:
+    """The confirmed rules with two independent teachings given here.
+
+    Only they outweigh another result or a single challenge. If a received teaching could do
+    that, its sender could later stop an answer of this brain by taking it back.
+    """
+    return _paired(world, owner, scope, CONFIRMATION, "confirms", _own(world, owner, scope))
 
 
 def live_challenges(world: World, owner, scope) -> list:
@@ -70,10 +107,10 @@ def live_challenges(world: World, owner, scope) -> list:
 def held_rules(world: World, owner, scope) -> dict:
     """The stored rules under doubt, in the form of ``stored_rules``. Nothing may rest on them.
 
-    One challenge holds a provisional rule. A confirmed one needs a refutation, which is two
-    independent challenges.
+    One challenge holds a provisional rule. One of ``firm_rules`` needs a refutation, which is
+    two independent challenges.
     """
-    sure, out = confirmed_rules(world, owner, scope), {}
+    sure, out = firm_rules(world, owner, scope), {}
     refuted = _paired(world, owner, scope, REFUTATION, "refutes")
     challenged = {tuple(r["payload"]["refutes"]) for r in live_challenges(world, owner, scope)}
     for pair, results in stored_rules(world, owner, scope).items():
@@ -86,19 +123,31 @@ def held_rules(world: World, owner, scope) -> dict:
 def rules(world: World, owner, scope) -> dict:
     """The rules to answer with. A held rule is left out, and ``held_rules`` gives it.
 
-    One confirmed result that is not held outweighs the others for the same pair. Otherwise
-    a pair keeps all its results, held ones too: doubt about one does not make its rival right.
+    A received result is left out when this brain has one of its own for the same pair, held or not.
+    Of the rest, one of ``firm_rules`` that is not held outweighs the others. Otherwise a pair
+    keeps all its results, held ones too: doubt about one does not make its rival right.
     Use ``settled_answer``, which takes no answer from a pair with several results.
     """
-    table, sure, held = stored_rules(world, owner, scope), confirmed_rules(world, owner, scope), held_rules(
+    table, sure, held = stored_rules(world, owner, scope), firm_rules(world, owner, scope), held_rules(
         world, owner, scope)
+    table = _own_first(table, received_only(world, owner, scope))
     for pair, results in list(table.items()):
         firm = {r: k for r, k in results.items() if (*pair, r) in sure and r not in held.get(pair, {})}
         if len(firm) == 1:
             table[pair] = firm
-        elif len(results) == 1 and pair in held:
+        elif len(results) == 1 and set(results) <= set(held.get(pair, {})):
             del table[pair]
     return table
+
+
+def _without(table, received):
+    left = {pair: {r: k for r, k in results.items() if k not in received} for pair, results in table.items()}
+    return {pair: results for pair, results in left.items() if results}
+
+
+def _own_first(table, received):
+    """Received results count only for a pair without a result of this brain."""
+    return {**table, **_without(table, received)}
 
 
 def answer(edges, table, start, goal) -> Answer:
@@ -142,7 +191,7 @@ def answer(edges, table, start, goal) -> Answer:
     return Answer("missing", None, (), tuple(sorted(missing)))
 
 
-def settled_answer(edges, table, start, goal, held=None) -> Answer:
+def settled_answer(edges, table, start, goal, held=None, received=frozenset()) -> Answer:
     """The one decision behind ``ask``, ``read``, ``draft`` and ``question``.
 
     It is ``answer``, but never on one of several results that stand beside each other for a
@@ -152,7 +201,16 @@ def settled_answer(edges, table, start, goal, held=None) -> Answer:
     given. If only they would answer, the status is ``held`` and no relation is named, or
     ``conflict`` when two results stand against each other. Without ``held`` a rule under
     doubt counts as missing.
+
+    received: the keys from ``received_only``. An answer or a conflict that follows without them
+    is given as it is. They count only where there is neither, so that no file and no takeback
+    changes what this brain knows by itself.
     """
+    if received:
+        own = settled_answer(edges, _without(table, received), start, goal, _without(held or {}, received))
+        if own.status in ("answered", "conflict"):
+            return own
+        held = _own_first(held or {}, received)
     now = answer(edges, table, start, goal)
     rivals = {k for results in table.values() if len(results) > 1 for k in results.values()}
     if now.status == "answered" and rivals & set(now.used):
@@ -170,14 +228,14 @@ def settled_answer(edges, table, start, goal, held=None) -> Answer:
                   tuple(k for k in then.used if k not in names), (), tuple(sorted(names[k] for k in then.used if k in names)))
 
 
-def question(edges, table, vocabulary, start, goal, checkable):
+def question(edges, table, vocabulary, start, goal, checkable, received=frozenset()):
     """Choose one missing rule from the failed derivation and a case that can settle it.
 
     vocabulary: relation names already in the scope, the source of rival results.
     checkable: (first, second) -> a case name that a local verifier can inspect, other
     than the case under question. Returns None when nothing follows or can be checked.
     """
-    now = settled_answer(edges, table, start, goal)
+    now = settled_answer(edges, table, start, goal, received=received)
     if now.status != "missing":
         return None
     options = []
@@ -187,7 +245,7 @@ def question(edges, table, vocabulary, start, goal, checkable):
         predicted = {}
         for rival in sorted(vocabulary):
             trial = {**table, pair: {rival: "hypothetical"}}
-            predicted[rival] = settled_answer(edges, trial, start, goal).relation
+            predicted[rival] = settled_answer(edges, trial, start, goal, received=received).relation
         if any(predicted.values()):
             options.append((-len({v for v in predicted.values() if v}), pair, predicted))
     if not options:

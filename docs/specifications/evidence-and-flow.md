@@ -60,7 +60,7 @@ A record can name its `supplier` in its provenance. The local program that admit
 
 | Caller | May withdraw |
 |---|---|
-| No `by`: the local owner | Anything in the own journal. The [commands](reader-port.md#confirm-teach-ask-and-withdraw) always call it this way. Their `--by` is only a recorded name |
+| No `by`: the local owner | Anything in the own journal. The [commands](reader-port.md#confirm-teach-ask-and-withdraw) call it this way, and their `--by` is only a recorded name. Only [`receive`](shared-rule.md) passes the name of a participant, the one given with `--from` |
 | `by="name"`: a participant, even if the name equals the owner's | Only what this participant supplied |
 
 - **Result.** A participant gets a `TakenBack` with the status `withdrawn`, or `waiting` when nothing has arrived yet. `still_supplied_by` names everybody else behind the same origin. `None` stands for a record without a supplier.

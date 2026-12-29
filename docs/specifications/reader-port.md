@@ -283,7 +283,7 @@ python -B applications/cli/v3.py teach --world world.sqlite3 --rule brother daug
 | `provisional` | No two independent teachings support it |
 | `confirmed` | Two teachings with different `--by` names and different origins agree, and at least one comes from a story |
 | `conflict` | Another result is stored for the same pair, and neither is confirmed or both are. `rivals` lists the other results with their origins. An answer that needs this rule has the status `conflict` |
-| `contested` | Printed by `teach` only. The new result stands against one confirmed result, and `ask` does not use it |
+| `contested` | Printed by `teach` and `receive` only. The new result stands against one confirmed result, and `ask` does not use it |
 
 - **These do not count as a second origin:** a renamed copy, the same story or reference again, the same person again, a second reference beside a first one, and a story stored before December 28, 2026, which has no text digest.
 - **One other result does not silence a confirmed rule.** `ask` still answers with it and lists the other result in `contested_by`.
@@ -329,7 +329,7 @@ The entry also has the fields `taught_by`, `story` and `reference` of the first 
 **What lifts a hold**
 
 - Withdrawing the challenge restores the state from before. `withdraw --challenge` lists the challenges if there are several. Choose with `--record`. `withdraw --story` and `withdraw --reference` take the challenges that rest on that origin with them.
-- A new independent teaching confirms a held `provisional` rule, which then answers again.
+- A new independent teaching confirms a held `provisional` rule, which then answers again. A teaching [from a file](shared-rule.md#what-a-received-rule-may-do) does not lift a hold.
 - More teachings do not lift the hold on a `confirmed` rule. A vote between names is not evidence.
 - Teaching the rule again does not help, not even after `withdraw --rule`. The challenge belongs to the rule and its result and is remembered.
 
@@ -338,6 +338,31 @@ The entry also has the fields `taught_by`, `story` and `reference` of the first 
 `rules()` in [composition.py](../../core/orchestration/composition.py) leaves a held rule out, and `held_rules()` returns it. When a result has a rival, `rules()` keeps both. `settled_answer()` takes no answer from such a pair. `ask`, `read`, `draft` and `question` all decide with it.
 
 **Limits.** One false name can hold every provisional rule. Two false names can silence a confirmed rule until someone withdraws a challenge. In the test with one false checker, simulated and on invented rules, 4 of 8 answers were lost: all 4 from provisional rules and none from confirmed ones. No answer became wrong and no rule changed.
+
+### Install a package of rules
+
+A new journal has no rules. `install` teaches a set that comes with the program. It works offline.
+
+```sh
+python -B applications/cli/v3.py install --world world.sqlite3 --package family-rules-1 --by Mina
+python -B applications/cli/v3.py install --world world.sqlite3 --package family-rules-1 --by Mina --also usual
+```
+
+| Group | Rules | Installed |
+|---|---:|---|
+| `always` | 38 | By default. No counterexample was found |
+| `usual` | 62 | With `--also usual`. **Gives wrong answers in some real families**, for example with half-siblings |
+| `never` | 24 | Never. These rules look true and are not |
+
+The [package file](../../applications/cli/data/family-rules-1.json) gives the limits, the counts and a counterexample for each rule. [How it was checked](../../research/benchmarks/family-rules-1/README.md) also measures the effect against an empty journal.
+
+- **The package is the teacher.** `origins` shows `"taught_by": "family-rules-1"` and the reference `family-rules-1: always`. The name given with `--by` is kept in the note. The same package never counts twice, whoever installs it.
+- Every rule starts as `provisional`. A person who teaches the same rule on a story confirms it.
+- A pair with another stored result is left alone and listed in `skipped`. So is a rule under doubt that somebody else taught.
+- **A rule of the package can be [shared](shared-rule.md).** The receiver sees the name of the sender and not the package, because the file does not say who taught a rule. A receiver who has the same package still has one origin. A rule that only came in a file does not keep a rule of the package out.
+- Installing again changes nothing, finishes an interrupted installation and brings back single rules that were withdrawn. It does not lift a doubt. `under_doubt` lists the package rules that are held.
+- `withdraw --rule brother daughter` removes one rule. `withdraw --reference "family-rules-1: usual"` removes a whole group for good. After that, `install` refuses this version in this scope with `package_withdrawn` and changes nothing. A newer version of the package, or another scope, is the way out. A copy of the withdrawn package that arrives under another origin is [on hold](evidence-and-flow.md#copies-on-hold). The same rule from a person with a story still counts.
+- If the package itself is on hold, because a withdrawn source has the same content, `install` refuses with `package_on_hold` until the reference is [released](#a-copy-of-a-withdrawn-story).
 
 ### Supplied or transferred
 
@@ -349,8 +374,13 @@ The `use` of a rule tells a supplied answer from a transferred one:
 | `reused_from_another_story` | None of the relations used belongs to a story that the rule was taught on |
 | `general_reference` | Taught from a reference, not from a story |
 | `unlabelled` | Stored by another program without a label |
+| `received` | All its teachings came [from other people in a file](shared-rule.md) |
 
 The label repeats what the teacher declared. It cannot detect a rule that was taken from the tested story and declared as something else.
+
+### Share a rule with another person
+
+`share` writes one rule into a file, and `receive` shows what such a file would change and stores it with `--accept`. The file format, the effect of a received rule, the takeback and the exact steps for two people are on their own page: [share one rule](shared-rule.md).
 
 ## From a reading to the world journal
 

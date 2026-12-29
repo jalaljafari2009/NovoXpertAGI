@@ -212,6 +212,12 @@ class World:
     def __exit__(self, *exc):
         self.close()
 
+    def copy(self) -> World:
+        """The same content in memory, to see what a change would do. The file stays as it is."""
+        out = World(":memory:")
+        self._db.backup(out._db)
+        return out
+
     @contextmanager
     def _transaction(self, hook=True):
         self._db.execute("BEGIN IMMEDIATE")
