@@ -19,6 +19,9 @@ A teaching can also come from another person in a file, see sharing.py. It is st
 form under a root of its own, and two received ones never confirm each other. What this brain
 decides from its own teachings and challenges stays as it is, whatever arrives or is taken back.
 
+A package that somebody installed teaches too, but installing it checks nothing. A package and a
+received teaching never confirm each other. That takes a person who teaches the rule here.
+
 A record holds at most MAX_SETS support sets, own teachings first. The surplus is left out.
 ``settle`` runs with every teaching and every withdrawal by command, and then takes in what was
 left out before.
@@ -26,6 +29,7 @@ left out before.
 from __future__ import annotations
 
 import json
+import re
 
 from core.orchestration.composition import (CONFIRMATION, RECEIVED, RULE, confirmed_rules, firm_rules, held_rules,
                                              received_only, stored_rules)
@@ -36,6 +40,7 @@ TAUGHT = "novoxpert.taught-rule/1"     # The label of a teaching. v3.py names it
 CHECK = "novoxpert.check/1"
 MAX_SETS = 64              # The world journal refuses a record with more.
 QUORUM = 4                 # Two checks and two origins.
+PACKAGE_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*-[0-9]+")     # For example family-rules-1.
 
 
 def _lineage(key):
@@ -104,10 +109,16 @@ def dependent(a, b) -> bool:
     return a["by"] == b["by"] or bool(set(a["roots"]) & set(b["roots"]))
 
 
+def from_package(teaching) -> bool:
+    """``install`` names the package as the teacher and a group of the same package as the reference."""
+    by, text = teaching["by"], teaching["reference"]
+    return bool(text and PACKAGE_NAME.fullmatch(by) and text.startswith(by + ": "))
+
+
 def can_confirm(a, b) -> bool:
-    """Two teachings of one result that together confirm it. At least one of them was given here."""
+    """Two teachings of one result that together confirm it. A person taught at least one of them here."""
     return (not dependent(a, b) and all(t["roots"] for t in (a, b))
-            and not all(t.get("received") for t in (a, b))
+            and not all(t.get("received") or from_package(t) for t in (a, b))
             and any(t["story"] or t.get("received") and t["roots"][0].startswith("text:") for t in (a, b))
             # A region root holds the story name, so a renamed copy would look independent.
             and not any(root.startswith("region:") for t in (a, b) for root in t["roots"]))
