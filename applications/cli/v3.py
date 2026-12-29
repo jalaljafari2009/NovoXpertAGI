@@ -21,13 +21,14 @@ It exits 0 for a stored, usable reading, 1 for any other outcome and 2 for a mal
 command. The reason is always in the output. It needs NOVOX_ERGT_HOME, and
 NOVOX_ERGT_PYTHON when the reader needs another interpreter.
 
-Ten commands work on the relations that "read" stored. They start no reader:
+Eleven commands work on the relations that "read" stored. They start no reader:
 
   v3.py confirm  --world W --source S --relation Ava brother Ben --by NAME
   v3.py teach    --world W --rule brother daughter niece --story S --by NAME
   v3.py ask      --world W --question Ava Cleo [--source S]
   v3.py challenge --world W --rule brother daughter niece --story S --by NAME
   v3.py draft    --world W --question Ava Cleo [--source S]
+  v3.py install  --world W --package family-rules-1 --by NAME [--also usual]
   v3.py pursue   --world W --question Ava Cleo --budget 2 [--source S]
   v3.py withdraw --world W --rule brother daughter --by NAME
   v3.py release  --world W --story S --by NAME --note WHY
@@ -78,7 +79,8 @@ GRAPH_FIELDS = {"confirm": _GRAPH | _TARGET, "withdraw": _GRAPH | _TARGET | {"ru
                 "release": _GRAPH | {"by", "note", "story", "reference", "origin"},
                 "share": _GRAPH | {"as", "rule", "withdraw", "out"}, "receive": _GRAPH | {"from", "file", "accept"},
                 "ask": _GRAPH | {"question", "source"}, "draft": _GRAPH | {"question", "source"},
-                "pursue": _GRAPH | {"question", "source", "budget"}}
+                "pursue": _GRAPH | {"question", "source", "budget"},
+                "install": _GRAPH | {"by", "note", "package", "also"}}
 QUESTIONS = ("ask", "draft", "pursue")       # They confirm and teach nothing, so they take no name.
 NAMED = {"share": "as", "receive": "from"}   # Who sends a file. Every other command says "by".
 MAX_TRIALS = 8                               # ``ask`` tries out a release on at most this many sources.
@@ -601,6 +603,11 @@ def _draft(world, scope, request):
     return draft(world, OWNER, scope, request)
 
 
+def _install(world, scope, request):
+    from applications.cli.install import install
+    return install(world, OWNER, scope, request, TAUGHT, _teach, _rule_views)
+
+
 def _pursue(world, scope, request):
     from applications.cli.pursue import pursue
     return pursue(world, OWNER, scope, request, _ask(world, scope, request))
@@ -640,6 +647,11 @@ def stored_graph(request):
         raise ValueError("Withdraw one rule, one relation, one story, one reference or one challenge")
     elif op == "release" and (len({"story", "reference", "origin"} & set(request)) != 1 or "note" not in request):
         raise ValueError("Release one story, one reference or one origin, and say why in the note")
+    if op == "install":
+        from applications.cli.install import OPTIONAL, load
+        load(_word(request.get("package"), "package"))
+        if request.get("also", OPTIONAL[0]) not in OPTIONAL:
+            raise ValueError("Only this group can be added: " + ", ".join(OPTIONAL))
     if op in NAMED and any(request.get(flag, True) is not True for flag in ("withdraw", "accept")):
         raise ValueError("A flag is true or left out")
     for name in {"share": ["out"] if "out" in request else [], "receive": ["file"]}.get(op, ()):
@@ -667,6 +679,7 @@ def stored_graph(request):
         with world:
             return dict(out, **{"confirm": _confirm, "teach": _teach, "ask": _ask_and_suggest,
                                 "challenge": _challenge, "draft": _draft, "pursue": _pursue,
+                                "install": _install,
                                 "withdraw": _withdraw, "release": _release,
                                 "share": _share, "receive": _receive}[op](world, scope, request))
     except (WorldError, sqlite3.Error):
@@ -772,6 +785,7 @@ def read_main(argv):
 def graph_main(op, argv):
     """One command on the stored graph. Its own parser, so no rehearsal or reader option applies."""
     about = {"confirm": "Confirm one stored relation.", "teach": "Teach one composition rule.",
+             "install": "Install a package of rules that comes with the program. Every rule is provisional.",
              "challenge": "Say that one stored rule is wrong. It is put under doubt, and nothing is deleted.",
              "ask": "Ask a question of the confirmed relations and taught rules.",
              "draft": "Draft the one missing question when ask finds no answer. Changes nothing.",
@@ -798,6 +812,9 @@ def graph_main(op, argv):
     if op in QUESTIONS:
         parser.add_argument("--question", nargs=2, metavar=("FROM", "TO"), required=True)
         parser.add_argument("--source", help="Use the relations of this one story only")
+    if op == "install":
+        parser.add_argument("--package", required=True, help="Name of the package, for example family-rules-1")
+        parser.add_argument("--also", choices=("usual",), help="Add the rules that fail in some real families")
     if op == "pursue":
         parser.add_argument("--budget", type=int, required=True, help="Questions that this goal may ask in total")
     if op in ("teach", "challenge", "share"):

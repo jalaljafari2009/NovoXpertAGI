@@ -335,6 +335,20 @@ class CopiesInTheCommands(unittest.TestCase):
     def short(self, out):
         return out["status"], out["relation"]
 
+    def test_a_copy_is_on_hold_although_relations_were_read_in_the_story_taken_back(self):
+        self.prepare()
+        self.direct("withdraw", story="asked", by="Mina")
+        for name, who in (("first", "alice"), ("second", "mallory")):
+            self.receive(name, "Another text.", who + ":1", who)
+        self.assertEqual(self.short(self.answer()), ("answered", "niece"))
+        with World(self.world) as w:
+            w.revoke_root(v3.OWNER, v3.GRAPH_SCOPE, "alice:1", by="alice")
+        out = self.answer()
+        self.assertEqual((self.short(out), [c["origin"] for c in out["on_hold"]]), (("missing", None), ["mallory:1"]))
+        self.direct("release", origin="mallory:1", by="Mina", note="I own the book")
+        out = self.answer()
+        self.assertEqual((self.short(out), {f["source"] for f in out["facts"]}), (("answered", "niece"), {"second"}))
+
     def test_ask_and_withdraw_name_a_story_on_hold_and_release_brings_it_back(self):
         self.prepare()
         self.assertEqual(self.receive(text="The  story in\nquestion. "), "imported")

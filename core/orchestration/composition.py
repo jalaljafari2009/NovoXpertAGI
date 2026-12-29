@@ -52,16 +52,20 @@ def stored_rules(world: World, owner, scope) -> dict:
     If two records hold the same rule, one that stands without anything received is named.
 
     A rule stored before its teachings had roots of their own stays in the journal when the
-    record it cites is withdrawn. It is left out here once none of the cited records is live.
+    record it cites is withdrawn. It is left out here once none of the cited records is live. A
+    later revision of a cited record counts in its place only if it teaches the same rule.
     """
     table, records, own = {}, world.project(owner, scope)["records"], _own(world, owner, scope)
-    live = {r["key"].rpartition(",")[0] for r in records}          # any revision of the cited record
+    live = {r["key"] for r in records}
+    teaches = {(r["key"].rpartition(",")[0], *r["payload"]["rule"]) for r in records
+               if isinstance(r["payload"].get("rule"), list)}
     for r in records:
         if r["kind"] == "lesson" and r["state"] == "supported" and "compose" in r["payload"]:
             cited = r["payload"].get("depends_on")
-            if cited and not any(k.rpartition(",")[0] in live for k in cited):
-                continue
             first, second = r["payload"]["compose"]
+            said = (first, second, r["payload"]["result"])
+            if cited and not any(k in live or (k.rpartition(",")[0], *said) in teaches for k in cited):
+                continue
             results = table.setdefault((first, second), {})
             if r["payload"]["result"] not in results or own(r["key"]):
                 results[r["payload"]["result"]] = r["key"]

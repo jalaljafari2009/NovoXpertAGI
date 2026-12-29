@@ -351,6 +351,31 @@ The entry also has the fields `taught_by`, `story` and `reference` of the first 
 
 **Limits.** One false name can hold every provisional rule. Two false names can silence a confirmed rule until someone withdraws a challenge. In the test with one false checker, simulated and on invented rules, 4 of 8 answers were lost: all 4 from provisional rules and none from confirmed ones. No answer became wrong and no rule changed.
 
+### Install a package of rules
+
+A new journal has no rules. `install` teaches a set that comes with the program. It works offline.
+
+```sh
+python -B applications/cli/v3.py install --world world.sqlite3 --package family-rules-1 --by Mina
+python -B applications/cli/v3.py install --world world.sqlite3 --package family-rules-1 --by Mina --also usual
+```
+
+| Group | Rules | Installed |
+|---|---:|---|
+| `always` | 38 | By default. No counterexample was found |
+| `usual` | 62 | With `--also usual`. **Gives wrong answers in some real families**, for example with half-siblings |
+| `never` | 24 | Never. These rules look true and are not |
+
+The [package file](../../applications/cli/data/family-rules-1.json) gives the limits, the counts and a counterexample for each rule. [How it was checked](../../research/benchmarks/family-rules-1/README.md) also measures the effect against an empty journal.
+
+- **The package is the teacher.** `origins` shows `"taught_by": "family-rules-1"` and the reference `family-rules-1: always`. The name given with `--by` is kept in the note. The same package never counts twice, whoever installs it.
+- Every rule starts as `provisional`. A person who teaches the same rule on a story confirms it.
+- A pair with another stored result is left alone and listed in `skipped`. So is a rule under doubt that somebody else taught.
+- **A rule of the package can be [shared](shared-rule.md).** The receiver sees the name of the sender and not the package, because the file does not say who taught a rule. A receiver who has the same package still has one origin. A rule that only came in a file does not keep a rule of the package out.
+- Installing again changes nothing, finishes an interrupted installation and brings back single rules that were withdrawn. It does not lift a doubt. `under_doubt` lists the package rules that are held.
+- `withdraw --rule brother daughter` removes one rule. `withdraw --reference "family-rules-1: usual"` removes a whole group for good. After that, `install` refuses this version in this scope with `package_withdrawn` and changes nothing. A newer version of the package, or another scope, is the way out. A copy of the withdrawn package that arrives under another origin is [on hold](evidence-and-flow.md#copies-on-hold). The same rule from a person with a story still counts.
+- If the package itself is on hold, because a withdrawn source has the same content, `install` refuses with `package_on_hold` until the reference is [released](#a-copy-of-a-withdrawn-story).
+
 ### Supplied or transferred
 
 The `use` of a rule tells a supplied answer from a transferred one:

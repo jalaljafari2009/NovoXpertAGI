@@ -531,8 +531,12 @@ class World:
 
         replaced: with the older revisions that the same supplier had put a withdrawn one over.
         """
+        return self._withdrawn_by_suppliers(owner, replaced)[0]
+
+    def _withdrawn_by_suppliers(self, owner, replaced=True) -> tuple[set, set]:
+        """The keys of ``_taken_back``, and those of them that are originals taken back as a source, not only by name."""
         if self._schema() not in (SUPPLIED_SCHEMA, HELD_SCHEMA):
-            return set()
+            return set(), set()
         floors = {(who, target): revision for who, target, revision in self._db.execute(
             "SELECT supplier, target, revision FROM supplier_floors WHERE owner=?", (owner,))}
         out, named, newest = set(), set(), {}
@@ -548,15 +552,16 @@ class World:
         # A withdrawn source takes the other names that this participant gave it.
         roots = {(who, scope, root) for key, who, scope, root in originals
                  if key in named or (who, canonical(["root", scope, root])) in floors}
-        out |= {key for key, who, scope, root in originals if (who, scope, root) in roots}
+        sources = {key for key, who, scope, root in originals if (who, scope, root) in roots}
+        out |= sources
         if not replaced:
-            return out
+            return out, sources
         for key, origin, lineage, revision, who in rows:
             if key in out:
                 newest[origin, lineage, who] = max(revision, newest.get((origin, lineage, who), -1))
         # A revision that the same participant had already replaced does not return.
         return out | {key for key, origin, lineage, revision, who in rows
-                      if revision < newest.get((origin, lineage, who), -1)}
+                      if revision < newest.get((origin, lineage, who), -1)}, sources
 
     def _clauses(self, owner, scope, kind, root, upstream, clauses, quorum):
         """Resolve the support sets of one record, or None when its origin is unknown."""
@@ -585,7 +590,8 @@ class World:
             joined = {tuple(sorted(set().union(*choice))) for choice in product(*parts)}
             if len(joined) > _MAX_CLAUSES:
                 raise WorldError("Too many support sets")
-            content = contents[0] if len(contents) == 1 else None
+            one = len(joined) == 1 and len(next(iter(joined))) == 1            # Several names of one origin.
+            content = contents[0] if len(contents) == 1 or one and len(set(contents)) == 1 else None
             return [list(c) for c in sorted(joined)], False, content, quorum
         # Known once it has arrived, also when it was withdrawn or replaced since. Whether it counts is decided later.
         known = {*self._present(owner, scope), *(root for _, _, sc, root in self._originals(owner) if sc == scope)}
@@ -716,20 +722,36 @@ class World:
             "SELECT root FROM root_floors WHERE owner=? AND scope=?", (owner, scope))}
 
     def _present(self, owner, scope):
-        """{root: set of contents} over the current observations, each made from one origin."""
+        """{root: set of contents} over the current originals.
+
+        Only an original says that its origin is there and what it contains. What was made from it says
+        neither, so it falls with the origin. One exception: when an original has only lost its name
+        (``remove_alias``), what was made from it still stands for the origin.
+        """
         floors = {(o, l): r for o, l, r in self._db.execute(
             "SELECT origin, lineage, revision FROM floors WHERE owner=?", (owner,))}
-        newest, gone = {}, self._taken_back(owner)
-        for key, origin, lineage, revision, clauses, content in self._db.execute(
-                "SELECT r.key, r.origin, r.lineage, r.revision, b.clauses, b.content FROM records r JOIN bindings b "
-                "ON b.key=r.key WHERE r.owner=? AND r.scope=? AND r.kind='observation'", (owner, scope)):
+        newest, last, (gone, sources) = {}, {}, self._withdrawn_by_suppliers(owner)
+        rows = [(key, origin, lineage, revision, json.loads(clauses), content, original)
+                for key, origin, lineage, revision, clauses, content, original in self._db.execute(
+                "SELECT r.key, r.origin, r.lineage, r.revision, b.clauses, b.content, b.original FROM records r JOIN bindings b "
+                "ON b.key=r.key WHERE r.owner=? AND r.scope=? AND r.kind='observation'", (owner, scope))]
+        for key, origin, lineage, revision, clauses, content, original in rows:
             if key not in gone and revision > floors.get((origin, lineage), -1) and revision >= newest.get(lineage, (-1,))[0]:
-                newest[lineage] = revision, json.loads(clauses), content
-        out = {}
-        for _, clauses, content in newest.values():
-            if len(clauses) == 1 and len(clauses[0]) == 1:
+                newest[lineage] = revision, clauses, content, original
+            if revision >= last.get(lineage, (-1,))[0]:
+                last[lineage] = revision, clauses
+        out, made, nameless = {}, set(), {}
+        for _, clauses, content, original in newest.values():
+            if original:
                 out.setdefault(clauses[0][0], set()).add(content)
-        return out
+            elif len(clauses) == 1 and len(clauses[0]) == 1:
+                made.add(clauses[0][0])
+        if made - set(out):
+            for key, origin, lineage, revision, clauses, content, original in rows:
+                # Neither taken back as a source nor replaced by a revision with another origin.
+                if original and clauses[0][0] in made and key not in sources and last[lineage][1] == clauses:
+                    nameless.setdefault(clauses[0][0], set()).add(content)
+        return {**nameless, **out}
 
     def evidence(self, owner, scope) -> dict:
         """Active, disputed, revoked and held origins of one scope, and records without a known origin.
@@ -784,9 +806,10 @@ class World:
         """Drop bound records without a live support set. A superseded revision never returns.
 
         A record that would stand if its origins were not on hold stays visible as ``on_hold``.
+        What was made from an older text of its origin does not stand. An observation is then ``disputed``.
         """
-        bindings = {k: (q, json.loads(c)) for k, q, c in self._db.execute(
-            "SELECT key, quorum, clauses FROM bindings")}
+        bindings = {k: (q, json.loads(c), content) for k, q, c, content in self._db.execute(
+            "SELECT key, quorum, clauses, content FROM bindings")}
         states = {}
         for lineage, item in list(best.items()):
             if item["key"] not in bindings:
@@ -795,12 +818,14 @@ class World:
             if scope not in states:
                 present, revoked = self._present(owner, scope), self._revoked(owner, scope)
                 sound = {r for r, c in present.items() if len(c) == 1} - revoked
-                states[scope] = sound - set(self._held(owner, scope, present)), sound, set(present) - revoked
-            active, sound, unrevoked = states[scope]
-            quorum, clauses = bindings[item["key"]]
-            if any(len(c) >= quorum and set(c) <= active for c in clauses):
+                states[scope] = sound - set(self._held(owner, scope, present)), sound, set(present) - revoked, present
+            active, sound, unrevoked, present = states[scope]
+            quorum, clauses, content = bindings[item["key"]]
+            older = content is not None and len(clauses) == 1 and len(clauses[0]) == 1 and (
+                content not in present.get(clauses[0][0], (content,)))
+            if not older and any(len(c) >= quorum and set(c) <= active for c in clauses):
                 continue
-            if any(len(c) >= quorum and set(c) <= sound for c in clauses):
+            if not older and any(len(c) >= quorum and set(c) <= sound for c in clauses):
                 item["state"] = "on_hold"
             elif item["kind"] == "observation" and any(set(c) <= unrevoked for c in clauses):
                 item["state"] = "disputed"                  # shown, never counted as evidence
