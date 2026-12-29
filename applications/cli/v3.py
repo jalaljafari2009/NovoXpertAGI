@@ -154,7 +154,7 @@ def _profile_view(result):
     return p, f"{p['used']} was requested and used."
 
 
-def _composed(edges, world, scope, ask, basis):
+def _composed(edges, world, scope, ask, basis, notice=True):
     from core.orchestration.composition import held_rules, received_only, rules, search_limit, settled_answer
     table, held, received = (find(world, OWNER, scope) for find in (rules, held_rules, received_only))
     a = settled_answer(edges, table, *ask, held, received)
@@ -162,7 +162,8 @@ def _composed(edges, world, scope, ask, basis):
            "missing": [list(pair) for pair in a.missing]}
     if received and a.status == "answered" and settled_answer(edges, table, *ask, held).status == "conflict":
         out["received_disagrees"] = True      # A rule from a file leads elsewhere, over another path.
-    out.update(search_limit(edges, *ask))
+    if notice:
+        out.update(search_limit(edges, *ask))
     return dict(out, held=[list(rule) for rule in a.held]) if a.held else out
 
 
@@ -481,7 +482,7 @@ def _ask_and_suggest(world, scope, request):
         with world.copy() as trial:
             _let_count(trial, scope, origins, "trial", "trial")
             _, edges = _supported(trial, scope, request.get("source"))
-            found = _composed(edges, trial, scope, question, out["basis"])
+            found = _composed(edges, trial, scope, question, out["basis"], notice=False)
             return found["relation"] if found["status"] == "answered" else None
 
     def possible(origins):
