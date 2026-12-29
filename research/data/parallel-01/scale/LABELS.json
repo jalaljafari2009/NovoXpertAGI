@@ -1,0 +1,6 @@
+{
+ "e2e": "added after the freeze, no verdict rests on it",
+ "e2e1b": "SUPPLEMENTARY, designed after e2e was seen",
+ "explore": "EXPLORATORY, POST HOC (deferred hub work)",
+ "measured": "registered, frozen before the run"
+}

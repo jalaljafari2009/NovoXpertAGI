@@ -1,6 +1,6 @@
 # Experiment records
 
-These are the records of our own experiments from 23 to 28 December 2026: plans, code, results, mistakes and corrections. Failures and open results are kept next to gains.
+These are the records of our own experiments from 23 to 29 December 2026: plans, code, results, mistakes and corrections. Failures and open results are kept next to gains.
 
 **New here?** [What we learned](../FINDINGS.md) tells the whole story in plain English, by topic, with a link to the study behind each lesson.
 
@@ -24,6 +24,7 @@ The brain studies use [ERGT](../../docs/specifications/reader-port.md) as a read
 | [Brain 01.7](brain-01.7/README.md) | Can half a wrong lesson be repaired? | Do not expand: two new wrong answers |
 | [Brain 01.8](brain-01.8/README.md) | Reread the fact or repair the rule? | Inconclusive |
 | [Brain 01.9](brain-01.9/README.md) | Does choosing the third question help? | No gain shown, and uninformative: a third question was allowed in 2 of 17 mixed histories. Deployment blocked |
+| [Parallel-01](parallel-01/README.md): Seed Brain 01, Brain 01.10, Collective 01, Scale 01, integration | Is a planned pair of questions better? Do two checkers, shared lessons and 100,000 records work? | No gain shown for the pair. Two checkers: feasibility only, simulated. Equivalence of sharing not shown. Storage targets met except for hub changes. Deployment blocked |
 
 ## Before the brain studies: memory, reading and plumbing
 

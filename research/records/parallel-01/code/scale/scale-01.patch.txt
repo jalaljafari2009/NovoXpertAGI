@@ -1,0 +1,892 @@
+diff --git a/applications/cli/v3.py b/applications/cli/v3.py
+index 461145c..609691d 100644
+--- a/applications/cli/v3.py
++++ b/applications/cli/v3.py
+@@ -159,8 +159,14 @@ def _answers(world, scope, stored, ask):
+ 
+ 
+ def _open_world(path):
++    """A file with an index is opened with it, KINTYPE that every write keeps both together."""
++    from core.orchestration.index import IndexedWorld       # Not part of the editor package.
+     try:
+-        return World(":memory:" if path is None else path)
++        world = World(":memory:" if path is None else path)
++        if not IndexedWorld.present(world._db):
++            return world
++        world.close()
++        return IndexedWorld(path, OWNER, _ask)
+     except (WorldError, sqlite3.Error):
+         return None
+ 
+@@ -232,7 +238,9 @@ def read(request, environ=None):
+                              **{k: stored.outcomes.count(k)
+                                 for k in ("imported", "already_seen", "conflict", "withdrawn")}}
+             if task == "kinship_text" and context.get("question"):
+-                out.update(_answers(world, scope, stored, context["question"]))
++                near = world.slice(scope, {"question": context["question"]}, [k.text for k in stored.keys]) \
++                    if hasattr(world, "slice") else world
++                out.update(_answers(near, scope, stored, context["question"]))
+     except sqlite3.Error:
+         return dict(out, stored={"status": "failed", "reason": "world_unusable"})
+     if out["stored"]["conflict"]:
+@@ -425,6 +433,8 @@ def stored_graph(request):
+         return dict(out, **_refused("world_unusable"))
+     try:
+         with world:
++            if op == "ask" and hasattr(world, "ask"):
++                return dict(out, **world.ask(scope, request))
+             return dict(out, **{"confirm": _confirm, "teach": _teach, "ask": _ask,
+                                 "withdraw": _withdraw}[op](world, scope, request))
+     except (WorldError, sqlite3.Error):
+diff --git b/core/orchestration/index.py b/core/orchestration/index.py
+new file mode 100644
+index 0000000..1948cdf
+--- /dev/null
++++ b/core/orchestration/index.py
+@@ -0,0 +1,568 @@
++# SPDX-License-Identifier: MIT
++"""A scoped reverse dependency index beside the world journal (research candidate, Scale 01).
++
++``World.project`` reads every record of an owner for each request. ``IndexedWorld`` keeps, in the
++same file and the same transaction, what a request needs: the live record of each lineage, the
++state of each evidence root and, for watched questions, the finished result with its read set.
++
++The native decision code is not changed. A question reads one bounded cone: the outgoing links of
++every person within MAX_HOPS, the rules for every pair that the derivation looked up, and the
++records these cite. The same decision function then runs on that cone alone. What was read is
++stored as tokens, empty reads included. A new link or rule therefore reaches the open questions
++that once looked for it, and a withdrawal reaches only the proofs that used the record.
++
++When the index cannot vouch for a scope it does not guess. Records of the code-admission kind, two
++schemas under one lineage revision and link fields that are not text make a scope ``odd``: its
++questions run on the native full projection and are counted in ``stats['native_scope']``. A file that
++another writer changed has a newer generation, and the whole index is rebuilt before it is used
++(``stats['reindex']``).
++
++The native tables stay the source of truth. Nothing here is read by ``World``.
++"""
++from __future__ import annotations
++
++from collections import Counter
++from contextlib import contextmanager
++import json
++
++from .composition import MAX_HOPS, answer
++from .world import World, WorldError, canonical
++
++VERSION = "novoxpert.world-index/1"
++_ADMISSION = "novoxpert.admission/1"
++_TABLES = """
++CREATE INDEX ix_records_scope ON records (owner, scope, lineage);
++CREATE INDEX ix_records_line ON records (owner, origin, lineage, revision);
++CREATE TABLE ix_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
++CREATE TABLE ix_scope (sid INTEGER PRIMARY KEY, owner TEXT NOT NULL, scope TEXT NOT NULL, UNIQUE (owner, scope));
++CREATE TABLE ix_newest (sid INTEGER, lineage TEXT, root TEXT, content TEXT, PRIMARY KEY (sid, lineage)) WITHOUT ROWID;
++CREATE INDEX ix_newest_root ON ix_newest (sid, root);
++CREATE TABLE ix_root (sid INTEGER, root TEXT, status TEXT NOT NULL, PRIMARY KEY (sid, root)) WITHOUT ROWID;
++CREATE TABLE ix_use (sid INTEGER, root TEXT, lineage TEXT, PRIMARY KEY (sid, root, lineage)) WITHOUT ROWID;
++CREATE TABLE ix_live (sid INTEGER, lineage TEXT, key TEXT NOT NULL, state TEXT NOT NULL, odd INTEGER NOT NULL,
++                      head TEXT, source TEXT, first TEXT, second TEXT, confirmed TEXT,
++                      PRIMARY KEY (sid, lineage)) WITHOUT ROWID;
++CREATE INDEX ix_live_head ON ix_live (sid, head) WHERE head IS NOT NULL;
++CREATE INDEX ix_live_source ON ix_live (sid, source) WHERE source IS NOT NULL;
++CREATE INDEX ix_live_rule ON ix_live (sid, first, second) WHERE first IS NOT NULL;
++CREATE INDEX ix_live_confirmed ON ix_live (sid, confirmed) WHERE confirmed IS NOT NULL;
++CREATE INDEX ix_live_odd ON ix_live (sid) WHERE odd;
++CREATE TABLE ix_goal (gid INTEGER PRIMARY KEY, sid INTEGER NOT NULL, question TEXT NOT NULL,
++                      result TEXT NOT NULL, tokens TEXT NOT NULL, UNIQUE (sid, question));
++CREATE TABLE ix_read (sid INTEGER, token TEXT, gid INTEGER, PRIMARY KEY (sid, token, gid)) WITHOUT ROWID;
++"""
++
++
++class _Cone:
++    """The records that one question can reach, in the form that the native code asks for."""
++
++    def __init__(self, records):
++        self._records = {"records": records, "conflicts": []}
++
++    def project(self, owner, scope=None):
++        return self._records
++
++
++class _Rules(dict):
++    """The rule table of one scope, read pair by pair. Every pair that was looked up is noted."""
++
++    def __init__(self, world, sid):
++        super().__init__()
++        self._world, self._sid, self.read, self.lineages = world, sid, set(), {}
++
++    def _load(self, pair):
++        if pair in self.read:
++            return
++        self.read.add(pair)
++        for lineage, key, payload in self._world._db.execute(
++                "SELECT l.lineage, l.key, r.payload FROM ix_live l INDEXED BY ix_live_rule JOIN records r ON r.key=l.key "
++                "WHERE l.sid=? AND l.first=? AND l.second=? AND l.state='supported' ORDER BY l.lineage",
++                (self._sid, *pair)):
++            self.setdefault(pair, {})[json.loads(payload)["result"]] = key
++            self.lineages[key] = lineage
++
++    def __contains__(self, pair):
++        self._load(pair)
++        return super().__contains__(pair)
++
++    def get(self, pair, default=None):
++        self._load(pair)
++        return super().get(pair, default)
++
++
++class IndexedWorld(World):
++    """A world journal with the index. ``decide(world, scope, request)`` is the native decision code."""
++
++    def __init__(self, path, owner, decide, *, timeout=30.0):
++        self._owner, self._decide = owner, decide
++        self._lines, self._floored, self._roots, self._changed = set(), set(), set(), []
++        self._names = {}
++        self.stats = Counter()
++        super().__init__(path, timeout=timeout)
++        try:
++            self._current()
++        except BaseException:
++            self.close()
++            raise
++
++    @staticmethod
++    def present(db):
++        """Does this open database already carry an index?"""
++        return db.execute("SELECT 1 FROM sqlite_master WHERE name='ix_meta'").fetchone() is not None
++
++    # Freshness ---------------------------------------------------------------
++    def _is_current(self):
++        row = self._db.execute("SELECT i.value, m.value FROM ix_meta i JOIN meta m "
++                               "WHERE i.key='generation' AND m.key='generation'").fetchone()
++        return row is not None and row[0] == row[1]
++
++    def _current(self):
++        """An index of another version, or one that a native writer passed by, is never used."""
++        if self.present(self._db):
++            row = self._db.execute("SELECT value FROM ix_meta WHERE key='version'").fetchone()
++            if row == (VERSION,) and self._is_current():
++                return
++        self.reindex()
++
++    def reindex(self):
++        """Build the whole index from the native rows. Watched questions are kept and answered again."""
++        with super()._transaction(hook=False):
++            kept = []
++            if self.present(self._db):
++                kept = self._db.execute("SELECT s.owner, s.scope, g.question FROM ix_goal g JOIN ix_scope s "
++                                        "ON s.sid=g.sid ORDER BY g.gid").fetchall()
++                for kind, name in self._db.execute("SELECT type, name FROM sqlite_master WHERE name LIKE 'ix\\_%' "
++                                                   "ESCAPE '\\' AND type='table'").fetchall():
++                    self._db.execute(f"DROP {kind} {name}")
++                self._db.execute("DROP INDEX IF EXISTS ix_records_scope")
++                self._db.execute("DROP INDEX IF EXISTS ix_records_line")
++            for statement in _TABLES.split(";"):
++                if statement.strip():
++                    self._db.execute(statement)
++            self._db.execute("INSERT INTO ix_meta VALUES ('version', ?)", (VERSION,))
++            self._lines, self._roots, self._names = set(), set(), {}
++            for owner, scope, lineage in self._db.execute(
++                    "SELECT DISTINCT owner, scope, lineage FROM records").fetchall():
++                self._lines.add((self._sid(owner, scope), lineage))
++            if self.rooted:
++                for key, clauses in self._db.execute("SELECT key, clauses FROM bindings").fetchall():
++                    self._use(key, clauses)
++                for owner, scope, root in self._db.execute("SELECT owner, scope, root FROM root_floors").fetchall():
++                    self._roots.add((self._sid(owner, scope), root))
++            for sid, lineage in sorted(self._lines):
++                self._newest(sid, lineage)
++            self._maintain()
++            for owner, scope, question in kept:
++                self._answer_and_keep(self._sid(owner, scope), scope, question)
++            self._changed, self._lines, self._roots = [], set(), set()
++        self.stats["reindex"] += 1
++
++    def _sid(self, owner, scope):
++        row = self._db.execute("SELECT sid FROM ix_scope WHERE owner=? AND scope=?", (owner, scope)).fetchone()
++        return row[0] if row else self._db.execute(
++            "INSERT INTO ix_scope (owner, scope) VALUES (?, ?)", (owner, scope)).lastrowid
++
++    def _scope(self, sid):
++        """(owner, scope) of one scope number."""
++        if sid not in self._names:
++            self._names[sid] = self._db.execute("SELECT owner, scope FROM ix_scope WHERE sid=?", (sid,)).fetchone()
++        return self._names[sid]
++
++    # Writes: the native method first, then a note of what it may have moved -----------------
++    @contextmanager
++    def _transaction(self, hook=True):
++        """The native transaction. The index moves inside it, KINTYPE both commit or neither does."""
++        if hook and not self._is_current():
++            self.reindex()
++        self._changed = []
++        try:
++            with super()._transaction(hook):
++                if hook and not self._is_current():
++                    raise WorldError("Another writer changed the file just now. Nothing was written")
++                yield
++                if hook:
++                    self._maintain()
++        except BaseException:
++            self._names, self._changed = {}, []     # A scope number may have been rolled back.
++            raise
++        finally:
++            self._lines, self._floored, self._roots = set(), set(), set()
++
++    def _admit(self, key, kind, scope, payload, provenance, state, generation):
++        out = super()._admit(key, kind, scope, payload, provenance, state, generation)
++        if out.outcome == "imported":
++            self._lines.add((self._sid(key.owner, scope), key.store + "/" + key.record))
++        elif out.outcome == "conflict":
++            self._touch_key(key.text)
++        return out
++
++    def _admit_bound(self, key, kind, scope, *args):
++        self._sid(key.owner, scope)                 # Before the savepoint that an unresolved record rolls back.
++        return super()._admit_bound(key, kind, scope, *args)
++
++    def _touch_key(self, text):
++        row = self._db.execute("SELECT owner, scope, lineage FROM records WHERE key=?", (text,)).fetchone()
++        if row:
++            self._lines.add((self._sid(*row[:2]), row[2]))
++
++    def _bind(self, key, *args, **kwargs):
++        out = super()._bind(key, *args, **kwargs)
++        if out == "bound":
++            sid, lineage = self._use(key, self._db.execute(
++                "SELECT clauses FROM bindings WHERE key=?", (key,)).fetchone()[0])
++            self._lines.add((sid, lineage))
++            self._newest(sid, lineage)          # At once: a waiting record in this transaction may need the root.
++        return out
++
++    def _use(self, key, clauses):
++        owner, scope, lineage = self._db.execute(
++            "SELECT owner, scope, lineage FROM records WHERE key=?", (key,)).fetchone()
++        sid = self._sid(owner, scope)
++        self._db.executemany("INSERT OR IGNORE INTO ix_use VALUES (?, ?, ?)",
++                             [(sid, r, lineage) for r in sorted({r for c in json.loads(clauses) for r in c})])
++        return sid, lineage
++
++    def _revoke(self, owner, scope, root, reason):
++        super()._revoke(owner, scope, root, reason)
++        self._roots.add((self._sid(owner, scope), root))
++
++    def _floor(self, owner, origin, lineage, revision, source):
++        self._floored.add((owner, origin, lineage))
++        return super()._floor(owner, origin, lineage, revision, source)
++
++    def promote(self, key, evidence_key):
++        self._pending_key = key.text
++        try:
++            super().promote(key, evidence_key)
++        finally:
++            self._pending_key = None
++
++    def quarantine(self, key, payload, reason):
++        self._pending_key = key.text
++        try:
++            super().quarantine(key, payload, reason)
++        finally:
++            self._pending_key = None
++
++    _pending_key = None
++
++    def _clauses(self, owner, scope, kind, root, upstream, clauses, quorum):
++        """As the native method, except that the roots of a lesson are looked up one by one."""
++        if not clauses or root is not None or upstream:
++            return super()._clauses(owner, scope, kind, root, upstream, clauses, quorum)
++        sid = self._sid(owner, scope)
++        known = {r for r in {r for c in clauses for r in c} if self._db.execute(
++            "SELECT 1 FROM ix_newest INDEXED BY ix_newest_root WHERE sid=? AND root=? LIMIT 1", (sid, r)).fetchone()}
++        self._known = {r: set() for r in known}
++        try:
++            return super()._clauses(owner, scope, kind, root, upstream, clauses, quorum)
++        finally:
++            self._known = None
++
++    _known = None
++
++    def _present(self, owner, scope):
++        return super()._present(owner, scope) if self._known is None else self._known
++
++    # Maintenance -------------------------------------------------------------------------
++    def _newest(self, sid, lineage):
++        """The current observation of one lineage and the single root it shows, as ``_present`` has it."""
++        owner, scope = self._scope(sid)
++        root = content = None
++        if self.rooted:
++            best = -1
++            for origin, revision, clauses, value in self._db.execute(
++                    "SELECT r.origin, r.revision, b.clauses, b.content FROM records r JOIN bindings b ON b.key=r.key "
++                    "WHERE r.owner=? AND r.scope=? AND r.lineage=? AND r.kind='observation' ORDER BY r.rowid",
++                    (owner, scope, lineage)).fetchall():
++                if revision > self._floor_of(owner, origin, lineage) and revision >= best:
++                    clauses, best = json.loads(clauses), revision
++                    root, content = (clauses[0][0], value) if len(clauses) == 1 and len(clauses[0]) == 1 else (None, None)
++        old = self._db.execute("SELECT root, content FROM ix_newest WHERE sid=? AND lineage=?", (sid, lineage)).fetchone()
++        if (old or (None, None)) == (root, content):
++            return
++        if root is None:
++            self._db.execute("DELETE FROM ix_newest WHERE sid=? AND lineage=?", (sid, lineage))
++        else:
++            self._db.execute("INSERT OR REPLACE INTO ix_newest VALUES (?, ?, ?, ?)", (sid, lineage, root, content))
++        self._roots |= {(sid, r) for r in ((old or (None,))[0], root) if r is not None}
++
++    def _floor_of(self, owner, origin, lineage):
++        row = self._db.execute("SELECT revision FROM floors WHERE owner=? AND origin=? AND lineage=?",
++                               (owner, origin, lineage)).fetchone()
++        return row[0] if row else -1
++
++    def _status(self, sid, root):
++        owner, scope = self._scope(sid)
++        if self.rooted and self._db.execute("SELECT 1 FROM root_floors WHERE owner=? AND scope=? AND root=?",
++                                            (owner, scope, root)).fetchone():
++            return "revoked"
++        n = self._db.execute("SELECT COUNT(*) FROM (SELECT DISTINCT content FROM ix_newest INDEXED BY ix_newest_root WHERE sid=? AND root=?)",
++                             (sid, root)).fetchone()[0]
++        return "absent" if n == 0 else "active" if n == 1 else "disputed"
++
++    def _root_state(self, sid, root):
++        row = self._db.execute("SELECT status FROM ix_root WHERE sid=? AND root=?", (sid, root)).fetchone()
++        return row[0] if row else "absent"
++
++    def _live(self, sid, lineage):
++        """The projected record of one lineage, as ``project`` has it, or None."""
++        owner, scope = self._scope(sid)
++        best, tie = None, False
++        for row in self._db.execute("SELECT key, origin, revision, kind, state, payload FROM records "
++                                    "WHERE owner=? AND scope=? AND lineage=? ORDER BY key", (owner, scope, lineage)).fetchall():
++            if row[2] <= self._floor_of(owner, row[1], lineage):
++                continue
++            if best is None or row[2] > best[2]:
++                best, tie = row, False
++            elif row[2] == best[2]:
++                tie = True
++        if best is None:
++            return None
++        key, _, _, kind, state, payload = best
++        if self._db.execute("SELECT 1 FROM quarantine WHERE key=? AND reason='conflict' LIMIT 1", (key,)).fetchone():
++            state = "disputed"
++        bound = self.rooted and self._db.execute("SELECT quorum, clauses FROM bindings WHERE key=?", (key,)).fetchone()
++        if bound:
++            quorum, clauses = bound[0], json.loads(bound[1])
++            status = {r: self._root_state(sid, r) for c in clauses for r in c}
++            if not any(len(c) >= quorum and all(status[r] == "active" for r in c) for c in clauses):
++                if kind != "observation" or not any(all(status[r] in ("active", "disputed") for r in c) for c in clauses):
++                    return None
++                state = "disputed"
++        p = json.loads(payload)
++        p = p if type(p) is dict else {}
++        odd, head, source, first, second, confirmed = tie, None, None, None, None, None
++        if kind in ("prediction", "observation") and {"head", "relation", "tail"} <= set(p):
++            head, source = p["head"], p.get("source")
++            odd = odd or "admission" in p or not all(isinstance(p[k], str) for k in ("head", "relation", "tail")) \
++                or not isinstance(source, (str, type(None)))
++        if kind == "decision" and p.get("schema") == _ADMISSION:
++            odd = True
++        if kind == "lesson" and "compose" in p:
++            rule = p["compose"]
++            if type(rule) is list and len(rule) == 2 and all(isinstance(x, str) for x in (*rule, p.get("result"))):
++                first, second = rule
++            else:
++                odd = True
++        if kind == "observation" and "confirmed" in p:
++            confirmed = p["confirmed"]
++            odd = odd or not isinstance(confirmed, str)
++        if odd:
++            head = source = first = second = confirmed = None
++        return key, state, int(odd), head, source, first, second, confirmed
++
++    @staticmethod
++    def _tokens(row):
++        """What a question may have read of this live record."""
++        key, _, odd, head, source, first, second, confirmed = row
++        out = {"k:" + key}
++        if odd:
++            out.add("odd")
++        for mark, value in (("n:", head), ("s:", source), ("c:", confirmed)):
++            if value is not None:
++                out.add(mark + value)
++        if first is not None:
++            out.add("p:" + canonical([first, second]))
++        return out
++
++    def _maintain(self):
++        if self._pending_key:
++            self._touch_key(self._pending_key)
++        for owner, origin, lineage in self._floored:
++            for scope, in self._db.execute("SELECT DISTINCT scope FROM records INDEXED BY ix_records_line WHERE owner=? AND origin=? AND lineage=?",
++                                           (owner, origin, lineage)).fetchall():
++                sid = self._sid(owner, scope)
++                self._lines.add((sid, lineage))
++                self._newest(sid, lineage)
++        for sid, root in self._roots:
++            old, new = self._root_state(sid, root), self._status(sid, root)
++            if old != new:
++                self._db.execute("INSERT OR REPLACE INTO ix_root VALUES (?, ?, ?)", (sid, root, new))
++                self._lines |= {(sid, l) for l, in self._db.execute(
++                    "SELECT lineage FROM ix_use WHERE sid=? AND root=?", (sid, root)).fetchall()}
++        tokens = set()
++        for sid, lineage in sorted(self._lines):
++            self.stats["lineages_checked"] += 1
++            new = self._live(sid, lineage)
++            old = self._db.execute("SELECT key, state, odd, head, source, first, second, confirmed FROM ix_live "
++                                   "WHERE sid=? AND lineage=?", (sid, lineage)).fetchone()
++            if new == old:
++                continue
++            if new is None:
++                self._db.execute("DELETE FROM ix_live WHERE sid=? AND lineage=?", (sid, lineage))
++            else:
++                self._db.execute("INSERT OR REPLACE INTO ix_live VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (sid, lineage, *new))
++            tokens |= {(sid, t) for row in (old, new) if row for t in self._tokens(row)}
++        affected = set()
++        for sid, token in tokens:
++            if token == "odd":          # The scope entered or left what the index covers: every question of it.
++                affected |= {g for g, in self._db.execute("SELECT gid FROM ix_goal WHERE sid=?", (sid,)).fetchall()}
++            else:
++                affected |= {g for g, in self._db.execute("SELECT gid FROM ix_read WHERE sid=? AND token=?",
++                                                          (sid, token)).fetchall()}
++        self.stats["goals_checked"] += len(affected)
++        for gid in sorted(affected):
++            sid, question, old = self._db.execute("SELECT sid, question, result FROM ix_goal WHERE gid=?", (gid,)).fetchone()
++            scope = self._scope(sid)[1]
++            if self._answer_and_keep(sid, scope, question, gid) != old:
++                self._changed.append((scope, question))
++        self._db.execute("INSERT OR REPLACE INTO ix_meta VALUES ('generation', ?)", (str(self.generation),))
++
++    # Questions -----------------------------------------------------------------------------
++    @property
++    def changed(self):
++        """The watched questions whose result the last write changed: [(scope, question text)]."""
++        return list(self._changed)
++
++    def _odd(self, sid):
++        return self._db.execute("SELECT 1 FROM ix_live INDEXED BY ix_live_odd WHERE sid=? AND odd LIMIT 1", (sid,)).fetchone() is not None
++
++    def _records(self, sid, index, where, *values):
++        """Live records by one named index. Without the name SQLite may read the whole scope instead."""
++        return self._db.execute(
++            "SELECT l.lineage, l.key, r.origin, r.revision, r.kind, l.state, r.digest, r.payload FROM ix_live l "
++            f"{index and 'INDEXED BY ix_live_' + index} JOIN records r ON r.key=l.key WHERE l.sid=? AND {where}", (sid, *values)).fetchall()
++
++    def cone(self, sid, scope, request):
++        """(records in the native form, tokens) for one question. Complete for the native decision code."""
++        (start, goal), source = request["question"], request.get("source")
++        rows, links, tokens, seen, edge = {}, [], set(), {start}, [start]
++        for _ in range(MAX_HOPS):
++            following = []
++            for node in edge:
++                if node == goal:
++                    continue
++                tokens.add("n:" + node)
++                for row in self._records(sid, "head", "l.head=? AND l.state='supported'", node):
++                    p = json.loads(row[7])
++                    if p.get("contested") or source not in (None, p.get("source")):
++                        continue
++                    rows[row[0]] = row
++                    links.append((p["head"], p["relation"], p["tail"], row[1]))
++                    if p["tail"] not in seen:
++                        seen.add(p["tail"])
++                        following.append(p["tail"])
++            edge = following
++        table = _Rules(self, sid)
++        used = answer(sorted(links), table, start, goal).used
++        tokens |= {"p:" + canonical(list(pair)) for pair in table.read}
++        for pair in sorted(table.read):
++            for row in self._records(sid, "rule", "l.first=? AND l.second=?", *pair):
++                rows[row[0]] = row
++        for key in used:
++            if key not in table.lineages:
++                tokens.add("c:" + key)
++                for row in self._records(sid, "confirmed", "l.confirmed=?", key):
++                    rows[row[0]] = row
++                continue
++            for cited in json.loads(rows[table.lineages[key]][7]).get("depends_on", ()):
++                if not isinstance(cited, str):
++                    continue
++                tokens.add("k:" + cited)
++                for row in self._records(sid, "", "l.key=? AND l.lineage=(SELECT lineage FROM records WHERE key=?)", cited, cited):
++                    rows[row[0]] = row
++                    story = json.loads(row[7]).get("story")
++                    if isinstance(story, str):
++                        tokens.add("s:" + story)
++                        for mate in self._records(sid, "source", "l.source=?", story):
++                            rows[mate[0]] = mate
++        self.stats["cone_records"] += len(rows)
++        return self._native_form(scope, [row for _, row in sorted(rows.items())]), tokens
++
++    @staticmethod
++    def _native_form(scope, rows):
++        return [{"key": r[1], "origin": r[2], "revision": r[3], "kind": r[4], "scope": scope, "state": r[5],
++                 "digest": r[6], "payload": json.loads(r[7])} for r in rows]
++
++    def _derive(self, sid, scope, request):
++        if self._odd(sid):
++            self.stats["native_scope"] += 1
++            return self._decide(self, scope, request), {"odd"}
++        records, tokens = self.cone(sid, scope, request)
++        self.stats["derived"] += 1
++        return self._decide(_Cone(records), scope, request), tokens
++
++    def _answer_and_keep(self, sid, scope, question, gid=None):
++        if self._odd(sid):                          # No result is kept. Each request runs the native projection.
++            text, tokens = "", {"odd"}
++        else:
++            result, tokens = self._derive(sid, scope, json.loads(question))
++            text = canonical(result)
++        names = canonical(sorted(tokens))
++        old = gid and self._db.execute("SELECT tokens FROM ix_goal WHERE gid=?", (gid,)).fetchone()[0]
++        if gid is None:
++            gid = self._db.execute("INSERT INTO ix_goal (sid, question, result, tokens) VALUES (?, ?, ?, ?)",
++                                   (sid, question, text, names)).lastrowid
++        else:
++            self._db.execute("UPDATE ix_goal SET result=?, tokens=? WHERE gid=?", (text, names, gid))
++        if names != old:
++            before = set(json.loads(old)) if old else set()
++            self._db.executemany("DELETE FROM ix_read WHERE sid=? AND token=? AND gid=?",
++                                 [(sid, t, gid) for t in sorted(before - tokens)])
++            self._db.executemany("INSERT INTO ix_read VALUES (?, ?, ?)", [(sid, t, gid) for t in sorted(tokens - before)])
++        return text
++
++    @staticmethod
++    def _question(request):
++        return canonical({k: request[k] for k in ("question", "source") if request.get(k) is not None})
++
++    def watch(self, scope, requests):
++        """Keep the results of these questions current from now on."""
++        if not self._is_current():
++            self.reindex()
++        with super()._transaction(hook=False):
++            sid = self._sid(self._owner, scope)
++            for request in requests:
++                question = self._question(request)
++                if not self._db.execute("SELECT 1 FROM ix_goal WHERE sid=? AND question=?", (sid, question)).fetchone():
++                    self._answer_and_keep(sid, scope, question)
++
++    def ask(self, scope, request):
++        """The result of the native decision code. A watched question is read, another one is derived."""
++        self._db.execute("BEGIN")          # One snapshot for all reads.
++        try:
++            if self._is_current():
++                row = self._db.execute("SELECT sid FROM ix_scope WHERE owner=? AND scope=?",
++                                       (self._owner, scope)).fetchone()
++                sid = row[0] if row else -1
++                kept = self._db.execute("SELECT result FROM ix_goal WHERE sid=? AND question=?",
++                                        (sid, self._question(request))).fetchone()
++                if kept and kept[0]:
++                    self.stats["kept"] += 1
++                    return json.loads(kept[0])
++                return self._derive(sid, scope, request)[0]
++        finally:
++            self._db.execute("COMMIT")
++        self.reindex()
++        return self.ask(scope, request)
++
++    def slice(self, scope, request, keys=()):
++        """The records that one question and the named records need, for native code that reads more than ``ask``.
++
++        It holds the cone of the question, the named live records and every live rule of the scope. A scope
++        that the index does not cover gives this journal itself."""
++        if not self._is_current():
++            self.reindex()
++        self._db.execute("BEGIN")
++        try:
++            row = self._db.execute("SELECT sid FROM ix_scope WHERE owner=? AND scope=?", (self._owner, scope)).fetchone()
++            if row is None or self._odd(row[0]):
++                return self
++            records = {r["key"]: r for r in self.cone(row[0], scope, request)[0]}
++            more = [r for k in keys for r in self._records(
++                row[0], "", "l.key=? AND l.lineage=(SELECT lineage FROM records WHERE key=?)", k, k)]
++            more += self._records(row[0], "rule", "l.first IS NOT NULL")
++            records.update({r["key"]: r for r in self._native_form(scope, more)})
++            return _Cone([records[k] for k in sorted(records, key=lambda k: (json.loads(k)[1] + "/" + json.loads(k)[3]))])
++        finally:
++            self._db.execute("COMMIT")
++
++    # Audit -----------------------------------------------------------------------------------
++    def view(self, scope):
++        """What the index holds as live: [(key, state)] sorted by lineage, and the state of every root."""
++        row = self._db.execute("SELECT sid FROM ix_scope WHERE owner=? AND scope=?", (self._owner, scope)).fetchone()
++        sid = row[0] if row else -1
++        return ([list(r) for r in self._db.execute("SELECT key, state FROM ix_live WHERE sid=? ORDER BY lineage", (sid,))],
++                {r: s for r, s in self._db.execute("SELECT root, status FROM ix_root WHERE sid=? ORDER BY root", (sid,))
++                 if s != "absent"})
+diff --git b/tests/integration/test_world_index.py b/tests/integration/test_world_index.py
+new file mode 100644
+index 0000000..03fee84
+--- /dev/null
++++ b/tests/integration/test_world_index.py
+@@ -0,0 +1,272 @@
++# SPDX-License-Identifier: MIT
++"""The index against the native full projection, on random histories and on planted faults."""
++import json
++import random
++from pathlib import Path
++import sys
++from tempfile import TemporaryDirectory
++import unittest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
++from applications.cli.v3 import OWNER, TAUGHT, _ask, handle  # noqa: E402
++from core.orchestration.composition import RULE  # noqa: E402
++from core.orchestration.index import IndexedWorld  # noqa: E402
++from core.orchestration.profile import Event  # noqa: E402
++from core.orchestration.world import Key, World, WorldError, canonical  # noqa: E402
++
++BY = {"provider": "generated"}
++PEOPLE, WORDS, SCOPES = [f"p{i}" for i in range(7)], ["L1", "L2", "L3"], ["s/one", "s/two"]
++
++
++def link(rng, source):
++    head, tail = rng.sample(PEOPLE, 2)
++    return {"head": head, "relation": rng.choice(WORDS), "tail": tail, "source": source,
++            "contested": rng.random() < .05}
++
++
++def step(w, rng, n, odd=False):
++    """One random operation. The same random state gives the same operation on both files."""
++    scope, roll, rec = rng.choice(SCOPES), rng.random(), f"r{rng.randrange(25)}"
++    rev, root = rng.randrange(1, 4), f"root{rng.randrange(12)}"
++    key = Key(OWNER, "reader", rng.choice(["a/1", "a/1", "b/1"]) if odd else "a/1", rec, rev)
++    if roll < .38:
++        p = link(rng, f"story{rng.randrange(4)}")
++        if odd and rng.random() < .1:
++            p["admission"] = "none"
++        if rng.random() < .5:
++            return w.admit_evidence(key, "observation", scope, p, BY, "supported", root=root,
++                                    content=rng.choice(["x", "x", "x", "y"])).outcome
++        return w.admit(key, "prediction", scope, p, BY, rng.choice(["proposed", "supported"])).outcome
++    if roll < .50:
++        pair, clauses = rng.choices(WORDS, k=2), [[f"root{rng.randrange(12)}" for _ in range(rng.choice([1, 2]))]
++                                                  for _ in range(rng.choice([1, 2]))]
++        seen = Key(OWNER, "checker", "c/1", f"c{rng.randrange(6)}", 1)
++        body = {"compose": pair, "result": rng.choice(WORDS), "depends_on": [seen.text]}
++        rule = Key(OWNER, rng.choice(["rules", "rules-b"]), RULE, f"{scope}/{pair[0]}/{pair[1]}", rev)
++        if rng.random() < .4:
++            return w.admit(rule, "lesson", scope, body, BY, "supported").outcome
++        return w.admit_evidence(rule, "lesson", scope, body, BY, "supported", clauses=clauses).outcome
++    if roll < .56:
++        said = {"schema": TAUGHT, "story": rng.choice(["story1", None]), "taught_by": "x", "reference": "r"}
++        return w.admit_evidence(Key(OWNER, "checker", "c/1", f"c{rng.randrange(6)}", 1), "observation", scope, said, BY,
++                                "supported", root=root).outcome
++    if roll < .66:
++        up = [Key(OWNER, "reader", "a/1", f"r{rng.randrange(25)}", rng.randrange(1, 4)) for _ in range(rng.choice([1, 2]))]
++        return w.admit_evidence(Key(OWNER, "derived", "d/1", rec, rev), "observation", scope, link(rng, "story9"), BY,
++                                "supported", upstream=up).outcome
++    if roll < .74:
++        origin = rng.choice(["reader", "derived", "rules", "checker"])
++        rec = rec if origin in ("reader", "derived") else f"{scope}/{rng.choice(WORDS)}/{rng.choice(WORDS)}" \
++            if origin == "rules" else f"c{rng.randrange(6)}"
++        return list(rng.choice([w.withdraw, w.remove_alias])(OWNER, origin, f"{origin}/{rec}", rng.randrange(1, 3)))
++    if roll < .77:
++        return w.revoke_root(OWNER, scope, root)
++    if roll < .80:
++        return w.quarantine(key, {"n": n}, rng.choice(["conflict", "other"]))
++    if roll < .90:
++        seen = Key(OWNER, "person", "c/1", f"{rec}/{rev}", 1)
++        out = w.admit(seen, "observation", scope, {"confirmed": key.text, "confirmed_by": "x"}, BY, "supported").outcome
++        try:
++            w.promote(key, seen)
++        except WorldError:
++            out += " refused"
++        return out
++    if odd and roll < .93:
++        return w.admit(Key(OWNER, "admission", "novoxpert.admission/1", "a", rev), "decision", scope,
++                       {"schema": "novoxpert.admission/1", "reading": "none", "event": Event(rng.choice(["admitted", "unresolved"]), "generated", "0", "pure").as_dict()}, BY).outcome
++    try:
++        return w.bind(key, root=root)
++    except WorldError as e:
++        return str(e)
++
++
++def asks():
++    return [{"question": [a, b], **({"source": s} if s else {})}
++            for a in PEOPLE[:4] for b in PEOPLE if a != b for s in (None, "story1")]
++
++
++class Faulty(IndexedWorld):
++    """Planted faults. The comparison of the fuzz test must catch each of them."""
++    fault = None
++
++    def _maintain(self):
++        if self.fault == "stale":                   # The records move, the kept results do not.
++            kept, self._answer_and_keep = self._answer_and_keep, lambda sid, scope, q, gid=None: None
++            super()._maintain()
++            self._answer_and_keep = kept
++        else:
++            super()._maintain()
++
++    def _status(self, sid, root):
++        out = super()._status(sid, root)
++        return "active" if self.fault == "resurrected" and out == "revoked" else out
++
++    def _floor_of(self, owner, origin, lineage):
++        return -1 if self.fault == "late copy" else super()._floor_of(owner, origin, lineage)
++
++    def cone(self, sid, scope, request):
++        records, tokens = super().cone(sid, scope, request)
++        if self.fault == "missed join":             # Forget the reads that found nothing.
++            heads = {r["payload"].get("head") for r in records}
++            tokens = {t for t in tokens if not (t[:2] == "n:" and t[2:] not in heads)}
++        if self.fault == "wrong tie":               # The other record of an equal link is preferred.
++            for r in records:
++                p = r["payload"]
++                same = [x for x in records if [x["payload"].get(k) for k in ("head", "relation", "tail")]
++                        == [p.get(k) for k in ("head", "relation", "tail")]] if "head" in p else []
++                if len(same) > 1:
++                    records = [x for x in records if x["key"] != min(x["key"] for x in same)]
++                    break
++        return records, tokens
++
++
++class IndexAgainstNative(unittest.TestCase):
++    def setUp(self):
++        tmp = TemporaryDirectory()
++        self.addCleanup(tmp.cleanup)
++        self.dir = Path(tmp.name)
++
++    def run_history(self, seed, cls=IndexedWorld, fault=None, odd=False, steps=90):
++        """The first difference between the two files, or None."""
++        b, c = World(":memory:"), cls(":memory:", OWNER, _ask)
++        c.fault = fault
++        try:
++            for scope in SCOPES:
++                c.watch(scope, asks()[::5])
++            rb, rc = random.Random(seed), random.Random(seed)
++            for n in range(steps):
++                if step(b, rb, n, odd) != step(c, rc, n, odd):
++                    return n, "outcome"
++                for scope in SCOPES:
++                    native = b.project(OWNER, scope)["records"]
++                    if [[r["key"], r["state"]] for r in native] != c.view(scope)[0]:
++                        return n, "live"
++                    ev, roots = b.evidence(OWNER, scope), c.view(scope)[1]
++                    if b.rooted and any(sorted(ev[k]) != sorted(r for r, s in roots.items() if s == k)
++                                        for k in ("active", "disputed", "revoked")):
++                        return n, "roots"
++                    for q in (asks() if n % 30 == 29 else random.Random(n).sample(asks(), 4)):
++                        if canonical(_ask(b, scope, q)) != canonical(c.ask(scope, q)):
++                            return n, "answer"
++            return None
++        finally:
++            b.close(), c.close()
++
++    def test_random_histories(self):
++        for seed in range(16):
++            with self.subTest(seed=seed):
++                self.assertIsNone(self.run_history(seed))
++
++    def test_scopes_that_the_index_does_not_cover(self):
++        for seed in range(100, 108):
++            with self.subTest(seed=seed):
++                self.assertIsNone(self.run_history(seed, odd=True))
++
++    def test_every_planted_fault_is_caught(self):
++        for fault in ("stale", "resurrected", "late copy", "missed join", "wrong tie"):
++            with self.subTest(fault=fault):
++                self.assertTrue(any(self.run_history(s, Faulty, fault, steps=160) for s in range(20)))
++
++    def test_another_writer_is_noticed(self):
++        path = self.dir / "w"
++        rng = random.Random(5)
++        with IndexedWorld(path, OWNER, _ask) as c:
++            c.watch(SCOPES[0], asks())
++            with World(path) as other:
++                for n in range(60):
++                    step(other, rng, n)
++            for scope in SCOPES:
++                with World(path) as other:
++                    for q in asks():
++                        self.assertEqual(canonical(_ask(other, scope, q)), canonical(c.ask(scope, q)))
++            self.assertEqual(c.stats["reindex"], 2)
++            with World(path) as other:
++                step(other, rng, 1)
++            before = c.stats["reindex"]
++            c.admit(Key(OWNER, "x", "y", "z", 1), "observation", SCOPES[0], {}, BY)
++            self.assertEqual(c.stats["reindex"], before + 1)
++
++    def test_a_failed_write_leaves_the_index_unchanged(self):
++        path = self.dir / "f"
++        with IndexedWorld(path, OWNER, _ask) as c:
++            c.watch(SCOPES[0], asks())
++            rng = random.Random(3)
++            for n in range(40):
++                step(c, rng, n)
++            dump = lambda: [list(c._db.execute(f"SELECT * FROM {t}")) for t in
++                            ("records", "ix_live", "ix_root", "ix_goal", "ix_read", "ix_meta", "ix_scope", "ix_newest")]
++            before = dump()
++
++            def stop():
++                raise RuntimeError("planted")
++            c._before_commit = stop
++            for n in range(20):
++                state = rng.getstate()
++                try:
++                    step(c, rng, n)
++                except RuntimeError:
++                    pass
++                rng.setstate(state), rng.random()
++            c._before_commit = None
++            self.assertEqual(before, dump())
++
++    def test_a_reading_on_an_indexed_file_gives_the_native_answers(self):
++        from applications.cli.v3 import _answers
++        for seed in range(6):
++            with World(":memory:") as b, IndexedWorld(":memory:", OWNER, _ask) as c:
++                rb, rc = random.Random(seed), random.Random(seed)
++                for n in range(80):
++                    step(b, rb, n), step(c, rc, n)
++                for q in asks():
++                    keys = [Key(OWNER, "reader", "a/1", f"r{i}", v) for i in range(0, 25, 3) for v in (1, 2, 3)]
++                    stored = type("Stored", (), {"keys": keys})
++                    near = c.slice(SCOPES[0], {"question": q["question"]}, [k.text for k in keys])
++                    self.assertIsNot(near, c)
++                    self.assertEqual(_answers(b, SCOPES[0], stored, q["question"]), _answers(near, SCOPES[0], stored, q["question"]))
++
++    def test_no_statement_reads_a_whole_table_or_scope(self):
++        """The plan of every statement of a write or a question, as SQLite would run it."""
++        with IndexedWorld(":memory:", OWNER, _ask) as c:
++            c.watch(SCOPES[0], asks())
++            rng, seen = random.Random(11), set()
++            step(c, rng, 0), c.revoke_root(OWNER, SCOPES[0], "root-x")
++            c._db.set_trace_callback(seen.add)
++            for n in range(150):
++                step(c, rng, n)
++                c.ask(SCOPES[0], asks()[n % len(asks())])
++            c._db.set_trace_callback(None)
++            self.assertEqual(c.stats["reindex"], 1)
++            wide = set()
++            for sql in seen:
++                if sql.split()[0] in ("SELECT", "UPDATE", "DELETE"):
++                    for row in c._db.execute("EXPLAIN QUERY PLAN " + sql):
++                        if row[3].startswith("SCAN ") and "subquery" not in row[3] or row[3].endswith(("(sid=?)", "(owner=?)")):
++                            wide.add((row[3], sql.split("WHERE")[0]))
++            # Two native reads stay as they are: the records that wait for a source and the revocations of one scope.
++            wide = {w for w in wide if " pending" not in w[1] and "root_floors" not in w[1] and "ix_live_odd" not in w[0]}
++            self.assertEqual(wide, set())
++
++    def test_the_command_line_request_reaches_the_index(self):
++        path = str(self.dir / "v.sqlite3")
++        with World(path) as w:
++            for r, (h, t) in enumerate((("Ava", "Ben"), ("Ben", "Cleo"))):
++                w.admit(Key(OWNER, "reader", "a", str(r), 1), "prediction", "kinship_text",
++                        {"head": h, "relation": "L1", "tail": t, "source": "one"}, BY, "supported")
++        ask = {"v": 1, "op": "ask", "world": path, "question": ["Ava", "Cleo"]}
++        teach = {"v": 1, "op": "teach", "world": path, "rule": ["L1", "L1", "L2"], "reference": "r", "by": "x"}
++        native = [handle(ask), handle(teach), handle(ask)]
++        with World(path) as w:
++            w.withdraw(OWNER, "rules", "rules/kinship_text/L1/L1", 1)
++        with IndexedWorld(path, OWNER, _ask) as c:
++            c.watch("kinship_text", [ask])
++        self.assertEqual(handle(ask)["status"], "missing")
++        self.assertTrue(handle(teach)["ok"])
++        with IndexedWorld(path, OWNER, _ask) as c:
++            self.assertEqual(c.stats["reindex"], 0)
++            self.assertEqual(c.ask("kinship_text", ask)["relation"], "L2")
++            self.assertEqual(c.stats["kept"], 1)
++        self.assertEqual(native[2]["status"], handle(ask)["status"])
++
++
++if __name__ == "__main__":
++    unittest.main()

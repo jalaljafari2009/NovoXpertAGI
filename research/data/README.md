@@ -2,13 +2,13 @@
 
 **This folder is not under the MIT licence of the repository. Data: CC BY-NC 4.0. Code files in this folder: MIT.** Details and credit to CLUTRR are in [NOTICE.md](NOTICE.md).
 
-The [records](../records/README.md) tell what happened in LEARN01, LEARN02, LEARN02-B and Brain 01.1 to 01.9. This folder lets you check it. Every link the reader found, every question, every simulated reply and every answer is here, together with code that computes the published numbers again. You need Python and nothing else.
+The [records](../records/README.md) tell what happened in LEARN01, LEARN02, LEARN02-B and Brain 01.1 to 01.9 and Parallel-01. This folder lets you check it. For Parallel-01 the large panels are release files. Every link the reader found, every question, every simulated reply and every answer is here, together with code that computes the published numbers again. You need Python and nothing else.
 
 ## Check a number in three commands
 
 ```sh
 cd research/data
-python check_data.py                 # digests, fields, and one or more headline numbers of all twelve studies
+python check_data.py                 # digests, fields, and one or more headline numbers of all thirteen studies
 python replay_study.py brain-01.8    # the whole decision chain of one study, from readings to verdict
 ```
 
@@ -40,6 +40,7 @@ Intervals and p values are given where the records have them.
 | [01.7](../records/brain-01.7/README.md) | Can half a wrong lesson be repaired? | 448 stories, 11 mixed lessons | Relearned: 274 right and 41 wrong. Without replacement: 234 and 39 | Do not expand: two new wrong answers |
 | [01.8](../records/brain-01.8/README.md) | Reread the fact or repair the rule? | 456 stories, 4 pairs | With two wrong rules, "keep what is not refuted" serves 70 wrong answers, relearning 6, no check 164 | Inconclusive: 2 of 4 pairs informative, 3 needed |
 | [01.9](../records/brain-01.9/README.md) | Does choosing the third question help? | 3,560 stories, 46 episodes, 3 reader seeds | Targeted minus uniform choice: 0, interval 0 to 0, in 11 pairs. A third question was allowed in only 2 of 17 mixed histories. If one shared checker is wrong, repair lowers the score on clean lessons by 0.399, 95 % interval 0.326 to 0.474 | No gain shown, and uninformative. Deployment blocked |
+| [Parallel-01](../records/parallel-01/README.md) | Is a planned pair of questions better? Do shared lessons, many records and one joined run work? | five lanes; 24 blocks and 2,304 targets in each of the two learning comparisons | Pair minus split +0.0321, slot interval -0.0010 to +0.0759. Shared minus local +0.0004, block interval -0.0373 to +0.0369 | No gain shown for the pair. Equivalence not shown for sharing. Deployment blocked |
 
 Failures stay in. So do wrong first versions: Brain 01.3 keeps `scores-FIRST-WRONG-misindexed` beside the corrected scores.
 
@@ -81,10 +82,11 @@ This is one case that went well. The table above says how often it did.
 | `learn01`, `learn02`, `learn02b` | rows, one file per kind |
 | `brain-01.1` to `brain-01.6` | rows, one file per kind |
 | `brain-01.7` to `brain-01.9` | `data/` with the rows, and `code/` as it ran |
+| `parallel-01` | rows of five lanes, without the large panels. The code is in the [record](../records/parallel-01/README.md) |
 | [FIELDS.md](FIELDS.md) | every file and every field |
 | `vocabulary-aliases.json` | the rule structure behind the aliases, without words |
 | `check_data.py`, `replay_study.py`, `example.py` | the checks above |
-| [RELEASE-ASSETS.md](RELEASE-ASSETS.md) | three readings of Brain 01.9 that are too large for git, needed only for its full replay |
+| [RELEASE-ASSETS.md](RELEASE-ASSETS.md) | three readings of Brain 01.9 that are too large for git, needed only for its full replay, and the six zips of Parallel-01, needed for its replay |
 | `SOURCES.json`, `SHA256SUMS` | origin of every data file, and digests |
 
 Files were compressed again and some were reduced to aliased fields, so their digests can differ from the [list in the records](../records/DATA.md). `SOURCES.json` gives the original digest beside the new one. Every `.gz` opens with `gzip -dc FILE | head`, or in Python with `gzip.open`.
@@ -107,7 +109,7 @@ python replay_study.py brain-01.9 --main --assets FOLDER     # primary route fro
 
 - **Synthetic stories.** Families and stories were generated from templates. Nothing here is about real people.
 - **Simulated checkers.** Every reply comes from a program that knows the reference, with errors added on purpose. No human or outside service was asked.
-- **Mostly one reader seed.** Brain 01.9 has three, LEARN02 and LEARN02-B have four for each compared reader. Stories and lessons repeat inside episodes, so rows are not independent. Use the episode or the twin pair as the unit.
+- **Mostly one reader seed.** Brain 01.9 has three, the seed lane of Parallel-01 two, LEARN02 and LEARN02-B have four for each compared reader. Stories and lessons repeat inside episodes, so rows are not independent. Use the episode or the twin pair as the unit.
 - **Closed panels.** The answers are public now. These stories are [no longer valid as a blind test](../records/CLOSED-PANELS.md). For a new claim, make new stories.
 - **Aliases are not secrecy.** The rules of family relations are well known, so the aliases can probably be decoded. They keep rows free of words and are not a protection.
 - **No story text.** You can check everything after the reading, but not the reading itself. The reader's weights and word vectors are not here.

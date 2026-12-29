@@ -1,6 +1,6 @@
 # What we learned
 
-This page collects the lessons of our own experiments, including the failures and the claims we later corrected. It needs no other page. Each lesson links to the study behind it. State of 28 December 2026.
+This page collects the lessons of our own experiments, including the failures and the claims we later corrected. It needs no other page. Each lesson links to the study behind it. State of 29 December 2026.
 
 **The idea being tested.** A program keeps a graph of what it has read and checked. It should notice what is missing, ask one good question, learn a rule from the answer, use it on new cases and take it back when the evidence falls.
 
@@ -60,6 +60,7 @@ This page collects the lessons of our own experiments, including the failures an
 | **Neither a fixed reserve of checks for later nor paying for every important check twice was worth it** | Demonstrated at these budgets | [Brain 01.3](records/brain-01.3/README.md) | Check again only when a reply contradicts the history (Proposed) |
 | **The first question often tests the rule that is already right.** In 8 of 10 mixed lessons, so the wrong one stayed | Demonstrated | [Brain 01.8](records/brain-01.8/README.md) | Brain 01.9 put coverage of untested rules first. The first question then exposed the wrong rule in 12 of 17, against 10 with the old order |
 | **A third question is rarely available.** 2 of 17 cases. Whether choosing it well helps is unknown | Open | [Brain 01.9](records/brain-01.9/README.md) | A power check belongs before the freeze |
+| **Planning two questions as a pair was not shown to beat planning them one by one.** +0.0321 points per target, but the interval over hidden rules is -0.0010 to +0.0759, and 10 answers got worse | Open, feasibility only | [Parallel-01](records/parallel-01/README.md) | The simpler choice stays |
 
 ## Rules and transfer
 
@@ -70,6 +71,8 @@ This page collects the lessons of our own experiments, including the failures an
 | **A right rule can break a right answer.** It can open a shorter proof through a misread link that did no harm before | Demonstrated on few cases | [Brain 01.4](records/brain-01.4/README.md) | A disagreement between proofs is treated as a signal to check |
 | **Rules from a single source fail badly if the reply is false.** All 10 were wrong. A gate that asks for two sources stopped them | Demonstrated in simulation | [Brain 01.4](records/brain-01.4/README.md) | Two different families are needed before a rule is used |
 | **A learner that picks its first story learns more often.** 13 of 24 streams against 5 | Experimental | [Brain 01.9](records/brain-01.9/README.md) | Proposed for the next plan |
+| **Two checked questions raised the score on unseen families.** +0.1280 points per target against no lesson, with 2 harmful moves | Experimental, feasibility only, simulated replies | [Parallel-01](records/parallel-01/README.md) | Each harmful move still blocks deployment |
+| **A stored lesson can answer differently after a restart.** 4 of 144 answers differed from the solver, because a second program added a rule key that the table lacks | Demonstrated failure. A corrected copy, run afterwards, gave 0 | [Parallel-01](records/parallel-01/README.md) | A cold start is compared with the solver answer by answer |
 | **A lesson found by its structure can cross domains, one found by shared words does not.** Mostly it prevents wrong answers and adds few right ones | Experimental | [Test 2](records/kinship-reading/README.md) | Rules are stored with structure and conditions |
 
 ## Challenge and repair
@@ -85,6 +88,7 @@ This page collects the lessons of our own experiments, including the failures an
 | **"Not refuted" is no evidence.** Keeping such a rule wins with one wrong rule and loses with two | Demonstrated in two studies | [Brain 01.8](records/brain-01.8/README.md), [01.9](records/brain-01.9/README.md) | No promotion. It depends on how often both rules are wrong, which is unknown |
 | **Repair helps while replies are true.** Wrong answers on mixed lessons fell from 116 to 20 | Demonstrated as a secondary result | [Brain 01.9](records/brain-01.9/README.md) | Repair is worth keeping in the design |
 | **Two families are not two checkers.** If one wrong source gives every reply, repair damages good lessons | Demonstrated in simulation | [Brain 01.7](records/brain-01.7/README.md), [01.9](records/brain-01.9/README.md) | A lasting change needs two **independent** origins of checking. We have one, so deployment is blocked |
+| **A simulated second checker mostly shows its own assumption.** The harm it avoided was 93 to 98 % of the most that the model allows | Feasibility only | [Parallel-01, Brain 01.10](records/parallel-01/README.md) | Only checkers that were really built apart can settle this |
 
 ## Storage and withdrawal
 
@@ -94,6 +98,8 @@ This page collects the lessons of our own experiments, including the failures an
 | **Withdrawing by origin works.** On the same stored bytes 16 of 16 rules survived before and 0 of 16 after | Demonstrated | [Brain 01.5](records/brain-01.5/README.md) | The "withdraw by origin" change to `core/orchestration/world.py` |
 | **A lesson can be held under challenge without being overwritten.** 77 held, 0 overwritten with a false checker. It answers less meanwhile | Demonstrated in simulation | [Brain 01.9](records/brain-01.9/README.md) | A challenged lesson keeps a protected copy |
 | **A source that pretends to be two is not detected** | Open | [Brain 01.5](records/brain-01.5/README.md) | Who may register a source is an open design question |
+| **A flat table keeps answers whose support is gone.** 342 after a late withdrawal, against 0 in the graph | Demonstrated in simulation | [Parallel-01](records/parallel-01/README.md) | A lesson travels with its origins, never as a bare value |
+| **Withdrawing the check behind a taught rule left its answers in place.** 3 of 3, at three sizes | Demonstrated defect, fixed later in `main` by [pull request 45](https://github.com/jalaljafari2009/NovoXpertAGI/pull/45) | [Parallel-01](records/parallel-01/README.md) | Each teaching now has its own origin |
 
 ## Cost
 
@@ -103,6 +109,7 @@ This page collects the lessons of our own experiments, including the failures an
 | **Reading long inputs in regions saves memory:** 276 instead of 785 MiB. Short inputs get slower | Experimental | [Persistent geometry](records/persistent-geometry/README.md) | Not in the application |
 | **Reusing work between requests did not pay** | Demonstrated on three edits | [Earlier pilots](records/engine-optimization/EARLIER-PILOTS.md) | Rejected |
 | **A measured gain does not reach a user by itself.** An audit found that no ordinary command used any of it | Demonstrated by inspection | [Reader in the application](records/reader-integration/README.md) | Commands were connected, and each result says which engine and method ran |
+| **An index keeps ordinary work fast at 100,000 records.** 95 % of local changes took at most 138 ms and of repeated questions 16 ms. A change to a source that most rules rest on took about 8 s and held the write lock | Demonstrated on one machine, mostly generated records | [Parallel-01, Scale 01](records/parallel-01/README.md) | Not in the application yet. Deferred updates move the work and do not save it |
 | **Savings of tokens or money** | Open | [Status page](../docs/STATUS.md) | No such claim is made |
 
 ## Sharing between users
@@ -113,6 +120,7 @@ This page collects the lessons of our own experiments, including the failures an
 | **A verified failure in one workspace can prompt a useful check in another,** and the withdrawal arrives | Demonstrated in fixtures by one author | [Transfer 01](records/code-readers/transfer-01/README.md) | Lessons travel as data with their conditions |
 | **The content of that lesson was a template.** Experience decided that it was sent, not what it said | Demonstrated limit | [Transfer 01](records/code-readers/transfer-01/README.md) | Not called learning |
 | **Knowing which fact is missing does not supply it.** The product correctly refused to act | Demonstrated in fixtures | [Live Fact 01](records/code-readers/live-fact-01/README.md) | Refusing is a valid outcome |
+| **Shared lessons were not shown to be as good as own learning.** The mean difference is +0.0004, but its interval, -0.0373 to +0.0369, is wider than the margin of 0.03. 139 right answers became open | Open. Four processes on one computer, one simulated source | [Parallel-01, Collective 01](records/parallel-01/README.md) | No claim that sharing helps |
 | **Exchange between two independent users** | Open | [Reader in the application](records/reader-integration/README.md) | The next human pilot |
 
 ## Code readers

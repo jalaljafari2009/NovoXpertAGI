@@ -1,0 +1,287 @@
+{
+ "1000": {
+  "items": 24,
+  "items_sha256": "a79eabde2066beaf1e3f1c79d3ceb04a3068e000fa99e771deb08f74e404eda3",
+  "script_sha256": "fd6a9340163329896a26311d3bc1f41fc415b2fa3b76214fbea0ecf9cc5e4530",
+  "rows_sha256": "41a311bb1b252e802f94e166beb2491056b6ffed9bd7c1531e21908a665b2879",
+  "equal": 24,
+  "same_reading": 24,
+  "stores_equal": true,
+  "characters": [
+   221,
+   1099
+  ],
+  "B": {
+   "reader": {
+    "p50": 9.483,
+    "p95": 11.197,
+    "sum": 235.0
+   },
+   "store": {
+    "p50": 0.604,
+    "p95": 0.826,
+    "sum": 15.0
+   },
+   "total": {
+    "p50": 10.239,
+    "p95": 11.949,
+    "sum": 250.1
+   },
+   "reader_calls": 24,
+   "refused": 0,
+   "fallbacks": 0,
+   "truncated": 0,
+   "errors": 0,
+   "links_stored": 321,
+   "reason": {
+    "ergt_prediction": 24
+   },
+   "profile_requested": {
+    "OPTIMIZED": 24
+   },
+   "profile_used": {
+    "REFERENCE": 24
+   },
+   "profile_reason": {
+    "no_closure_on_nt3_path": 24
+   },
+   "answer": {
+    "missing": 24
+   },
+   "proposal": {
+    "missing": 24
+   }
+  },
+  "C": {
+   "reader": {
+    "p50": 9.67,
+    "p95": 12.466,
+    "sum": 237.4
+   },
+   "store": {
+    "p50": 0.402,
+    "p95": 0.732,
+    "sum": 10.3
+   },
+   "total": {
+    "p50": 10.129,
+    "p95": 12.853,
+    "sum": 247.7
+   },
+   "reader_calls": 24,
+   "refused": 0,
+   "fallbacks": 0,
+   "truncated": 0,
+   "errors": 0,
+   "links_stored": 321,
+   "reason": {
+    "ergt_prediction": 24
+   },
+   "profile_requested": {
+    "OPTIMIZED": 24
+   },
+   "profile_used": {
+    "REFERENCE": 24
+   },
+   "profile_reason": {
+    "no_closure_on_nt3_path": 24
+   },
+   "answer": {
+    "missing": 24
+   },
+   "proposal": {
+    "missing": 24
+   }
+  }
+ },
+ "10000": {
+  "items": 24,
+  "items_sha256": "a79eabde2066beaf1e3f1c79d3ceb04a3068e000fa99e771deb08f74e404eda3",
+  "script_sha256": "fd6a9340163329896a26311d3bc1f41fc415b2fa3b76214fbea0ecf9cc5e4530",
+  "rows_sha256": "ba5951618066dd7710fb5ee8b93a8b9a4ba009645f0c67aaa73f2ad2ca75f61a",
+  "equal": 24,
+  "same_reading": 24,
+  "stores_equal": true,
+  "characters": [
+   221,
+   1099
+  ],
+  "B": {
+   "reader": {
+    "p50": 9.233,
+    "p95": 10.836,
+    "sum": 226.9
+   },
+   "store": {
+    "p50": 3.062,
+    "p95": 3.786,
+    "sum": 75.3
+   },
+   "total": {
+    "p50": 12.296,
+    "p95": 14.118,
+    "sum": 302.2
+   },
+   "reader_calls": 24,
+   "refused": 0,
+   "fallbacks": 0,
+   "truncated": 0,
+   "errors": 0,
+   "links_stored": 321,
+   "reason": {
+    "ergt_prediction": 24
+   },
+   "profile_requested": {
+    "OPTIMIZED": 24
+   },
+   "profile_used": {
+    "REFERENCE": 24
+   },
+   "profile_reason": {
+    "no_closure_on_nt3_path": 24
+   },
+   "answer": {
+    "missing": 24
+   },
+   "proposal": {
+    "missing": 24
+   }
+  },
+  "C": {
+   "reader": {
+    "p50": 9.352,
+    "p95": 10.268,
+    "sum": 222.1
+   },
+   "store": {
+    "p50": 0.359,
+    "p95": 0.684,
+    "sum": 9.1
+   },
+   "total": {
+    "p50": 9.737,
+    "p95": 10.968,
+    "sum": 231.2
+   },
+   "reader_calls": 24,
+   "refused": 0,
+   "fallbacks": 0,
+   "truncated": 0,
+   "errors": 0,
+   "links_stored": 321,
+   "reason": {
+    "ergt_prediction": 24
+   },
+   "profile_requested": {
+    "OPTIMIZED": 24
+   },
+   "profile_used": {
+    "REFERENCE": 24
+   },
+   "profile_reason": {
+    "no_closure_on_nt3_path": 24
+   },
+   "answer": {
+    "missing": 24
+   },
+   "proposal": {
+    "missing": 24
+   }
+  }
+ },
+ "100000": {
+  "items": 24,
+  "items_sha256": "a79eabde2066beaf1e3f1c79d3ceb04a3068e000fa99e771deb08f74e404eda3",
+  "script_sha256": "fd6a9340163329896a26311d3bc1f41fc415b2fa3b76214fbea0ecf9cc5e4530",
+  "rows_sha256": "80e5177f93f550cc5eea45734828f48942577e2d85152b21e91bd3f4263a8413",
+  "equal": 24,
+  "same_reading": 24,
+  "stores_equal": true,
+  "characters": [
+   221,
+   1099
+  ],
+  "B": {
+   "reader": {
+    "p50": 8.849,
+    "p95": 11.524,
+    "sum": 215.1
+   },
+   "store": {
+    "p50": 33.253,
+    "p95": 35.801,
+    "sum": 785.9
+   },
+   "total": {
+    "p50": 42.303,
+    "p95": 45.136,
+    "sum": 1001.0
+   },
+   "reader_calls": 24,
+   "refused": 0,
+   "fallbacks": 0,
+   "truncated": 0,
+   "errors": 0,
+   "links_stored": 321,
+   "reason": {
+    "ergt_prediction": 24
+   },
+   "profile_requested": {
+    "OPTIMIZED": 24
+   },
+   "profile_used": {
+    "REFERENCE": 24
+   },
+   "profile_reason": {
+    "no_closure_on_nt3_path": 24
+   },
+   "answer": {
+    "missing": 24
+   },
+   "proposal": {
+    "missing": 24
+   }
+  },
+  "C": {
+   "reader": {
+    "p50": 8.802,
+    "p95": 9.964,
+    "sum": 210.9
+   },
+   "store": {
+    "p50": 0.335,
+    "p95": 0.643,
+    "sum": 9.6
+   },
+   "total": {
+    "p50": 9.143,
+    "p95": 11.004,
+    "sum": 220.5
+   },
+   "reader_calls": 24,
+   "refused": 0,
+   "fallbacks": 0,
+   "truncated": 0,
+   "errors": 0,
+   "links_stored": 321,
+   "reason": {
+    "ergt_prediction": 24
+   },
+   "profile_requested": {
+    "OPTIMIZED": 24
+   },
+   "profile_used": {
+    "REFERENCE": 24
+   },
+   "profile_reason": {
+    "no_closure_on_nt3_path": 24
+   },
+   "answer": {
+    "missing": 24
+   },
+   "proposal": {
+    "missing": 24
+   }
+  }
+ }
+}

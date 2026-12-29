@@ -1,0 +1,48 @@
+{
+ "label": "EXPLORATORY, POST HOC",
+ "frozen": "2026-12-29 09:36:09",
+ "seed": "defer-1",
+ "order": 1,
+ "rungs": [
+  1000,
+  10000,
+  100000
+ ],
+ "development": [
+  "dev-1000",
+  "dev-10000",
+  "dev-100000"
+ ],
+ "question": "Does a hub change that commits with durable marks, and derives the marked answers later, keep exact equality with arm A, and what does it cost in all?",
+ "gate": "Exact equality with arm A at every check. Costs are reported without a target. No second design round. Arm B is not run.",
+ "limit_of_affected_questions": 25,
+ "answers_per_timed_step": 50,
+ "checked_run": {
+  "share_of_the_marks_per_later_change": "1/20",
+  "all_questions_compared_every_nth_change": 3
+ },
+ "code": {
+  "explore/deferred.py": "2c12d60d89bd4dd6193a47525067f5215ab9e196ca0de2a55a83311fcbdbf340",
+  "explore/arm_d.py": "fb2dec3f95a5d35beebaeb2d3ddeeda0f4c6be52693c5ccfa0bd811eb211e045",
+  "explore/hub.py": "15fcf7d239543e41d1c060e9afe97b388d79116637be7c269b48f14c338cf90d",
+  "explore/lane_x.py": "3e0159f3fd9abd1d19ed4a72bd6086b8a27a35875601869874ac06b804296bff",
+  "explore/test_hub.py": "0ae2d54fdc312acfbf3662f2639bb9af511ecce2fffbc34617fa3b174ce7cdc4",
+  "src/core/orchestration/index.py": "ffc7f5eacdf0382b75b4cbd17496e92abc521dfcdde37117ca936684a8cf599a",
+  "src/core/orchestration/world.py": "3ca9503a90140b62727a7ef20a1888e435a7d3e000a68e628c70925a205208b3",
+  "src/core/orchestration/composition.py": "15fa3778725cf42fd9f91474189e1c66405fc19436a1ae988ee0da2345982dd0",
+  "src/applications/cli/v3.py": "cb005a472f281ba0db2b31f3f9fe233218f314d2c1b38c50e7db7a144faa273b",
+  "src/adapters/readers/world_bridge.py": "e29308624722b5c08db6f56024f4f94053deae502a35432f4bd0f0d84420ebb3",
+  "src/tests/integration/test_world_index.py": "4a6985baee6eae3f31dadb1a25bd8814a92b8950bf825dc1ddf9d0b9fb3950fe",
+  "harness/shapes.json": "66dd8274ccf9abf7424b1990531558f5befed416b7e6288ba88d395145fae33b",
+  "harness/authority.py": "887bd33ae1df5bebf4c1fd0b32ba071daaddbcb90a340f01c5ec9dd26fc10005",
+  "harness/replay_a.py": "d80c25990171860fcb345993379a783060a495db8895a71dc750aa184af57b50",
+  "harness/gen.py": "563126edbd856e451caa11310bc87dff9d533d635e6eec4be6097969e5f058c4",
+  "harness/adapter.py": "e1dd6bb60fe03f4432f005d869586cfb0cd4305e1d28ca915ddd1ab1480fcb9a",
+  "harness/arm.py": "410f2763ca8a8b73145851091df4c86ec6f19563c0211f29987f0dc86e9d6baf",
+  "harness/run.py": "259658eff694c4c20bf8f15c2c79843fc47cd99689d5b757f0274b51d82486a0",
+  "harness/lane.py": "75b35f35bb1c373ec42f9040d706cca4bef22ddf46069f73d4d256607eef6084",
+  "harness/summary.py": "de3a3cd8b454d7d110839088c3dcc00500fc24c4126e7b8e3dd2454cf5c0d484",
+  "harness/recount.py": "62c1c03d415c42f8d06ccc09d52dddc551aaa8a6f49e5beee989e000b9690a0b",
+  "harness/test_harness.py": "f79ea04ae1fdf79a29b2b4a7faf5379fe527dab8a9f36ebaeea0e1cafb0c9f97"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "run": "brain-01-10",
+ "classification": "simulated channel on real checker outputs; one generator; real-origin gate NOT_TESTED",
+ "reader": "21101",
+ "readout": "B",
+ "salts": {
+  "dev": "p01/v110/dev",
+  "dev2": "p01/v110/dev2",
+  "main": "p01/v110/main",
+  "prev": "p01/v110/prev",
+  "obs": "p01/v110/obs"
+ },
+ "pairs": "lib/ALLOCATION.json lanes.v110",
+ "episodes_per_pair": 3,
+ "donors": 24,
+ "targets": 48,
+ "receipt_sets_per_world": 6,
+ "sets_looked_at_per_size": 4000,
+ "lesson_families": [
+  2,
+  4
+ ],
+ "p": [
+  "0",
+  "0.05",
+  "0.20"
+ ],
+ "rho": [
+  "0",
+  "0.5",
+  "1"
+ ],
+ "stress": "both checkers in the same false world, uniform over eight",
+ "primary": {
+  "policy": "W",
+  "arm": "A+B",
+  "contrast": "rho 1 minus rho 0, clean harm"
+ },
+ "declared": {
+  "0.05": "FEASIBILITY_ONLY",
+  "0.20": "FEASIBILITY_ONLY"
+ },
+ "gate": {
+  "harm_reduction": 0.03,
+  "mixed_loss": 0.01,
+  "coverage_decline": 0.02,
+  "informative_blocks": 8
+ },
+ "bootstrap": {
+  "seed": 104729,
+  "draws": 10000
+ },
+ "store_false_world": "hash-first k that changes policy W",
+ "prevalence": {
+  "pairs": 6,
+  "episodes": 12,
+  "donors": 24
+ },
+ "observed": {
+  "stories": 1200,
+  "block": 50,
+  "other_endpoints": 24
+ },
+ "second_change_allowed": false
+}

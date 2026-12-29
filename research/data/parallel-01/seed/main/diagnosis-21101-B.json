@@ -1,0 +1,28 @@
+{
+ "by_block": {
+  "pair - no_lesson": {
+   "S09": 1,
+   "S14": 1
+  },
+  "pair - split": {
+   "S09": 10
+  },
+  "split - no_lesson": {
+   "S09": 1,
+   "S14": 1
+  }
+ },
+ "counts": {
+  "pair - no_lesson": {
+   "open -> wrong: read_broken": 1,
+   "open -> wrong: solver_misuse": 1
+  },
+  "pair - split": {
+   "right -> open: solver_misuse": 10
+  },
+  "split - no_lesson": {
+   "open -> wrong: read_broken": 1,
+   "open -> wrong: solver_misuse": 1
+  }
+ }
+}

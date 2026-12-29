@@ -1,0 +1,46 @@
+{
+ "by_block": {
+  "pair - no_lesson": {
+   "S03": 1,
+   "S04": 1,
+   "S05": 1,
+   "S09": 1,
+   "S10": 1,
+   "S12": 1,
+   "S14": 1,
+   "S16": 1,
+   "S20": 1
+  },
+  "pair - split": {
+   "S03": 1
+  },
+  "split - no_lesson": {
+   "S04": 1,
+   "S05": 1,
+   "S09": 1,
+   "S10": 1,
+   "S12": 1,
+   "S14": 1,
+   "S16": 1,
+   "S20": 1
+  }
+ },
+ "counts": {
+  "pair - no_lesson": {
+   "open -> wrong: read_broken": 4,
+   "open -> wrong: solver_misuse": 1,
+   "quiet -> unsupported: read_broken": 1,
+   "right -> open: read_broken, untested key": 1,
+   "right -> wrong: read_broken": 2
+  },
+  "pair - split": {
+   "quiet -> unsupported: read_broken": 1
+  },
+  "split - no_lesson": {
+   "open -> wrong: read_broken": 4,
+   "open -> wrong: solver_misuse": 1,
+   "right -> open: read_broken, untested key": 1,
+   "right -> wrong: read_broken": 2
+  }
+ }
+}

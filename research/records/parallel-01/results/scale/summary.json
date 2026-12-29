@@ -1,0 +1,1848 @@
+{
+ "rungs": {
+  "1000": {
+   "orders": [
+    {
+     "order": 1,
+     "seconds": 302.4,
+     "resumed": 0,
+     "build_s": {
+      "native_load_ns": 0.46,
+      "index_build_ns": 0.76,
+      "watch_ns": 0.23,
+      "build_wall_ns": 1.44
+     },
+     "bytes_before": {
+      "bytes_native": 1536000,
+      "bytes_indexed": 2891776
+     },
+     "bytes_after": {
+      "B": 1814528,
+      "C": 3305472
+     },
+     "rows_sha256": "f300c8192b3a9f202a8d0a718887325081691bb024b2cdadbb5786a66adc43a6",
+     "host_load": {
+      "event": 0.187,
+      "lookup": 0.266,
+      "fresh": 0.259
+     }
+    },
+    {
+     "order": 2,
+     "seconds": 282.2,
+     "resumed": 0,
+     "build_s": {
+      "native_load_ns": 0.8,
+      "index_build_ns": 0.47,
+      "watch_ns": 0.14,
+      "build_wall_ns": 1.12
+     },
+     "bytes_before": {
+      "bytes_native": 1531904,
+      "bytes_indexed": 2875392
+     },
+     "bytes_after": {
+      "B": 1806336,
+      "C": 3268608
+     },
+     "rows_sha256": "61c8e3ca71f59ae904a5d1b971883f8e44672855d767885ebf8291eb0c969d4e",
+     "host_load": {
+      "event": 0.267,
+      "lookup": 0.212,
+      "fresh": 0.232
+     }
+    },
+    {
+     "order": 3,
+     "seconds": 279.3,
+     "resumed": 0,
+     "build_s": {
+      "native_load_ns": 0.43,
+      "index_build_ns": 0.4,
+      "watch_ns": 0.2,
+      "build_wall_ns": 1.23
+     },
+     "bytes_before": {
+      "bytes_native": 1540096,
+      "bytes_indexed": 2895872
+     },
+     "bytes_after": {
+      "B": 1835008,
+      "C": 3321856
+     },
+     "rows_sha256": "f28ba0af10b1c118f01128385720302d95715cf01e4463af6eb0cd1d9c8c2421",
+     "host_load": {
+      "event": 0.189,
+      "lookup": 0.22,
+      "fresh": 0.204
+     }
+    }
+   ],
+   "facts": {
+    "direct_active": 1000,
+    "records": 1155,
+    "live_records": 1109,
+    "scopes": 1,
+    "scope_sizes": [
+     1000
+    ],
+    "link_supports": 1045,
+    "unique_semantic_claims": 942,
+    "stories": 50,
+    "stories_with_a_new_shape": 50,
+    "stories_generated_from_a_used_shape": 0,
+    "links_marked_generated": 94,
+    "lessons": 64,
+    "distinct_rules": 64,
+    "checks_and_books": 34,
+    "goals": 150,
+    "goal_status": {
+     "answered": 98,
+     "missing": 49,
+     "conflict": 3
+    }
+   },
+   "logical": 514897,
+   "ms": {
+    "cold open and first answer B": {
+     "n": 15,
+     "p50": 210.741,
+     "p95": 333.269,
+     "p99": 333.269
+    },
+    "cold open and first answer C": {
+     "n": 15,
+     "p50": 3.366,
+     "p95": 4.477,
+     "p99": 4.477
+    },
+    "first answer B": {
+     "n": 900,
+     "p50": 181.851,
+     "p95": 322.766,
+     "p99": 434.482
+    },
+    "first answer C": {
+     "n": 900,
+     "p50": 0.41,
+     "p95": 0.917,
+     "p99": 1.679
+    },
+    "fresh B": {
+     "n": 288,
+     "p50": 200.277,
+     "p95": 324.434,
+     "p99": 403.91
+    },
+    "fresh C": {
+     "n": 288,
+     "p50": 1.648,
+     "p95": 4.501,
+     "p99": 6.288
+    },
+    "lookup B": {
+     "n": 1000,
+     "p50": 190.414,
+     "p95": 298.494,
+     "p99": 364.104
+    },
+    "lookup C": {
+     "n": 1000,
+     "p50": 0.481,
+     "p95": 1.097,
+     "p99": 1.67
+    },
+    "lookup C_derived": {
+     "n": 1000,
+     "p50": 1.5,
+     "p95": 3.898,
+     "p99": 6.582
+    },
+    "update and first answer hub B": {
+     "n": 57,
+     "p50": 209.417,
+     "p95": 404.723,
+     "p99": 1239.623
+    },
+    "update and first answer hub C": {
+     "n": 57,
+     "p50": 156.162,
+     "p95": 264.906,
+     "p99": 1037.738
+    },
+    "update and first answer local B": {
+     "n": 813,
+     "p50": 203.655,
+     "p95": 363.724,
+     "p99": 620.525
+    },
+    "update and first answer local C": {
+     "n": 813,
+     "p50": 34.666,
+     "p95": 84.585,
+     "p99": 168.71
+    },
+    "update and first answer shared rule B": {
+     "n": 30,
+     "p50": 183.771,
+     "p95": 322.823,
+     "p99": 364.008
+    },
+    "update and first answer shared rule C": {
+     "n": 30,
+     "p50": 31.331,
+     "p95": 66.514,
+     "p99": 110.737
+    },
+    "update hub B": {
+     "n": 57,
+     "p50": 18.696,
+     "p95": 39.382,
+     "p99": 249.328
+    },
+    "update hub C": {
+     "n": 57,
+     "p50": 155.832,
+     "p95": 264.395,
+     "p99": 1037.177
+    },
+    "update local B": {
+     "n": 813,
+     "p50": 19.179,
+     "p95": 52.631,
+     "p99": 119.333
+    },
+    "update local C": {
+     "n": 813,
+     "p50": 34.29,
+     "p95": 83.689,
+     "p99": 168.269
+    },
+    "update shared rule B": {
+     "n": 30,
+     "p50": 19.285,
+     "p95": 28.99,
+     "p99": 31.062
+    },
+    "update shared rule C": {
+     "n": 30,
+     "p50": 30.83,
+     "p95": 66.044,
+     "p99": 110.495
+    }
+   },
+   "class_ms": {
+    "add_confirmed B": {
+     "n": 30,
+     "p50": 54.661,
+     "p95": 82.413,
+     "p99": 84.638
+    },
+    "add_confirmed C": {
+     "n": 30,
+     "p50": 83.021,
+     "p95": 117.311,
+     "p99": 156.953
+    },
+    "add_conflict B": {
+     "n": 30,
+     "p50": 15.816,
+     "p95": 22.333,
+     "p99": 30.423
+    },
+    "add_conflict C": {
+     "n": 30,
+     "p50": 26.423,
+     "p95": 75.051,
+     "p99": 77.573
+    },
+    "add_copy B": {
+     "n": 30,
+     "p50": 21.312,
+     "p95": 28.01,
+     "p99": 36.067
+    },
+    "add_copy C": {
+     "n": 30,
+     "p50": 38.301,
+     "p95": 61.729,
+     "p99": 76.993
+    },
+    "add_join B": {
+     "n": 93,
+     "p50": 20.966,
+     "p95": 61.249,
+     "p99": 129.396
+    },
+    "add_join C": {
+     "n": 93,
+     "p50": 43.166,
+     "p95": 83.689,
+     "p99": 645.141
+    },
+    "add_story B": {
+     "n": 30,
+     "p50": 18.834,
+     "p95": 31.242,
+     "p99": 44.756
+    },
+    "add_story C": {
+     "n": 30,
+     "p50": 36.148,
+     "p95": 63.489,
+     "p99": 111.615
+    },
+    "add_support B": {
+     "n": 60,
+     "p50": 20.918,
+     "p95": 51.023,
+     "p99": 990.009
+    },
+    "add_support C": {
+     "n": 60,
+     "p50": 40.649,
+     "p95": 91.147,
+     "p99": 892.568
+    },
+    "alternative_loss B": {
+     "n": 60,
+     "p50": 19.525,
+     "p95": 32.492,
+     "p99": 102.045
+    },
+    "alternative_loss C": {
+     "n": 60,
+     "p50": 38.211,
+     "p95": 75.015,
+     "p99": 126.081
+    },
+    "cold whole process B": {
+     "n": 15,
+     "p50": 808.266,
+     "p95": 947.745,
+     "p99": 947.745
+    },
+    "cold whole process C": {
+     "n": 15,
+     "p50": 537.406,
+     "p95": 657.183,
+     "p99": 657.183
+    },
+    "correct B": {
+     "n": 90,
+     "p50": 22.585,
+     "p95": 53.368,
+     "p99": 153.838
+    },
+    "correct C": {
+     "n": 90,
+     "p50": 38.459,
+     "p95": 82.39,
+     "p99": 339.71
+    },
+    "correct_skip B": {
+     "n": 30,
+     "p50": 21.41,
+     "p95": 35.398,
+     "p99": 42.843
+    },
+    "correct_skip C": {
+     "n": 30,
+     "p50": 36.393,
+     "p95": 58.561,
+     "p99": 79.481
+    },
+    "duplicate B": {
+     "n": 180,
+     "p50": 14.337,
+     "p95": 28.394,
+     "p99": 325.255
+    },
+    "duplicate C": {
+     "n": 180,
+     "p50": 15.86,
+     "p95": 27.262,
+     "p99": 76.576
+    },
+    "hub_down B": {
+     "n": 30,
+     "p50": 16.711,
+     "p95": 33.733,
+     "p99": 49.783
+    },
+    "hub_down C": {
+     "n": 30,
+     "p50": 127.336,
+     "p95": 201.404,
+     "p99": 208.765
+    },
+    "hub_up B": {
+     "n": 27,
+     "p50": 20.35,
+     "p95": 39.382,
+     "p99": 249.328
+    },
+    "hub_up C": {
+     "n": 27,
+     "p50": 200.991,
+     "p95": 682.105,
+     "p99": 1037.177
+    },
+    "index rebuilt from the native rows C": {
+     "n": 3,
+     "p50": 870.074,
+     "p95": 885.017,
+     "p99": 885.017
+    },
+    "late_alias B": {
+     "n": 30,
+     "p50": 20.798,
+     "p95": 38.851,
+     "p99": 655.988
+    },
+    "late_alias C": {
+     "n": 30,
+     "p50": 31.032,
+     "p95": 49.609,
+     "p99": 611.834
+    },
+    "late_same B": {
+     "n": 30,
+     "p50": 14.365,
+     "p95": 22.313,
+     "p99": 118.017
+    },
+    "late_same C": {
+     "n": 30,
+     "p50": 15.54,
+     "p95": 35.427,
+     "p99": 56.499
+    },
+    "open_to_answer B": {
+     "n": 30,
+     "p50": 19.423,
+     "p95": 29.752,
+     "p99": 45.414
+    },
+    "open_to_answer C": {
+     "n": 30,
+     "p50": 50.97,
+     "p95": 299.64,
+     "p99": 883.96
+    },
+    "revoke_used B": {
+     "n": 30,
+     "p50": 15.728,
+     "p95": 27.586,
+     "p99": 29.01
+    },
+    "revoke_used C": {
+     "n": 30,
+     "p50": 31.118,
+     "p95": 70.176,
+     "p99": 87.403
+    },
+    "shared_rule B": {
+     "n": 30,
+     "p50": 19.285,
+     "p95": 28.99,
+     "p99": 31.062
+    },
+    "shared_rule C": {
+     "n": 30,
+     "p50": 30.83,
+     "p95": 66.044,
+     "p99": 110.495
+    },
+    "withdraw_unused B": {
+     "n": 30,
+     "p50": 20.982,
+     "p95": 27.873,
+     "p99": 62.139
+    },
+    "withdraw_unused C": {
+     "n": 30,
+     "p50": 29.34,
+     "p95": 195.767,
+     "p99": 557.514
+    },
+    "withdraw_used B": {
+     "n": 30,
+     "p50": 19.541,
+     "p95": 24.816,
+     "p99": 32.996
+    },
+    "withdraw_used C": {
+     "n": 30,
+     "p50": 34.571,
+     "p95": 60.75,
+     "p99": 68.196
+    }
+   },
+   "lock_ms": {
+    "hub B": {
+     "n": 57,
+     "p50": 18.266,
+     "p95": 38.744,
+     "p99": 248.875
+    },
+    "hub C": {
+     "n": 57,
+     "p50": 154.897,
+     "p95": 263.588,
+     "p99": 1036.128
+    },
+    "local B": {
+     "n": 813,
+     "p50": 18.74,
+     "p95": 52.161,
+     "p99": 117.902
+    },
+    "local C": {
+     "n": 813,
+     "p50": 33.56,
+     "p95": 82.765,
+     "p99": 167.284
+    },
+    "shared rule B": {
+     "n": 30,
+     "p50": 18.811,
+     "p95": 28.576,
+     "p99": 30.709
+    },
+    "shared rule C": {
+     "n": 30,
+     "p50": 30.321,
+     "p95": 65.494,
+     "p99": 109.849
+    }
+   },
+   "cpu_s_mean": {
+    "first answer B": 0.1992,
+    "first answer C": 0.0005,
+    "fresh B": 0.2094,
+    "fresh C": 0.002,
+    "lookup B": 0.199,
+    "lookup C": 0.0005,
+    "lookup C_derived": 0.002,
+    "update hub B": 0.0082,
+    "update hub C": 0.1335,
+    "update local B": 0.0085,
+    "update local C": 0.0157,
+    "update shared rule B": 0.0068,
+    "update shared rule C": 0.0203
+   },
+   "rows_read": {
+    "question B": {
+     "mean": 11563.0,
+     "max": 16196
+    },
+    "question C": {
+     "mean": 3.0,
+     "max": 3
+    },
+    "question C_derived": {
+     "mean": 14.5,
+     "max": 49
+    },
+    "update hub B": {
+     "mean": 22.1,
+     "max": 74
+    },
+    "update hub C": {
+     "mean": 1729.5,
+     "max": 2462
+    },
+    "update local B": {
+     "mean": 32.0,
+     "max": 85
+    },
+    "update local C": {
+     "mean": 100.3,
+     "max": 1169
+    },
+    "update shared rule B": {
+     "mean": 6.0,
+     "max": 6
+    },
+    "update shared rule C": {
+     "mean": 151.0,
+     "max": 677
+    }
+   },
+   "write_amplification": {
+    "B": 83.2,
+    "C": 268.2
+   },
+   "rollback_journal_max_bytes": {
+    "B": 63096,
+    "C": 291896
+   },
+   "wal_bytes": 0,
+   "host_load": {
+    "event": {
+     "p50": 0.213,
+     "p95": 0.391,
+     "max": 0.816
+    },
+    "lookup": {
+     "p50": 0.223,
+     "p95": 0.39,
+     "max": 0.646
+    }
+   },
+   "memory_mib": {
+    "B resident": 36.5,
+    "B committed": 29.1,
+    "C resident": 31.8,
+    "C committed": 24.1,
+    "driver resident": 29.0,
+    "driver committed": 22.4
+   },
+   "tree_peak_mib_upper_bound": 97.3,
+   "tree_committed_mib_upper_bound": 75.6,
+   "hub_share_of_questions": {
+    "min": 0.2533,
+    "max": 0.36
+   },
+   "index_stats": {
+    "kept": 18051,
+    "lineages_checked": 3791,
+    "goals_checked": 4669,
+    "cone_records": 183143,
+    "derived": 6278
+   },
+   "local_questions_rechecked_share_mean": 0.010185
+  },
+  "10000": {
+   "orders": [
+    {
+     "order": 1,
+     "seconds": 1991.5,
+     "resumed": 0,
+     "build_s": {
+      "native_load_ns": 7.77,
+      "index_build_ns": 6.29,
+      "watch_ns": 2.35,
+      "build_wall_ns": 9.15
+     },
+     "bytes_before": {
+      "bytes_native": 14577664,
+      "bytes_indexed": 27475968
+     },
+     "bytes_after": {
+      "B": 14852096,
+      "C": 28229632
+     },
+     "rows_sha256": "1dcb853bb610f3485e5da375d8c79f5476c9244f967d370dbd56a409a73705c2",
+     "host_load": {
+      "event": 0.255,
+      "lookup": 0.227,
+      "fresh": 0.223
+     }
+    },
+    {
+     "order": 2,
+     "seconds": 2128.2,
+     "resumed": 0,
+     "build_s": {
+      "native_load_ns": 6.52,
+      "index_build_ns": 6.39,
+      "watch_ns": 2.36,
+      "build_wall_ns": 9.23
+     },
+     "bytes_before": {
+      "bytes_native": 14581760,
+      "bytes_indexed": 27484160
+     },
+     "bytes_after": {
+      "B": 14864384,
+      "C": 28246016
+     },
+     "rows_sha256": "ed22048a2c8e00d73fa1e93506c3d871d8f87cbcd318597960f38b24e8b5dceb",
+     "host_load": {
+      "event": 0.213,
+      "lookup": 0.222,
+      "fresh": 0.259
+     }
+    },
+    {
+     "order": 3,
+     "seconds": 2168.4,
+     "resumed": 0,
+     "build_s": {
+      "native_load_ns": 7.12,
+      "index_build_ns": 5.19,
+      "watch_ns": 2.2,
+      "build_wall_ns": 7.88
+     },
+     "bytes_before": {
+      "bytes_native": 14589952,
+      "bytes_indexed": 27492352
+     },
+     "bytes_after": {
+      "B": 14856192,
+      "C": 28254208
+     },
+     "rows_sha256": "68ef52edfcfaf226ad1571bb9c3193b00a475fe95edbb2970f1f21e1745d3586",
+     "host_load": {
+      "event": 0.233,
+      "lookup": 0.233,
+      "fresh": 0.219
+     }
+    }
+   ],
+   "facts": {
+    "direct_active": 10000,
+    "records": 11440,
+    "live_records": 11007,
+    "scopes": 6,
+    "scope_sizes": [
+     5000,
+     1000
+    ],
+    "link_supports": 10687,
+    "unique_semantic_claims": 9493,
+    "stories": 498,
+    "stories_with_a_new_shape": 498,
+    "stories_generated_from_a_used_shape": 0,
+    "links_marked_generated": 1042,
+    "lessons": 384,
+    "distinct_rules": 64,
+    "checks_and_books": 204,
+    "goals": 1494,
+    "goal_status": {
+     "answered": 1017,
+     "missing": 452,
+     "conflict": 25
+    }
+   },
+   "logical": 516284,
+   "ms": {
+    "cold open and first answer B": {
+     "n": 15,
+     "p50": 1450.816,
+     "p95": 2472.872,
+     "p99": 2472.872
+    },
+    "cold open and first answer C": {
+     "n": 15,
+     "p50": 3.482,
+     "p95": 42.078,
+     "p99": 42.078
+    },
+    "first answer B": {
+     "n": 900,
+     "p50": 1737.001,
+     "p95": 2701.155,
+     "p99": 3678.167
+    },
+    "first answer C": {
+     "n": 900,
+     "p50": 0.457,
+     "p95": 1.08,
+     "p99": 1.794
+    },
+    "fresh B": {
+     "n": 288,
+     "p50": 1627.093,
+     "p95": 2407.582,
+     "p99": 2894.648
+    },
+    "fresh C": {
+     "n": 288,
+     "p50": 3.098,
+     "p95": 35.646,
+     "p99": 56.996
+    },
+    "lookup B": {
+     "n": 1000,
+     "p50": 1700.417,
+     "p95": 2385.629,
+     "p99": 2729.958
+    },
+    "lookup C": {
+     "n": 1000,
+     "p50": 0.611,
+     "p95": 1.828,
+     "p99": 3.446
+    },
+    "lookup C_derived": {
+     "n": 1000,
+     "p50": 2.264,
+     "p95": 20.139,
+     "p99": 65.608
+    },
+    "update and first answer hub B": {
+     "n": 57,
+     "p50": 2091.017,
+     "p95": 3364.905,
+     "p99": 4345.204
+    },
+    "update and first answer hub C": {
+     "n": 57,
+     "p50": 655.93,
+     "p95": 1056.52,
+     "p99": 1368.745
+    },
+    "update and first answer local B": {
+     "n": 813,
+     "p50": 1756.772,
+     "p95": 2743.566,
+     "p99": 3694.763
+    },
+    "update and first answer local C": {
+     "n": 813,
+     "p50": 35.282,
+     "p95": 88.313,
+     "p99": 146.856
+    },
+    "update and first answer shared rule B": {
+     "n": 30,
+     "p50": 1652.822,
+     "p95": 3311.814,
+     "p99": 3801.553
+    },
+    "update and first answer shared rule C": {
+     "n": 30,
+     "p50": 42.23,
+     "p95": 212.659,
+     "p99": 229.674
+    },
+    "update hub B": {
+     "n": 57,
+     "p50": 67.904,
+     "p95": 248.105,
+     "p99": 285.059
+    },
+    "update hub C": {
+     "n": 57,
+     "p50": 655.627,
+     "p95": 1055.889,
+     "p99": 1368.312
+    },
+    "update local B": {
+     "n": 813,
+     "p50": 20.447,
+     "p95": 195.412,
+     "p99": 263.953
+    },
+    "update local C": {
+     "n": 813,
+     "p50": 34.764,
+     "p95": 87.739,
+     "p99": 146.186
+    },
+    "update shared rule B": {
+     "n": 30,
+     "p50": 183.214,
+     "p95": 256.546,
+     "p99": 272.768
+    },
+    "update shared rule C": {
+     "n": 30,
+     "p50": 41.973,
+     "p95": 212.324,
+     "p99": 228.691
+    }
+   },
+   "class_ms": {
+    "add_confirmed B": {
+     "n": 30,
+     "p50": 53.96,
+     "p95": 97.543,
+     "p99": 106.029
+    },
+    "add_confirmed C": {
+     "n": 30,
+     "p50": 83.725,
+     "p95": 133.456,
+     "p99": 134.157
+    },
+    "add_conflict B": {
+     "n": 30,
+     "p50": 15.334,
+     "p95": 24.82,
+     "p99": 36.753
+    },
+    "add_conflict C": {
+     "n": 30,
+     "p50": 26.492,
+     "p95": 57.185,
+     "p99": 151.394
+    },
+    "add_copy B": {
+     "n": 30,
+     "p50": 19.812,
+     "p95": 37.176,
+     "p99": 39.755
+    },
+    "add_copy C": {
+     "n": 30,
+     "p50": 38.026,
+     "p95": 146.186,
+     "p99": 169.128
+    },
+    "add_join B": {
+     "n": 93,
+     "p50": 22.189,
+     "p95": 42.923,
+     "p99": 89.621
+    },
+    "add_join C": {
+     "n": 93,
+     "p50": 46.7,
+     "p95": 100.803,
+     "p99": 470.08
+    },
+    "add_story B": {
+     "n": 30,
+     "p50": 21.192,
+     "p95": 33.547,
+     "p99": 34.747
+    },
+    "add_story C": {
+     "n": 30,
+     "p50": 39.978,
+     "p95": 49.766,
+     "p99": 67.49
+    },
+    "add_support B": {
+     "n": 60,
+     "p50": 20.628,
+     "p95": 35.604,
+     "p99": 53.587
+    },
+    "add_support C": {
+     "n": 60,
+     "p50": 42.023,
+     "p95": 110.649,
+     "p99": 329.542
+    },
+    "alternative_loss B": {
+     "n": 60,
+     "p50": 179.537,
+     "p95": 284.753,
+     "p99": 500.977
+    },
+    "alternative_loss C": {
+     "n": 60,
+     "p50": 37.635,
+     "p95": 58.87,
+     "p99": 117.915
+    },
+    "cold whole process B": {
+     "n": 15,
+     "p50": 2051.149,
+     "p95": 2930.394,
+     "p99": 2930.394
+    },
+    "cold whole process C": {
+     "n": 15,
+     "p50": 503.113,
+     "p95": 686.079,
+     "p99": 686.079
+    },
+    "correct B": {
+     "n": 90,
+     "p50": 20.994,
+     "p95": 39.364,
+     "p99": 114.468
+    },
+    "correct C": {
+     "n": 90,
+     "p50": 40.458,
+     "p95": 80.17,
+     "p99": 176.499
+    },
+    "correct_skip B": {
+     "n": 30,
+     "p50": 19.717,
+     "p95": 45.437,
+     "p99": 73.381
+    },
+    "correct_skip C": {
+     "n": 30,
+     "p50": 33.262,
+     "p95": 82.164,
+     "p99": 102.784
+    },
+    "duplicate B": {
+     "n": 180,
+     "p50": 14.831,
+     "p95": 25.919,
+     "p99": 50.144
+    },
+    "duplicate C": {
+     "n": 180,
+     "p50": 16.098,
+     "p95": 34.21,
+     "p99": 74.962
+    },
+    "hub_down B": {
+     "n": 30,
+     "p50": 156.862,
+     "p95": 250.134,
+     "p99": 285.059
+    },
+    "hub_down C": {
+     "n": 30,
+     "p50": 524.09,
+     "p95": 823.016,
+     "p99": 1368.312
+    },
+    "hub_up B": {
+     "n": 27,
+     "p50": 22.292,
+     "p95": 67.904,
+     "p99": 67.929
+    },
+    "hub_up C": {
+     "n": 27,
+     "p50": 820.393,
+     "p95": 1055.889,
+     "p99": 1124.523
+    },
+    "index rebuilt from the native rows C": {
+     "n": 3,
+     "p50": 9922.523,
+     "p95": 13241.517,
+     "p99": 13241.517
+    },
+    "late_alias B": {
+     "n": 30,
+     "p50": 20.729,
+     "p95": 33.299,
+     "p99": 87.404
+    },
+    "late_alias C": {
+     "n": 30,
+     "p50": 31.164,
+     "p95": 48.658,
+     "p99": 75.931
+    },
+    "late_same B": {
+     "n": 30,
+     "p50": 14.03,
+     "p95": 26.554,
+     "p99": 32.871
+    },
+    "late_same C": {
+     "n": 30,
+     "p50": 15.887,
+     "p95": 27.532,
+     "p99": 31.329
+    },
+    "open_to_answer B": {
+     "n": 30,
+     "p50": 22.635,
+     "p95": 34.966,
+     "p99": 40.243
+    },
+    "open_to_answer C": {
+     "n": 30,
+     "p50": 50.606,
+     "p95": 94.668,
+     "p99": 106.953
+    },
+    "revoke_used B": {
+     "n": 30,
+     "p50": 15.282,
+     "p95": 24.318,
+     "p99": 24.365
+    },
+    "revoke_used C": {
+     "n": 30,
+     "p50": 31.913,
+     "p95": 95.138,
+     "p99": 148.522
+    },
+    "shared_rule B": {
+     "n": 30,
+     "p50": 183.214,
+     "p95": 256.546,
+     "p99": 272.768
+    },
+    "shared_rule C": {
+     "n": 30,
+     "p50": 41.973,
+     "p95": 212.324,
+     "p99": 228.691
+    },
+    "withdraw_unused B": {
+     "n": 30,
+     "p50": 171.486,
+     "p95": 264.797,
+     "p99": 270.074
+    },
+    "withdraw_unused C": {
+     "n": 30,
+     "p50": 30.81,
+     "p95": 53.182,
+     "p99": 61.968
+    },
+    "withdraw_used B": {
+     "n": 30,
+     "p50": 180.199,
+     "p95": 286.178,
+     "p99": 298.074
+    },
+    "withdraw_used C": {
+     "n": 30,
+     "p50": 38.191,
+     "p95": 140.257,
+     "p99": 185.73
+    }
+   },
+   "lock_ms": {
+    "hub B": {
+     "n": 57,
+     "p50": 67.33,
+     "p95": 247.684,
+     "p99": 284.578
+    },
+    "hub C": {
+     "n": 57,
+     "p50": 651.553,
+     "p95": 1053.529,
+     "p99": 1364.337
+    },
+    "local B": {
+     "n": 813,
+     "p50": 20.034,
+     "p95": 194.972,
+     "p99": 263.528
+    },
+    "local C": {
+     "n": 813,
+     "p50": 33.934,
+     "p95": 86.04,
+     "p99": 144.522
+    },
+    "shared rule B": {
+     "n": 30,
+     "p50": 182.73,
+     "p95": 255.528,
+     "p99": 272.204
+    },
+    "shared rule C": {
+     "n": 30,
+     "p50": 41.546,
+     "p95": 211.338,
+     "p99": 227.957
+    }
+   },
+   "cpu_s_mean": {
+    "first answer B": 1.7443,
+    "first answer C": 0.0005,
+    "fresh B": 1.6455,
+    "fresh C": 0.0025,
+    "lookup B": 1.6703,
+    "lookup C": 0.0005,
+    "lookup C_derived": 0.0032,
+    "update hub B": 0.0817,
+    "update hub C": 0.5929,
+    "update local B": 0.0318,
+    "update local C": 0.0148,
+    "update shared rule B": 0.1792,
+    "update shared rule C": 0.0427
+   },
+   "rows_read": {
+    "question B": {
+     "mean": 78708.2,
+     "max": 139615
+    },
+    "question C": {
+     "mean": 3.0,
+     "max": 3
+    },
+    "question C_derived": {
+     "mean": 14.6,
+     "max": 76
+    },
+    "update hub B": {
+     "mean": 14.1,
+     "max": 39
+    },
+    "update hub C": {
+     "mean": 6904.0,
+     "max": 9695
+    },
+    "update local B": {
+     "mean": 13.3,
+     "max": 46
+    },
+    "update local C": {
+     "mean": 67.2,
+     "max": 3899
+    },
+    "update shared rule B": {
+     "mean": 6.0,
+     "max": 6
+    },
+    "update shared rule C": {
+     "mean": 330.1,
+     "max": 1599
+    }
+   },
+   "write_amplification": {
+    "B": 81.5,
+    "C": 440.6
+   },
+   "rollback_journal_max_bytes": {
+    "B": 63096,
+    "C": 1030616
+   },
+   "wal_bytes": 0,
+   "host_load": {
+    "event": {
+     "p50": 0.233,
+     "p95": 0.377,
+     "max": 0.626
+    },
+    "lookup": {
+     "p50": 0.228,
+     "p95": 0.349,
+     "max": 0.514
+    }
+   },
+   "memory_mib": {
+    "B resident": 92.7,
+    "B committed": 85.7,
+    "C resident": 54.1,
+    "C committed": 46.5,
+    "driver resident": 66.0,
+    "driver committed": 59.0
+   },
+   "tree_peak_mib_upper_bound": 212.9,
+   "tree_committed_mib_upper_bound": 191.2,
+   "hub_share_of_questions": {
+    "min": 0.1727,
+    "max": 0.1767
+   },
+   "index_stats": {
+    "kept": 100180,
+    "lineages_checked": 3791,
+    "goals_checked": 17986,
+    "cone_records": 443032,
+    "derived": 19595
+   },
+   "local_questions_rechecked_share_mean": 0.000861
+  },
+  "100000": {
+   "orders": [
+    {
+     "order": 1,
+     "seconds": 9578.5,
+     "resumed": 0,
+     "build_s": {
+      "native_load_ns": 185.75,
+      "index_build_ns": 73.63,
+      "watch_ns": 32.85,
+      "build_wall_ns": 107.22
+     },
+     "bytes_before": {
+      "bytes_native": 144449536,
+      "bytes_indexed": 273125376
+     },
+     "bytes_after": {
+      "B": 144703488,
+      "C": 274665472
+     },
+     "rows_sha256": "19bc21028b7448b763635e845be5dcf7d2bb468ba0f586d6176ef8f451264a46",
+     "host_load": {
+      "event": 0.271,
+      "lookup": 0.205,
+      "fresh": 0.25
+     }
+    },
+    {
+     "order": 2,
+     "seconds": 10387.4,
+     "resumed": 0,
+     "build_s": {
+      "native_load_ns": 221.51,
+      "index_build_ns": 86.05,
+      "watch_ns": 35.24,
+      "build_wall_ns": 121.85
+     },
+     "bytes_before": {
+      "bytes_native": 144461824,
+      "bytes_indexed": 273068032
+     },
+     "bytes_after": {
+      "B": 144723968,
+      "C": 274661376
+     },
+     "rows_sha256": "e7bec52cd3805fe690505b35b51e3cf390d7fe73f85f662e23fa4669d73d6f92",
+     "host_load": {
+      "event": 0.185,
+      "lookup": 0.125,
+      "fresh": 0.185
+     }
+    },
+    {
+     "order": 3,
+     "seconds": 9513.0,
+     "resumed": 0,
+     "build_s": {
+      "native_load_ns": 216.08,
+      "index_build_ns": 77.86,
+      "watch_ns": 32.87,
+      "build_wall_ns": 111.39
+     },
+     "bytes_before": {
+      "bytes_native": 144531456,
+      "bytes_indexed": 273154048
+     },
+     "bytes_after": {
+      "B": 144793600,
+      "C": 274780160
+     },
+     "rows_sha256": "8e878ad276336410a71ba7d9ad3b2c0bc076bb857c44795657af563539f76c49",
+     "host_load": {
+      "event": 0.215,
+      "lookup": 0.309,
+      "fresh": 0.283
+     }
+    }
+   ],
+   "facts": {
+    "direct_active": 100000,
+    "records": 113967,
+    "live_records": 109511,
+    "scopes": 51,
+    "scope_sizes": [
+     50000,
+     1000
+    ],
+    "link_supports": 107222,
+    "unique_semantic_claims": 95304,
+    "stories": 4900,
+    "stories_with_a_new_shape": 991,
+    "stories_generated_from_a_used_shape": 3909,
+    "links_marked_generated": 87641,
+    "lessons": 3264,
+    "distinct_rules": 64,
+    "checks_and_books": 1734,
+    "goals": 14700,
+    "goal_status": {
+     "answered": 9903,
+     "missing": 4571,
+     "conflict": 226
+    }
+   },
+   "logical": 517282,
+   "ms": {
+    "cold open and first answer B": {
+     "n": 15,
+     "p50": 24441.238,
+     "p95": 39435.209,
+     "p99": 39435.209
+    },
+    "cold open and first answer C": {
+     "n": 15,
+     "p50": 4.564,
+     "p95": 7.583,
+     "p99": 7.583
+    },
+    "first answer B": {
+     "n": 225,
+     "p50": 27018.425,
+     "p95": 40476.469,
+     "p99": 58365.327
+    },
+    "first answer C": {
+     "n": 900,
+     "p50": 0.531,
+     "p95": 1.166,
+     "p99": 2.454
+    },
+    "fresh B": {
+     "n": 72,
+     "p50": 14514.85,
+     "p95": 32390.557,
+     "p99": 35746.074
+    },
+    "fresh C": {
+     "n": 288,
+     "p50": 18.591,
+     "p95": 112.923,
+     "p99": 182.093
+    },
+    "lookup B": {
+     "n": 120,
+     "p50": 26132.918,
+     "p95": 31491.498,
+     "p99": 32877.584
+    },
+    "lookup C": {
+     "n": 1000,
+     "p50": 0.943,
+     "p95": 15.574,
+     "p99": 48.297
+    },
+    "lookup C_derived": {
+     "n": 1000,
+     "p50": 10.849,
+     "p95": 171.189,
+     "p99": 341.294
+    },
+    "update and first answer hub B": {
+     "n": 57,
+     "p50": 30256.816,
+     "p95": 54296.317,
+     "p99": 58513.354
+    },
+    "update and first answer hub C": {
+     "n": 57,
+     "p50": 8136.719,
+     "p95": 13899.737,
+     "p99": 14006.928
+    },
+    "update and first answer local B": {
+     "n": 163,
+     "p50": 24719.364,
+     "p95": 39593.012,
+     "p99": 58381.475
+    },
+    "update and first answer local C": {
+     "n": 813,
+     "p50": 41.397,
+     "p95": 138.574,
+     "p99": 293.087
+    },
+    "update and first answer shared rule B": {
+     "n": 5,
+     "p50": 14224.78,
+     "p95": 15579.667,
+     "p99": 15579.667
+    },
+    "update and first answer shared rule C": {
+     "n": 30,
+     "p50": 44.82,
+     "p95": 104.012,
+     "p99": 149.276
+    },
+    "update hub B": {
+     "n": 57,
+     "p50": 32.415,
+     "p95": 2238.38,
+     "p99": 3717.336
+    },
+    "update hub C": {
+     "n": 57,
+     "p50": 8135.715,
+     "p95": 13898.656,
+     "p99": 14005.94
+    },
+    "update local B": {
+     "n": 813,
+     "p50": 20.964,
+     "p95": 2305.966,
+     "p99": 2585.526
+    },
+    "update local C": {
+     "n": 813,
+     "p50": 40.923,
+     "p95": 138.072,
+     "p99": 292.731
+    },
+    "update shared rule B": {
+     "n": 30,
+     "p50": 1998.678,
+     "p95": 2446.749,
+     "p99": 2460.855
+    },
+    "update shared rule C": {
+     "n": 30,
+     "p50": 44.085,
+     "p95": 103.339,
+     "p99": 146.763
+    }
+   },
+   "class_ms": {
+    "add_confirmed B": {
+     "n": 30,
+     "p50": 50.481,
+     "p95": 84.032,
+     "p99": 156.561
+    },
+    "add_confirmed C": {
+     "n": 30,
+     "p50": 99.44,
+     "p95": 215.159,
+     "p99": 254.912
+    },
+    "add_conflict B": {
+     "n": 30,
+     "p50": 15.665,
+     "p95": 23.91,
+     "p99": 24.007
+    },
+    "add_conflict C": {
+     "n": 30,
+     "p50": 28.599,
+     "p95": 152.464,
+     "p99": 157.701
+    },
+    "add_copy B": {
+     "n": 30,
+     "p50": 21.453,
+     "p95": 33.303,
+     "p99": 35.191
+    },
+    "add_copy C": {
+     "n": 30,
+     "p50": 46.408,
+     "p95": 340.852,
+     "p99": 342.892
+    },
+    "add_join B": {
+     "n": 93,
+     "p50": 21.859,
+     "p95": 52.34,
+     "p99": 181.324
+    },
+    "add_join C": {
+     "n": 93,
+     "p50": 51.344,
+     "p95": 208.09,
+     "p99": 757.642
+    },
+    "add_story B": {
+     "n": 30,
+     "p50": 22.155,
+     "p95": 31.801,
+     "p99": 49.734
+    },
+    "add_story C": {
+     "n": 30,
+     "p50": 44.353,
+     "p95": 152.041,
+     "p99": 160.477
+    },
+    "add_support B": {
+     "n": 60,
+     "p50": 20.964,
+     "p95": 31.933,
+     "p99": 230.496
+    },
+    "add_support C": {
+     "n": 60,
+     "p50": 51.484,
+     "p95": 101.375,
+     "p99": 365.288
+    },
+    "alternative_loss B": {
+     "n": 60,
+     "p50": 2173.8,
+     "p95": 2585.526,
+     "p99": 3518.469
+    },
+    "alternative_loss C": {
+     "n": 60,
+     "p50": 42.234,
+     "p95": 135.504,
+     "p99": 225.565
+    },
+    "cold whole process B": {
+     "n": 15,
+     "p50": 25235.504,
+     "p95": 41341.287,
+     "p99": 41341.287
+    },
+    "cold whole process C": {
+     "n": 15,
+     "p50": 540.999,
+     "p95": 739.873,
+     "p99": 739.873
+    },
+    "correct B": {
+     "n": 90,
+     "p50": 23.282,
+     "p95": 48.832,
+     "p99": 198.536
+    },
+    "correct C": {
+     "n": 90,
+     "p50": 49.906,
+     "p95": 153.008,
+     "p99": 522.163
+    },
+    "correct_skip B": {
+     "n": 30,
+     "p50": 21.603,
+     "p95": 44.639,
+     "p99": 186.453
+    },
+    "correct_skip C": {
+     "n": 30,
+     "p50": 45.127,
+     "p95": 259.678,
+     "p99": 269.277
+    },
+    "duplicate B": {
+     "n": 180,
+     "p50": 14.823,
+     "p95": 23.536,
+     "p99": 36.685
+    },
+    "duplicate C": {
+     "n": 180,
+     "p50": 16.798,
+     "p95": 29.247,
+     "p99": 61.821
+    },
+    "hub_down B": {
+     "n": 30,
+     "p50": 1904.43,
+     "p95": 2643.861,
+     "p99": 3717.336
+    },
+    "hub_down C": {
+     "n": 30,
+     "p50": 7027.369,
+     "p95": 8135.715,
+     "p99": 8310.983
+    },
+    "hub_up B": {
+     "n": 27,
+     "p50": 21.32,
+     "p95": 32.27,
+     "p99": 32.415
+    },
+    "hub_up C": {
+     "n": 27,
+     "p50": 12194.091,
+     "p95": 13941.564,
+     "p99": 14005.94
+    },
+    "index rebuilt from the native rows C": {
+     "n": 3,
+     "p50": 149925.84,
+     "p95": 152796.822,
+     "p99": 152796.822
+    },
+    "late_alias B": {
+     "n": 30,
+     "p50": 21.848,
+     "p95": 55.553,
+     "p99": 129.48
+    },
+    "late_alias C": {
+     "n": 30,
+     "p50": 34.881,
+     "p95": 142.917,
+     "p99": 163.844
+    },
+    "late_same B": {
+     "n": 30,
+     "p50": 13.626,
+     "p95": 27.248,
+     "p99": 31.284
+    },
+    "late_same C": {
+     "n": 30,
+     "p50": 16.144,
+     "p95": 23.161,
+     "p99": 24.444
+    },
+    "open_to_answer B": {
+     "n": 30,
+     "p50": 22.177,
+     "p95": 30.532,
+     "p99": 35.328
+    },
+    "open_to_answer C": {
+     "n": 30,
+     "p50": 63.984,
+     "p95": 116.412,
+     "p99": 255.857
+    },
+    "revoke_used B": {
+     "n": 30,
+     "p50": 15.39,
+     "p95": 29.276,
+     "p99": 31.966
+    },
+    "revoke_used C": {
+     "n": 30,
+     "p50": 31.261,
+     "p95": 163.886,
+     "p99": 313.004
+    },
+    "shared_rule B": {
+     "n": 30,
+     "p50": 1998.678,
+     "p95": 2446.749,
+     "p99": 2460.855
+    },
+    "shared_rule C": {
+     "n": 30,
+     "p50": 44.085,
+     "p95": 103.339,
+     "p99": 146.763
+    },
+    "withdraw_unused B": {
+     "n": 30,
+     "p50": 2146.858,
+     "p95": 2776.102,
+     "p99": 3575.882
+    },
+    "withdraw_unused C": {
+     "n": 30,
+     "p50": 33.973,
+     "p95": 52.406,
+     "p99": 52.509
+    },
+    "withdraw_used B": {
+     "n": 30,
+     "p50": 2112.61,
+     "p95": 2591.028,
+     "p99": 3301.038
+    },
+    "withdraw_used C": {
+     "n": 30,
+     "p50": 42.231,
+     "p95": 104.364,
+     "p99": 139.577
+    }
+   },
+   "lock_ms": {
+    "hub B": {
+     "n": 57,
+     "p50": 31.893,
+     "p95": 2238.107,
+     "p99": 3716.838
+    },
+    "hub C": {
+     "n": 57,
+     "p50": 8116.409,
+     "p95": 13869.117,
+     "p99": 13990.564
+    },
+    "local B": {
+     "n": 813,
+     "p50": 20.522,
+     "p95": 2305.662,
+     "p99": 2584.938
+    },
+    "local C": {
+     "n": 813,
+     "p50": 40.077,
+     "p95": 137.204,
+     "p99": 292.208
+    },
+    "shared rule B": {
+     "n": 30,
+     "p50": 1998.437,
+     "p95": 2446.486,
+     "p99": 2460.517
+    },
+    "shared rule C": {
+     "n": 30,
+     "p50": 42.161,
+     "p95": 102.421,
+     "p99": 146.241
+    }
+   },
+   "cpu_s_mean": {
+    "first answer B": 24.1253,
+    "first answer C": 0.0005,
+    "fresh B": 19.8529,
+    "fresh C": 0.0041,
+    "lookup B": 22.0151,
+    "lookup C": 0.0008,
+    "lookup C_derived": 0.0037,
+    "update hub B": 0.9134,
+    "update hub C": 8.8947,
+    "update local B": 0.3255,
+    "update local C": 0.0178,
+    "update shared rule B": 2.0104,
+    "update shared rule C": 0.0292
+   },
+   "rows_read": {
+    "question B": {
+     "mean": 770791.5,
+     "max": 1393305
+    },
+    "question C": {
+     "mean": 3.0,
+     "max": 3
+    },
+    "question C_derived": {
+     "mean": 18.7,
+     "max": 107
+    },
+    "update hub B": {
+     "mean": 11.0,
+     "max": 29
+    },
+    "update hub C": {
+     "mean": 60308.4,
+     "max": 83416
+    },
+    "update local B": {
+     "mean": 9.1,
+     "max": 33
+    },
+    "update local C": {
+     "mean": 56.7,
+     "max": 1112
+    },
+    "update shared rule B": {
+     "mean": 6.0,
+     "max": 6
+    },
+    "update shared rule C": {
+     "mean": 170.9,
+     "max": 580
+    }
+   },
+   "write_amplification": {
+    "B": 82.8,
+    "C": 4716.4
+   },
+   "rollback_journal_max_bytes": {
+    "B": 63096,
+    "C": 9090424
+   },
+   "wal_bytes": 0,
+   "host_load": {
+    "event": {
+     "p50": 0.219,
+     "p95": 0.44,
+     "max": 1.0
+    },
+    "lookup": {
+     "p50": 0.196,
+     "p95": 1.0,
+     "max": 1.0
+    }
+   },
+   "memory_mib": {
+    "B resident": 667.5,
+    "B committed": 660.8,
+    "C resident": 307.6,
+    "C committed": 300.7,
+    "driver resident": 429.2,
+    "driver committed": 422.2
+   },
+   "tree_peak_mib_upper_bound": 1404.3,
+   "tree_committed_mib_upper_bound": 1383.7,
+   "hub_share_of_questions": {
+    "min": 0.1713,
+    "max": 0.1718
+   },
+   "index_stats": {
+    "kept": 649607,
+    "lineages_checked": 3788,
+    "goals_checked": 149109,
+    "cone_records": 2777728,
+    "derived": 150718
+   },
+   "local_questions_rechecked_share_mean": 8.1e-05
+  }
+ }
+}

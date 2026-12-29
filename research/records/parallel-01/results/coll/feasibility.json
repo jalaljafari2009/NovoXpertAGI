@@ -1,0 +1,45 @@
+{
+ "complementary_label": "FEASIBILITY_ONLY",
+ "complementary_pairs_filled": 6,
+ "dev_blocks": 6,
+ "identity_holds": true,
+ "primary_block_sums": [
+  -1,
+  0,
+  -7,
+  -9,
+  5,
+  3
+ ],
+ "primary_label": "EQUIVALENCE_TEST",
+ "projected": {
+  "equivalent_shown_when_true": 0.5934,
+  "median": 0.020997120611888763,
+  "not_worse_shown_when_true": 0.782,
+  "upper_tenth": 0.02311145894764487
+ },
+ "schedule_block_sums": [
+  18,
+  0,
+  0,
+  10,
+  18,
+  7
+ ],
+ "schedule_blocks_with_other_questions": 6,
+ "schedule_label": "FEASIBILITY_ONLY",
+ "schedule_power_at_030": {
+  "exact": [
+   58,
+   125
+  ],
+  "value": 0.464
+ },
+ "schedule_projected_of_24": {
+  "exact": [
+   24,
+   1
+  ],
+  "value": 24.0
+ }
+}

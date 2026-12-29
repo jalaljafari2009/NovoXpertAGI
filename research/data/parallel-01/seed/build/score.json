@@ -1,0 +1,603 @@
+{
+ "ceiling_with_all_true_rules_on_read_links": {
+  "open": 1,
+  "quiet": 36,
+  "right": 105,
+  "unsupported": 0,
+  "wrong": 2
+ },
+ "checkpoints": [
+  {
+   "calls": 0,
+   "episodes": 0,
+   "held": 0,
+   "supports": [],
+   "views": {
+    "admitted": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": null,
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    },
+    "blind": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": null,
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    },
+    "empty": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": null,
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    },
+    "exact_cache": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": null,
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    }
+   }
+  },
+  {
+   "calls": 16,
+   "episodes": 8,
+   "held": 0,
+   "supports": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "views": {
+    "admitted": {
+     "coverage": {
+      "exact": [
+       17,
+       36
+      ],
+      "value": 0.4722222222222222
+     },
+     "forgotten": 0,
+     "new_points": 57,
+     "new_points_per_call": {
+      "exact": [
+       57,
+       16
+      ],
+      "value": 3.5625
+     },
+     "open": 40,
+     "points": 64,
+     "quiet": 36,
+     "reuse": 67,
+     "reuse_right": 65,
+     "right": 66,
+     "rules": 5,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       4,
+       9
+      ],
+      "value": 0.4444444444444444
+     },
+     "wrong": 2,
+     "wrong_values": 0
+    },
+    "blind": {
+     "coverage": {
+      "exact": [
+       7,
+       12
+      ],
+      "value": 0.5833333333333334
+     },
+     "forgotten": 0,
+     "new_points": 73,
+     "new_points_per_call": {
+      "exact": [
+       73,
+       16
+      ],
+      "value": 4.5625
+     },
+     "open": 24,
+     "points": 80,
+     "quiet": 36,
+     "reuse": 83,
+     "reuse_right": 81,
+     "right": 82,
+     "rules": 8,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       5,
+       9
+      ],
+      "value": 0.5555555555555556
+     },
+     "wrong": 2,
+     "wrong_values": 0
+    },
+    "empty": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": {
+      "exact": [
+       0,
+       1
+      ],
+      "value": 0.0
+     },
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    },
+    "exact_cache": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": {
+      "exact": [
+       0,
+       1
+      ],
+      "value": 0.0
+     },
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    }
+   }
+  },
+  {
+   "calls": 32,
+   "episodes": 16,
+   "held": 0,
+   "supports": [
+    1,
+    1,
+    2,
+    1,
+    2,
+    3
+   ],
+   "views": {
+    "admitted": {
+     "coverage": {
+      "exact": [
+       95,
+       144
+      ],
+      "value": 0.6597222222222222
+     },
+     "forgotten": 0,
+     "new_points": 27,
+     "new_points_per_call": {
+      "exact": [
+       27,
+       16
+      ],
+      "value": 1.6875
+     },
+     "open": 13,
+     "points": 91,
+     "quiet": 36,
+     "reuse": 94,
+     "reuse_right": 92,
+     "right": 93,
+     "rules": 6,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       91,
+       144
+      ],
+      "value": 0.6319444444444444
+     },
+     "wrong": 2,
+     "wrong_values": 0
+    },
+    "blind": {
+     "coverage": {
+      "exact": [
+       107,
+       144
+      ],
+      "value": 0.7430555555555556
+     },
+     "forgotten": 0,
+     "new_points": 23,
+     "new_points_per_call": {
+      "exact": [
+       23,
+       16
+      ],
+      "value": 1.4375
+     },
+     "open": 1,
+     "points": 103,
+     "quiet": 36,
+     "reuse": 106,
+     "reuse_right": 104,
+     "right": 105,
+     "rules": 9,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       103,
+       144
+      ],
+      "value": 0.7152777777777778
+     },
+     "wrong": 2,
+     "wrong_values": 0
+    },
+    "empty": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": {
+      "exact": [
+       0,
+       1
+      ],
+      "value": 0.0
+     },
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    },
+    "exact_cache": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": {
+      "exact": [
+       0,
+       1
+      ],
+      "value": 0.0
+     },
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    }
+   }
+  },
+  {
+   "calls": 48,
+   "episodes": 24,
+   "held": 0,
+   "supports": [
+    2,
+    2,
+    3,
+    1,
+    3,
+    3,
+    2
+   ],
+   "views": {
+    "admitted": {
+     "coverage": {
+      "exact": [
+       101,
+       144
+      ],
+      "value": 0.7013888888888888
+     },
+     "forgotten": 0,
+     "new_points": 6,
+     "new_points_per_call": {
+      "exact": [
+       3,
+       8
+      ],
+      "value": 0.375
+     },
+     "open": 7,
+     "points": 97,
+     "quiet": 36,
+     "reuse": 100,
+     "reuse_right": 98,
+     "right": 99,
+     "rules": 7,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       97,
+       144
+      ],
+      "value": 0.6736111111111112
+     },
+     "wrong": 2,
+     "wrong_values": 0
+    },
+    "blind": {
+     "coverage": {
+      "exact": [
+       107,
+       144
+      ],
+      "value": 0.7430555555555556
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": {
+      "exact": [
+       0,
+       1
+      ],
+      "value": 0.0
+     },
+     "open": 1,
+     "points": 103,
+     "quiet": 36,
+     "reuse": 106,
+     "reuse_right": 104,
+     "right": 105,
+     "rules": 9,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       103,
+       144
+      ],
+      "value": 0.7152777777777778
+     },
+     "wrong": 2,
+     "wrong_values": 0
+    },
+    "empty": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": {
+      "exact": [
+       0,
+       1
+      ],
+      "value": 0.0
+     },
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    },
+    "exact_cache": {
+     "coverage": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "forgotten": 0,
+     "new_points": 0,
+     "new_points_per_call": {
+      "exact": [
+       0,
+       1
+      ],
+      "value": 0.0
+     },
+     "open": 101,
+     "points": 7,
+     "quiet": 36,
+     "reuse": 0,
+     "reuse_right": 0,
+     "right": 7,
+     "rules": 0,
+     "unsupported": 0,
+     "utility": {
+      "exact": [
+       7,
+       144
+      ],
+      "value": 0.04861111111111111
+     },
+     "wrong": 0,
+     "wrong_values": 0
+    }
+   }
+  }
+ ],
+ "exact_cache_hits": 0,
+ "snapshot_digest": "2fb7515918e6e9915c9ae2a8d7a26a777a2234ca3a4e30aa37138f055ee719b6",
+ "targets": 144
+}

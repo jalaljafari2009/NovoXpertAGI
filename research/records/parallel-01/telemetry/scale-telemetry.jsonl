@@ -1,0 +1,9 @@
+{"n": 1000, "order": 1, "at": "18:32:16", "host_load_before": 0.159, "free_gib": 32.6}
+{"n": 1000, "order": 2, "at": "18:37:42", "host_load_before": 0.259, "free_gib": 32.6}
+{"n": 1000, "order": 3, "at": "18:42:46", "host_load_before": 0.26, "free_gib": 32.5}
+{"n": 10000, "order": 1, "at": "18:47:47", "host_load_before": 0.137, "free_gib": 32.5}
+{"n": 10000, "order": 2, "at": "19:22:17", "host_load_before": 0.171, "free_gib": 32.3}
+{"n": 10000, "order": 3, "at": "19:59:00", "host_load_before": 0.24, "free_gib": 29.0}
+{"n": 100000, "order": 1, "at": "20:36:30", "host_load_before": 0.249, "free_gib": 28.2}
+{"n": 100000, "order": 2, "at": "23:30:43", "host_load_before": 0.292, "free_gib": 30.8}
+{"n": 100000, "order": 3, "at": "02:40:00", "host_load_before": 0.381, "free_gib": 30.2}

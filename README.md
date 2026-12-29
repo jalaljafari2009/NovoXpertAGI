@@ -95,6 +95,7 @@ Every step answered one question and set the next. The failures are part of the 
 | [Brain 01.6](research/records/brain-01.6/README.md) | Can it doubt a lesson it already accepted? | One question about the rule raised right minus wrong answers from 22 to 61. Without the lesson it would have been 86, so prevention still beats repair |
 | [Brain 01.7](research/records/brain-01.7/README.md), [01.8](research/records/brain-01.8/README.md) | Can it relearn the wrong half of a lesson? | Yes, from two fresh families, with some new errors. Which policy is best stayed open |
 | [Brain 01.9](research/records/brain-01.9/README.md) | Does a well-chosen third question help? | The panel could not tell. It showed something more important: two checks help only if they are truly independent |
+| [Parallel-01](research/records/parallel-01/README.md) | Is a planned pair of questions better? Do shared lessons and 100,000 records work? | No gain was shown for the pair, and shared lessons were not shown to equal own learning. After a withdrawal the graph dropped every unsupported answer, while a flat table kept 342. All replies were simulated |
 | **Next** | Two checkers with different mechanisms and different errors | The largest known risk depends on it |
 
 [What we learned](research/FINDINGS.md) tells the whole story by topic, with the claims we later corrected.

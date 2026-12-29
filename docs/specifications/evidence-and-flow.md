@@ -54,6 +54,29 @@ A plain record is withdrawn by its name. If the same receipt was stored a second
 
 **File format.** A journal without bindings keeps schema `novoxpert.world.v1` and projects as before. The first binding or root revocation makes it `novoxpert.world.v2`. Older code refuses that file, because it would ignore the revocations.
 
+### Who may withdraw
+
+A record can name its `supplier` in its provenance. The local program that admits the record sets it, never the sender. `withdraw`, `remove_alias` and `revoke_root` take the caller as `by`:
+
+| Caller | May withdraw |
+|---|---|
+| No `by`: the local owner | Anything in the own journal. The [commands](reader-port.md#confirm-teach-ask-and-withdraw) always call it this way. Their `--by` is only a recorded name |
+| `by="name"`: a participant, even if the name equals the owner's | Only what this participant supplied |
+
+- **Result.** A participant gets a `TakenBack` with the status `withdrawn`, or `waiting` when nothing has arrived yet. `still_supplied_by` names everybody else behind the same origin. `None` stands for a record without a supplier.
+- **Refusal.** If only others supplied the target, the call raises `WithdrawalRefused`. The attempt is noted in `quarantine`, and nothing of theirs changes.
+- **Order.** Each withdrawal is remembered for the participant that sent it, also after a refusal and before the source arrives. The same messages therefore give the same state in every order. What arrives after its own withdrawal gets the outcome `withdrawn`.
+- **Copies.** An origin counts while one supplier stands behind it. Several suppliers of one origin are still one origin, so a copy does not help to confirm a rule. The local owner can withdraw the whole origin.
+- **Files.** Records from before name no supplier, so only the local owner can withdraw them. The first withdrawal by a participant, also a refused one, makes the file `novoxpert.world.v3`. Older code refuses it.
+
+**What this protects against:** a participant that asks to remove what another one supplied, when the receiving program passes the right name.
+
+**What it does not protect against:** a false name, because a name is not a proof of identity; a program that leaves out `by`; a person who opens the file directly; and somebody who keeps an origin alive with a copy. Give each participant its own source store name. If two of them use the same record key, the first supplier stays, and the state then depends on who came first. [exchange.py](../../core/orchestration/exchange.py) keeps its own table and compares the publisher itself.
+
+```sh
+python -B -m unittest discover -s tests/integration -p test_withdrawal_authority.py
+```
+
 **Limits.**
 
 - Protection is opt-in for programs. Plain `admit` binds nothing. The [commands](reader-port.md#withdraw-a-story-or-a-reference) bind for you, through [origins.py](../../adapters/readers/origins.py).

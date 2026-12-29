@@ -1,0 +1,66 @@
+{
+ "planted in C: stale": {
+  "exit": 3,
+  "what": "set of changed questions",
+  "arm": "C",
+  "event": 1,
+  "cls": "add_support",
+  "error": null
+ },
+ "planted in C: resurrected": {
+  "exit": 3,
+  "what": "first answer after the change",
+  "arm": "C",
+  "event": 20,
+  "cls": "revoke_used",
+  "error": null
+ },
+ "planted in C: late copy": {
+  "exit": 3,
+  "what": "first answer after the change",
+  "arm": "C",
+  "event": 13,
+  "cls": "hub_down",
+  "error": null
+ },
+ "planted in C: missed join": {
+  "exit": 3,
+  "what": "first answer after the change",
+  "arm": "C",
+  "event": 78,
+  "cls": "open_to_answer",
+  "error": null
+ },
+ "planted in C: wrong tie": {
+  "exit": 3,
+  "what": "all kept answers",
+  "arm": "C",
+  "event": null,
+  "cls": null,
+  "error": null
+ },
+ "planted in the reference: wrong answer": {
+  "exit": 3,
+  "what": "first answer after the change",
+  "arm": "B",
+  "event": 1,
+  "cls": "add_support",
+  "error": null
+ },
+ "planted in the reference: one changed question missing": {
+  "exit": 3,
+  "what": "set of changed questions",
+  "arm": "C",
+  "event": 3,
+  "cls": "shared_rule",
+  "error": null
+ },
+ "planted in the reference: wrong proof set": {
+  "exit": 3,
+  "what": "proofs and cost",
+  "arm": "B",
+  "event": 1,
+  "cls": "add_support",
+  "error": null
+ }
+}

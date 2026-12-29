@@ -1,0 +1,94 @@
+{
+ "of": 22,
+ "passed": 22,
+ "tests": [
+  {
+   "good": true,
+   "test": "1 rho 1 has no mass off the diagonal, rho 0 is the product, marginals are equal"
+  },
+  {
+   "good": true,
+   "test": "1 a law with another mass is refused"
+  },
+  {
+   "good": true,
+   "test": "2 p = 0 is the truthful run, integer for integer"
+  },
+  {
+   "good": true,
+   "test": "3 a contrast between two error rates is refused"
+  },
+  {
+   "good": true,
+   "test": "4 A and B with their declared ancestry corroborate nothing, durable stays false"
+  },
+  {
+   "good": true,
+   "test": "4 with the shared ancestry removed from a copy the assertion would fire"
+  },
+  {
+   "good": true,
+   "test": "4 durable needs every condition"
+  },
+  {
+   "good": true,
+   "test": "4 a withdrawal needs no vote"
+  },
+  {
+   "good": true,
+   "test": "4 undeclared ancestry is not independence"
+  },
+  {
+   "good": true,
+   "test": "5 one flipped sign is found by both scorers"
+  },
+  {
+   "good": true,
+   "test": "5 both scorers agree on every dev contrast"
+  },
+  {
+   "good": true,
+   "test": "6 withdrawal: stale views are not served, late copies revive nothing, protected scope unchanged"
+  },
+  {
+   "good": true,
+   "test": "7 two receipts under one family root lose a vote: the full lesson is gone"
+  },
+  {
+   "good": true,
+   "test": "8 one planted error of B is one error and not a joint one; it is joint only when A errs too"
+  },
+  {
+   "good": true,
+   "test": "8 B was measured against C on dev (its differences are its errors)"
+  },
+  {
+   "good": true,
+   "test": "9 enumeration and 200,000 draws agree within three standard errors"
+  },
+  {
+   "good": true,
+   "test": "10 other orders and numbers of parts give identical rationals"
+  },
+  {
+   "good": true,
+   "test": "10 a repeated row is refused"
+  },
+  {
+   "good": true,
+   "test": "11 a missing stratum leaves the mean, it is not a zero"
+  },
+  {
+   "good": true,
+   "test": "11 a stratum with fewer than two blocks gives no gate and no pass"
+  },
+  {
+   "good": true,
+   "test": "a changed lock and a missing lock are refused"
+  },
+  {
+   "good": true,
+   "test": "an empty marker in `done` is skipped, an unreadable panel record stops the generation"
+  }
+ ]
+}

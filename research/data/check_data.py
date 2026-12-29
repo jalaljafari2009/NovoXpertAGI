@@ -422,11 +422,68 @@ def learn_02b():
     expect("stream: questions with memory and without, right answers with memory and without", [total("carried", "requests"), total("reset", "requests"), total("carried", "correct"), total("reset", "correct")], [8, 53, 36, 36])
 
 
+def parallel_01():
+    print("Parallel-01, simulated replies; no story or reader is needed for these numbers")
+    at = "parallel-01/"
+    value = dict(right=1, wrong=-1, open=0, accepted=-1, quiet=0)
+    harmful = {("right", "wrong"), ("right", "open"), ("open", "wrong"), ("quiet", "accepted")}
+
+    def contrast(name):
+        """Net points, harmful moves, mean per target and the registered 95 % interval over blocks."""
+        by, harm = defaultdict(list), 0
+        for r in rows(f"{at}{name}.jsonl.gz"):
+            a, b = grade(r["gold"], r["control"]), grade(r["gold"], r["candidate"])
+            by[r["block"]].append(value[b] - value[a])
+            harm += (a, b) in harmful
+        size = {len(v) for v in by.values()}
+        assert len(size) == 1, "blocks of unequal size"
+        x, n, rng = [sum(by[b]) for b in sorted(by)], len(by) * size.pop(), random.Random(104729)
+        means = sorted(sum(rng.choices(x, k=len(x))) for _ in range(10000))
+        return [sum(x), harm, *(round(v / n, 4) for v in (sum(x), means[250], means[9749]))]
+
+    expect("seed, pair minus split: net, harmful moves, mean, interval", contrast("seed/main/paired-21101-B-pair-minus-split"), [74, 10, 0.0321, 0.0135, 0.0534])
+    expect("seed, split minus no lesson", contrast("seed/main/paired-21101-B-split-minus-no_lesson"), [295, 2, 0.1280, 0.0924, 0.1658])
+    expect("seed, second reader, pair minus split", contrast("seed/main/paired-22307-B-pair-minus-split"), [57, 1, 0.0247, 0.0095, 0.0421])
+    registered, corrected = table(at + "seed/build/cold-answers.json"), table(at + "seed/build/supplement/cold-answers.json")
+    reference = {r["case"]: r["gold"] for r in rows(at + "seed/valid/reference.jsonl.gz")}
+    expect("persistent seed: answers of the registered cold start that differ from the corrected copy, of", [sum(corrected[u] != a for u, a in registered.items()), len(registered)], [4, 144])
+    count = Counter(grade(g, corrected[u]) for u, g in reference.items())
+    expect("persistent seed, corrected copy: right, wrong, open", [count["right"], count["wrong"], count["open"]], [99, 2, 7])
+    for p, published in (("0.05", 0.0149), ("0.20", 0.0551)):
+        harm = defaultdict(dict)
+        for r in rows(at + "v110/main/expected-21101-B.jsonl.gz"):
+            if (r["menu"], r["arm"], r["kind"], r["policy"], r["p"]) == ("standard", "A+B", "clean", "W", p):
+                harm[r["block"]][r["rho"]] = r["expected"]["harm"][0] / r["expected"]["harm"][1] / 48
+        d = [x["1"] - x["0"] for x in harm.values()]
+        expect(f"Brain 01.10, harm avoided in the channel model at p = {p}: mean, blocks above, below, at 0", [round(sum(d) / len(d), 4), sum(v > 1e-12 for v in d), sum(v < -1e-12 for v in d), sum(abs(v) <= 1e-12 for v in d)], [published, 7, 0, 2])
+    expect("collective, shared graph minus local learning", contrast("coll/main/paired-primary"), [1, 139, 0.0004, -0.0373, 0.0369])
+    stale = Counter()
+    for r in rows(at + "coll/main/episodes.jsonl.gz"):
+        A = r["arms"]
+        if A["shared_graph"]["without_first"]["sent"]:
+            for arm in ("shared_flat", "shared_graph"):
+                stale[arm] += sum(v != A["no_lesson"]["answers"][u] for u, v in A[arm]["without_first"]["answers"].items())
+    expect("collective, answers that outlive their support: flat table, graph", [stale["shared_flat"], stale["shared_graph"]], [342, 0])
+    M = rows(at + "coll/mech/rows.jsonl.gz")
+    expect("collective, mechanics: cells, runs, failed runs", [len({(r["case"], r["type"]) for r in M}), len(M), sum(bool(r["failures"]) for r in M)], [102, 10200, 0])
+    for n, published in ((1000, [84, 264]), (10000, [88, 1056]), (100000, [138, 13899])):
+        took = defaultdict(list)
+        for order in (1, 2, 3):
+            for r in rows(f"{at}scale/measured/{n}-{order}/rows.jsonl.gz"):
+                if r["kind"] == "event" and not r["probe"] and r["cls"] != "shared_rule":
+                    took[r["cls"].startswith("hub")].append(r["C"]["ns"])
+        expect(f"Scale, {n} records: 95th percentile in ms of a local and of a hub change", [round(sorted(took[h])[ceil(0.95 * len(took[h])) - 1] / 1e6) for h in (False, True)], published)
+    late = [r for n in (1000, 10000, 100000) for r in rows(f"{at}scale/e2e1b/{n}.jsonl.gz") if r["kind"] == "ask after the check was withdrawn"]
+    expect("Scale, answers left after the check behind their rule was withdrawn, three sizes", sum(r["status"] == "answered" for r in late), 9)
+    moves = Counter((grade(r["gold"], r["control"]), grade(r["gold"], r["candidate"])) for r in rows(at + "integ/main/rows.jsonl.gz") if r["view"] == "candidate")
+    expect("integration: open to right, open to wrong, targets", [moves["open", "right"], moves["open", "wrong"], sum(moves.values())], [9, 1, 48])
+
+
 def main():
     if "--numbers" not in sys.argv:
         files()
     if "--files" not in sys.argv:
-        for study in (learn_01, learn_02, learn_02b, brain_011, brain_012, brain_013, brain_014, brain_015, brain_016, brain_017, brain_018, brain_019):
+        for study in (learn_01, learn_02, learn_02b, brain_011, brain_012, brain_013, brain_014, brain_015, brain_016, brain_017, brain_018, brain_019, parallel_01):
             study()
     print("ALL CHECKS PASSED" if not FAILED else f"{len(FAILED)} CHECKS FAILED")
     return 1 if FAILED else 0

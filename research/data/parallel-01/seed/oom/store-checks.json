@@ -1,0 +1,65 @@
+{
+ "cells": {
+  "ask answers": 1728,
+  "ask rules": 36,
+  "ask_late answers": 1152,
+  "ask_late rules": 24,
+  "ask_rebuilt answers": 1152,
+  "ask_rebuilt rules": 24,
+  "ask_without0 answers": 1152,
+  "ask_without0 rules": 24,
+  "ask_without1 answers": 1152,
+  "ask_without1 rules": 24
+ },
+ "different": {
+  "ask answers": 0,
+  "ask rules": 0,
+  "ask_late answers": 0,
+  "ask_late rules": 0,
+  "ask_rebuilt answers": 0,
+  "ask_rebuilt rules": 0,
+  "ask_without0 answers": 0,
+  "ask_without0 rules": 0,
+  "ask_without1 answers": 0,
+  "ask_without1 rules": 0
+ },
+ "guard": {
+  "attempts_while_answering": 0,
+  "full_table_present": 0,
+  "hidden keys visible": 0,
+  "not refused as planted": 0,
+  "planted": 1320,
+  "refused": 1320,
+  "refused_during_import": 0,
+  "workers": 132
+ },
+ "guard_ok": true,
+ "seconds": {
+  "ask": 8.0,
+  "ask_late": 5.9,
+  "ask_rebuilt": 4.5,
+  "ask_without0": 7.7,
+  "ask_without1": 4.9,
+  "copy copied": 1.5,
+  "late without0 0": 2.0,
+  "learn world": 3.6,
+  "rebuild without0 0": 3.5,
+  "rebuild without0 0 rebuilt": 2.3,
+  "rebuild without1 1": 2.5,
+  "rebuild world": 4.4,
+  "withdraw without0 0": 2.2,
+  "withdraw without1 1": 1.5
+ },
+ "state": {
+  "active": 24,
+  "copy keeps families and rules": 24,
+  "jobs": 36,
+  "late copies refused": 24,
+  "rebuild after a withdrawal same": 48,
+  "rebuild same": 24,
+  "served before the first gate pass": 0,
+  "stale rule served after a withdrawal": 0,
+  "with a candidate": 0
+ },
+ "store_ok": true
+}

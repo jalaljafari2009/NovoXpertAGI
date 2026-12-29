@@ -1,0 +1,177 @@
+{"what": "test_coll.py", "cpu_seconds": 8.8, "peak_mb": 41.8}
+{"what": "test_coll.py", "cpu_seconds": 10.2, "peak_mb": 42.0}
+{"what": "test_coll.py", "cpu_seconds": 9.7, "peak_mb": 41.9}
+{"what": "slot: coll: make dev", "waited": 1935.4, "seconds": 170.5, "peak_tree_mb": 83.1, "least_free_mb": 11930.1, "failed": false}
+{"what": "make_coll.py dev", "cpu_seconds": 171.5, "peak_mb": 99.6}
+{"what": "slot: read coll/dev 21101 0-512", "waited": 2727.0, "seconds": 99.2, "peak_tree_mb": 865.4, "least_free_mb": 11050.6, "failed": false}
+{"what": "slot: read coll/dev 21101 512-1024", "waited": 0.0, "seconds": 77.4, "peak_tree_mb": 914.9, "least_free_mb": 11189.6, "failed": false}
+{"what": "slot: read coll/dev 21101 1024-1152", "waited": 0.0, "seconds": 21.6, "peak_tree_mb": 895.1, "least_free_mb": 10782.0, "failed": false}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 358.6, "peak_mb": 442.9}
+{"what": "slot: coll: lock dev d00", "waited": 45.1, "seconds": 3.4, "peak_tree_mb": 114.1, "least_free_mb": 11561.2, "failed": false}
+{"what": "slot: coll: lock dev d01", "waited": 0.0, "seconds": 3.7, "peak_tree_mb": 113.8, "least_free_mb": 11560.2, "failed": false}
+{"what": "slot: coll: lock dev d02", "waited": 0.0, "seconds": 3.7, "peak_tree_mb": 114.0, "least_free_mb": 11522.0, "failed": false}
+{"what": "slot: coll: lock dev d03", "waited": 0.0, "seconds": 3.6, "peak_tree_mb": 114.0, "least_free_mb": 11519.8, "failed": false}
+{"what": "slot: coll: lock dev d04", "waited": 0.0, "seconds": 3.5, "peak_tree_mb": 114.0, "least_free_mb": 11541.1, "failed": false}
+{"what": "slot: coll: lock dev d05", "waited": 0.0, "seconds": 3.1, "peak_tree_mb": 114.0, "least_free_mb": 11530.3, "failed": false}
+{"what": "slot: coll: lock dev d06", "waited": 0.0, "seconds": 4.5, "peak_tree_mb": 114.0, "least_free_mb": 11527.2, "failed": false}
+{"what": "slot: coll: lock dev d07", "waited": 0.0, "seconds": 4.7, "peak_tree_mb": 114.1, "least_free_mb": 11526.9, "failed": false}
+{"what": "slot: coll: lock dev d08", "waited": 0.0, "seconds": 5.5, "peak_tree_mb": 129.3, "least_free_mb": 11492.3, "failed": false}
+{"what": "slot: coll: lock dev d09", "waited": 0.0, "seconds": 3.8, "peak_tree_mb": 114.2, "least_free_mb": 11453.8, "failed": false}
+{"what": "slot: coll: lock dev d10", "waited": 0.0, "seconds": 3.6, "peak_tree_mb": 114.3, "least_free_mb": 11453.8, "failed": false}
+{"what": "slot: coll: lock dev d11", "waited": 0.0, "seconds": 3.7, "peak_tree_mb": 114.3, "least_free_mb": 11518.5, "failed": false}
+{"what": "drive_coll.py lock dev", "cpu_seconds": 6.1, "peak_mb": 123.4}
+{"what": "drive_coll.py recheck dev", "cpu_seconds": 7.4, "peak_mb": 123.1}
+{"what": "slot: coll: recheck dev", "waited": 8573.2, "seconds": 16.7, "peak_tree_mb": 113.8, "least_free_mb": 8418.6, "failed": false}
+{"what": "drive_coll.py recheck dev", "cpu_seconds": 18.9, "peak_mb": 123.1}
+{"what": "slot: coll: learn dev d00", "waited": 273.2, "seconds": 13.4, "peak_tree_mb": 220.1, "least_free_mb": 8038.8, "failed": false}
+{"what": "slot: coll: learn dev d01", "waited": 0.0, "seconds": 14.3, "peak_tree_mb": 221.0, "least_free_mb": 8325.8, "failed": false}
+{"what": "slot: coll: learn dev d02", "waited": 0.0, "seconds": 13.9, "peak_tree_mb": 219.5, "least_free_mb": 8319.0, "failed": false}
+{"what": "slot: coll: learn dev d03", "waited": 0.0, "seconds": 16.6, "peak_tree_mb": 221.9, "least_free_mb": 8320.7, "failed": false}
+{"what": "slot: coll: learn dev d04", "waited": 0.0, "seconds": 14.0, "peak_tree_mb": 220.5, "least_free_mb": 8323.3, "failed": false}
+{"what": "slot: coll: learn dev d05", "waited": 0.0, "seconds": 13.6, "peak_tree_mb": 223.0, "least_free_mb": 8302.8, "failed": false}
+{"what": "slot: coll: learn dev d06", "waited": 0.0, "seconds": 15.3, "peak_tree_mb": 221.3, "least_free_mb": 8301.2, "failed": false}
+{"what": "slot: coll: learn dev d07", "waited": 0.0, "seconds": 14.6, "peak_tree_mb": 219.6, "least_free_mb": 8294.5, "failed": false}
+{"what": "slot: coll: learn dev d08", "waited": 0.0, "seconds": 14.6, "peak_tree_mb": 223.4, "least_free_mb": 8295.8, "failed": false}
+{"what": "slot: coll: learn dev d09", "waited": 0.0, "seconds": 14.5, "peak_tree_mb": 221.9, "least_free_mb": 8308.8, "failed": false}
+{"what": "slot: coll: learn dev d10", "waited": 0.0, "seconds": 14.9, "peak_tree_mb": 220.6, "least_free_mb": 8289.9, "failed": false}
+{"what": "slot: coll: learn dev d11", "waited": 0.0, "seconds": 15.3, "peak_tree_mb": 222.1, "least_free_mb": 8233.5, "failed": false}
+{"what": "drive_coll.py learn dev", "cpu_seconds": 12.4, "peak_mb": 130.5}
+{"what": "slot: coll: tables dev 0", "waited": 486.4, "seconds": 4.1, "peak_tree_mb": 25.3, "least_free_mb": 8406.6, "failed": false}
+{"what": "tables_coll.py dev 0 4", "cpu_seconds": 6.7, "peak_mb": 121.2}
+{"what": "slot: coll: tables dev 1", "waited": 57.0, "seconds": 3.6, "peak_tree_mb": 24.5, "least_free_mb": 8486.5, "failed": false}
+{"what": "tables_coll.py dev 1 4", "cpu_seconds": 6.4, "peak_mb": 121.6}
+{"what": "slot: coll: tables dev 2", "waited": 129.1, "seconds": 4.3, "peak_tree_mb": 25.7, "least_free_mb": 8461.5, "failed": false}
+{"what": "tables_coll.py dev 2 4", "cpu_seconds": 7.0, "peak_mb": 121.6}
+{"what": "slot: coll: tables dev 3", "waited": 159.1, "seconds": 5.5, "peak_tree_mb": 24.7, "least_free_mb": 8255.0, "failed": false}
+{"what": "tables_coll.py dev 3 4", "cpu_seconds": 8.4, "peak_mb": 121.2}
+{"what": "score_coll.py dev", "cpu_seconds": 4.5, "peak_mb": 42.1}
+{"what": "make_real.py", "cpu_seconds": 8.1, "peak_mb": 133.5}
+{"what": "score_coll.py dev", "cpu_seconds": 11.2, "peak_mb": 46.6}
+{"what": "feasible_coll.py", "cpu_seconds": 78.7, "peak_mb": 41.8}
+{"what": "feasible_coll.py", "cpu_seconds": 80.2, "peak_mb": 42.0}
+{"what": "test_coll.py dev", "cpu_seconds": 16.2, "peak_mb": 147.3}
+{"what": "slot: coll: mechanics invented-0 clean", "waited": 4068.3, "seconds": 107.1, "peak_tree_mb": 40.4, "least_free_mb": 7448.2, "failed": false}
+{"what": "slot: coll: mechanics invented-0 unrelated lesson", "waited": 0.0, "seconds": 83.0, "peak_tree_mb": 40.3, "least_free_mb": 8127.1, "failed": false}
+{"what": "slot: coll: mechanics invented-0 renamed copy", "waited": 0.0, "seconds": 97.4, "peak_tree_mb": 40.3, "least_free_mb": 7776.4, "failed": false}
+{"what": "slot: coll: mechanics invented-0 one origin through two peers", "waited": 0.0, "seconds": 99.8, "peak_tree_mb": 40.3, "least_free_mb": 8053.5, "failed": false}
+{"what": "slot: coll: mechanics invented-0 reversed", "waited": 0.0, "seconds": 105.5, "peak_tree_mb": 40.3, "least_free_mb": 8221.4, "failed": false}
+{"what": "slot: coll: mechanics invented-0 invalid issuer", "waited": 0.0, "seconds": 92.4, "peak_tree_mb": 40.3, "least_free_mb": 8000.4, "failed": false}
+{"what": "slot: coll: mechanics invented-0 wrong scope", "waited": 0.0, "seconds": 86.9, "peak_tree_mb": 40.4, "least_free_mb": 8048.0, "failed": false}
+{"what": "slot: coll: mechanics invented-0 ambiguous sender", "waited": 0.0, "seconds": 82.0, "peak_tree_mb": 40.4, "least_free_mb": 8161.3, "failed": false}
+{"what": "slot: coll: mechanics invented-0 stale revision", "waited": 0.0, "seconds": 109.2, "peak_tree_mb": 40.4, "least_free_mb": 8242.6, "failed": false}
+{"what": "slot: coll: mechanics invented-0 conflicting values", "waited": 0.0, "seconds": 98.7, "peak_tree_mb": 40.4, "least_free_mb": 8239.3, "failed": false}
+{"what": "slot: coll: mechanics invented-0 withdrawal before its lesson", "waited": 0.0, "seconds": 98.8, "peak_tree_mb": 40.4, "least_free_mb": 8148.6, "failed": false}
+{"what": "slot: coll: mechanics invented-0 relay outage", "waited": 0.0, "seconds": 148.4, "peak_tree_mb": 40.4, "least_free_mb": 8204.6, "failed": false}
+{"what": "slot: coll: mechanics invented-0 restart between deliveries", "waited": 0.0, "seconds": 153.5, "peak_tree_mb": 40.4, "least_free_mb": 7957.4, "failed": false}
+{"what": "slot: coll: mechanics invented-0 replay of old packets", "waited": 0.0, "seconds": 111.8, "peak_tree_mb": 39.5, "least_free_mb": 7888.4, "failed": false}
+{"what": "slot: coll: mechanics invented-0 crash before acknowledgement", "waited": 0.0, "seconds": 148.4, "peak_tree_mb": 39.6, "least_free_mb": 7651.2, "failed": false}
+{"what": "slot: coll: mechanics invented-0 authorized return", "waited": 0.0, "seconds": 100.6, "peak_tree_mb": 40.9, "least_free_mb": 8039.4, "failed": false}
+{"what": "slot: coll: mechanics invented-0 duplicates, loss and late arrival together", "waited": 0.0, "seconds": 120.0, "peak_tree_mb": 40.8, "least_free_mb": 8096.4, "failed": false}
+{"what": "slot: coll: mechanics invented-1 clean", "waited": 0.0, "seconds": 106.7, "peak_tree_mb": 42.2, "least_free_mb": 7819.6, "failed": false}
+{"what": "slot: coll: mechanics invented-1 unrelated lesson", "waited": 0.0, "seconds": 84.9, "peak_tree_mb": 42.1, "least_free_mb": 6757.6, "failed": false}
+{"what": "slot: coll: mechanics invented-1 renamed copy", "waited": 0.0, "seconds": 91.8, "peak_tree_mb": 42.1, "least_free_mb": 6747.6, "failed": false}
+{"what": "slot: coll: mechanics invented-1 one origin through two peers", "waited": 0.0, "seconds": 94.3, "peak_tree_mb": 42.1, "least_free_mb": 6749.8, "failed": false}
+{"what": "slot: coll: mechanics invented-1 reversed", "waited": 0.0, "seconds": 106.0, "peak_tree_mb": 42.1, "least_free_mb": 8205.6, "failed": false}
+{"what": "slot: coll: mechanics invented-1 invalid issuer", "waited": 0.0, "seconds": 88.4, "peak_tree_mb": 42.1, "least_free_mb": 8236.8, "failed": false}
+{"what": "slot: coll: mechanics invented-1 wrong scope", "waited": 0.0, "seconds": 86.3, "peak_tree_mb": 42.1, "least_free_mb": 7586.5, "failed": false}
+{"what": "slot: coll: mechanics invented-1 ambiguous sender", "waited": 0.0, "seconds": 79.0, "peak_tree_mb": 42.1, "least_free_mb": 7942.7, "failed": false}
+{"what": "slot: coll: mechanics invented-1 stale revision", "waited": 0.0, "seconds": 109.3, "peak_tree_mb": 42.1, "least_free_mb": 7961.0, "failed": false}
+{"what": "slot: coll: mechanics invented-1 conflicting values", "waited": 0.0, "seconds": 96.4, "peak_tree_mb": 42.1, "least_free_mb": 7500.3, "failed": false}
+{"what": "slot: coll: mechanics invented-1 withdrawal before its lesson", "waited": 0.0, "seconds": 98.5, "peak_tree_mb": 42.1, "least_free_mb": 8126.4, "failed": false}
+{"what": "slot: coll: mechanics invented-1 relay outage", "waited": 0.0, "seconds": 142.5, "peak_tree_mb": 42.1, "least_free_mb": 7710.6, "failed": false}
+{"what": "slot: coll: mechanics invented-1 restart between deliveries", "waited": 0.0, "seconds": 147.9, "peak_tree_mb": 42.1, "least_free_mb": 8039.6, "failed": false}
+{"what": "slot: coll: mechanics invented-1 replay of old packets", "waited": 0.0, "seconds": 119.2, "peak_tree_mb": 41.5, "least_free_mb": 7813.5, "failed": false}
+{"what": "slot: coll: mechanics invented-1 crash before acknowledgement", "waited": 0.0, "seconds": 155.2, "peak_tree_mb": 41.1, "least_free_mb": 7659.5, "failed": false}
+{"what": "slot: coll: mechanics invented-1 authorized return", "waited": 0.0, "seconds": 113.1, "peak_tree_mb": 41.9, "least_free_mb": 8074.3, "failed": false}
+{"what": "slot: coll: mechanics invented-1 duplicates, loss and late arrival together", "waited": 0.0, "seconds": 130.8, "peak_tree_mb": 41.8, "least_free_mb": 7986.6, "failed": false}
+{"what": "slot: coll: mechanics invented-2 clean", "waited": 0.0, "seconds": 109.9, "peak_tree_mb": 41.6, "least_free_mb": 8084.0, "failed": false}
+{"what": "slot: coll: mechanics invented-2 unrelated lesson", "waited": 0.0, "seconds": 89.4, "peak_tree_mb": 41.6, "least_free_mb": 8050.1, "failed": false}
+{"what": "slot: coll: mechanics invented-2 renamed copy", "waited": 0.0, "seconds": 95.3, "peak_tree_mb": 41.6, "least_free_mb": 8068.7, "failed": false}
+{"what": "slot: coll: mechanics invented-2 one origin through two peers", "waited": 0.0, "seconds": 106.3, "peak_tree_mb": 41.6, "least_free_mb": 7998.7, "failed": false}
+{"what": "slot: coll: mechanics invented-2 reversed", "waited": 0.0, "seconds": 110.8, "peak_tree_mb": 41.6, "least_free_mb": 7783.4, "failed": false}
+{"what": "slot: coll: mechanics invented-2 invalid issuer", "waited": 0.0, "seconds": 91.8, "peak_tree_mb": 41.6, "least_free_mb": 7796.3, "failed": false}
+{"what": "slot: coll: mechanics invented-2 wrong scope", "waited": 0.0, "seconds": 84.9, "peak_tree_mb": 41.6, "least_free_mb": 7993.8, "failed": false}
+{"what": "slot: coll: mechanics invented-2 ambiguous sender", "waited": 0.0, "seconds": 83.1, "peak_tree_mb": 41.6, "least_free_mb": 8076.8, "failed": false}
+{"what": "slot: coll: mechanics invented-2 stale revision", "waited": 0.0, "seconds": 117.5, "peak_tree_mb": 41.6, "least_free_mb": 7799.7, "failed": false}
+{"what": "slot: coll: mechanics invented-2 conflicting values", "waited": 0.0, "seconds": 98.5, "peak_tree_mb": 41.6, "least_free_mb": 8066.6, "failed": false}
+{"what": "slot: coll: mechanics invented-2 withdrawal before its lesson", "waited": 0.0, "seconds": 100.3, "peak_tree_mb": 41.6, "least_free_mb": 8065.7, "failed": false}
+{"what": "slot: coll: mechanics invented-2 relay outage", "waited": 0.0, "seconds": 152.4, "peak_tree_mb": 41.6, "least_free_mb": 7718.1, "failed": false}
+{"what": "slot: coll: mechanics invented-2 restart between deliveries", "waited": 0.0, "seconds": 153.9, "peak_tree_mb": 41.9, "least_free_mb": 7829.2, "failed": false}
+{"what": "slot: coll: mechanics invented-2 replay of old packets", "waited": 0.0, "seconds": 113.9, "peak_tree_mb": 42.0, "least_free_mb": 7616.9, "failed": false}
+{"what": "slot: coll: mechanics invented-2 crash before acknowledgement", "waited": 0.0, "seconds": 154.4, "peak_tree_mb": 41.9, "least_free_mb": 7693.4, "failed": false}
+{"what": "slot: coll: mechanics invented-2 authorized return", "waited": 0.0, "seconds": 113.2, "peak_tree_mb": 42.1, "least_free_mb": 6558.1, "failed": false}
+{"what": "slot: coll: mechanics invented-2 duplicates, loss and late arrival together", "waited": 0.0, "seconds": 125.6, "peak_tree_mb": 42.8, "least_free_mb": 7108.1, "failed": false}
+{"what": "slot: coll: make main", "waited": 2780.8, "seconds": 599.2, "peak_tree_mb": 230.3, "least_free_mb": 6600.6, "failed": false}
+{"what": "make_coll.py main", "cpu_seconds": 613.5, "peak_mb": 279.3}
+{"what": "slot: coll: mechanics real-0 clean", "waited": 3456.0, "seconds": 124.7, "peak_tree_mb": 44.8, "least_free_mb": 6732.7, "failed": false}
+{"what": "slot: coll: mechanics real-0 unrelated lesson", "waited": 0.0, "seconds": 96.2, "peak_tree_mb": 44.8, "least_free_mb": 6564.1, "failed": false}
+{"what": "slot: coll: mechanics real-0 renamed copy", "waited": 0.0, "seconds": 105.2, "peak_tree_mb": 44.8, "least_free_mb": 7268.8, "failed": false}
+{"what": "slot: coll: mechanics real-0 one origin through two peers", "waited": 0.0, "seconds": 116.7, "peak_tree_mb": 44.8, "least_free_mb": 7604.9, "failed": false}
+{"what": "slot: coll: mechanics real-0 reversed", "waited": 0.0, "seconds": 115.6, "peak_tree_mb": 44.9, "least_free_mb": 7687.3, "failed": false}
+{"what": "slot: coll: mechanics real-0 invalid issuer", "waited": 0.0, "seconds": 101.6, "peak_tree_mb": 44.9, "least_free_mb": 7464.0, "failed": false}
+{"what": "slot: coll: mechanics real-0 wrong scope", "waited": 0.0, "seconds": 100.3, "peak_tree_mb": 44.9, "least_free_mb": 7370.3, "failed": false}
+{"what": "slot: coll: mechanics real-0 ambiguous sender", "waited": 0.0, "seconds": 100.3, "peak_tree_mb": 44.9, "least_free_mb": 7198.2, "failed": false}
+{"what": "slot: coll: mechanics real-0 stale revision", "waited": 0.0, "seconds": 123.8, "peak_tree_mb": 44.9, "least_free_mb": 7030.8, "failed": false}
+{"what": "slot: coll: mechanics real-0 conflicting values", "waited": 0.0, "seconds": 110.6, "peak_tree_mb": 45.0, "least_free_mb": 7272.7, "failed": false}
+{"what": "slot: coll: mechanics real-0 withdrawal before its lesson", "waited": 0.0, "seconds": 105.3, "peak_tree_mb": 45.0, "least_free_mb": 7180.6, "failed": false}
+{"what": "slot: coll: mechanics real-0 relay outage", "waited": 0.0, "seconds": 166.0, "peak_tree_mb": 45.0, "least_free_mb": 7581.3, "failed": false}
+{"what": "make_coll.py comp", "cpu_seconds": 7.2, "peak_mb": 44.6}
+{"what": "slot: coll: mechanics real-0 restart between deliveries", "waited": 4063.1, "seconds": 161.6, "peak_tree_mb": 45.9, "least_free_mb": 7150.7, "failed": false}
+{"what": "slot: coll: mechanics real-0 replay of old packets", "waited": 0.0, "seconds": 119.3, "peak_tree_mb": 44.5, "least_free_mb": 6865.4, "failed": false}
+{"what": "slot: coll: mechanics real-0 crash before acknowledgement", "waited": 0.0, "seconds": 165.6, "peak_tree_mb": 44.5, "least_free_mb": 6854.7, "failed": false}
+{"what": "slot: coll: mechanics real-0 authorized return", "waited": 0.0, "seconds": 127.5, "peak_tree_mb": 44.4, "least_free_mb": 6769.8, "failed": false}
+{"what": "slot: coll: mechanics real-0 duplicates, loss and late arrival together", "waited": 0.0, "seconds": 136.0, "peak_tree_mb": 44.4, "least_free_mb": 7157.8, "failed": false}
+{"what": "slot: coll: mechanics real-1 clean", "waited": 0.0, "seconds": 120.4, "peak_tree_mb": 44.9, "least_free_mb": 7293.1, "failed": false}
+{"what": "slot: coll: mechanics real-1 unrelated lesson", "waited": 0.0, "seconds": 91.7, "peak_tree_mb": 45.9, "least_free_mb": 7018.5, "failed": false}
+{"what": "slot: coll: mechanics real-1 renamed copy", "waited": 0.0, "seconds": 99.3, "peak_tree_mb": 45.9, "least_free_mb": 7139.6, "failed": false}
+{"what": "slot: coll: mechanics real-1 one origin through two peers", "waited": 0.0, "seconds": 111.3, "peak_tree_mb": 46.0, "least_free_mb": 6032.0, "failed": false}
+{"what": "slot: second: coll: mechanics real-1 and real-2", "waited": 0.0, "seconds": 2827.6, "peak_tree_mb": 136.4, "least_free_mb": 4293.2, "failed": false}
+{"what": "slot: read coll/main 21101 0-512", "waited": 509.3, "seconds": 97.3, "peak_tree_mb": 859.2, "least_free_mb": 6420.0, "failed": false}
+{"what": "slot: read coll/main 21101 512-1024", "waited": 0.0, "seconds": 86.3, "peak_tree_mb": 883.5, "least_free_mb": 6212.6, "failed": false}
+{"what": "slot: read coll/main 21101 1024-1536", "waited": 0.0, "seconds": 84.5, "peak_tree_mb": 898.8, "least_free_mb": 6814.3, "failed": false}
+{"what": "slot: read coll/main 21101 1536-2048", "waited": 0.0, "seconds": 95.4, "peak_tree_mb": 903.6, "least_free_mb": 6474.0, "failed": false}
+{"what": "slot: read coll/main 21101 2048-2560", "waited": 0.0, "seconds": 98.2, "peak_tree_mb": 1064.4, "least_free_mb": 5814.2, "failed": false}
+{"what": "slot: read coll/main 21101 2560-3072", "waited": 0.0, "seconds": 93.6, "peak_tree_mb": 1057.4, "least_free_mb": 6924.3, "failed": false}
+{"what": "slot: read coll/main 21101 3072-3584", "waited": 0.0, "seconds": 93.8, "peak_tree_mb": 1118.4, "least_free_mb": 6896.4, "failed": false}
+{"what": "slot: read coll/main 21101 3584-4096", "waited": 0.0, "seconds": 100.1, "peak_tree_mb": 1179.0, "least_free_mb": 6622.9, "failed": false}
+{"what": "slot: read coll/main 21101 4096-4608", "waited": 199.2, "seconds": 145.1, "peak_tree_mb": 1219.7, "least_free_mb": 6205.7, "failed": false}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 1657.3, "peak_mb": 853.9}
+{"what": "make_coll.py comp", "cpu_seconds": 250.1, "peak_mb": 157.3}
+{"what": "slot: second: coll: comp panel", "waited": 3040.9, "seconds": 253.4, "peak_tree_mb": 151.9, "least_free_mb": 7267.6, "failed": false}
+{"what": "slot: read coll/comp 21101 0-512", "waited": 0.0, "seconds": 109.2, "peak_tree_mb": 860.8, "least_free_mb": 6853.2, "failed": false}
+{"what": "slot: read coll/comp 21101 512-1024", "waited": 0.0, "seconds": 81.4, "peak_tree_mb": 923.5, "least_free_mb": 6573.7, "failed": false}
+{"what": "slot: read coll/comp 21101 1024-1152", "waited": 0.0, "seconds": 22.5, "peak_tree_mb": 866.0, "least_free_mb": 6564.8, "failed": false}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 380.1, "peak_mb": 439.7}
+{"what": "drive_coll.py lock main", "cpu_seconds": 20.9, "peak_mb": 451.1}
+{"what": "slot: second: coll: main lock", "waited": 2310.9, "seconds": 246.8, "peak_tree_mb": 531.6, "least_free_mb": 6760.2, "failed": false}
+{"what": "drive_coll.py recheck main", "cpu_seconds": 53.3, "peak_mb": 451.1}
+{"what": "slot: second: coll: main recheck", "waited": 0.0, "seconds": 54.2, "peak_tree_mb": 443.5, "least_free_mb": 7061.4, "failed": false}
+{"what": "drive_coll.py learn main", "cpu_seconds": 37.6, "peak_mb": 483.1}
+{"what": "slot: second: coll: main learn", "waited": 0.0, "seconds": 697.5, "peak_tree_mb": 559.9, "least_free_mb": 6753.1, "failed": false}
+{"what": "tables_coll.py main 0 4", "cpu_seconds": 22.5, "peak_mb": 448.7}
+{"what": "slot: second: coll: main tables-0", "waited": 1154.9, "seconds": 24.0, "peak_tree_mb": 441.8, "least_free_mb": 6605.1, "failed": false}
+{"what": "drive_coll.py lock comp", "cpu_seconds": 8.0, "peak_mb": 127.1}
+{"what": "slot: second: coll: comp lock", "waited": 3074.4, "seconds": 58.3, "peak_tree_mb": 210.1, "least_free_mb": 14968.8, "failed": false}
+{"what": "drive_coll.py recheck comp", "cpu_seconds": 15.9, "peak_mb": 126.7}
+{"what": "slot: second: coll: comp recheck", "waited": 0.0, "seconds": 16.3, "peak_tree_mb": 127.1, "least_free_mb": 15161.0, "failed": false}
+{"what": "drive_coll.py learn comp", "cpu_seconds": 14.1, "peak_mb": 133.0}
+{"what": "slot: second: coll: comp learn", "waited": 0.0, "seconds": 179.3, "peak_tree_mb": 234.4, "least_free_mb": 14995.0, "failed": false}
+{"what": "tables_coll.py comp 0 4", "cpu_seconds": 9.9, "peak_mb": 124.6}
+{"what": "slot: second: coll: comp tables-0", "waited": 0.0, "seconds": 10.5, "peak_tree_mb": 125.1, "least_free_mb": 14696.1, "failed": false}
+{"what": "tables_coll.py comp 1 4", "cpu_seconds": 11.0, "peak_mb": 124.7}
+{"what": "slot: second: coll: comp tables-1", "waited": 0.0, "seconds": 11.4, "peak_tree_mb": 126.4, "least_free_mb": 15103.7, "failed": false}
+{"what": "tables_coll.py comp 2 4", "cpu_seconds": 11.0, "peak_mb": 124.5}
+{"what": "slot: second: coll: comp tables-2", "waited": 0.0, "seconds": 11.4, "peak_tree_mb": 125.1, "least_free_mb": 15101.1, "failed": false}
+{"what": "tables_coll.py main 1 4", "cpu_seconds": 28.6, "peak_mb": 449.2}
+{"what": "slot: second: coll: main tables-1", "waited": 769.0, "seconds": 29.1, "peak_tree_mb": 445.6, "least_free_mb": 14764.6, "failed": false}
+{"what": "tables_coll.py main 2 4", "cpu_seconds": 25.5, "peak_mb": 449.3}
+{"what": "slot: second: coll: main tables-2", "waited": 0.0, "seconds": 25.9, "peak_tree_mb": 442.3, "least_free_mb": 14665.3, "failed": false}
+{"what": "tables_coll.py main 3 4", "cpu_seconds": 24.2, "peak_mb": 448.8}
+{"what": "slot: second: coll: main tables-3", "waited": 228.3, "seconds": 24.7, "peak_tree_mb": 442.5, "least_free_mb": 14534.4, "failed": false}
+{"what": "score_coll.py main", "cpu_seconds": 19.6, "peak_mb": 128.2}
+{"what": "left_out.py main", "cpu_seconds": 14.8, "peak_mb": 515.3}
+{"what": "tables_coll.py comp 3 4", "cpu_seconds": 10.7, "peak_mb": 124.3}
+{"what": "slot: second: coll: comp tables-3", "waited": 372.4, "seconds": 11.1, "peak_tree_mb": 125.4, "least_free_mb": 15146.6, "failed": false}
+{"what": "score_coll.py comp", "cpu_seconds": 14.0, "peak_mb": 50.7}
+{"what": "left_out.py comp", "cpu_seconds": 8.4, "peak_mb": 140.2}
+{"what": "test_coll.py dev", "cpu_seconds": 13.2, "peak_mb": 147.4}

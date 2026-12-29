@@ -1,6 +1,6 @@
 # Row files that are not in this folder
 
-Records hold notes, code and small results. The row-by-row data of the LEARN studies and of Brain 01.1 to 01.9 are kept apart, because they carry another licence.
+Records hold notes, code and small results. The row-by-row data of the LEARN studies and of Brain 01.1 to 01.9 and Parallel-01 are kept apart, because they carry another licence.
 
 **Where they are.** The rows are published in [`research/data`](../data/README.md) of this repository under CC BY-NC 4.0. Files too large for git are attached to a GitHub release of this repository. If a file is in neither place, it has not been released.
 
@@ -8,7 +8,7 @@ Records hold notes, code and small results. The row-by-row data of the LEARN stu
 
 **What they contain.** Aliases instead of words and people. The aliases can probably be decoded, because the rules of family relations are well known, so treat them as a convenience and not as secrecy. Panels in these files are closed: see [CLOSED-PANELS.md](CLOSED-PANELS.md).
 
-**What this list is for.** It covers Brain 01.3 to 01.9. The files of the other studies are listed with their digests in `SOURCES.json` of [`research/data`](../data/README.md). The list gives the size and SHA-256 of each file as it left the experiment. Compare them after a download. If a file was prepared again for publication, its digest differs and `research/data` should say so.
+**What this list is for.** It covers Brain 01.3 to 01.9. For Parallel-01 the list is [MANIFEST.json](parallel-01/MANIFEST.json). The files of the other studies are listed with their digests in `SOURCES.json` of [`research/data`](../data/README.md). The list gives the size and SHA-256 of each file as it left the experiment. Compare them after a download. If a file was prepared again for publication, its digest differs and `research/data` should say so.
 
 ## Larger than 1 MB
 

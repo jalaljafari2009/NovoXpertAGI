@@ -1,0 +1,80 @@
+{"what": "slot: v110: make dev", "waited": 81.3, "seconds": 0.4, "peak_tree_mb": 27.5, "least_free_mb": 11344.7, "failed": true}
+{"what": "make_v110.py dev", "cpu_seconds": 4.0, "peak_mb": 42.8}
+{"what": "slot: v110: make dev", "waited": 6.0, "seconds": 381.9, "peak_tree_mb": 106.0, "least_free_mb": 11699.0, "failed": false}
+{"what": "make_v110.py dev", "cpu_seconds": 380.3, "peak_mb": 113.5}
+{"what": "slot: v110: yield study", "waited": 1560.3, "seconds": 2526.1, "peak_tree_mb": 130.3, "least_free_mb": 10619.8, "failed": false}
+{"what": "yield_v110.py", "cpu_seconds": 2522.7, "peak_mb": 137.3}
+{"what": "slot: v110: make dev2", "waited": 2508.7, "seconds": 154.9, "peak_tree_mb": 83.9, "least_free_mb": 10954.4, "failed": false}
+{"what": "make_v110.py dev2", "cpu_seconds": 160.9, "peak_mb": 99.2}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 5.4, "peak_mb": 44.5}
+{"what": "slot: read v110/dev2 21101 0-512", "waited": 8578.3, "seconds": 141.4, "peak_tree_mb": 869.2, "least_free_mb": 7916.2, "failed": false}
+{"what": "slot: read v110/dev2 21101 512-1024", "waited": 0.0, "seconds": 89.9, "peak_tree_mb": 891.3, "least_free_mb": 8058.0, "failed": false}
+{"what": "slot: read v110/dev2 21101 1024-1296", "waited": 0.0, "seconds": 45.8, "peak_tree_mb": 897.7, "least_free_mb": 7842.2, "failed": false}
+{"what": "read_v110.py dev2", "cpu_seconds": 458.0, "peak_mb": 449.7}
+{"what": "slot: v110: lock dev2", "waited": 168.1, "seconds": 10.7, "peak_tree_mb": 131.6, "least_free_mb": 8410.9, "failed": false}
+{"what": "lock_v110.py dev2", "cpu_seconds": 15.6, "peak_mb": 141.0}
+{"what": "slot: v110: tables dev2 0", "waited": 456.4, "seconds": 17.5, "peak_tree_mb": 130.7, "least_free_mb": 8307.3, "failed": false}
+{"what": "tables_v110.py dev2 0 1", "cpu_seconds": 21.0, "peak_mb": 140.9}
+{"what": "reply_v110.py dev2", "cpu_seconds": 6.0, "peak_mb": 160.2}
+{"what": "slot: v110: channel dev2", "waited": 51.0, "seconds": 2.5, "peak_tree_mb": 34.5, "least_free_mb": 8498.1, "failed": false}
+{"what": "channel_v110.py dev2", "cpu_seconds": 5.5, "peak_mb": 44.1}
+{"what": "score_v110.py dev2", "cpu_seconds": 5.9, "peak_mb": 41.6}
+{"what": "feasible_v110.py", "cpu_seconds": 3.5, "peak_mb": 41.2}
+{"what": "score_v110.py dev2", "cpu_seconds": 26.8, "peak_mb": 41.7}
+{"what": "test_v110.py", "cpu_seconds": 3.0, "peak_mb": 41.9}
+{"what": "test_v110.py", "cpu_seconds": 21.8, "peak_mb": 56.0}
+{"what": "slot: read dev2/other 23509 0-1", "waited": 75.1, "seconds": 8.6, "peak_tree_mb": 833.9, "least_free_mb": 8234.3, "failed": false}
+{"what": "misread_v110.py dev2 read", "cpu_seconds": 16.0, "peak_mb": 485.6}
+{"what": "slot: v110: store dev2", "waited": 147.1, "seconds": 29.8, "peak_tree_mb": 147.8, "least_free_mb": 8105.4, "failed": false}
+{"what": "store_v110.py dev2", "cpu_seconds": 6.9, "peak_mb": 143.9}
+{"what": "slot: v110: prevalence", "waited": 495.5, "seconds": 4.7, "peak_tree_mb": 131.8, "least_free_mb": 8238.3, "failed": false}
+{"what": "smoke.py prev", "cpu_seconds": 10.0, "peak_mb": 146.0}
+{"what": "slot: v110: smoke observed", "waited": 2408.0, "seconds": 4.1, "peak_tree_mb": 28.6, "least_free_mb": 7374.5, "failed": false}
+{"what": "smoke.py obs", "cpu_seconds": 8.9, "peak_mb": 45.3}
+{"what": "test_v110.py", "cpu_seconds": 24.3, "peak_mb": 55.8}
+{"what": "feasible_v110.py", "cpu_seconds": 3.0, "peak_mb": 41.2}
+{"what": "slot: v110: make main", "waited": 603.6, "seconds": 721.4, "peak_tree_mb": 213.3, "least_free_mb": 7567.9, "failed": false}
+{"what": "make_v110.py main", "cpu_seconds": 726.8, "peak_mb": 252.5}
+{"what": "slot: v110: make prev", "waited": 5827.9, "seconds": 66.1, "peak_tree_mb": 93.4, "least_free_mb": 8201.9, "failed": false}
+{"what": "make_v110.py prev", "cpu_seconds": 70.6, "peak_mb": 106.2}
+{"what": "slot: read v110/main 21101 0-512", "waited": 6519.1, "seconds": 97.7, "peak_tree_mb": 869.4, "least_free_mb": 7293.8, "failed": false}
+{"what": "slot: read v110/main 21101 512-1024", "waited": 0.0, "seconds": 86.0, "peak_tree_mb": 883.1, "least_free_mb": 7686.7, "failed": false}
+{"what": "slot: read v110/main 21101 1024-1536", "waited": 0.0, "seconds": 82.3, "peak_tree_mb": 907.0, "least_free_mb": 7684.6, "failed": false}
+{"what": "slot: read v110/main 21101 1536-2048", "waited": 0.0, "seconds": 86.9, "peak_tree_mb": 1056.5, "least_free_mb": 7522.7, "failed": false}
+{"what": "slot: read v110/main 21101 2048-2560", "waited": 0.0, "seconds": 94.8, "peak_tree_mb": 986.0, "least_free_mb": 7455.5, "failed": false}
+{"what": "slot: read v110/main 21101 2560-3072", "waited": 0.0, "seconds": 97.9, "peak_tree_mb": 1173.4, "least_free_mb": 7411.9, "failed": false}
+{"what": "slot: read v110/main 21101 3072-3584", "waited": 0.0, "seconds": 95.5, "peak_tree_mb": 1075.4, "least_free_mb": 7290.1, "failed": false}
+{"what": "slot: read v110/main 21101 3584-4096", "waited": 0.0, "seconds": 98.1, "peak_tree_mb": 1259.0, "least_free_mb": 6967.4, "failed": false}
+{"what": "slot: v110: make obs", "waited": 8727.4, "seconds": 66.0, "peak_tree_mb": 67.1, "least_free_mb": 6872.8, "failed": false}
+{"what": "make_v110.py obs", "cpu_seconds": 70.0, "peak_mb": 75.1}
+{"what": "observed_v110.py", "cpu_seconds": 10.5, "peak_mb": 63.9}
+{"what": "observed_v110.py score", "cpu_seconds": 8.7, "peak_mb": 46.2}
+{"what": "slot: read v110/main 21101 4096-4608", "waited": 3056.1, "seconds": 190.2, "peak_tree_mb": 1338.1, "least_free_mb": 6106.0, "failed": false}
+{"what": "slot: read v110/main 21101 4608-5120", "waited": 0.0, "seconds": 112.5, "peak_tree_mb": 1224.6, "least_free_mb": 6800.1, "failed": false}
+{"what": "slot: read v110/main 21101 5120-5184", "waited": 0.0, "seconds": 27.6, "peak_tree_mb": 1255.0, "least_free_mb": 6719.6, "failed": false}
+{"what": "read_v110.py main", "cpu_seconds": 547.9, "peak_mb": 908.9}
+{"what": "slot: read v110/prev 21101 0-288", "waited": 4145.9, "seconds": 47.0, "peak_tree_mb": 845.8, "least_free_mb": 6220.0, "failed": false}
+{"what": "read_v110.py prev", "cpu_seconds": 92.6, "peak_mb": 333.5}
+{"what": "lock_v110.py main", "cpu_seconds": 67.5, "peak_mb": 528.6}
+{"what": "slot: second: v110: main lock", "waited": 733.2, "seconds": 84.5, "peak_tree_mb": 520.5, "least_free_mb": 6126.0, "failed": false}
+{"what": "tables_v110.py main 0 4", "cpu_seconds": 35.9, "peak_mb": 527.8}
+{"what": "slot: second: v110: main tables 0", "waited": 0.0, "seconds": 36.7, "peak_tree_mb": 519.7, "least_free_mb": 6619.6, "failed": false}
+{"what": "prevalence_v110.py", "cpu_seconds": 12.0, "peak_mb": 51.6}
+{"what": "slot: second: v110: prev prevalence", "waited": 69.2, "seconds": 12.6, "peak_tree_mb": 49.2, "least_free_mb": 6925.6, "failed": false}
+{"what": "tables_v110.py main 1 4", "cpu_seconds": 43.5, "peak_mb": 528.1}
+{"what": "slot: second: v110: main tables 1", "waited": 3619.0, "seconds": 45.1, "peak_tree_mb": 520.0, "least_free_mb": 7300.7, "failed": false}
+{"what": "tables_v110.py main 2 4", "cpu_seconds": 39.2, "peak_mb": 528.3}
+{"what": "slot: second: v110: main tables 2", "waited": 0.0, "seconds": 39.7, "peak_tree_mb": 520.2, "least_free_mb": 7390.7, "failed": false}
+{"what": "tables_v110.py main 3 4", "cpu_seconds": 37.3, "peak_mb": 528.4}
+{"what": "slot: second: v110: main tables 3", "waited": 0.0, "seconds": 37.9, "peak_tree_mb": 519.7, "least_free_mb": 7280.2, "failed": false}
+{"what": "reply_v110.py main", "cpu_seconds": 17.8, "peak_mb": 610.9}
+{"what": "slot: second: v110: main reply", "waited": 0.0, "seconds": 18.7, "peak_tree_mb": 594.5, "least_free_mb": 7062.9, "failed": false}
+{"what": "channel_v110.py main", "cpu_seconds": 25.5, "peak_mb": 96.0}
+{"what": "slot: second: v110: main channel", "waited": 0.0, "seconds": 26.0, "peak_tree_mb": 99.0, "least_free_mb": 7669.9, "failed": false}
+{"what": "score_v110.py main", "cpu_seconds": 56.0, "peak_mb": 77.5}
+{"what": "slot: second: v110: main score", "waited": 0.0, "seconds": 57.0, "peak_tree_mb": 79.8, "least_free_mb": 7746.3, "failed": false}
+{"what": "slot: read main/other 23509 0-12", "waited": 0.0, "seconds": 9.3, "peak_tree_mb": 802.0, "least_free_mb": 7452.4, "failed": false}
+{"what": "misread_v110.py main read", "cpu_seconds": 36.9, "peak_mb": 1254.9}
+{"what": "slot: v110: store main", "waited": 0.0, "seconds": 279.0, "peak_tree_mb": 541.3, "least_free_mb": 6327.8, "failed": false}
+{"what": "store_v110.py main", "cpu_seconds": 20.8, "peak_mb": 534.1}
+{"what": "replay.py", "cpu_seconds": 54.7, "peak_mb": 76.0}

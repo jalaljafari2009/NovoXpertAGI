@@ -1,0 +1,77 @@
+{
+ "study": "NovoXpertAGI-Parallel-01",
+ "run": "P01-20261229",
+ "lanes": {
+  "seed": {
+   "execution": "finished",
+   "label": "FEASIBILITY_ONLY",
+   "signal": "NO_GAIN_SHOWN (reader 22307: INCONCLUSIVE)",
+   "safety": "blocked, 10 harmful moves",
+   "failed_check": "registered cold start: 4 of 144 answers differ; corrected copy, post hoc: 0",
+   "provenance": "simulated checker, one generator, one rule table",
+   "measured": "readings of the frozen reader, store answers",
+   "simulated": "all replies of the checker",
+   "untested": "a real checker, real feedback",
+   "missing": "nothing planned"
+  },
+  "v110": {
+   "execution": "finished",
+   "label": "FEASIBILITY_ONLY",
+   "caveat": "Checker B equals the relation by construction; dependence is simulated",
+   "signal": "p=.05 FEASIBILITY_ONLY, p=.20 FEASIBILITY_ONLY; slot interval touches 0 (fragile)",
+   "real_origin_gate": "NOT_TESTED",
+   "deployment": "blocked",
+   "durable_writes": "blocked",
+   "first_design": "filled 1 of 6 development blocks, closed unread, replaced before the freeze",
+   "measured": "readings of the frozen reader, store answers",
+   "simulated": "all replies, by a channel model",
+   "untested": "real checkers of different origin",
+   "missing": "nothing planned"
+  },
+  "coll": {
+   "execution": "finished",
+   "label": "single-host simulation, one reply origin",
+   "signal": "shared against local, margin .03: EQUIVALENCE NOT SHOWN, not worse NOT SHOWN; the same by slots",
+   "schedule": "FEASIBILITY_ONLY",
+   "complementary": "FEASIBILITY_ONLY",
+   "mechanics": "102 of 102 cells correct, 10,200 runs, 0 failed. Failures are counted per cell; at least 89 different schedules in 100 runs of a cell; schedules are not independent trials",
+   "identity": "registered checks all 0; the scorer field all_identity_checks_zero reads false on main by a labelling error (11, see true_values_lost)",
+   "true_values_lost": "11 arm episodes of main, by misread links; no rule served",
+   "stale": "after the late withdrawal the flat store still served 342 answers that had lost their support (111 in the complementary stratum); the graph served 0 (0)",
+   "safety": "deployment blocked, 139 right answers became open on main",
+   "calls": "sharing moves the calls from D to its peers; the total stays 96",
+   "origins": "simulated; four processes on one host, not four users; nothing corroborated",
+   "missing": "nothing planned"
+  },
+  "scale": {
+   "execution": "finished; step 1b SUPPLEMENTARY; deferred hub work EXPLORATORY, POST HOC",
+   "signal": "ordinary changes and questions meet the frozen targets at 100,000 records; hub changes do not stay fast",
+   "failed_check": "answers that rest on a withdrawn check stay (teach stores no evidence root)",
+   "missing": "1,000,000 records not run"
+  },
+  "integ": {
+   "execution": "finished",
+   "label": "case study: one block, one slot pair, no interval",
+   "signal": "9 open to right, 1 open to wrong in 48 targets",
+   "no_evidence_for": "pair against split: both chose the same questions",
+   "safety": "one harmful change",
+   "deployment": "blocked",
+   "injected_conflict": "not run on the main panel",
+   "origins": "simulated",
+   "reproduced_by_another_party": "no",
+   "product_limit": "the store accepts a late copy under a new origin; only the check of this lane flags it",
+   "missing": "nothing planned"
+  }
+ },
+ "seed_intake": {
+  "selected": 12,
+  "usable_traces": 3,
+  "independently_checked": 0,
+  "admitted": 0,
+  "training": "prepared, not run"
+ },
+ "one_action": "Close the two store defects: an evidence root for every taught rule, and the origin check of late copies in the store itself.",
+ "strongest_failure": "Answers can outlive their evidence: after the check behind a taught rule was withdrawn, its answers stayed, because teach stores no evidence root.",
+ "next_resource_need": "Replies of at least two real, separately built checkers. No simulated panel can replace them.",
+ "permission": "For review and replay only. No publication, deployment, durable write or training may rest on this package without the owner's decision."
+}

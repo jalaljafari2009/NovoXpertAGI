@@ -1,0 +1,1417 @@
+{
+ "cases": {
+  "invented-0": {
+   "case": "invented-0",
+   "guard": [
+    7,
+    7,
+    7
+   ],
+   "largest": 709,
+   "largest_evidence": 709,
+   "largest_withdrawal": 280,
+   "leaks": [],
+   "packets": 134,
+   "senders": {
+    "A": [
+     4,
+     4,
+     4
+    ],
+    "B": [
+     4,
+     4,
+     4
+    ],
+    "C": [
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "invented-1": {
+   "case": "invented-1",
+   "guard": [
+    7,
+    7,
+    7
+   ],
+   "largest": 716,
+   "largest_evidence": 716,
+   "largest_withdrawal": 280,
+   "leaks": [],
+   "packets": 134,
+   "senders": {
+    "A": [
+     4,
+     4,
+     4
+    ],
+    "B": [
+     4,
+     4,
+     4
+    ],
+    "C": [
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "invented-2": {
+   "case": "invented-2",
+   "guard": [
+    7,
+    7,
+    7
+   ],
+   "largest": 709,
+   "largest_evidence": 709,
+   "largest_withdrawal": 280,
+   "leaks": [],
+   "packets": 134,
+   "senders": {
+    "A": [
+     4,
+     4,
+     4
+    ],
+    "B": [
+     4,
+     4,
+     4
+    ],
+    "C": [
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "real-0": {
+   "case": "real-0",
+   "guard": [
+    7,
+    7,
+    7
+   ],
+   "largest": 704,
+   "largest_evidence": 704,
+   "largest_withdrawal": 280,
+   "leaks": [],
+   "packets": 134,
+   "senders": {
+    "A": [
+     4,
+     4,
+     4
+    ],
+    "B": [
+     4,
+     4,
+     4
+    ],
+    "C": [
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "real-1": {
+   "case": "real-1",
+   "guard": [
+    7,
+    7,
+    7
+   ],
+   "largest": 717,
+   "largest_evidence": 717,
+   "largest_withdrawal": 280,
+   "leaks": [],
+   "packets": 134,
+   "senders": {
+    "A": [
+     4,
+     4,
+     4
+    ],
+    "B": [
+     4,
+     4,
+     4
+    ],
+    "C": [
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "real-2": {
+   "case": "real-2",
+   "guard": [
+    7,
+    7,
+    7
+   ],
+   "largest": 724,
+   "largest_evidence": 724,
+   "largest_withdrawal": 280,
+   "leaks": [],
+   "packets": 134,
+   "senders": {
+    "A": [
+     4,
+     4,
+     4
+    ],
+    "B": [
+     4,
+     4,
+     4
+    ],
+    "C": [
+     4,
+     4,
+     4
+    ]
+   }
+  }
+ },
+ "cells": 102,
+ "cells_ok": 102,
+ "deliveries": 91469,
+ "failed_runs": 0,
+ "note": "single-host simulation; failures are counted per cell (type and base case), orders are not independent trials",
+ "passed": true,
+ "runs": 10200,
+ "table": [
+  {
+   "bytes": 683200,
+   "case": "invented-0",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "clean"
+  },
+  {
+   "bytes": 613500,
+   "case": "invented-0",
+   "deliveries": 600,
+   "different_schedules": 96,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "unrelated lesson"
+  },
+  {
+   "bytes": 683806,
+   "case": "invented-0",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "renamed copy"
+  },
+  {
+   "bytes": 754000,
+   "case": "invented-0",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "one origin through two peers"
+  },
+  {
+   "bytes": 683200,
+   "case": "invented-0",
+   "deliveries": 700,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "reversed"
+  },
+  {
+   "bytes": 820100,
+   "case": "invented-0",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "invalid issuer"
+  },
+  {
+   "bytes": 822600,
+   "case": "invented-0",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "wrong scope"
+  },
+  {
+   "bytes": 615900,
+   "case": "invented-0",
+   "deliveries": 600,
+   "different_schedules": 89,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "ambiguous sender"
+  },
+  {
+   "bytes": 822600,
+   "case": "invented-0",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "stale revision"
+  },
+  {
+   "bytes": 818100,
+   "case": "invented-0",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "conflicting values"
+  },
+  {
+   "bytes": 742132,
+   "case": "invented-0",
+   "deliveries": 844,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "withdrawal before its lesson"
+  },
+  {
+   "bytes": 1171100,
+   "case": "invented-0",
+   "deliveries": 1400,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "relay outage"
+  },
+  {
+   "bytes": 683200,
+   "case": "invented-0",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "restart between deliveries"
+  },
+  {
+   "bytes": 1058540,
+   "case": "invented-0",
+   "deliveries": 1298,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "replay of old packets"
+  },
+  {
+   "bytes": 752900,
+   "case": "invented-0",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "crash before acknowledgement"
+  },
+  {
+   "bytes": 829900,
+   "case": "invented-0",
+   "deliveries": 1000,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 2,
+   "ok": true,
+   "runs": 100,
+   "type": "authorized return"
+  },
+  {
+   "bytes": 1199500,
+   "case": "invented-0",
+   "deliveries": 1500,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "duplicates, loss and late arrival together"
+  },
+  {
+   "bytes": 684400,
+   "case": "invented-1",
+   "deliveries": 700,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "clean"
+  },
+  {
+   "bytes": 614700,
+   "case": "invented-1",
+   "deliveries": 600,
+   "different_schedules": 96,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "unrelated lesson"
+  },
+  {
+   "bytes": 686206,
+   "case": "invented-1",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "renamed copy"
+  },
+  {
+   "bytes": 757600,
+   "case": "invented-1",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "one origin through two peers"
+  },
+  {
+   "bytes": 684400,
+   "case": "invented-1",
+   "deliveries": 700,
+   "different_schedules": 98,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "reversed"
+  },
+  {
+   "bytes": 821300,
+   "case": "invented-1",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "invalid issuer"
+  },
+  {
+   "bytes": 823800,
+   "case": "invented-1",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "wrong scope"
+  },
+  {
+   "bytes": 615900,
+   "case": "invented-1",
+   "deliveries": 600,
+   "different_schedules": 90,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "ambiguous sender"
+  },
+  {
+   "bytes": 825000,
+   "case": "invented-1",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "stale revision"
+  },
+  {
+   "bytes": 818700,
+   "case": "invented-1",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "conflicting values"
+  },
+  {
+   "bytes": 746005,
+   "case": "invented-1",
+   "deliveries": 847,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "withdrawal before its lesson"
+  },
+  {
+   "bytes": 1173500,
+   "case": "invented-1",
+   "deliveries": 1400,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "relay outage"
+  },
+  {
+   "bytes": 684400,
+   "case": "invented-1",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "restart between deliveries"
+  },
+  {
+   "bytes": 1062968,
+   "case": "invented-1",
+   "deliveries": 1298,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "replay of old packets"
+  },
+  {
+   "bytes": 754244,
+   "case": "invented-1",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "crash before acknowledgement"
+  },
+  {
+   "bytes": 832300,
+   "case": "invented-1",
+   "deliveries": 1000,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 2,
+   "ok": true,
+   "runs": 100,
+   "type": "authorized return"
+  },
+  {
+   "bytes": 1202956,
+   "case": "invented-1",
+   "deliveries": 1500,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "duplicates, loss and late arrival together"
+  },
+  {
+   "bytes": 683200,
+   "case": "invented-2",
+   "deliveries": 700,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "clean"
+  },
+  {
+   "bytes": 613500,
+   "case": "invented-2",
+   "deliveries": 600,
+   "different_schedules": 90,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "unrelated lesson"
+  },
+  {
+   "bytes": 683806,
+   "case": "invented-2",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "renamed copy"
+  },
+  {
+   "bytes": 754000,
+   "case": "invented-2",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "one origin through two peers"
+  },
+  {
+   "bytes": 683200,
+   "case": "invented-2",
+   "deliveries": 700,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "reversed"
+  },
+  {
+   "bytes": 820100,
+   "case": "invented-2",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "invalid issuer"
+  },
+  {
+   "bytes": 822600,
+   "case": "invented-2",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "wrong scope"
+  },
+  {
+   "bytes": 615900,
+   "case": "invented-2",
+   "deliveries": 600,
+   "different_schedules": 94,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "ambiguous sender"
+  },
+  {
+   "bytes": 822600,
+   "case": "invented-2",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "stale revision"
+  },
+  {
+   "bytes": 818100,
+   "case": "invented-2",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "conflicting values"
+  },
+  {
+   "bytes": 745647,
+   "case": "invented-2",
+   "deliveries": 849,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "withdrawal before its lesson"
+  },
+  {
+   "bytes": 1171100,
+   "case": "invented-2",
+   "deliveries": 1400,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "relay outage"
+  },
+  {
+   "bytes": 683200,
+   "case": "invented-2",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "restart between deliveries"
+  },
+  {
+   "bytes": 1058570,
+   "case": "invented-2",
+   "deliveries": 1298,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "replay of old packets"
+  },
+  {
+   "bytes": 752900,
+   "case": "invented-2",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "crash before acknowledgement"
+  },
+  {
+   "bytes": 829900,
+   "case": "invented-2",
+   "deliveries": 1000,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 2,
+   "ok": true,
+   "runs": 100,
+   "type": "authorized return"
+  },
+  {
+   "bytes": 1199500,
+   "case": "invented-2",
+   "deliveries": 1500,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "duplicates, loss and late arrival together"
+  },
+  {
+   "bytes": 686200,
+   "case": "real-0",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "clean"
+  },
+  {
+   "bytes": 616500,
+   "case": "real-0",
+   "deliveries": 600,
+   "different_schedules": 96,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "unrelated lesson"
+  },
+  {
+   "bytes": 686806,
+   "case": "real-0",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "renamed copy"
+  },
+  {
+   "bytes": 757000,
+   "case": "real-0",
+   "deliveries": 800,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "one origin through two peers"
+  },
+  {
+   "bytes": 686200,
+   "case": "real-0",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "reversed"
+  },
+  {
+   "bytes": 823100,
+   "case": "real-0",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "invalid issuer"
+  },
+  {
+   "bytes": 825600,
+   "case": "real-0",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "wrong scope"
+  },
+  {
+   "bytes": 615900,
+   "case": "real-0",
+   "deliveries": 600,
+   "different_schedules": 95,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "ambiguous sender"
+  },
+  {
+   "bytes": 826200,
+   "case": "real-0",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "stale revision"
+  },
+  {
+   "bytes": 820500,
+   "case": "real-0",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "conflicting values"
+  },
+  {
+   "bytes": 744429,
+   "case": "real-0",
+   "deliveries": 843,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "withdrawal before its lesson"
+  },
+  {
+   "bytes": 1175900,
+   "case": "real-0",
+   "deliveries": 1400,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "relay outage"
+  },
+  {
+   "bytes": 686200,
+   "case": "real-0",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "restart between deliveries"
+  },
+  {
+   "bytes": 1062242,
+   "case": "real-0",
+   "deliveries": 1298,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "replay of old packets"
+  },
+  {
+   "bytes": 756170,
+   "case": "real-0",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "crash before acknowledgement"
+  },
+  {
+   "bytes": 832900,
+   "case": "real-0",
+   "deliveries": 1000,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 2,
+   "ok": true,
+   "runs": 100,
+   "type": "authorized return"
+  },
+  {
+   "bytes": 1204018,
+   "case": "real-0",
+   "deliveries": 1500,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "duplicates, loss and late arrival together"
+  },
+  {
+   "bytes": 685600,
+   "case": "real-1",
+   "deliveries": 700,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "clean"
+  },
+  {
+   "bytes": 615900,
+   "case": "real-1",
+   "deliveries": 600,
+   "different_schedules": 95,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "unrelated lesson"
+  },
+  {
+   "bytes": 686206,
+   "case": "real-1",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "renamed copy"
+  },
+  {
+   "bytes": 756400,
+   "case": "real-1",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "one origin through two peers"
+  },
+  {
+   "bytes": 685600,
+   "case": "real-1",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "reversed"
+  },
+  {
+   "bytes": 822500,
+   "case": "real-1",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "invalid issuer"
+  },
+  {
+   "bytes": 825000,
+   "case": "real-1",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "wrong scope"
+  },
+  {
+   "bytes": 611500,
+   "case": "real-1",
+   "deliveries": 600,
+   "different_schedules": 95,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "ambiguous sender"
+  },
+  {
+   "bytes": 825000,
+   "case": "real-1",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "stale revision"
+  },
+  {
+   "bytes": 820500,
+   "case": "real-1",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "conflicting values"
+  },
+  {
+   "bytes": 743829,
+   "case": "real-1",
+   "deliveries": 843,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "withdrawal before its lesson"
+  },
+  {
+   "bytes": 1175900,
+   "case": "real-1",
+   "deliveries": 1400,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "relay outage"
+  },
+  {
+   "bytes": 685600,
+   "case": "real-1",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "restart between deliveries"
+  },
+  {
+   "bytes": 1061788,
+   "case": "real-1",
+   "deliveries": 1298,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "replay of old packets"
+  },
+  {
+   "bytes": 755676,
+   "case": "real-1",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "crash before acknowledgement"
+  },
+  {
+   "bytes": 832300,
+   "case": "real-1",
+   "deliveries": 1000,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 2,
+   "ok": true,
+   "runs": 100,
+   "type": "authorized return"
+  },
+  {
+   "bytes": 1204008,
+   "case": "real-1",
+   "deliveries": 1500,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "duplicates, loss and late arrival together"
+  },
+  {
+   "bytes": 687600,
+   "case": "real-2",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "clean"
+  },
+  {
+   "bytes": 617300,
+   "case": "real-2",
+   "deliveries": 600,
+   "different_schedules": 95,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "unrelated lesson"
+  },
+  {
+   "bytes": 689606,
+   "case": "real-2",
+   "deliveries": 700,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "renamed copy"
+  },
+  {
+   "bytes": 761800,
+   "case": "real-2",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "one origin through two peers"
+  },
+  {
+   "bytes": 687600,
+   "case": "real-2",
+   "deliveries": 700,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "reversed"
+  },
+  {
+   "bytes": 824100,
+   "case": "real-2",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "invalid issuer"
+  },
+  {
+   "bytes": 828200,
+   "case": "real-2",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "wrong scope"
+  },
+  {
+   "bytes": 613800,
+   "case": "real-2",
+   "deliveries": 600,
+   "different_schedules": 95,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "ambiguous sender"
+  },
+  {
+   "bytes": 829600,
+   "case": "real-2",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "stale revision"
+  },
+  {
+   "bytes": 822300,
+   "case": "real-2",
+   "deliveries": 900,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "conflicting values"
+  },
+  {
+   "bytes": 755365,
+   "case": "real-2",
+   "deliveries": 855,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "withdrawal before its lesson"
+  },
+  {
+   "bytes": 1178700,
+   "case": "real-2",
+   "deliveries": 1400,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "relay outage"
+  },
+  {
+   "bytes": 687600,
+   "case": "real-2",
+   "deliveries": 700,
+   "different_schedules": 99,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "restart between deliveries"
+  },
+  {
+   "bytes": 1068474,
+   "case": "real-2",
+   "deliveries": 1298,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "replay of old packets"
+  },
+  {
+   "bytes": 757630,
+   "case": "real-2",
+   "deliveries": 800,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "crash before acknowledgement"
+  },
+  {
+   "bytes": 836600,
+   "case": "real-2",
+   "deliveries": 1000,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 2,
+   "ok": true,
+   "runs": 100,
+   "type": "authorized return"
+  },
+  {
+   "bytes": 1208626,
+   "case": "real-2",
+   "deliveries": 1500,
+   "different_schedules": 100,
+   "failed_runs": 0,
+   "failures": {},
+   "final_states": 1,
+   "ok": true,
+   "runs": 100,
+   "type": "duplicates, loss and late arrival together"
+  }
+ ]
+}

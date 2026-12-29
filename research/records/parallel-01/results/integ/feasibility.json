@@ -1,0 +1,334 @@
+{
+ "blocks": 6,
+ "blocks_with": {
+  "a_changed_target": 4,
+  "a_donor_with_rival_answers": 6,
+  "a_question": 4,
+  "an_admitted_rule": 4,
+  "an_alternative_support_that_formed": 4,
+  "an_injected_conflict": 3
+ },
+ "label": "MECHANICS: one block; every count can be 0 on the integration panel and is then reported as 0",
+ "per_block": [
+  {
+   "admitted_rules": 1,
+   "admitted_rules_wrong": 0,
+   "alternative": "run",
+   "asks": true,
+   "block": 0,
+   "calls": {
+    "alternative support": 1,
+    "comparator first": 2,
+    "comparator split": 2,
+    "controller": 2
+   },
+   "changed_right": 29,
+   "changed_targets": 29,
+   "changed_wrong": 0,
+   "donors_with_rival_answers": 6,
+   "injected": "run",
+   "milestone": {
+    "alternative proof survives the first withdrawal and falls after the second": "yes",
+    "changed and correct unseen answer after a cold restart without a teacher": "yes",
+    "correct response to withdrawal": "yes",
+    "correct trace through a different installation": "yes",
+    "independence of the origins": "simulated",
+    "independently reproduced by another party": "not tested"
+   },
+   "net": {
+    "candidate": 29,
+    "comparator first": 29,
+    "comparator split": 29,
+    "held": 0,
+    "refused": 0
+   },
+   "operations": 138,
+   "scale_against_native": {
+    "1000-1": {
+     "other_answer": 0,
+     "same": 4,
+     "scale_silent": 2,
+     "solver_silent": 0
+    },
+    "10000-1": {
+     "other_answer": 0,
+     "same": 4,
+     "scale_silent": 2,
+     "solver_silent": 0
+    }
+   },
+   "scale_problems": 0,
+   "site_problems": 0,
+   "survive": {
+    "alternative_formed": true,
+    "falls_after_second": true,
+    "survives_first": true
+   }
+  },
+  {
+   "admitted_rules": 0,
+   "admitted_rules_wrong": 0,
+   "alternative": "not available: no event of episode 1 supports an admitted slot",
+   "asks": false,
+   "block": 1,
+   "calls": {
+    "comparator first": 2,
+    "comparator split": 2
+   },
+   "changed_right": 0,
+   "changed_targets": 0,
+   "changed_wrong": 0,
+   "donors_with_rival_answers": 8,
+   "injected": "not applicable",
+   "milestone": {
+    "alternative proof survives the first withdrawal and falls after the second": "not tested",
+    "changed and correct unseen answer after a cold restart without a teacher": "not tested",
+    "correct response to withdrawal": "not tested",
+    "correct trace through a different installation": "not tested",
+    "independence of the origins": "simulated",
+    "independently reproduced by another party": "not tested"
+   },
+   "net": {
+    "candidate": 0,
+    "comparator first": 0,
+    "comparator split": 0,
+    "held": 0,
+    "refused": 0
+   },
+   "operations": 90,
+   "scale_against_native": {
+    "1000-1": {
+     "other_answer": 0,
+     "same": 2,
+     "scale_silent": 0,
+     "solver_silent": 0
+    },
+    "10000-1": {
+     "other_answer": 0,
+     "same": 2,
+     "scale_silent": 0,
+     "solver_silent": 0
+    }
+   },
+   "scale_problems": 0,
+   "site_problems": 0,
+   "survive": null
+  },
+  {
+   "admitted_rules": 1,
+   "admitted_rules_wrong": 0,
+   "alternative": "run",
+   "asks": true,
+   "block": 2,
+   "calls": {
+    "alternative support": 1,
+    "comparator first": 2,
+    "comparator split": 2,
+    "controller": 2
+   },
+   "changed_right": 22,
+   "changed_targets": 22,
+   "changed_wrong": 0,
+   "donors_with_rival_answers": 15,
+   "injected": "run",
+   "milestone": {
+    "alternative proof survives the first withdrawal and falls after the second": "yes",
+    "changed and correct unseen answer after a cold restart without a teacher": "yes",
+    "correct response to withdrawal": "yes",
+    "correct trace through a different installation": "yes",
+    "independence of the origins": "simulated",
+    "independently reproduced by another party": "not tested"
+   },
+   "net": {
+    "candidate": 22,
+    "comparator first": 22,
+    "comparator split": 22,
+    "held": 0,
+    "refused": 0
+   },
+   "operations": 165,
+   "scale_against_native": {
+    "1000-1": {
+     "other_answer": 0,
+     "same": 3,
+     "scale_silent": 3,
+     "solver_silent": 0
+    },
+    "10000-1": {
+     "other_answer": 0,
+     "same": 3,
+     "scale_silent": 3,
+     "solver_silent": 0
+    }
+   },
+   "scale_problems": 0,
+   "site_problems": 0,
+   "survive": {
+    "alternative_formed": true,
+    "falls_after_second": true,
+    "survives_first": true
+   }
+  },
+  {
+   "admitted_rules": 0,
+   "admitted_rules_wrong": 0,
+   "alternative": "not available: no event of episode 1 supports an admitted slot",
+   "asks": false,
+   "block": 3,
+   "calls": {
+    "comparator first": 2,
+    "comparator split": 2
+   },
+   "changed_right": 0,
+   "changed_targets": 0,
+   "changed_wrong": 0,
+   "donors_with_rival_answers": 8,
+   "injected": "not applicable",
+   "milestone": {
+    "alternative proof survives the first withdrawal and falls after the second": "not tested",
+    "changed and correct unseen answer after a cold restart without a teacher": "not tested",
+    "correct response to withdrawal": "not tested",
+    "correct trace through a different installation": "not tested",
+    "independence of the origins": "simulated",
+    "independently reproduced by another party": "not tested"
+   },
+   "net": {
+    "candidate": 0,
+    "comparator first": 0,
+    "comparator split": 0,
+    "held": 0,
+    "refused": 0
+   },
+   "operations": 78,
+   "scale_against_native": {
+    "1000-1": {
+     "other_answer": 0,
+     "same": 2,
+     "scale_silent": 0,
+     "solver_silent": 0
+    },
+    "10000-1": {
+     "other_answer": 0,
+     "same": 2,
+     "scale_silent": 0,
+     "solver_silent": 0
+    }
+   },
+   "scale_problems": 0,
+   "site_problems": 0,
+   "survive": null
+  },
+  {
+   "admitted_rules": 1,
+   "admitted_rules_wrong": 0,
+   "alternative": "run",
+   "asks": true,
+   "block": 4,
+   "calls": {
+    "alternative support": 1,
+    "comparator first": 2,
+    "comparator split": 2,
+    "controller": 2
+   },
+   "changed_right": 10,
+   "changed_targets": 10,
+   "changed_wrong": 0,
+   "donors_with_rival_answers": 12,
+   "injected": "run",
+   "milestone": {
+    "alternative proof survives the first withdrawal and falls after the second": "yes",
+    "changed and correct unseen answer after a cold restart without a teacher": "yes",
+    "correct response to withdrawal": "yes",
+    "correct trace through a different installation": "yes",
+    "independence of the origins": "simulated",
+    "independently reproduced by another party": "not tested"
+   },
+   "net": {
+    "candidate": 10,
+    "comparator first": 0,
+    "comparator split": 10,
+    "held": 0,
+    "refused": 0
+   },
+   "operations": 142,
+   "scale_against_native": {
+    "1000-1": {
+     "other_answer": 0,
+     "same": 6,
+     "scale_silent": 0,
+     "solver_silent": 0
+    },
+    "10000-1": {
+     "other_answer": 0,
+     "same": 6,
+     "scale_silent": 0,
+     "solver_silent": 0
+    }
+   },
+   "scale_problems": 0,
+   "site_problems": 0,
+   "survive": {
+    "alternative_formed": true,
+    "falls_after_second": true,
+    "survives_first": true
+   }
+  },
+  {
+   "admitted_rules": 1,
+   "admitted_rules_wrong": 0,
+   "alternative": "run",
+   "asks": true,
+   "block": 5,
+   "calls": {
+    "alternative support": 1,
+    "comparator first": 2,
+    "comparator split": 2,
+    "controller": 2
+   },
+   "changed_right": 12,
+   "changed_targets": 12,
+   "changed_wrong": 0,
+   "donors_with_rival_answers": 5,
+   "injected": "not applicable",
+   "milestone": {
+    "alternative proof survives the first withdrawal and falls after the second": "yes",
+    "changed and correct unseen answer after a cold restart without a teacher": "yes",
+    "correct response to withdrawal": "yes",
+    "correct trace through a different installation": "yes",
+    "independence of the origins": "simulated",
+    "independently reproduced by another party": "not tested"
+   },
+   "net": {
+    "candidate": 12,
+    "comparator first": 0,
+    "comparator split": 12,
+    "held": 0,
+    "refused": 0
+   },
+   "operations": 140,
+   "scale_against_native": {
+    "1000-1": {
+     "other_answer": 0,
+     "same": 5,
+     "scale_silent": 1,
+     "solver_silent": 0
+    },
+    "10000-1": {
+     "other_answer": 0,
+     "same": 5,
+     "scale_silent": 1,
+     "solver_silent": 0
+    }
+   },
+   "scale_problems": 0,
+   "site_problems": 0,
+   "survive": {
+    "alternative_formed": true,
+    "falls_after_second": true,
+    "survives_first": true
+   }
+  }
+ ],
+ "run": "integ-01",
+ "source": "six opened development blocks of the Seed lane (other slot pairs than the integration block); no threshold, no pass line"
+}

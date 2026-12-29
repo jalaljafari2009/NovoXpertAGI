@@ -1,0 +1,270 @@
+{
+ "probes": {
+  "clean": 16,
+  "mixed": 26
+ },
+ "rows": [
+  {
+   "block": "S01",
+   "episode": "s04",
+   "kind": "mixed",
+   "links": 4,
+   "misread": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "ebfcfe7db4fc",
+   "second_view_same": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "story_read_right": false
+  },
+  {
+   "block": "S02",
+   "episode": "s07",
+   "kind": "mixed",
+   "links": 4,
+   "misread": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "42d86bce0414",
+   "second_view_same": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "story_read_right": true
+  },
+  {
+   "block": "S04",
+   "episode": "s13",
+   "kind": "mixed",
+   "links": 4,
+   "misread": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "3f02181f83f1",
+   "second_view_same": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "story_read_right": true
+  },
+  {
+   "block": "S09",
+   "episode": "s28",
+   "kind": "mixed",
+   "links": 5,
+   "misread": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "3f554cc33ea5",
+   "second_view_same": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "story_read_right": true
+  },
+  {
+   "block": "S12",
+   "episode": "s37",
+   "kind": "mixed",
+   "links": 4,
+   "misread": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "8abea1a2fa47",
+   "second_view_same": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "story_read_right": true
+  },
+  {
+   "block": "S15",
+   "episode": "s46",
+   "kind": "mixed",
+   "links": 4,
+   "misread": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "b0a6b69eec67",
+   "second_view_same": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "story_read_right": true
+  },
+  {
+   "block": "S19",
+   "episode": "s58",
+   "kind": "mixed",
+   "links": 4,
+   "misread": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "767f09a1c2df",
+   "second_view_same": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "story_read_right": true
+  },
+  {
+   "block": "S20",
+   "episode": "s61",
+   "kind": "mixed",
+   "links": 4,
+   "misread": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "3db721a30619",
+   "second_view_same": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "story_read_right": false
+  },
+  {
+   "block": "S20",
+   "episode": "s61",
+   "kind": "mixed",
+   "links": 5,
+   "misread": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "779387b71e0c",
+   "second_view_same": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "story_read_right": false
+  },
+  {
+   "block": "S21",
+   "episode": "s64",
+   "kind": "mixed",
+   "links": 4,
+   "misread": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "7475864e0be8",
+   "second_view_same": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "story_read_right": true
+  },
+  {
+   "block": "S22",
+   "episode": "s67",
+   "kind": "mixed",
+   "links": 5,
+   "misread": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "4d5e742fbf64",
+   "second_view_same": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "story_read_right": true
+  },
+  {
+   "block": "S23",
+   "episode": "s70",
+   "kind": "mixed",
+   "links": 4,
+   "misread": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "probe": "1d8423e96c46",
+   "second_view_same": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "story_read_right": true
+  }
+ ],
+ "summary": {
+  "clean": {
+   "contradictions": 0,
+   "lowest_margin_link_is_misread": 0,
+   "second_view_differs_on_the_lowest": 0,
+   "second_view_differs_somewhere": 0,
+   "with_a_misread_link_on_the_proof": 0
+  },
+  "mixed": {
+   "contradictions": 12,
+   "lowest_margin_link_is_misread": 0,
+   "second_view_differs_on_the_lowest": 0,
+   "second_view_differs_somewhere": 7,
+   "with_a_misread_link_on_the_proof": 0
+  }
+ }
+}

@@ -1,0 +1,453 @@
+{
+ "code": "c42826ce958134f33f379f19097aea2f8e201ceea2d83447e3d36c78375505fa",
+ "label": "mechanics on the hand-built fixture, not a result",
+ "passed": 88,
+ "tests": [
+  {
+   "noticed_by": "[]",
+   "passed": true,
+   "test": "clean run passes the recount"
+  },
+  {
+   "noticed_by": "['1 scored rows differ from the evidence']",
+   "passed": true,
+   "test": "wrong answer in the scored file"
+  },
+  {
+   "noticed_by": "['1 scored rows differ from the evidence']",
+   "passed": true,
+   "test": "wrong reference in the scored file"
+  },
+  {
+   "noticed_by": "['3 scored rows differ from the evidence']",
+   "passed": true,
+   "test": "sides swapped in the scored file"
+  },
+  {
+   "noticed_by": "['rows are missing, repeated or foreign']",
+   "passed": true,
+   "test": "missing row"
+  },
+  {
+   "noticed_by": "['rows are missing, repeated or foreign']",
+   "passed": true,
+   "test": "repeated row"
+  },
+  {
+   "noticed_by": "['1 scored rows differ from the evidence', 'the scored file changed after it was scored']",
+   "passed": true,
+   "test": "scored file changed after scoring"
+  },
+  {
+   "noticed_by": "['counts of view candidate differ']",
+   "passed": true,
+   "test": "sign flip of a net count"
+  },
+  {
+   "noticed_by": "['one_support_set, support 1 withdrawn: stale or wrong state']",
+   "passed": true,
+   "test": "stale withdrawal"
+  },
+  {
+   "noticed_by": "['one_support_set, support 1 withdrawn: stale or wrong state']",
+   "passed": true,
+   "test": "cached answers after a withdrawal"
+  },
+  {
+   "noticed_by": "['one_support_set: a step is missing', 'one_support_set, late copies after withdrawal 1: stale or wrong state', 'one_support_set, support 2 withdrawn: stale or wrong state', 'one_support_set, late cop",
+   "passed": true,
+   "test": "missing withdrawal step"
+  },
+  {
+   "noticed_by": "['lineage: an event does not carry the family of its story']",
+   "passed": true,
+   "test": "merged lineage in the record"
+  },
+  {
+   "noticed_by": "['lineage: the register does not hold one origin per family', 'one_support_set, before: stale or wrong state', 'one_support_set, support 1 withdrawn: stale or wrong state', 'one_support_set, late copi",
+   "passed": true,
+   "test": "merged lineage in the register"
+  },
+  {
+   "noticed_by": "[\"a reply is not the teacher's\", 'the candidate is not what the gate admits', 'served answers differ from the second solver', 'the chosen target is not the first changed one', '3 scored rows differ fr",
+   "passed": true,
+   "test": "changed reply"
+  },
+  {
+   "noticed_by": "['the candidate is not what the gate admits']",
+   "passed": true,
+   "test": "another rule than the gate admits"
+  },
+  {
+   "noticed_by": "['served answers differ from the second solver']",
+   "passed": true,
+   "test": "wrong served answer in the second process"
+  },
+  {
+   "noticed_by": "['the chosen target is not the first changed one']",
+   "passed": true,
+   "test": "another target than the first changed one"
+  },
+  {
+   "noticed_by": "['a Scale rung or branch is missing']",
+   "passed": true,
+   "test": "missing Scale rung"
+  },
+  {
+   "noticed_by": "['a durable write was allowed']",
+   "passed": true,
+   "test": "a durable write allowed"
+  },
+  {
+   "noticed_by": "['Changed after it was written: 6-risk.json']",
+   "passed": true,
+   "test": "a locked file edited"
+  },
+  {
+   "noticed_by": "['There is no 6-risk.json']",
+   "passed": true,
+   "test": "a step file is gone"
+  },
+  {
+   "noticed_by": "The artifact does not match its manifest",
+   "passed": true,
+   "test": "snapshot store one byte off"
+  },
+  {
+   "noticed_by": "The artifact does not match its manifest",
+   "passed": true,
+   "test": "snapshot events one byte off"
+  },
+  {
+   "noticed_by": "The artifact does not match its manifest",
+   "passed": true,
+   "test": "snapshot manifest hash one digit off"
+  },
+  {
+   "noticed_by": "The artifact does not match its manifest",
+   "passed": true,
+   "test": "snapshot file missing"
+  },
+  {
+   "noticed_by": "the next step was reached",
+   "passed": true,
+   "test": "an untouched snapshot passes the manifest"
+  },
+  {
+   "noticed_by": "not a locked question",
+   "passed": true,
+   "test": "a question outside the lock is refused"
+  },
+  {
+   "noticed_by": "",
+   "passed": true,
+   "test": "a known event maps"
+  },
+  {
+   "noticed_by": "colour",
+   "passed": true,
+   "test": "an unknown field blocks with its name"
+  },
+  {
+   "noticed_by": "votes",
+   "passed": true,
+   "test": "a missing field blocks with its name"
+  },
+  {
+   "noticed_by": "",
+   "passed": true,
+   "test": "an unknown kind blocks"
+  },
+  {
+   "noticed_by": "",
+   "passed": true,
+   "test": "a candidate with one origin blocks"
+  },
+  {
+   "noticed_by": "",
+   "passed": true,
+   "test": "a second write of a step is refused"
+  },
+  {
+   "noticed_by": "",
+   "passed": true,
+   "test": "a changed payload is refused"
+  },
+  {
+   "noticed_by": "The coordinator has not released the integration panel (integ/GO)",
+   "passed": true,
+   "test": "no panel without the coordinator's release"
+  },
+  {
+   "noticed_by": "^^\nFileNotFoundError: [Errno 2] No such file or directory: '<local>'",
+   "passed": true,
+   "test": "no run on the real panel before freeze and release"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 2 differ",
+   "passed": true,
+   "test": "slot 0 (no mirrored key), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "2 of 200",
+   "passed": true,
+   "test": "slot 0 (no mirrored key), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 2 differ",
+   "passed": true,
+   "test": "slot 0 (no mirrored key), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "2 of 200",
+   "passed": true,
+   "test": "slot 0 (no mirrored key), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 2 differ",
+   "passed": true,
+   "test": "slot 1 (no mirrored key), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "2 of 200",
+   "passed": true,
+   "test": "slot 1 (no mirrored key), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 2 differ",
+   "passed": true,
+   "test": "slot 1 (no mirrored key), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "2 of 200",
+   "passed": true,
+   "test": "slot 1 (no mirrored key), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 2 (a mirrored key), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 2 (a mirrored key), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 2 (a mirrored key), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 2 (a mirrored key), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 3 (a mirrored key), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 3 (a mirrored key), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 3 (a mirrored key), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 3 (a mirrored key), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 2 differ",
+   "passed": true,
+   "test": "slot 4 (no mirrored key), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "2 of 200",
+   "passed": true,
+   "test": "slot 4 (no mirrored key), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 2 differ",
+   "passed": true,
+   "test": "slot 4 (no mirrored key), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "2 of 200",
+   "passed": true,
+   "test": "slot 4 (no mirrored key), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 2 differ",
+   "passed": true,
+   "test": "slot 5 (no mirrored key), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "2 of 200",
+   "passed": true,
+   "test": "slot 5 (no mirrored key), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 2 differ",
+   "passed": true,
+   "test": "slot 5 (no mirrored key), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "2 of 200",
+   "passed": true,
+   "test": "slot 5 (no mirrored key), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 6 (a mirrored key), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 6 (a mirrored key), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 6 (a mirrored key), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 6 (a mirrored key), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 7 (a mirrored key), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 7 (a mirrored key), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 7 (a mirrored key), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 7 (a mirrored key), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 8 (its own mirror), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 8 (its own mirror), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 8 (its own mirror), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 8 (its own mirror), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 9 (a mirrored key), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 9 (a mirrored key), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 9 (a mirrored key), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 9 (a mirrored key), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 10 (its own mirror), true value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 10 (its own mirror), true value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "0 of 200 differ; guard [6, 6]; Seed's file: 0 differ",
+   "passed": true,
+   "test": "slot 10 (its own mirror), wrong value: second process equals the native solver"
+  },
+  {
+   "noticed_by": "0 of 200",
+   "passed": true,
+   "test": "slot 10 (its own mirror), wrong value: Seed's file differs only without a mirrored key"
+  },
+  {
+   "noticed_by": "There is no Scale store: B.sqlite3",
+   "passed": true,
+   "test": "Scale store replaced: no-file"
+  },
+  {
+   "noticed_by": "There is no Scale store: B.sqlite3",
+   "passed": true,
+   "test": "Scale store replaced: zero-bytes"
+  },
+  {
+   "noticed_by": "The Scale store holds 0 records, at least 1000 are needed",
+   "passed": true,
+   "test": "Scale store replaced: empty-schema"
+  },
+  {
+   "noticed_by": "There is no goal",
+   "passed": true,
+   "test": "Scale without a goal"
+  },
+  {
+   "noticed_by": "[]",
+   "passed": true,
+   "test": "Scale clean job has no problem"
+  },
+  {
+   "noticed_by": "['one support set, support 1 withdrawn: a withdrawal without an event', 'one support set, support 1 withdrawn: a withdrawal without an event', \"one support set, late copies after withdrawal 1: outcome",
+   "passed": true,
+   "test": "Scale: lost-withdrawal"
+  },
+  {
+   "noticed_by": "[\"one support set, support 1 withdrawn: outcomes ['refused'] in B\", \"one support set, support 1 withdrawn: outcomes ['refused'] in C\", \"one support set, late copies after withdrawal 1: outcomes ['alre",
+   "passed": true,
+   "test": "Scale: unauthorized-withdrawal"
+  },
+  {
+   "noticed_by": "[\"one support set, support 1 withdrawn: outcomes ['nothing withdrawn'] in B\", \"one support set, support 1 withdrawn: outcomes ['nothing withdrawn'] in C\", \"one support set, late copies after withdrawa",
+   "passed": true,
+   "test": "Scale: withdrawal-of-another-lineage"
+  },
+  {
+   "noticed_by": "[]",
+   "passed": false,
+   "test": "Scale: late-copy-as-new-revision"
+  }
+ ],
+ "total": 89
+}

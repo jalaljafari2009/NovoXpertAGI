@@ -1,0 +1,953 @@
+{"at": "2026-12-28T16:44:51", "event": "done", "what": "slot: lib tests", "waited": 0.0, "seconds": 345.9, "peak_tree_mb": 901.0, "least_free_mb": 10781.8, "failed": false}
+{"at": "2026-12-28T16:46:26", "event": "done", "what": "slot: seed: intake inference", "waited": 39.0, "seconds": 93.1, "peak_tree_mb": 845.3, "least_free_mb": 11061.4, "failed": false}
+{"at": "2026-12-28T16:49:18", "event": "done", "what": "slot: lib test: challenge panel", "waited": 0.0, "seconds": 169.6, "peak_tree_mb": 78.1, "least_free_mb": 10667.1, "failed": false}
+{"at": "2026-12-28T16:52:37", "event": "done", "what": "slot: seed: make dev", "waited": 0.0, "seconds": 118.3, "peak_tree_mb": 66.4, "least_free_mb": 11351.7, "failed": false}
+{"at": "2026-12-28T16:54:09", "event": "done", "what": "slot: read seed/dev 21101 0-512", "waited": 0.0, "seconds": 89.2, "peak_tree_mb": 873.6, "least_free_mb": 10997.3, "failed": false}
+{"at": "2026-12-28T16:55:15", "event": "done", "what": "slot: read seed/dev 21101 512-864", "waited": 0.0, "seconds": 65.9, "peak_tree_mb": 886.8, "least_free_mb": 10714.0, "failed": false}
+{"at": "2026-12-28T16:57:10", "event": "done", "what": "slot: read seed/dev 22307 0-512", "waited": 0.0, "seconds": 109.1, "peak_tree_mb": 871.5, "least_free_mb": 10726.1, "failed": false}
+{"at": "2026-12-28T16:58:23", "event": "done", "what": "slot: read seed/dev 22307 512-864", "waited": 0.0, "seconds": 72.9, "peak_tree_mb": 863.1, "least_free_mb": 11237.3, "failed": false}
+{"at": "2026-12-28T16:58:24", "event": "done", "what": "slot: v110: make dev", "waited": 81.3, "seconds": 0.4, "peak_tree_mb": 27.5, "least_free_mb": 11344.7, "failed": true}
+{"at": "2026-12-28T16:58:55", "event": "done", "what": "slot: seed: lock dev 21101-B", "waited": 0.0, "seconds": 29.1, "peak_tree_mb": 98.9, "least_free_mb": 11626.8, "failed": false}
+{"at": "2026-12-28T16:59:30", "event": "done", "what": "slot: seed: lock dev 22307-B", "waited": 0.0, "seconds": 28.5, "peak_tree_mb": 98.5, "least_free_mb": 11582.4, "failed": false}
+{"at": "2026-12-28T17:05:53", "event": "done", "what": "slot: v110: make dev", "waited": 6.0, "seconds": 381.9, "peak_tree_mb": 106.0, "least_free_mb": 11699.0, "failed": false}
+{"at": "2026-12-28T17:41:45", "event": "done", "what": "slot: coll: make dev", "waited": 1935.4, "seconds": 170.5, "peak_tree_mb": 83.1, "least_free_mb": 11930.1, "failed": false}
+{"at": "2026-12-28T18:23:52", "event": "done", "what": "slot: v110: yield study", "waited": 1560.3, "seconds": 2526.1, "peak_tree_mb": 130.3, "least_free_mb": 10619.8, "failed": false}
+{"at": "2026-12-28T18:26:28", "event": "done", "what": "slot: v110: make dev2", "waited": 2508.7, "seconds": 154.9, "peak_tree_mb": 83.9, "least_free_mb": 10954.4, "failed": false}
+{"at": "2026-12-28T18:26:51", "event": "done", "what": "slot: seed: tables dev 21101-B", "waited": 4826.7, "seconds": 21.2, "peak_tree_mb": 98.7, "least_free_mb": 10974.5, "failed": false}
+{"at": "2026-12-28T18:27:15", "event": "done", "what": "slot: seed: tables dev 22307-B", "waited": 0.0, "seconds": 23.6, "peak_tree_mb": 96.8, "least_free_mb": 11291.1, "failed": false}
+{"at": "2026-12-28T18:28:55", "event": "done", "what": "slot: read coll/dev 21101 0-512", "waited": 2727.0, "seconds": 99.2, "peak_tree_mb": 865.4, "least_free_mb": 11050.6, "failed": false}
+{"at": "2026-12-28T18:30:12", "event": "done", "what": "slot: read coll/dev 21101 512-1024", "waited": 0.0, "seconds": 77.4, "peak_tree_mb": 914.9, "least_free_mb": 11189.6, "failed": false}
+{"at": "2026-12-28T18:30:34", "event": "done", "what": "slot: read coll/dev 21101 1024-1152", "waited": 0.0, "seconds": 21.6, "peak_tree_mb": 895.1, "least_free_mb": 10782.0, "failed": false}
+{"at": "2026-12-28T18:31:26", "event": "done", "what": "slot: seed: store dev", "waited": 198.2, "seconds": 49.7, "peak_tree_mb": 116.8, "least_free_mb": 11388.1, "failed": false}
+{"at": "2026-12-28T18:31:30", "event": "done", "what": "slot: coll: lock dev d00", "waited": 45.1, "seconds": 3.4, "peak_tree_mb": 114.1, "least_free_mb": 11561.2, "failed": false}
+{"at": "2026-12-28T18:31:34", "event": "done", "what": "slot: coll: lock dev d01", "waited": 0.0, "seconds": 3.7, "peak_tree_mb": 113.8, "least_free_mb": 11560.2, "failed": false}
+{"at": "2026-12-28T18:31:37", "event": "done", "what": "slot: coll: lock dev d02", "waited": 0.0, "seconds": 3.7, "peak_tree_mb": 114.0, "least_free_mb": 11522.0, "failed": false}
+{"at": "2026-12-28T18:31:41", "event": "done", "what": "slot: coll: lock dev d03", "waited": 0.0, "seconds": 3.6, "peak_tree_mb": 114.0, "least_free_mb": 11519.8, "failed": false}
+{"at": "2026-12-28T18:31:44", "event": "done", "what": "slot: coll: lock dev d04", "waited": 0.0, "seconds": 3.5, "peak_tree_mb": 114.0, "least_free_mb": 11541.1, "failed": false}
+{"at": "2026-12-28T18:31:47", "event": "done", "what": "slot: coll: lock dev d05", "waited": 0.0, "seconds": 3.1, "peak_tree_mb": 114.0, "least_free_mb": 11530.3, "failed": false}
+{"at": "2026-12-28T18:31:52", "event": "done", "what": "slot: coll: lock dev d06", "waited": 0.0, "seconds": 4.5, "peak_tree_mb": 114.0, "least_free_mb": 11527.2, "failed": false}
+{"at": "2026-12-28T18:31:57", "event": "done", "what": "slot: coll: lock dev d07", "waited": 0.0, "seconds": 4.7, "peak_tree_mb": 114.1, "least_free_mb": 11526.9, "failed": false}
+{"at": "2026-12-28T18:32:02", "event": "done", "what": "slot: coll: lock dev d08", "waited": 0.0, "seconds": 5.5, "peak_tree_mb": 129.3, "least_free_mb": 11492.3, "failed": false}
+{"at": "2026-12-28T18:32:06", "event": "done", "what": "slot: coll: lock dev d09", "waited": 0.0, "seconds": 3.8, "peak_tree_mb": 114.2, "least_free_mb": 11453.8, "failed": false}
+{"at": "2026-12-28T18:32:10", "event": "done", "what": "slot: coll: lock dev d10", "waited": 0.0, "seconds": 3.6, "peak_tree_mb": 114.3, "least_free_mb": 11453.8, "failed": false}
+{"at": "2026-12-28T18:32:13", "event": "done", "what": "slot: coll: lock dev d11", "waited": 0.0, "seconds": 3.7, "peak_tree_mb": 114.3, "least_free_mb": 11518.5, "failed": false}
+{"at": "2026-12-28T18:37:42", "event": "done", "what": "slot: scale: rung 1000 order 1", "waited": 2707.3, "seconds": 326.0, "peak_tree_mb": 90.0, "least_free_mb": 10839.3, "failed": false}
+{"at": "2026-12-28T18:42:46", "event": "done", "what": "slot: scale: rung 1000 order 2", "waited": 0.0, "seconds": 304.0, "peak_tree_mb": 94.3, "least_free_mb": 10848.7, "failed": false}
+{"at": "2026-12-28T18:47:47", "event": "done", "what": "slot: scale: rung 1000 order 3", "waited": 0.0, "seconds": 301.2, "peak_tree_mb": 94.9, "least_free_mb": 11174.3, "failed": false}
+{"at": "2026-12-28T19:22:17", "event": "done", "what": "slot: scale: rung 10000 order 1", "waited": 0.0, "seconds": 2069.9, "peak_tree_mb": 143.8, "least_free_mb": 10025.9, "failed": false}
+{"at": "2026-12-28T19:59:00", "event": "done", "what": "slot: scale: rung 10000 order 2", "waited": 0.0, "seconds": 2203.4, "peak_tree_mb": 145.3, "least_free_mb": 6838.5, "failed": false}
+{"at": "2026-12-28T20:21:15", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6416834560}
+{"at": "2026-12-28T20:21:16", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6383689728}
+{"at": "2026-12-28T20:21:18", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6291636224}
+{"at": "2026-12-28T20:24:27", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6401331200}
+{"at": "2026-12-28T20:24:27", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6257913856}
+{"at": "2026-12-28T20:24:28", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6123421696}
+{"at": "2026-12-28T20:25:21", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6105255936}
+{"at": "2026-12-28T20:25:25", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5699969024}
+{"at": "2026-12-28T20:25:25", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5616259072}
+{"at": "2026-12-28T20:25:46", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6405341184}
+{"at": "2026-12-28T20:25:48", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5907083264}
+{"at": "2026-12-28T20:25:48", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6401916928}
+{"at": "2026-12-28T20:26:14", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6409596928}
+{"at": "2026-12-28T20:26:17", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5903294464}
+{"at": "2026-12-28T20:26:17", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5872402432}
+{"at": "2026-12-28T20:26:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6438297600}
+{"at": "2026-12-28T20:26:31", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6352232448}
+{"at": "2026-12-28T20:26:31", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6297620480}
+{"at": "2026-12-28T20:27:18", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6429622272}
+{"at": "2026-12-28T20:27:18", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6405599232}
+{"at": "2026-12-28T20:27:22", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6384820224}
+{"at": "2026-12-28T20:27:33", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6431608832}
+{"at": "2026-12-28T20:27:34", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6433775616}
+{"at": "2026-12-28T20:27:34", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6436175872}
+{"at": "2026-12-28T20:28:50", "event": "pause set", "name": "scale: rung 10000 order 3", "tree": 149979136, "free": 4272787456}
+{"at": "2026-12-28T20:29:13", "event": "pause ended", "name": "seed: tests"}
+{"at": "2026-12-28T20:29:16", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6423154688}
+{"at": "2026-12-28T20:29:17", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6410854400}
+{"at": "2026-12-28T20:29:17", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6394699776}
+{"at": "2026-12-28T20:30:29", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6430896128}
+{"at": "2026-12-28T20:30:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6378328064}
+{"at": "2026-12-28T20:30:30", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6331817984}
+{"at": "2026-12-28T20:31:49", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5656346624}
+{"at": "2026-12-28T20:31:49", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5691666432}
+{"at": "2026-12-28T20:31:49", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5709504512}
+{"at": "2026-12-28T20:32:56", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6386659328}
+{"at": "2026-12-28T20:32:56", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6433837056}
+{"at": "2026-12-28T20:36:30", "event": "done", "what": "slot: scale: rung 10000 order 3", "waited": 0.0, "seconds": 2249.8, "peak_tree_mb": 146.0, "least_free_mb": 4074.8, "failed": false}
+{"at": "2026-12-28T20:38:28", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6439448576}
+{"at": "2026-12-28T20:38:28", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6307217408}
+{"at": "2026-12-28T20:38:29", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6204436480}
+{"at": "2026-12-28T20:38:36", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5976666112}
+{"at": "2026-12-28T20:39:14", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6433861632}
+{"at": "2026-12-28T20:39:20", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5922369536}
+{"at": "2026-12-28T20:39:22", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5597118464}
+{"at": "2026-12-28T20:39:22", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5540208640}
+{"at": "2026-12-28T20:39:44", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6436392960}
+{"at": "2026-12-28T20:39:51", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6409142272}
+{"at": "2026-12-28T20:39:51", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6386450432}
+{"at": "2026-12-28T20:39:52", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6382387200}
+{"at": "2026-12-28T20:40:28", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6195830784}
+{"at": "2026-12-28T20:40:28", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6367432704}
+{"at": "2026-12-28T20:40:29", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6168047616}
+{"at": "2026-12-28T20:40:53", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6428368896}
+{"at": "2026-12-28T20:41:10", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6427287552}
+{"at": "2026-12-28T20:41:44", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6427987968}
+{"at": "2026-12-28T20:41:45", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6429290496}
+{"at": "2026-12-28T20:41:45", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6414262272}
+{"at": "2026-12-28T20:50:56", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5990858752}
+{"at": "2026-12-28T20:50:56", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5954695168}
+{"at": "2026-12-28T20:50:56", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5881651200}
+{"at": "2026-12-28T20:51:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6316064768}
+{"at": "2026-12-28T20:51:30", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6208450560}
+{"at": "2026-12-28T20:51:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6170300416}
+{"at": "2026-12-28T20:51:44", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6254100480}
+{"at": "2026-12-28T20:51:46", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6235623424}
+{"at": "2026-12-28T20:51:46", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6240292864}
+{"at": "2026-12-28T20:51:52", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6383398912}
+{"at": "2026-12-28T20:51:59", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5712957440}
+{"at": "2026-12-28T20:51:59", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6052966400}
+{"at": "2026-12-28T20:54:28", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6158958592}
+{"at": "2026-12-28T20:54:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6257410048}
+{"at": "2026-12-28T20:54:30", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6242844672}
+{"at": "2026-12-28T20:55:00", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6373969920}
+{"at": "2026-12-28T20:55:00", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6378909696}
+{"at": "2026-12-28T20:55:07", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6378307584}
+{"at": "2026-12-28T20:55:18", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6186483712}
+{"at": "2026-12-28T20:55:18", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6159802368}
+{"at": "2026-12-28T20:55:18", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6128037888}
+{"at": "2026-12-28T20:55:29", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6361337856}
+{"at": "2026-12-28T20:55:31", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6198013952}
+{"at": "2026-12-28T20:56:29", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6421188608}
+{"at": "2026-12-28T20:56:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6324965376}
+{"at": "2026-12-28T20:57:41", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6439923712}
+{"at": "2026-12-28T20:59:55", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6268256256}
+{"at": "2026-12-28T20:59:55", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6249984000}
+{"at": "2026-12-28T20:59:56", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6178426880}
+{"at": "2026-12-28T21:00:15", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6390448128}
+{"at": "2026-12-28T21:00:15", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6390444032}
+{"at": "2026-12-28T21:00:25", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6372999168}
+{"at": "2026-12-28T21:01:11", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6050963456}
+{"at": "2026-12-28T21:01:11", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6050938880}
+{"at": "2026-12-28T21:01:12", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5960183808}
+{"at": "2026-12-28T21:02:54", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5903024128}
+{"at": "2026-12-28T21:02:54", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5902819328}
+{"at": "2026-12-28T21:03:05", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6318620672}
+{"at": "2026-12-28T21:03:05", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6254632960}
+{"at": "2026-12-28T21:03:05", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6254632960}
+{"at": "2026-12-28T21:05:07", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6077001728}
+{"at": "2026-12-28T21:05:07", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6030667776}
+{"at": "2026-12-28T21:05:07", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6030647296}
+{"at": "2026-12-28T21:06:28", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5744074752}
+{"at": "2026-12-28T21:06:28", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6099529728}
+{"at": "2026-12-28T21:06:28", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6097129472}
+{"at": "2026-12-28T21:09:06", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6413324288}
+{"at": "2026-12-28T21:09:06", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6392975360}
+{"at": "2026-12-28T21:09:06", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6392975360}
+{"at": "2026-12-28T21:09:32", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6115917824}
+{"at": "2026-12-28T21:09:32", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6105092096}
+{"at": "2026-12-28T21:09:32", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6105038848}
+{"at": "2026-12-28T21:12:27", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6420320256}
+{"at": "2026-12-28T21:12:27", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6418399232}
+{"at": "2026-12-28T21:12:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6104973312}
+{"at": "2026-12-28T21:13:05", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6441959424}
+{"at": "2026-12-28T21:13:05", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6441807872}
+{"at": "2026-12-28T21:13:07", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6402146304}
+{"at": "2026-12-28T21:13:16", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6441889792}
+{"at": "2026-12-28T21:13:16", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6441484288}
+{"at": "2026-12-28T21:13:21", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6266363904}
+{"at": "2026-12-28T21:14:29", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6208864256}
+{"at": "2026-12-28T21:14:29", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6177316864}
+{"at": "2026-12-28T21:14:29", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6108389376}
+{"at": "2026-12-28T21:15:03", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6435594240}
+{"at": "2026-12-28T21:15:03", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6435098624}
+{"at": "2026-12-28T21:15:03", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6433161216}
+{"at": "2026-12-28T21:15:11", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6432813056}
+{"at": "2026-12-28T21:15:11", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6421147648}
+{"at": "2026-12-28T21:15:14", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6403637248}
+{"at": "2026-12-28T21:15:19", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6382993408}
+{"at": "2026-12-28T21:15:24", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6436589568}
+{"at": "2026-12-28T21:15:32", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6427418624}
+{"at": "2026-12-28T21:15:42", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6442192896}
+{"at": "2026-12-28T21:15:42", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6442139648}
+{"at": "2026-12-28T21:15:57", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6345584640}
+{"at": "2026-12-28T21:15:58", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6348550144}
+{"at": "2026-12-28T21:15:58", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6347841536}
+{"at": "2026-12-28T21:16:08", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6418128896}
+{"at": "2026-12-28T21:16:09", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6397349888}
+{"at": "2026-12-28T21:16:09", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6394851328}
+{"at": "2026-12-28T21:16:28", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6320037888}
+{"at": "2026-12-28T21:16:29", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6291156992}
+{"at": "2026-12-28T21:16:29", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6294089728}
+{"at": "2026-12-28T21:18:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6376120320}
+{"at": "2026-12-28T21:18:30", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6388948992}
+{"at": "2026-12-28T21:18:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6389366784}
+{"at": "2026-12-28T21:19:13", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6196019200}
+{"at": "2026-12-28T21:19:13", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6204895232}
+{"at": "2026-12-28T21:19:13", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6204743680}
+{"at": "2026-12-28T21:19:57", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6246330368}
+{"at": "2026-12-28T21:19:57", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6237040640}
+{"at": "2026-12-28T21:19:57", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6237003776}
+{"at": "2026-12-28T21:20:27", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6319755264}
+{"at": "2026-12-28T21:20:27", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6318608384}
+{"at": "2026-12-28T21:20:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5933068288}
+{"at": "2026-12-28T21:22:31", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6331830272}
+{"at": "2026-12-28T21:22:31", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6272389120}
+2385024}
+{"at": "2026-12-28T21:24:29", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6385057792}
+{"at": "2026-12-28T21:24:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6257483776}
+7483776}
+{"at": "2026-12-28T21:25:31", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6428286976}
+{"at": "2026-12-28T21:25:32", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6297321472}
+{"at": "2026-12-28T21:25:32", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6300221440}
+{"at": "2026-12-28T21:28:29", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6271647744}
+{"at": "2026-12-28T21:28:34", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6207197184}
+{"at": "2026-12-28T21:28:51", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6423707648}
+{"at": "2026-12-28T21:28:51", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6403637248}
+{"at": "2026-12-28T21:28:51", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6403289088}
+{"at": "2026-12-28T21:28:59", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6426267648}
+{"at": "2026-12-28T21:28:59", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6341730304}
+{"at": "2026-12-28T21:28:59", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6341730304}
+{"at": "2026-12-28T21:29:26", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6441103360}
+{"at": "2026-12-28T21:29:26", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6439399424}
+{"at": "2026-12-28T21:29:40", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6388977664}
+{"at": "2026-12-28T21:29:51", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6375956480}
+{"at": "2026-12-28T21:30:01", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6395891712}
+5891712}
+{"at": "2026-12-28T21:30:02", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6393692160}
+{"at": "2026-12-28T21:30:16", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6423207936}
+{"at": "2026-12-28T21:30:21", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6413074432}
+{"at": "2026-12-28T21:30:21", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6414102528}
+{"at": "2026-12-28T21:30:32", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6077796352}
+{"at": "2026-12-28T21:30:44", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6179434496}
+{"at": "2026-12-28T21:30:44", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6170214400}
+{"at": "2026-12-28T21:30:45", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6418845696}
+{"at": "2026-12-28T21:30:53", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6382358528}
+{"at": "2026-12-28T21:31:22", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6404407296}
+{"at": "2026-12-28T21:31:22", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6437937152}
+{"at": "2026-12-28T21:31:25", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6286290944}
+{"at": "2026-12-28T21:31:48", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6349381632}
+{"at": "2026-12-28T21:31:50", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6231658496}
+{"at": "2026-12-28T21:32:03", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6051618816}
+{"at": "2026-12-28T21:32:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6410919936}
+{"at": "2026-12-28T21:40:18", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6217154560}
+{"at": "2026-12-28T21:40:21", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6435721216}
+{"at": "2026-12-28T21:40:21", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6435332096}
+{"at": "2026-12-28T21:41:55", "event": "pause set", "name": "scale: rung 100000 order 1", "tree": 363118592, "free": 4289703936}
+{"at": "2026-12-28T21:43:06", "event": "pause ended", "name": "coll: recheck dev"}
+{"at": "2026-12-28T21:43:50", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6393798656}
+{"at": "2026-12-28T21:43:51", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6387634176}
+{"at": "2026-12-28T21:43:51", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6387630080}
+{"at": "2026-12-28T21:44:28", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6149922816}
+{"at": "2026-12-28T21:44:29", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6014140416}
+{"at": "2026-12-28T21:44:29", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6013558784}
+{"at": "2026-12-28T21:44:46", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6394204160}
+{"at": "2026-12-28T21:44:54", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6441754624}
+{"at": "2026-12-28T21:44:57", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6436016128}
+{"at": "2026-12-28T21:44:57", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6437683200}
+{"at": "2026-12-28T21:45:07", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6436245504}
+{"at": "2026-12-28T21:45:08", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6441398272}
+{"at": "2026-12-28T21:45:08", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6440153088}
+{"at": "2026-12-28T21:46:28", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6395015168}
+{"at": "2026-12-28T21:46:28", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6395539456}
+{"at": "2026-12-28T21:46:31", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6233124864}
+{"at": "2026-12-28T21:46:36", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6189674496}
+{"at": "2026-12-28T21:46:36", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6188941312}
+{"at": "2026-12-28T21:52:32", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6427373568}
+{"at": "2026-12-28T21:55:11", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6369320960}
+9152}
+{"at": "2026-12-28T21:55:18", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6220017664}
+{"at": "2026-12-28T21:58:34", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6432288768}
+8768}
+{"at": "2026-12-28T22:00:31", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6381101056}
+5520}
+{"at": "2026-12-28T22:00:35", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6390059008}
+{"at": "2026-12-28T22:04:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6311813120}
+3120}
+{"at": "2026-12-28T22:04:34", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6406062080}
+{"at": "2026-12-28T22:05:09", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6313263104}
+{"at": "2026-12-28T22:05:10", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6344192000}
+{"at": "2026-12-28T22:05:10", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6344220672}
+{"at": "2026-12-28T22:05:48", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6415294464}
+{"at": "2026-12-28T22:06:31", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6322593792}
+{"at": "2026-12-28T22:06:31", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6321872896}
+{"at": "2026-12-28T22:09:36", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6334402560}
+{"at": "2026-12-28T22:09:36", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6298312704}
+{"at": "2026-12-28T22:09:36", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6299111424}
+{"at": "2026-12-28T22:12:16", "event": "pause set", "name": "scale: rung 100000 order 1", "tree": 383434752, "free": 4068122624}
+{"at": "2026-12-28T22:15:16", "event": "pause ended", "name": "seed: tests"}
+{"at": "2026-12-28T22:15:30", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6411522048}
+{"at": "2026-12-28T22:15:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6349369344}
+{"at": "2026-12-28T22:15:31", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6331461632}
+{"at": "2026-12-28T22:16:23", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6263975936}
+{"at": "2026-12-28T22:16:23", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6248189952}
+{"at": "2026-12-28T22:16:27", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6302216192}
+{"at": "2026-12-28T22:18:29", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6368354304}
+{"at": "2026-12-28T22:18:31", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6353747968}
+{"at": "2026-12-28T22:18:34", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6355402752}
+{"at": "2026-12-28T22:19:36", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6381355008}
+{"at": "2026-12-28T22:19:36", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6371729408}
+{"at": "2026-12-28T22:19:36", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6369325056}
+{"at": "2026-12-28T22:24:12", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6065823744}
+{"at": "2026-12-28T22:24:12", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6122762240}
+{"at": "2026-12-28T22:24:13", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6171004928}
+{"at": "2026-12-28T22:46:14", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6344925184}
+{"at": "2026-12-28T22:46:15", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6311202816}
+{"at": "2026-12-28T22:46:16", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6067687424}
+{"at": "2026-12-28T22:46:37", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6359879680}
+{"at": "2026-12-28T22:46:38", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6351605760}
+{"at": "2026-12-28T22:52:09", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6438899712}
+{"at": "2026-12-28T22:52:16", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6379380736}
+{"at": "2026-12-28T22:52:17", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6354391040}
+{"at": "2026-12-28T22:52:18", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6395629568}
+{"at": "2026-12-28T22:52:27", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6391627776}
+{"at": "2026-12-28T22:52:28", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6311710720}
+{"at": "2026-12-28T22:52:29", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6330155008}
+{"at": "2026-12-28T22:52:35", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6107701248}
+{"at": "2026-12-28T22:52:57", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6384840704}
+{"at": "2026-12-28T22:52:58", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6412402688}
+{"at": "2026-12-28T22:52:59", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6181859328}
+{"at": "2026-12-28T22:53:58", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6411501568}
+{"at": "2026-12-28T22:54:00", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6079467520}
+{"at": "2026-12-28T22:54:01", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6071189504}
+{"at": "2026-12-28T22:54:31", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6339952640}
+{"at": "2026-12-28T22:54:34", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6343389184}
+{"at": "2026-12-28T22:54:35", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6351794176}
+{"at": "2026-12-28T22:56:30", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6229012480}
+{"at": "2026-12-28T22:56:31", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6236659712}
+{"at": "2026-12-28T22:56:33", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6380167168}
+{"at": "2026-12-28T23:01:29", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6158856192}
+{"at": "2026-12-28T23:01:29", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6310019072}
+{"at": "2026-12-28T23:01:29", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6310019072}
+{"at": "2026-12-28T23:01:37", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5891530752}
+{"at": "2026-12-28T23:02:55", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5878407168}
+{"at": "2026-12-28T23:04:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6408110080}
+{"at": "2026-12-28T23:04:31", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6440710144}
+{"at": "2026-12-28T23:15:48", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6363553792}
+{"at": "2026-12-28T23:15:51", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5836824576}
+{"at": "2026-12-28T23:15:51", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5836591104}
+{"at": "2026-12-28T23:28:35", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6405115904}
+{"at": "2026-12-28T23:29:42", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6232064000}
+{"at": "2026-12-28T23:29:42", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6232068096}
+{"at": "2026-12-28T23:29:43", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5874741248}
+{"at": "2026-12-28T23:30:26", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6424834048}
+{"at": "2026-12-28T23:30:28", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6162079744}
+{"at": "2026-12-28T23:30:28", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6153687040}
+{"at": "2026-12-28T23:30:43", "event": "done", "what": "slot: scale: rung 100000 order 1", "waited": 0.0, "seconds": 10452.7, "peak_tree_mb": 761.1, "least_free_mb": 3879.7, "failed": false}
+{"at": "2026-12-28T23:31:04", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6284873728}
+{"at": "2026-12-28T23:31:04", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6280605696}
+{"at": "2026-12-28T23:31:04", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6183124992}
+{"at": "2026-12-28T23:32:48", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6162259968}
+{"at": "2026-12-28T23:32:48", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6157209600}
+{"at": "2026-12-28T23:32:48", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6097858560}
+{"at": "2026-12-28T23:34:14", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6082990080}
+{"at": "2026-12-28T23:34:14", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5962571776}
+{"at": "2026-12-29T00:25:22", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6439170048}
+{"at": "2026-12-29T00:25:24", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6429278208}
+{"at": "2026-12-29T00:26:33", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6244061184}
+{"at": "2026-12-29T00:26:34", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6125211648}
+{"at": "2026-12-29T00:26:35", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5798686720}
+{"at": "2026-12-29T00:28:32", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6402174976}
+{"at": "2026-12-29T00:28:33", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6339698688}
+{"at": "2026-12-29T00:28:34", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6297894912}
+{"at": "2026-12-29T00:28:53", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6422888448}
+{"at": "2026-12-29T00:28:54", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6394007552}
+{"at": "2026-12-29T00:28:55", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6390771712}
+{"at": "2026-12-29T00:35:17", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6363553792}
+{"at": "2026-12-29T00:36:11", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6387425280}
+{"at": "2026-12-29T00:36:12", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6164463616}
+{"at": "2026-12-29T00:36:13", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6177136640}
+{"at": "2026-12-29T00:36:45", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6382604288}
+{"at": "2026-12-29T00:36:46", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6356647936}
+{"at": "2026-12-29T00:36:47", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6416793600}
+{"at": "2026-12-29T00:40:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6344740864}
+{"at": "2026-12-29T00:40:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6103113728}
+{"at": "2026-12-29T00:40:35", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6301392896}
+{"at": "2026-12-29T00:41:43", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6364549120}
+{"at": "2026-12-29T00:41:43", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6364528640}
+{"at": "2026-12-29T00:41:43", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6436200448}
+{"at": "2026-12-29T00:47:20", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6439202816}
+{"at": "2026-12-29T00:47:20", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6439108608}
+{"at": "2026-12-29T00:48:14", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6191869952}
+{"at": "2026-12-29T00:48:16", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6200676352}
+{"at": "2026-12-29T00:48:16", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6200659968}
+{"at": "2026-12-29T00:50:30", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6363492352}
+{"at": "2026-12-29T00:50:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6363435008}
+{"at": "2026-12-29T00:54:34", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6368071680}
+{"at": "2026-12-29T00:54:38", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6113611776}
+{"at": "2026-12-29T00:54:38", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6106095616}
+{"at": "2026-12-29T00:55:52", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 5753688064}
+{"at": "2026-12-29T00:55:52", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5736009728}
+{"at": "2026-12-29T00:55:53", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5667344384}
+{"at": "2026-12-29T01:02:55", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6430461952}
+{"at": "2026-12-29T01:02:55", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6430437376}
+{"at": "2026-12-29T01:02:55", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6432755712}
+{"at": "2026-12-29T01:05:28", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6409211904}
+{"at": "2026-12-29T01:05:51", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6343131136}
+{"at": "2026-12-29T01:05:52", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6336692224}
+{"at": "2026-12-29T01:05:52", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6336561152}
+{"at": "2026-12-29T01:08:20", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6346891264}
+{"at": "2026-12-29T01:08:21", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6421213184}
+{"at": "2026-12-29T01:08:21", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6417420288}
+{"at": "2026-12-29T01:08:43", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6383833088}
+{"at": "2026-12-29T01:08:44", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6312034304}
+{"at": "2026-12-29T01:08:44", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6307860480}
+{"at": "2026-12-29T01:15:27", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6417063936}
+{"at": "2026-12-29T01:28:32", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6375251968}
+{"at": "2026-12-29T01:28:32", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6327345152}
+{"at": "2026-12-29T01:28:33", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6312943616}
+{"at": "2026-12-29T01:35:28", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6428635136}
+{"at": "2026-12-29T01:35:28", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6368002048}
+{"at": "2026-12-29T01:35:51", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6290599936}
+{"at": "2026-12-29T01:35:51", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6261993472}
+{"at": "2026-12-29T01:35:51", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6280941568}
+{"at": "2026-12-29T01:40:29", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6305271808}
+{"at": "2026-12-29T01:40:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6078181376}
+{"at": "2026-12-29T01:40:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6078144512}
+{"at": "2026-12-29T01:40:50", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6158909440}
+{"at": "2026-12-29T02:18:54", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6389047296}
+1392}
+{"at": "2026-12-29T02:18:54", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6388871168}
+{"at": "2026-12-29T02:20:26", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6396805120}
+{"at": "2026-12-29T02:20:26", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6396805120}
+{"at": "2026-12-29T02:20:26", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6396882944}
+{"at": "2026-12-29T02:40:00", "event": "done", "what": "slot: scale: rung 100000 order 2", "waited": 0.0, "seconds": 11356.8, "peak_tree_mb": 763.1, "least_free_mb": 4359.9, "failed": false}
+{"at": "2026-12-29T03:07:26", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6139707392}
+9200}
+{"at": "2026-12-29T03:07:26", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6140346368}
+{"at": "2026-12-29T03:07:54", "event": "pause set", "name": "scale: rung 100000 order 3", "tree": 237277184, "free": 4117397504}
+{"at": "2026-12-29T03:08:11", "event": "pause ended", "name": "coll: recheck dev"}
+{"at": "2026-12-29T03:08:11", "event": "pause ended", "name": "seed: tests"}
+{"at": "2026-12-29T03:11:14", "event": "waiting for memory or pause", "name": "seed: tests", "free": 5397352448}
+": 5397352448}
+{"at": "2026-12-29T03:11:14", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 5397352448}
+{"at": "2026-12-29T03:11:31", "event": "pause set", "name": "scale: rung 100000 order 3", "tree": 243269632, "free": 4145733632}
+{"at": "2026-12-29T03:12:14", "event": "pause ended", "name": "seed: tests"}
+{"at": "2026-12-29T03:12:59", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6288293888}
+{"at": "2026-12-29T03:12:59", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6298480640}
+{"at": "2026-12-29T03:13:03", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6088417280}
+{"at": "2026-12-29T03:13:46", "event": "pause set", "name": "scale: rung 100000 order 3", "tree": 246616064, "free": 4242096128}
+{"at": "2026-12-29T03:17:52", "event": "waiting for memory or pause", "name": "seed: tests", "free": 3555749888}
+{"at": "2026-12-29T03:19:53", "event": "pause ended", "name": "seed: tests"}
+{"at": "2026-12-29T03:19:56", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6408163328}
+{"at": "2026-12-29T03:20:00", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6066106368}
+{"at": "2026-12-29T03:20:23", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6285398016}
+{"at": "2026-12-29T03:20:47", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6302609408}
+{"at": "2026-12-29T03:20:47", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6283350016}
+{"at": "2026-12-29T03:20:48", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6270685184}
+{"at": "2026-12-29T03:21:01", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6397714432}
+{"at": "2026-12-29T03:21:01", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6353985536}
+{"at": "2026-12-29T03:21:02", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6309711872}
+{"at": "2026-12-29T03:21:09", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6433570816}
+{"at": "2026-12-29T03:24:38", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6369357824}
+{"at": "2026-12-29T03:24:38", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6379200512}
+{"at": "2026-12-29T03:24:38", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6385127424}
+{"at": "2026-12-29T03:25:07", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6407499776}
+{"at": "2026-12-29T03:25:07", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6405619712}
+{"at": "2026-12-29T03:25:07", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6402826240}
+{"at": "2026-12-29T03:25:30", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6404526080}
+{"at": "2026-12-29T03:25:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6366146560}
+{"at": "2026-12-29T03:25:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6342467584}
+{"at": "2026-12-29T03:25:53", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6265442304}
+{"at": "2026-12-29T03:25:53", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6442266624}
+{"at": "2026-12-29T03:25:56", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6022623232}
+{"at": "2026-12-29T03:26:28", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6390624256}
+{"at": "2026-12-29T03:26:28", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6391418880}
+{"at": "2026-12-29T03:26:28", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6391140352}
+{"at": "2026-12-29T03:26:58", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6440935424}
+{"at": "2026-12-29T03:26:58", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6441713664}
+{"at": "2026-12-29T03:26:58", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6442242048}
+{"at": "2026-12-29T03:27:31", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6434615296}
+{"at": "2026-12-29T03:27:31", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6431838208}
+{"at": "2026-12-29T03:27:31", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6426767360}
+{"at": "2026-12-29T03:28:26", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6403264512}
+{"at": "2026-12-29T03:30:29", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6324604928}
+{"at": "2026-12-29T03:30:29", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6270533632}
+{"at": "2026-12-29T03:30:31", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6057611264}
+{"at": "2026-12-29T03:30:46", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6360117248}
+{"at": "2026-12-29T03:30:46", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6266105856}
+{"at": "2026-12-29T03:30:48", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6185918464}
+{"at": "2026-12-29T03:30:56", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6084595712}
+{"at": "2026-12-29T03:30:58", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6164942848}
+{"at": "2026-12-29T03:34:15", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6391320576}
+{"at": "2026-12-29T03:34:15", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6391357440}
+{"at": "2026-12-29T03:34:16", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6422896640}
+{"at": "2026-12-29T03:35:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6247763968}
+{"at": "2026-12-29T03:35:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6244085760}
+{"at": "2026-12-29T03:35:30", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6163742720}
+{"at": "2026-12-29T03:35:44", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6394830848}
+{"at": "2026-12-29T03:35:47", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6190919680}
+{"at": "2026-12-29T03:35:47", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6190923776}
+{"at": "2026-12-29T03:37:43", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6413656064}
+6064}
+{"at": "2026-12-29T03:40:30", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6426624000}
+{"at": "2026-12-29T03:40:30", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6424260608}
+{"at": "2026-12-29T03:40:31", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6239469568}
+{"at": "2026-12-29T03:40:48", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6138859520}
+{"at": "2026-12-29T03:43:56", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6217687040}
+{"at": "2026-12-29T03:43:56", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6217682944}
+{"at": "2026-12-29T03:43:56", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6157897728}
+{"at": "2026-12-29T03:49:49", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6141202432}
+0144}
+{"at": "2026-12-29T03:49:50", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6141718528}
+{"at": "2026-12-29T03:54:13", "event": "pause set", "name": "scale: rung 100000 order 3", "tree": 248303616, "free": 4095094784}
+{"at": "2026-12-29T05:13:49", "event": "pause ended", "name": "seed: tests"}
+{"at": "2026-12-29T05:13:53", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6365544448}
+{"at": "2026-12-29T05:13:53", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6367444992}
+{"at": "2026-12-29T05:13:59", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6421762048}
+{"at": "2026-12-29T05:19:21", "event": "waiting for memory or pause", "name": "read v110/dev2 21101 0-512", "free": 6413336576}
+{"at": "2026-12-29T05:19:21", "event": "waiting for memory or pause", "name": "coll: recheck dev", "free": 6411399168}
+{"at": "2026-12-29T05:19:22", "event": "waiting for memory or pause", "name": "seed: tests", "free": 6286876672}
+{"at": "2026-12-29T05:34:41", "event": "done", "what": "slot: scale: rung 100000 order 3", "waited": 0.0, "seconds": 10481.2, "peak_tree_mb": 744.7, "least_free_mb": 1484.9, "failed": false}
+{"at": "2026-12-29T05:35:41", "event": "done", "what": "slot: seed: tests", "waited": 8209.0, "seconds": 59.6, "peak_tree_mb": 132.1, "least_free_mb": 7748.9, "failed": true}
+{"at": "2026-12-29T05:36:00", "event": "done", "what": "slot: coll: recheck dev", "waited": 8573.2, "seconds": 16.7, "peak_tree_mb": 113.8, "least_free_mb": 8418.6, "failed": false}
+{"at": "2026-12-29T05:38:23", "event": "done", "what": "slot: read v110/dev2 21101 0-512", "waited": 8578.3, "seconds": 141.4, "peak_tree_mb": 869.2, "least_free_mb": 7916.2, "failed": false}
+{"at": "2026-12-29T05:39:53", "event": "done", "what": "slot: read v110/dev2 21101 512-1024", "waited": 0.0, "seconds": 89.9, "peak_tree_mb": 891.3, "least_free_mb": 8058.0, "failed": false}
+{"at": "2026-12-29T05:40:39", "event": "done", "what": "slot: read v110/dev2 21101 1024-1296", "waited": 0.0, "seconds": 45.8, "peak_tree_mb": 897.7, "least_free_mb": 7842.2, "failed": false}
+{"at": "2026-12-29T05:40:54", "event": "done", "what": "slot: coll: learn dev d00", "waited": 273.2, "seconds": 13.4, "peak_tree_mb": 220.1, "least_free_mb": 8038.8, "failed": false}
+{"at": "2026-12-29T05:41:08", "event": "done", "what": "slot: coll: learn dev d01", "waited": 0.0, "seconds": 14.3, "peak_tree_mb": 221.0, "least_free_mb": 8325.8, "failed": false}
+{"at": "2026-12-29T05:41:22", "event": "done", "what": "slot: coll: learn dev d02", "waited": 0.0, "seconds": 13.9, "peak_tree_mb": 219.5, "least_free_mb": 8319.0, "failed": false}
+{"at": "2026-12-29T05:41:39", "event": "done", "what": "slot: coll: learn dev d03", "waited": 0.0, "seconds": 16.6, "peak_tree_mb": 221.9, "least_free_mb": 8320.7, "failed": false}
+{"at": "2026-12-29T05:41:53", "event": "done", "what": "slot: coll: learn dev d04", "waited": 0.0, "seconds": 14.0, "peak_tree_mb": 220.5, "least_free_mb": 8323.3, "failed": false}
+{"at": "2026-12-29T05:42:06", "event": "done", "what": "slot: coll: learn dev d05", "waited": 0.0, "seconds": 13.6, "peak_tree_mb": 223.0, "least_free_mb": 8302.8, "failed": false}
+{"at": "2026-12-29T05:42:22", "event": "done", "what": "slot: coll: learn dev d06", "waited": 0.0, "seconds": 15.3, "peak_tree_mb": 221.3, "least_free_mb": 8301.2, "failed": false}
+{"at": "2026-12-29T05:42:36", "event": "done", "what": "slot: coll: learn dev d07", "waited": 0.0, "seconds": 14.6, "peak_tree_mb": 219.6, "least_free_mb": 8294.5, "failed": false}
+{"at": "2026-12-29T05:42:51", "event": "done", "what": "slot: coll: learn dev d08", "waited": 0.0, "seconds": 14.6, "peak_tree_mb": 223.4, "least_free_mb": 8295.8, "failed": false}
+{"at": "2026-12-29T05:43:05", "event": "done", "what": "slot: coll: learn dev d09", "waited": 0.0, "seconds": 14.5, "peak_tree_mb": 221.9, "least_free_mb": 8308.8, "failed": false}
+{"at": "2026-12-29T05:43:20", "event": "done", "what": "slot: coll: learn dev d10", "waited": 0.0, "seconds": 14.9, "peak_tree_mb": 220.6, "least_free_mb": 8289.9, "failed": false}
+{"at": "2026-12-29T05:43:36", "event": "done", "what": "slot: coll: learn dev d11", "waited": 0.0, "seconds": 15.3, "peak_tree_mb": 222.1, "least_free_mb": 8233.5, "failed": false}
+{"at": "2026-12-29T05:43:47", "event": "done", "what": "slot: v110: lock dev2", "waited": 168.1, "seconds": 10.7, "peak_tree_mb": 131.6, "least_free_mb": 8410.9, "failed": false}
+{"at": "2026-12-29T05:51:26", "event": "done", "what": "slot: seed: make main", "waited": 387.3, "seconds": 459.4, "peak_tree_mb": 161.4, "least_free_mb": 6881.4, "failed": false}
+{"at": "2026-12-29T05:51:44", "event": "done", "what": "slot: v110: tables dev2 0", "waited": 456.4, "seconds": 17.5, "peak_tree_mb": 130.7, "least_free_mb": 8307.3, "failed": false}
+{"at": "2026-12-29T05:51:49", "event": "done", "what": "slot: coll: tables dev 0", "waited": 486.4, "seconds": 4.1, "peak_tree_mb": 25.3, "least_free_mb": 8406.6, "failed": false}
+{"at": "2026-12-29T05:52:44", "event": "done", "what": "slot: scale: reader 1000", "waited": 378.3, "seconds": 54.3, "peak_tree_mb": 794.7, "least_free_mb": 8175.0, "failed": false}
+{"at": "2026-12-29T05:52:47", "event": "done", "what": "slot: v110: channel dev2", "waited": 51.0, "seconds": 2.5, "peak_tree_mb": 34.5, "least_free_mb": 8498.1, "failed": false}
+{"at": "2026-12-29T05:52:53", "event": "done", "what": "slot: coll: tables dev 1", "waited": 57.0, "seconds": 3.6, "peak_tree_mb": 24.5, "least_free_mb": 8486.5, "failed": false}
+{"at": "2026-12-29T05:55:04", "event": "done", "what": "slot: seed: make oom", "waited": 78.3, "seconds": 128.8, "peak_tree_mb": 84.8, "least_free_mb": 8443.2, "failed": false}
+{"at": "2026-12-29T05:55:09", "event": "done", "what": "slot: coll: tables dev 2", "waited": 129.1, "seconds": 4.3, "peak_tree_mb": 25.7, "least_free_mb": 8461.5, "failed": false}
+{"at": "2026-12-29T05:55:18", "event": "done", "what": "slot: read dev2/other 23509 0-1", "waited": 75.1, "seconds": 8.6, "peak_tree_mb": 833.9, "least_free_mb": 8234.3, "failed": false}
+{"at": "2026-12-29T05:56:52", "event": "done", "what": "slot: seed: make build", "waited": 9.0, "seconds": 92.6, "peak_tree_mb": 91.7, "least_free_mb": 7862.7, "failed": false}
+{"at": "2026-12-29T05:57:35", "event": "done", "what": "slot: scale: reader 1000-b", "waited": 225.2, "seconds": 40.9, "peak_tree_mb": 845.6, "least_free_mb": 7968.1, "failed": false}
+{"at": "2026-12-29T05:57:51", "event": "done", "what": "slot: seed: make valid", "waited": 36.0, "seconds": 15.6, "peak_tree_mb": 70.8, "least_free_mb": 8209.8, "failed": false}
+{"at": "2026-12-29T05:57:57", "event": "done", "what": "slot: coll: tables dev 3", "waited": 159.1, "seconds": 5.5, "peak_tree_mb": 24.7, "least_free_mb": 8255.0, "failed": false}
+{"at": "2026-12-29T05:58:27", "event": "done", "what": "slot: v110: store dev2", "waited": 147.1, "seconds": 29.8, "peak_tree_mb": 147.8, "least_free_mb": 8105.4, "failed": false}
+{"at": "2026-12-29T06:06:48", "event": "done", "what": "slot: scale: reader 1000", "waited": 54.0, "seconds": 498.2, "peak_tree_mb": 862.4, "least_free_mb": 7679.6, "failed": false}
+{"at": "2026-12-29T06:06:53", "event": "done", "what": "slot: v110: prevalence", "waited": 495.5, "seconds": 4.7, "peak_tree_mb": 131.8, "least_free_mb": 8238.3, "failed": false}
+{"at": "2026-12-29T06:15:52", "event": "done", "what": "slot: scale: reader 10000", "waited": 6.0, "seconds": 537.7, "peak_tree_mb": 904.3, "least_free_mb": 7425.7, "failed": false}
+{"at": "2026-12-29T06:17:23", "event": "done", "what": "slot: read seed/main 21101 0-512", "waited": 1059.9, "seconds": 90.4, "peak_tree_mb": 877.1, "least_free_mb": 7615.9, "failed": false}
+{"at": "2026-12-29T06:18:46", "event": "done", "what": "slot: read seed/main 21101 512-1024", "waited": 0.0, "seconds": 83.7, "peak_tree_mb": 886.6, "least_free_mb": 8056.8, "failed": false}
+{"at": "2026-12-29T06:20:13", "event": "done", "what": "slot: read seed/main 21101 1024-1536", "waited": 0.0, "seconds": 86.5, "peak_tree_mb": 902.0, "least_free_mb": 7496.4, "failed": false}
+{"at": "2026-12-29T06:21:36", "event": "done", "what": "slot: read seed/main 21101 1536-2048", "waited": 0.0, "seconds": 82.6, "peak_tree_mb": 1002.5, "least_free_mb": 7675.2, "failed": false}
+{"at": "2026-12-29T06:23:02", "event": "done", "what": "slot: read seed/main 21101 2048-2560", "waited": 0.0, "seconds": 86.5, "peak_tree_mb": 956.7, "least_free_mb": 7968.3, "failed": false}
+{"at": "2026-12-29T06:24:29", "event": "done", "what": "slot: read seed/main 21101 2560-3072", "waited": 0.0, "seconds": 86.8, "peak_tree_mb": 1136.8, "least_free_mb": 7830.8, "failed": false}
+{"at": "2026-12-29T06:25:49", "event": "done", "what": "slot: read seed/main 21101 3072-3456", "waited": 0.0, "seconds": 79.8, "peak_tree_mb": 1191.0, "least_free_mb": 7527.7, "failed": false}
+{"at": "2026-12-29T06:47:03", "event": "done", "what": "slot: scale: reader 100000", "waited": 597.6, "seconds": 1272.8, "peak_tree_mb": 1023.6, "least_free_mb": 6682.8, "failed": false}
+{"at": "2026-12-29T06:47:08", "event": "done", "what": "slot: v110: smoke observed", "waited": 2408.0, "seconds": 4.1, "peak_tree_mb": 28.6, "least_free_mb": 7374.5, "failed": false}
+{"at": "2026-12-29T06:48:44", "event": "done", "what": "slot: read seed/main 22307 0-512", "waited": 1267.1, "seconds": 96.4, "peak_tree_mb": 847.7, "least_free_mb": 7023.7, "failed": false}
+{"at": "2026-12-29T06:50:15", "event": "done", "what": "slot: read seed/main 22307 512-1024", "waited": 0.0, "seconds": 90.0, "peak_tree_mb": 893.0, "least_free_mb": 8134.9, "failed": false}
+{"at": "2026-12-29T06:51:46", "event": "done", "what": "slot: read seed/main 22307 1024-1536", "waited": 0.0, "seconds": 91.4, "peak_tree_mb": 993.6, "least_free_mb": 7619.5, "failed": false}
+{"at": "2026-12-29T06:53:12", "event": "done", "what": "slot: read seed/main 22307 1536-2048", "waited": 0.0, "seconds": 86.2, "peak_tree_mb": 922.8, "least_free_mb": 7838.9, "failed": false}
+{"at": "2026-12-29T06:54:16", "event": "done", "what": "slot: scale: explore dev-10000 gen", "waited": 339.3, "seconds": 63.2, "peak_tree_mb": 86.8, "least_free_mb": 6640.9, "failed": false}
+{"at": "2026-12-29T06:54:31", "event": "done", "what": "slot: scale: explore dev-10000 build", "waited": 0.0, "seconds": 15.9, "peak_tree_mb": 68.9, "least_free_mb": 6834.9, "failed": false}
+{"at": "2026-12-29T06:56:09", "event": "done", "what": "slot: scale: explore dev-10000 timed", "waited": 0.0, "seconds": 98.0, "peak_tree_mb": 69.9, "least_free_mb": 6950.4, "failed": false}
+{"at": "2026-12-29T06:58:45", "event": "done", "what": "slot: scale: explore dev-10000 checked", "waited": 0.0, "seconds": 155.4, "peak_tree_mb": 60.1, "least_free_mb": 7488.0, "failed": false}
+{"at": "2026-12-29T07:10:46", "event": "done", "what": "slot: v110: make main", "waited": 603.6, "seconds": 721.4, "peak_tree_mb": 213.3, "least_free_mb": 7567.9, "failed": false}
+{"at": "2026-12-29T07:12:15", "event": "done", "what": "slot: read seed/main 22307 2048-2560", "waited": 1054.0, "seconds": 89.0, "peak_tree_mb": 983.1, "least_free_mb": 7330.3, "failed": false}
+{"at": "2026-12-29T07:13:47", "event": "done", "what": "slot: read seed/main 22307 2560-3072", "waited": 0.0, "seconds": 91.3, "peak_tree_mb": 969.5, "least_free_mb": 7382.4, "failed": false}
+{"at": "2026-12-29T07:15:02", "event": "done", "what": "slot: read seed/main 22307 3072-3456", "waited": 0.0, "seconds": 74.4, "peak_tree_mb": 1127.8, "least_free_mb": 7318.7, "failed": false}
+{"at": "2026-12-29T07:16:50", "event": "done", "what": "slot: coll: mechanics invented-0 clean", "waited": 4068.3, "seconds": 107.1, "peak_tree_mb": 40.4, "least_free_mb": 7448.2, "failed": false}
+{"at": "2026-12-29T07:18:13", "event": "done", "what": "slot: coll: mechanics invented-0 unrelated lesson", "waited": 0.0, "seconds": 83.0, "peak_tree_mb": 40.3, "least_free_mb": 8127.1, "failed": false}
+{"at": "2026-12-29T07:19:50", "event": "done", "what": "slot: coll: mechanics invented-0 renamed copy", "waited": 0.0, "seconds": 97.4, "peak_tree_mb": 40.3, "least_free_mb": 7776.4, "failed": false}
+{"at": "2026-12-29T07:21:30", "event": "done", "what": "slot: coll: mechanics invented-0 one origin through two peers", "waited": 0.0, "seconds": 99.8, "peak_tree_mb": 40.3, "least_free_mb": 8053.5, "failed": false}
+{"at": "2026-12-29T07:23:16", "event": "done", "what": "slot: coll: mechanics invented-0 reversed", "waited": 0.0, "seconds": 105.5, "peak_tree_mb": 40.3, "least_free_mb": 8221.4, "failed": false}
+{"at": "2026-12-29T07:24:48", "event": "done", "what": "slot: coll: mechanics invented-0 invalid issuer", "waited": 0.0, "seconds": 92.4, "peak_tree_mb": 40.3, "least_free_mb": 8000.4, "failed": false}
+{"at": "2026-12-29T07:26:15", "event": "done", "what": "slot: coll: mechanics invented-0 wrong scope", "waited": 0.0, "seconds": 86.9, "peak_tree_mb": 40.4, "least_free_mb": 8048.0, "failed": false}
+{"at": "2026-12-29T07:27:37", "event": "done", "what": "slot: coll: mechanics invented-0 ambiguous sender", "waited": 0.0, "seconds": 82.0, "peak_tree_mb": 40.4, "least_free_mb": 8161.3, "failed": false}
+{"at": "2026-12-29T07:29:26", "event": "done", "what": "slot: coll: mechanics invented-0 stale revision", "waited": 0.0, "seconds": 109.2, "peak_tree_mb": 40.4, "least_free_mb": 8242.6, "failed": false}
+{"at": "2026-12-29T07:31:05", "event": "done", "what": "slot: coll: mechanics invented-0 conflicting values", "waited": 0.0, "seconds": 98.7, "peak_tree_mb": 40.4, "least_free_mb": 8239.3, "failed": false}
+{"at": "2026-12-29T07:32:44", "event": "done", "what": "slot: coll: mechanics invented-0 withdrawal before its lesson", "waited": 0.0, "seconds": 98.8, "peak_tree_mb": 40.4, "least_free_mb": 8148.6, "failed": false}
+{"at": "2026-12-29T07:35:12", "event": "done", "what": "slot: coll: mechanics invented-0 relay outage", "waited": 0.0, "seconds": 148.4, "peak_tree_mb": 40.4, "least_free_mb": 8204.6, "failed": false}
+{"at": "2026-12-29T07:37:46", "event": "done", "what": "slot: coll: mechanics invented-0 restart between deliveries", "waited": 0.0, "seconds": 153.5, "peak_tree_mb": 40.4, "least_free_mb": 7957.4, "failed": false}
+{"at": "2026-12-29T07:39:37", "event": "done", "what": "slot: coll: mechanics invented-0 replay of old packets", "waited": 0.0, "seconds": 111.8, "peak_tree_mb": 39.5, "least_free_mb": 7888.4, "failed": false}
+{"at": "2026-12-29T07:42:06", "event": "done", "what": "slot: coll: mechanics invented-0 crash before acknowledgement", "waited": 0.0, "seconds": 148.4, "peak_tree_mb": 39.6, "least_free_mb": 7651.2, "failed": false}
+{"at": "2026-12-29T07:43:46", "event": "done", "what": "slot: coll: mechanics invented-0 authorized return", "waited": 0.0, "seconds": 100.6, "peak_tree_mb": 40.9, "least_free_mb": 8039.4, "failed": false}
+{"at": "2026-12-29T07:45:47", "event": "done", "what": "slot: coll: mechanics invented-0 duplicates, loss and late arrival together", "waited": 0.0, "seconds": 120.0, "peak_tree_mb": 40.8, "least_free_mb": 8096.4, "failed": false}
+{"at": "2026-12-29T07:47:33", "event": "done", "what": "slot: coll: mechanics invented-1 clean", "waited": 0.0, "seconds": 106.7, "peak_tree_mb": 42.2, "least_free_mb": 7819.6, "failed": false}
+{"at": "2026-12-29T07:48:58", "event": "done", "what": "slot: coll: mechanics invented-1 unrelated lesson", "waited": 0.0, "seconds": 84.9, "peak_tree_mb": 42.1, "least_free_mb": 6757.6, "failed": false}
+{"at": "2026-12-29T07:50:30", "event": "done", "what": "slot: coll: mechanics invented-1 renamed copy", "waited": 0.0, "seconds": 91.8, "peak_tree_mb": 42.1, "least_free_mb": 6747.6, "failed": false}
+{"at": "2026-12-29T07:52:04", "event": "done", "what": "slot: coll: mechanics invented-1 one origin through two peers", "waited": 0.0, "seconds": 94.3, "peak_tree_mb": 42.1, "least_free_mb": 6749.8, "failed": false}
+{"at": "2026-12-29T07:53:50", "event": "done", "what": "slot: coll: mechanics invented-1 reversed", "waited": 0.0, "seconds": 106.0, "peak_tree_mb": 42.1, "least_free_mb": 8205.6, "failed": false}
+{"at": "2026-12-29T07:55:19", "event": "done", "what": "slot: coll: mechanics invented-1 invalid issuer", "waited": 0.0, "seconds": 88.4, "peak_tree_mb": 42.1, "least_free_mb": 8236.8, "failed": false}
+{"at": "2026-12-29T07:56:45", "event": "done", "what": "slot: coll: mechanics invented-1 wrong scope", "waited": 0.0, "seconds": 86.3, "peak_tree_mb": 42.1, "least_free_mb": 7586.5, "failed": false}
+{"at": "2026-12-29T07:58:04", "event": "done", "what": "slot: coll: mechanics invented-1 ambiguous sender", "waited": 0.0, "seconds": 79.0, "peak_tree_mb": 42.1, "least_free_mb": 7942.7, "failed": false}
+{"at": "2026-12-29T07:59:53", "event": "done", "what": "slot: coll: mechanics invented-1 stale revision", "waited": 0.0, "seconds": 109.3, "peak_tree_mb": 42.1, "least_free_mb": 7961.0, "failed": false}
+{"at": "2026-12-29T08:01:30", "event": "done", "what": "slot: coll: mechanics invented-1 conflicting values", "waited": 0.0, "seconds": 96.4, "peak_tree_mb": 42.1, "least_free_mb": 7500.3, "failed": false}
+{"at": "2026-12-29T08:03:08", "event": "done", "what": "slot: coll: mechanics invented-1 withdrawal before its lesson", "waited": 0.0, "seconds": 98.5, "peak_tree_mb": 42.1, "least_free_mb": 8126.4, "failed": false}
+{"at": "2026-12-29T08:05:31", "event": "done", "what": "slot: coll: mechanics invented-1 relay outage", "waited": 0.0, "seconds": 142.5, "peak_tree_mb": 42.1, "least_free_mb": 7710.6, "failed": false}
+{"at": "2026-12-29T08:07:59", "event": "done", "what": "slot: coll: mechanics invented-1 restart between deliveries", "waited": 0.0, "seconds": 147.9, "peak_tree_mb": 42.1, "least_free_mb": 8039.6, "failed": false}
+{"at": "2026-12-29T08:09:58", "event": "done", "what": "slot: coll: mechanics invented-1 replay of old packets", "waited": 0.0, "seconds": 119.2, "peak_tree_mb": 41.5, "least_free_mb": 7813.5, "failed": false}
+{"at": "2026-12-29T08:12:33", "event": "done", "what": "slot: coll: mechanics invented-1 crash before acknowledgement", "waited": 0.0, "seconds": 155.2, "peak_tree_mb": 41.1, "least_free_mb": 7659.5, "failed": false}
+{"at": "2026-12-29T08:14:26", "event": "done", "what": "slot: coll: mechanics invented-1 authorized return", "waited": 0.0, "seconds": 113.1, "peak_tree_mb": 41.9, "least_free_mb": 8074.3, "failed": false}
+{"at": "2026-12-29T08:16:37", "event": "done", "what": "slot: coll: mechanics invented-1 duplicates, loss and late arrival together", "waited": 0.0, "seconds": 130.8, "peak_tree_mb": 41.8, "least_free_mb": 7986.6, "failed": false}
+{"at": "2026-12-29T08:18:27", "event": "done", "what": "slot: coll: mechanics invented-2 clean", "waited": 0.0, "seconds": 109.9, "peak_tree_mb": 41.6, "least_free_mb": 8084.0, "failed": false}
+{"at": "2026-12-29T08:19:56", "event": "done", "what": "slot: coll: mechanics invented-2 unrelated lesson", "waited": 0.0, "seconds": 89.4, "peak_tree_mb": 41.6, "least_free_mb": 8050.1, "failed": false}
+{"at": "2026-12-29T08:21:32", "event": "done", "what": "slot: coll: mechanics invented-2 renamed copy", "waited": 0.0, "seconds": 95.3, "peak_tree_mb": 41.6, "least_free_mb": 8068.7, "failed": false}
+{"at": "2026-12-29T08:23:18", "event": "done", "what": "slot: coll: mechanics invented-2 one origin through two peers", "waited": 0.0, "seconds": 106.3, "peak_tree_mb": 41.6, "least_free_mb": 7998.7, "failed": false}
+{"at": "2026-12-29T08:25:09", "event": "done", "what": "slot: coll: mechanics invented-2 reversed", "waited": 0.0, "seconds": 110.8, "peak_tree_mb": 41.6, "least_free_mb": 7783.4, "failed": false}
+{"at": "2026-12-29T08:26:41", "event": "done", "what": "slot: coll: mechanics invented-2 invalid issuer", "waited": 0.0, "seconds": 91.8, "peak_tree_mb": 41.6, "least_free_mb": 7796.3, "failed": false}
+{"at": "2026-12-29T08:28:06", "event": "done", "what": "slot: coll: mechanics invented-2 wrong scope", "waited": 0.0, "seconds": 84.9, "peak_tree_mb": 41.6, "least_free_mb": 7993.8, "failed": false}
+{"at": "2026-12-29T08:29:29", "event": "done", "what": "slot: coll: mechanics invented-2 ambiguous sender", "waited": 0.0, "seconds": 83.1, "peak_tree_mb": 41.6, "least_free_mb": 8076.8, "failed": false}
+{"at": "2026-12-29T08:31:26", "event": "done", "what": "slot: coll: mechanics invented-2 stale revision", "waited": 0.0, "seconds": 117.5, "peak_tree_mb": 41.6, "least_free_mb": 7799.7, "failed": false}
+{"at": "2026-12-29T08:33:05", "event": "done", "what": "slot: coll: mechanics invented-2 conflicting values", "waited": 0.0, "seconds": 98.5, "peak_tree_mb": 41.6, "least_free_mb": 8066.6, "failed": false}
+{"at": "2026-12-29T08:34:45", "event": "done", "what": "slot: coll: mechanics invented-2 withdrawal before its lesson", "waited": 0.0, "seconds": 100.3, "peak_tree_mb": 41.6, "least_free_mb": 8065.7, "failed": false}
+{"at": "2026-12-29T08:37:17", "event": "done", "what": "slot: coll: mechanics invented-2 relay outage", "waited": 0.0, "seconds": 152.4, "peak_tree_mb": 41.6, "least_free_mb": 7718.1, "failed": false}
+{"at": "2026-12-29T08:39:51", "event": "done", "what": "slot: coll: mechanics invented-2 restart between deliveries", "waited": 0.0, "seconds": 153.9, "peak_tree_mb": 41.9, "least_free_mb": 7829.2, "failed": false}
+{"at": "2026-12-29T08:41:45", "event": "done", "what": "slot: coll: mechanics invented-2 replay of old packets", "waited": 0.0, "seconds": 113.9, "peak_tree_mb": 42.0, "least_free_mb": 7616.9, "failed": false}
+{"at": "2026-12-29T08:44:20", "event": "done", "what": "slot: coll: mechanics invented-2 crash before acknowledgement", "waited": 0.0, "seconds": 154.4, "peak_tree_mb": 41.9, "least_free_mb": 7693.4, "failed": false}
+{"at": "2026-12-29T08:46:13", "event": "done", "what": "slot: coll: mechanics invented-2 authorized return", "waited": 0.0, "seconds": 113.2, "peak_tree_mb": 42.1, "least_free_mb": 6558.1, "failed": false}
+{"at": "2026-12-29T08:48:18", "event": "done", "what": "slot: coll: mechanics invented-2 duplicates, loss and late arrival together", "waited": 0.0, "seconds": 125.6, "peak_tree_mb": 42.8, "least_free_mb": 7108.1, "failed": false}
+{"at": "2026-12-29T08:49:26", "event": "done", "what": "slot: v110: make prev", "waited": 5827.9, "seconds": 66.1, "peak_tree_mb": 93.4, "least_free_mb": 8201.9, "failed": false}
+{"at": "2026-12-29T08:50:54", "event": "done", "what": "slot: seed: lock main 21101-B", "waited": 5656.9, "seconds": 87.1, "peak_tree_mb": 350.2, "least_free_mb": 7644.2, "failed": false}
+{"at": "2026-12-29T08:59:32", "event": "done", "what": "slot: scale: composed 1000", "waited": 7227.7, "seconds": 517.9, "peak_tree_mb": 864.1, "least_free_mb": 7188.3, "failed": false}
+{"at": "2026-12-29T09:01:10", "event": "done", "what": "slot: read v110/main 21101 0-512", "waited": 6519.1, "seconds": 97.7, "peak_tree_mb": 869.4, "least_free_mb": 7293.8, "failed": false}
+{"at": "2026-12-29T09:02:36", "event": "done", "what": "slot: read v110/main 21101 512-1024", "waited": 0.0, "seconds": 86.0, "peak_tree_mb": 883.1, "least_free_mb": 7686.7, "failed": false}
+{"at": "2026-12-29T09:03:59", "event": "done", "what": "slot: read v110/main 21101 1024-1536", "waited": 0.0, "seconds": 82.3, "peak_tree_mb": 907.0, "least_free_mb": 7684.6, "failed": false}
+{"at": "2026-12-29T09:05:26", "event": "done", "what": "slot: read v110/main 21101 1536-2048", "waited": 0.0, "seconds": 86.9, "peak_tree_mb": 1056.5, "least_free_mb": 7522.7, "failed": false}
+{"at": "2026-12-29T09:07:01", "event": "done", "what": "slot: read v110/main 21101 2048-2560", "waited": 0.0, "seconds": 94.8, "peak_tree_mb": 986.0, "least_free_mb": 7455.5, "failed": false}
+{"at": "2026-12-29T09:08:39", "event": "done", "what": "slot: read v110/main 21101 2560-3072", "waited": 0.0, "seconds": 97.9, "peak_tree_mb": 1173.4, "least_free_mb": 7411.9, "failed": false}
+{"at": "2026-12-29T09:10:15", "event": "done", "what": "slot: read v110/main 21101 3072-3584", "waited": 0.0, "seconds": 95.5, "peak_tree_mb": 1075.4, "least_free_mb": 7290.1, "failed": false}
+{"at": "2026-12-29T09:11:53", "event": "done", "what": "slot: read v110/main 21101 3584-4096", "waited": 0.0, "seconds": 98.1, "peak_tree_mb": 1259.0, "least_free_mb": 6967.4, "failed": false}
+{"at": "2026-12-29T09:21:58", "event": "done", "what": "slot: scale: explore dev-100000 gen", "waited": 7987.9, "seconds": 604.7, "peak_tree_mb": 589.2, "least_free_mb": 6796.6, "failed": false}
+{"at": "2026-12-29T09:27:03", "event": "done", "what": "slot: scale: explore dev-100000 build", "waited": 0.0, "seconds": 305.5, "peak_tree_mb": 428.3, "least_free_mb": 7163.4, "failed": false}
+{"at": "2026-12-29T09:30:12", "event": "done", "what": "slot: scale: explore dev-100000 timed", "waited": 0.0, "seconds": 188.4, "peak_tree_mb": 105.9, "least_free_mb": 7213.8, "failed": false}
+{"at": "2026-12-29T09:35:56", "event": "done", "what": "slot: scale: explore dev-100000 checked", "waited": 0.0, "seconds": 344.8, "peak_tree_mb": 129.7, "least_free_mb": 7241.8, "failed": false}
+{"at": "2026-12-29T09:40:56", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6300381184}
+81184}
+{"at": "2026-12-29T09:45:56", "event": "done", "what": "slot: coll: make main", "waited": 2780.8, "seconds": 599.2, "peak_tree_mb": 230.3, "least_free_mb": 6600.6, "failed": false}
+{"at": "2026-12-29T09:48:02", "event": "done", "what": "slot: coll: mechanics real-0 clean", "waited": 3456.0, "seconds": 124.7, "peak_tree_mb": 44.8, "least_free_mb": 6732.7, "failed": false}
+{"at": "2026-12-29T09:49:39", "event": "done", "what": "slot: coll: mechanics real-0 unrelated lesson", "waited": 0.0, "seconds": 96.2, "peak_tree_mb": 44.8, "least_free_mb": 6564.1, "failed": false}
+{"at": "2026-12-29T09:51:24", "event": "done", "what": "slot: coll: mechanics real-0 renamed copy", "waited": 0.0, "seconds": 105.2, "peak_tree_mb": 44.8, "least_free_mb": 7268.8, "failed": false}
+{"at": "2026-12-29T09:53:20", "event": "done", "what": "slot: coll: mechanics real-0 one origin through two peers", "waited": 0.0, "seconds": 116.7, "peak_tree_mb": 44.8, "least_free_mb": 7604.9, "failed": false}
+{"at": "2026-12-29T09:55:16", "event": "done", "what": "slot: coll: mechanics real-0 reversed", "waited": 0.0, "seconds": 115.6, "peak_tree_mb": 44.9, "least_free_mb": 7687.3, "failed": false}
+{"at": "2026-12-29T09:56:58", "event": "done", "what": "slot: coll: mechanics real-0 invalid issuer", "waited": 0.0, "seconds": 101.6, "peak_tree_mb": 44.9, "least_free_mb": 7464.0, "failed": false}
+{"at": "2026-12-29T09:58:38", "event": "done", "what": "slot: coll: mechanics real-0 wrong scope", "waited": 0.0, "seconds": 100.3, "peak_tree_mb": 44.9, "least_free_mb": 7370.3, "failed": false}
+{"at": "2026-12-29T10:00:18", "event": "done", "what": "slot: coll: mechanics real-0 ambiguous sender", "waited": 0.0, "seconds": 100.3, "peak_tree_mb": 44.9, "least_free_mb": 7198.2, "failed": false}
+{"at": "2026-12-29T10:02:22", "event": "done", "what": "slot: coll: mechanics real-0 stale revision", "waited": 0.0, "seconds": 123.8, "peak_tree_mb": 44.9, "least_free_mb": 7030.8, "failed": false}
+{"at": "2026-12-29T10:04:13", "event": "done", "what": "slot: coll: mechanics real-0 conflicting values", "waited": 0.0, "seconds": 110.6, "peak_tree_mb": 45.0, "least_free_mb": 7272.7, "failed": false}
+{"at": "2026-12-29T10:05:58", "event": "done", "what": "slot: coll: mechanics real-0 withdrawal before its lesson", "waited": 0.0, "seconds": 105.3, "peak_tree_mb": 45.0, "least_free_mb": 7180.6, "failed": false}
+{"at": "2026-12-29T10:08:44", "event": "done", "what": "slot: coll: mechanics real-0 relay outage", "waited": 0.0, "seconds": 166.0, "peak_tree_mb": 45.0, "least_free_mb": 7581.3, "failed": false}
+{"at": "2026-12-29T10:09:02", "event": "done", "what": "slot: scale: explore 1000 gen", "waited": 1951.7, "seconds": 17.5, "peak_tree_mb": 34.4, "least_free_mb": 7586.1, "failed": false}
+{"at": "2026-12-29T10:09:04", "event": "done", "what": "slot: scale: explore 1000 build", "waited": 0.0, "seconds": 2.3, "peak_tree_mb": 10.0, "least_free_mb": 7602.3, "failed": false}
+{"at": "2026-12-29T10:09:52", "event": "done", "what": "slot: scale: explore 1000 timed", "waited": 0.0, "seconds": 47.9, "peak_tree_mb": 66.5, "least_free_mb": 7285.5, "failed": false}
+{"at": "2026-12-29T10:11:13", "event": "done", "what": "slot: scale: explore 1000 checked", "waited": 0.0, "seconds": 81.6, "peak_tree_mb": 60.9, "least_free_mb": 7077.6, "failed": false}
+{"at": "2026-12-29T10:12:09", "event": "done", "what": "slot: scale: explore 10000 gen", "waited": 0.0, "seconds": 55.9, "peak_tree_mb": 87.1, "least_free_mb": 7462.4, "failed": false}
+{"at": "2026-12-29T10:12:26", "event": "done", "what": "slot: scale: explore 10000 build", "waited": 0.0, "seconds": 16.9, "peak_tree_mb": 68.3, "least_free_mb": 7497.4, "failed": false}
+{"at": "2026-12-29T10:12:31", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9572741120, "free": 7908483072}
+{"at": "2026-12-29T10:12:32", "event": "pause ended", "name": "coll: mechanics real-0 restart between deliveries"}
+{"at": "2026-12-29T10:12:36", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9572376576, "free": 7999176704}
+{"at": "2026-12-29T10:12:37", "event": "pause ended", "name": "read coll/main 21101 0-512"}
+{"at": "2026-12-29T10:12:41", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9583964160, "free": 7913390080}
+{"at": "2026-12-29T10:12:42", "event": "pause ended", "name": "seed: lock main 22307-B"}
+{"at": "2026-12-29T10:12:47", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9582153728, "free": 7941816320}
+{"at": "2026-12-29T10:12:47", "event": "pause ended", "name": "coll: mechanics real-0 restart between deliveries"}
+{"at": "2026-12-29T10:12:52", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9585070080, "free": 7909384192}
+{"at": "2026-12-29T10:12:52", "event": "pause ended", "name": "coll: make comp"}
+{"at": "2026-12-29T10:12:57", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9600544768, "free": 7925080064}
+{"at": "2026-12-29T10:12:57", "event": "pause ended", "name": "seed: lock main 22307-B"}
+{"at": "2026-12-29T10:13:02", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9587445760, "free": 7896596480}
+{"at": "2026-12-29T10:13:02", "event": "pause ended", "name": "coll: mechanics real-0 restart between deliveries"}
+{"at": "2026-12-29T10:13:07", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9590611968, "free": 7935881216}
+{"at": "2026-12-29T10:13:07", "event": "pause ended", "name": "coll: make comp"}
+{"at": "2026-12-29T10:13:12", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9580720128, "free": 8092622848}
+{"at": "2026-12-29T10:13:12", "event": "pause ended", "name": "seed: lock main 22307-B"}
+{"at": "2026-12-29T10:13:17", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9582911488, "free": 7912738816}
+{"at": "2026-12-29T10:13:17", "event": "pause ended", "name": "coll: mechanics real-0 restart between deliveries"}
+{"at": "2026-12-29T10:13:22", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9587724288, "free": 7978975232}
+{"at": "2026-12-29T10:13:22", "event": "pause ended", "name": "read coll/main 21101 0-512"}
+{"at": "2026-12-29T10:13:27", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9588678656, "free": 7912087552}
+{"at": "2026-12-29T10:13:27", "event": "pause ended", "name": "read v110/prev 21101 0-288"}
+{"at": "2026-12-29T10:13:32", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9588916224, "free": 7956623360}
+{"at": "2026-12-29T10:13:33", "event": "pause ended", "name": "coll: mechanics real-0 restart between deliveries"}
+{"at": "2026-12-29T10:13:37", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9589121024, "free": 8040894464}
+{"at": "2026-12-29T10:13:37", "event": "pause ended", "name": "read coll/main 21101 0-512"}
+{"at": "2026-12-29T10:13:42", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9603465216, "free": 7980261376}
+{"at": "2026-12-29T10:13:42", "event": "pause ended", "name": "read v110/prev 21101 0-288"}
+{"at": "2026-12-29T10:13:47", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9604579328, "free": 7922913280}
+{"at": "2026-12-29T10:13:48", "event": "pause ended", "name": "coll: mechanics real-0 restart between deliveries"}
+{"at": "2026-12-29T10:13:52", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9606381568, "free": 8000167936}
+{"at": "2026-12-29T10:13:52", "event": "pause ended", "name": "read coll/main 21101 0-512"}
+{"at": "2026-12-29T10:13:57", "event": "pause set", "name": "scale: explore 10000 timed", "tree": 9607606272, "free": 7925772288}
+{"at": "2026-12-29T10:13:57", "event": "pause ended", "name": "v110: make obs"}
+{"at": "2026-12-29T10:14:01", "event": "done", "what": "slot: scale: explore 10000 timed", "waited": 0.0, "seconds": 94.7, "peak_tree_mb": 9162.5, "least_free_mb": 7530.8, "failed": false}
+{"at": "2026-12-29T10:16:32", "event": "done", "what": "slot: scale: explore 10000 checked", "waited": 0.0, "seconds": 151.3, "peak_tree_mb": 61.5, "least_free_mb": 7040.9, "failed": false}
+{"at": "2026-12-29T10:25:29", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6244978688}
+{"at": "2026-12-29T10:25:30", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6271287296}
+{"at": "2026-12-29T10:25:30", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6271954944}
+{"at": "2026-12-29T10:25:30", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6256201728}
+{"at": "2026-12-29T10:25:31", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6261157888}
+{"at": "2026-12-29T10:25:31", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6304681984}
+{"at": "2026-12-29T10:25:31", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6411587584}
+{"at": "2026-12-29T10:25:37", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6441275392}
+{"at": "2026-12-29T10:25:38", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6302584832}
+{"at": "2026-12-29T10:25:38", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6302425088}
+{"at": "2026-12-29T10:25:38", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6304923648}
+{"at": "2026-12-29T10:25:39", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6304669696}
+{"at": "2026-12-29T10:25:39", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6277234688}
+{"at": "2026-12-29T10:25:39", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6277234688}
+{"at": "2026-12-29T10:25:39", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6273093632}
+{"at": "2026-12-29T10:26:22", "event": "done", "what": "slot: scale: explore 100000 gen", "waited": 0.0, "seconds": 589.6, "peak_tree_mb": 589.7, "least_free_mb": 5989.7, "failed": false}
+{"at": "2026-12-29T10:31:52", "event": "done", "what": "slot: scale: explore 100000 build", "waited": 0.0, "seconds": 330.0, "peak_tree_mb": 427.6, "least_free_mb": 6346.1, "failed": false}
+{"at": "2026-12-29T10:41:59", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6344765440}
+{"at": "2026-12-29T10:41:59", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6316826624}
+{"at": "2026-12-29T10:41:59", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6309449728}
+{"at": "2026-12-29T10:41:59", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6296010752}
+{"at": "2026-12-29T10:42:00", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6268338176}
+{"at": "2026-12-29T10:42:00", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6268338176}
+{"at": "2026-12-29T10:42:00", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6287081472}
+{"at": "2026-12-29T10:42:01", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6284914688}
+{"at": "2026-12-29T10:42:17", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6371921920}
+{"at": "2026-12-29T10:42:24", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6432657408}
+{"at": "2026-12-29T10:42:25", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6384779264}
+{"at": "2026-12-29T10:42:32", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6410846208}
+{"at": "2026-12-29T10:42:32", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6414761984}
+{"at": "2026-12-29T10:42:32", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6414786560}
+{"at": "2026-12-29T10:42:32", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6414848000}
+{"at": "2026-12-29T10:42:33", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6387232768}
+{"at": "2026-12-29T10:42:33", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6387036160}
+{"at": "2026-12-29T10:42:33", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6391107584}
+{"at": "2026-12-29T10:42:33", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6397681664}
+{"at": "2026-12-29T10:42:41", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6435262464}
+{"at": "2026-12-29T10:42:49", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6413123584}
+{"at": "2026-12-29T10:42:49", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6412267520}
+{"at": "2026-12-29T10:42:49", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6411636736}
+{"at": "2026-12-29T10:42:49", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6411186176}
+{"at": "2026-12-29T10:42:50", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6432464896}
+{"at": "2026-12-29T10:42:50", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6432468992}
+{"at": "2026-12-29T10:42:50", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6432542720}
+{"at": "2026-12-29T10:42:57", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6392266752}
+{"at": "2026-12-29T10:42:57", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6396411904}
+{"at": "2026-12-29T10:42:57", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6400499712}
+{"at": "2026-12-29T10:42:58", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6401277952}
+{"at": "2026-12-29T10:42:58", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6366130176}
+{"at": "2026-12-29T10:42:58", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6365552640}
+{"at": "2026-12-29T10:42:58", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6365552640}
+{"at": "2026-12-29T10:42:58", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6393417728}
+{"at": "2026-12-29T10:43:05", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6354149376}
+{"at": "2026-12-29T10:43:05", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6336552960}
+{"at": "2026-12-29T10:43:05", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6326001664}
+{"at": "2026-12-29T10:43:06", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6326190080}
+{"at": "2026-12-29T10:43:27", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6304862208}
+{"at": "2026-12-29T10:43:27", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6244900864}
+{"at": "2026-12-29T10:43:27", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6244892672}
+{"at": "2026-12-29T10:43:27", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6224695296}
+{"at": "2026-12-29T10:43:27", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6201638912}
+{"at": "2026-12-29T10:43:27", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6182289408}
+{"at": "2026-12-29T10:43:27", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6170533888}
+{"at": "2026-12-29T10:43:28", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6150164480}
+{"at": "2026-12-29T10:43:45", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6404648960}
+{"at": "2026-12-29T10:43:45", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6393536512}
+{"at": "2026-12-29T10:43:45", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6402957312}
+{"at": "2026-12-29T10:43:45", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6423244800}
+{"at": "2026-12-29T10:43:45", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6420942848}
+{"at": "2026-12-29T10:43:45", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6415400960}
+{"at": "2026-12-29T10:43:45", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6414757888}
+{"at": "2026-12-29T10:43:46", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6414446592}
+{"at": "2026-12-29T10:43:53", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6391017472}
+{"at": "2026-12-29T10:43:53", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6389366784}
+{"at": "2026-12-29T10:43:53", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6383464448}
+{"at": "2026-12-29T10:43:53", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6404665344}
+{"at": "2026-12-29T10:43:53", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6392717312}
+{"at": "2026-12-29T10:43:53", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6387286016}
+{"at": "2026-12-29T10:43:54", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6384603136}
+{"at": "2026-12-29T10:44:15", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6442295296}
+{"at": "2026-12-29T10:44:15", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6440714240}
+{"at": "2026-12-29T10:44:17", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6426910720}
+{"at": "2026-12-29T10:44:18", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6437711872}
+{"at": "2026-12-29T10:44:18", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6437752832}
+{"at": "2026-12-29T10:44:18", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6440980480}
+{"at": "2026-12-29T10:44:18", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6441598976}
+{"at": "2026-12-29T10:44:19", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6441660416}
+{"at": "2026-12-29T10:44:26", "event": "waiting for memory or pause", "name": "scale: composed 10000", "free": 6403182592}
+{"at": "2026-12-29T10:44:26", "event": "waiting for memory or pause", "name": "v110: make obs", "free": 6408306688}
+{"at": "2026-12-29T10:44:26", "event": "waiting for memory or pause", "name": "coll: mechanics real-0 restart between deliveries", "free": 6423937024}
+{"at": "2026-12-29T10:44:26", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6423707648}
+{"at": "2026-12-29T10:44:26", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6397227008}
+{"at": "2026-12-29T10:44:26", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6399385600}
+{"at": "2026-12-29T10:44:27", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6397030400}
+{"at": "2026-12-29T10:45:20", "event": "done", "what": "slot: scale: explore 100000 timed", "waited": 0.0, "seconds": 807.6, "peak_tree_mb": 95.6, "least_free_mb": 5427.2, "failed": false}
+{"at": "2026-12-29T11:00:52", "event": "done", "what": "slot: scale: explore 100000 checked", "waited": 0.0, "seconds": 932.9, "peak_tree_mb": 134.0, "least_free_mb": 6872.0, "failed": false}
+{"at": "2026-12-29T11:15:20", "event": "done", "what": "slot: scale: composed 10000", "waited": 7280.0, "seconds": 867.4, "peak_tree_mb": 892.7, "least_free_mb": 6761.3, "failed": false}
+{"at": "2026-12-29T11:16:27", "event": "done", "what": "slot: v110: make obs", "waited": 8727.4, "seconds": 66.0, "peak_tree_mb": 67.1, "least_free_mb": 6872.8, "failed": false}
+{"at": "2026-12-29T11:19:09", "event": "done", "what": "slot: coll: mechanics real-0 restart between deliveries", "waited": 4063.1, "seconds": 161.6, "peak_tree_mb": 45.9, "least_free_mb": 7150.7, "failed": false}
+{"at": "2026-12-29T11:21:08", "event": "done", "what": "slot: coll: mechanics real-0 replay of old packets", "waited": 0.0, "seconds": 119.3, "peak_tree_mb": 44.5, "least_free_mb": 6865.4, "failed": false}
+{"at": "2026-12-29T11:23:54", "event": "done", "what": "slot: coll: mechanics real-0 crash before acknowledgement", "waited": 0.0, "seconds": 165.6, "peak_tree_mb": 44.5, "least_free_mb": 6854.7, "failed": false}
+{"at": "2026-12-29T11:26:01", "event": "done", "what": "slot: coll: mechanics real-0 authorized return", "waited": 0.0, "seconds": 127.5, "peak_tree_mb": 44.4, "least_free_mb": 6769.8, "failed": false}
+{"at": "2026-12-29T11:28:17", "event": "done", "what": "slot: coll: mechanics real-0 duplicates, loss and late arrival together", "waited": 0.0, "seconds": 136.0, "peak_tree_mb": 44.4, "least_free_mb": 7157.8, "failed": false}
+{"at": "2026-12-29T11:30:18", "event": "done", "what": "slot: coll: mechanics real-1 clean", "waited": 0.0, "seconds": 120.4, "peak_tree_mb": 44.9, "least_free_mb": 7293.1, "failed": false}
+{"at": "2026-12-29T11:31:49", "event": "done", "what": "slot: coll: mechanics real-1 unrelated lesson", "waited": 0.0, "seconds": 91.7, "peak_tree_mb": 45.9, "least_free_mb": 7018.5, "failed": false}
+{"at": "2026-12-29T11:33:29", "event": "done", "what": "slot: coll: mechanics real-1 renamed copy", "waited": 0.0, "seconds": 99.3, "peak_tree_mb": 45.9, "least_free_mb": 7139.6, "failed": false}
+{"at": "2026-12-29T11:35:17", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6430285824}
+{"at": "2026-12-29T11:35:17", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6430277632}
+{"at": "2026-12-29T11:35:17", "event": "waiting for memory or pause", "name": "seed: lock main 22307-B", "free": 6430347264}
+{"at": "2026-12-29T11:35:20", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6359994368}
+{"at": "2026-12-29T11:35:20", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6355390464}
+{"at": "2026-12-29T11:35:20", "event": "waiting for memory or pause", "name": "scale: composed 100000", "free": 6350831616}
+{"at": "2026-12-29T11:35:20", "event": "done", "what": "slot: coll: mechanics real-1 one origin through two peers", "waited": 0.0, "seconds": 111.3, "peak_tree_mb": 46.0, "least_free_mb": 6032.0, "failed": false}
+{"at": "2026-12-29T11:35:20", "event": "waiting for memory or pause", "name": "coll: mechanics real-1 reversed", "free": 6324944896}
+{"at": "2026-12-29T11:35:57", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6323109888}
+{"at": "2026-12-29T11:35:57", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6322823168}
+{"at": "2026-12-29T11:35:57", "event": "waiting for memory or pause", "name": "scale: composed 100000", "free": 6321262592}
+{"at": "2026-12-29T11:35:57", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6308818944}
+{"at": "2026-12-29T11:35:57", "event": "waiting for memory or pause", "name": "coll: mechanics real-1 reversed", "free": 6308675584}
+{"at": "2026-12-29T11:35:57", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6308696064}
+{"at": "2026-12-29T11:37:17", "event": "done", "what": "slot: seed: lock main 22307-B", "waited": 9868.3, "seconds": 95.3, "peak_tree_mb": 349.4, "least_free_mb": 4868.1, "failed": false}
+{"at": "2026-12-29T11:38:16", "event": "waiting for memory or pause", "name": "seed: tables main 21101-B", "free": 5736009728}
+{"at": "2026-12-29T11:48:32", "event": "waiting for memory or pause", "name": "scale: composed 100000", "free": 6395478016}
+{"at": "2026-12-29T11:48:32", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6395551744}
+{"at": "2026-12-29T11:48:33", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6350675968}
+{"at": "2026-12-29T11:48:33", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6306365440}
+{"at": "2026-12-29T11:48:33", "event": "waiting for memory or pause", "name": "coll: mechanics real-1 reversed", "free": 6305566720}
+{"at": "2026-12-29T11:48:49", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6313611264}
+{"at": "2026-12-29T11:48:49", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6382886912}
+{"at": "2026-12-29T11:48:49", "event": "waiting for memory or pause", "name": "coll: mechanics real-1 reversed", "free": 6382899200}
+{"at": "2026-12-29T11:48:54", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6378614784}
+{"at": "2026-12-29T11:48:54", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6378614784}
+{"at": "2026-12-29T11:48:54", "event": "waiting for memory or pause", "name": "scale: composed 100000", "free": 6378610688}
+{"at": "2026-12-29T11:49:36", "event": "done", "what": "slot: seed: tables main 21101-B", "waited": 600.4, "seconds": 79.7, "peak_tree_mb": 346.0, "least_free_mb": 6045.2, "failed": false}
+{"at": "2026-12-29T11:50:30", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6361464832}
+{"at": "2026-12-29T11:50:30", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6361464832}
+361468928}
+{"at": "2026-12-29T11:50:30", "event": "waiting for memory or pause", "name": "coll: mechanics real-1 reversed", "free": 6361468928}
+{"at": "2026-12-29T11:50:30", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6351540224}
+{"at": "2026-12-29T11:50:30", "event": "waiting for memory or pause", "name": "scale: composed 100000", "free": 6344695808}
+{"at": "2026-12-29T11:51:19", "event": "done", "what": "slot: seed: tables main 22307-B", "waited": 0.0, "seconds": 103.2, "peak_tree_mb": 344.5, "least_free_mb": 5893.4, "failed": false}
+{"at": "2026-12-29T11:51:26", "event": "done", "what": "slot: second: test", "waited": 0.0, "seconds": 0.2, "peak_tree_mb": 9.4, "least_free_mb": 8008.9, "failed": false}
+{"at": "2026-12-29T11:55:12", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6348324864}
+{"at": "2026-12-29T11:55:13", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6199062528}
+{"at": "2026-12-29T11:55:14", "event": "waiting for memory or pause", "name": "seed: store main", "free": 6229823488}
+{"at": "2026-12-29T11:55:14", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6192861184}
+{"at": "2026-12-29T11:55:14", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6192963584}
+{"at": "2026-12-29T11:56:37", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6404964352}
+{"at": "2026-12-29T11:56:38", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6371426304}
+{"at": "2026-12-29T11:56:40", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6135926784}
+{"at": "2026-12-29T11:56:40", "event": "waiting for memory or pause", "name": "seed: store main", "free": 6135926784}
+{"at": "2026-12-29T12:07:11", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6415183872}
+{"at": "2026-12-29T12:07:11", "event": "waiting for memory or pause", "name": "seed: store main", "free": 6413000704}
+{"at": "2026-12-29T12:07:11", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6410899456}
+{"at": "2026-12-29T12:07:11", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6127652864}
+{"at": "2026-12-29T12:07:11", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6107041792}
+{"at": "2026-12-29T12:24:51", "event": "waiting for memory or pause", "name": "seed: store main", "free": 6436163584}
+{"at": "2026-12-29T12:24:51", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6436126720}
+{"at": "2026-12-29T12:24:51", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6436106240}
+{"at": "2026-12-29T12:24:51", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6436073472}
+{"at": "2026-12-29T12:24:51", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6435766272}
+{"at": "2026-12-29T12:32:26", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6438162432}
+32}
+{"at": "2026-12-29T12:35:31", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6156169216}
+{"at": "2026-12-29T12:35:31", "event": "waiting for memory or pause", "name": "seed: store main", "free": 6147043328}
+{"at": "2026-12-29T12:35:31", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6144176128}
+{"at": "2026-12-29T12:35:31", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6142025728}
+{"at": "2026-12-29T12:35:31", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6092906496}
+{"at": "2026-12-29T12:40:17", "event": "done", "what": "slot: second: coll: mechanics real-1 and real-2", "waited": 0.0, "seconds": 2827.6, "peak_tree_mb": 136.4, "least_free_mb": 4293.2, "failed": false}
+{"at": "2026-12-29T12:40:24", "event": "waiting for memory or pause", "name": "coll: make comp", "free": 6397497344}
+{"at": "2026-12-29T12:40:24", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6397497344}
+{"at": "2026-12-29T12:40:24", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6395822080}
+{"at": "2026-12-29T12:40:24", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6396325888}
+{"at": "2026-12-29T12:41:51", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6165131264}
+64}
+{"at": "2026-12-29T12:41:52", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 5859672064}
+{"at": "2026-12-29T12:42:25", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6394744832}
+{"at": "2026-12-29T12:42:25", "event": "waiting for memory or pause", "name": "read v110/main 21101 4096-4608", "free": 6394826752}
+{"at": "2026-12-29T12:42:25", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6381064192}
+{"at": "2026-12-29T12:44:23", "event": "done", "what": "slot: seed: store main", "waited": 2908.9, "seconds": 271.8, "peak_tree_mb": 396.4, "least_free_mb": 5635.3, "failed": false}
+{"at": "2026-12-29T12:46:03", "event": "waiting for memory or pause", "name": "read coll/main 21101 0-512", "free": 6301016064}
+{"at": "2026-12-29T12:46:03", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6307930112}
+{"at": "2026-12-29T12:47:33", "event": "done", "what": "slot: read v110/main 21101 4096-4608", "waited": 3056.1, "seconds": 190.2, "peak_tree_mb": 1338.1, "least_free_mb": 6106.0, "failed": false}
+{"at": "2026-12-29T12:49:26", "event": "done", "what": "slot: read v110/main 21101 4608-5120", "waited": 0.0, "seconds": 112.5, "peak_tree_mb": 1224.6, "least_free_mb": 6800.1, "failed": false}
+{"at": "2026-12-29T12:49:54", "event": "done", "what": "slot: read v110/main 21101 5120-5184", "waited": 0.0, "seconds": 27.6, "peak_tree_mb": 1255.0, "least_free_mb": 6719.6, "failed": false}
+{"at": "2026-12-29T12:51:31", "event": "done", "what": "slot: read coll/main 21101 0-512", "waited": 509.3, "seconds": 97.3, "peak_tree_mb": 859.2, "least_free_mb": 6420.0, "failed": false}
+{"at": "2026-12-29T12:52:58", "event": "done", "what": "slot: read coll/main 21101 512-1024", "waited": 0.0, "seconds": 86.3, "peak_tree_mb": 883.5, "least_free_mb": 6212.6, "failed": false}
+{"at": "2026-12-29T12:54:22", "event": "done", "what": "slot: read coll/main 21101 1024-1536", "waited": 0.0, "seconds": 84.5, "peak_tree_mb": 898.8, "least_free_mb": 6814.3, "failed": false}
+{"at": "2026-12-29T12:55:58", "event": "done", "what": "slot: read coll/main 21101 1536-2048", "waited": 0.0, "seconds": 95.4, "peak_tree_mb": 903.6, "least_free_mb": 6474.0, "failed": false}
+{"at": "2026-12-29T12:57:16", "event": "waiting for memory or pause", "name": "read v110/prev 21101 0-288", "free": 6319923200}
+{"at": "2026-12-29T12:57:16", "event": "waiting for memory or pause", "name": "read seed/oom 21101 0-512", "free": 6319943680}
+{"at": "2026-12-29T12:57:36", "event": "done", "what": "slot: read coll/main 21101 2048-2560", "waited": 0.0, "seconds": 98.2, "peak_tree_mb": 1064.4, "least_free_mb": 5814.2, "failed": false}
+{"at": "2026-12-29T12:59:10", "event": "done", "what": "slot: read coll/main 21101 2560-3072", "waited": 0.0, "seconds": 93.6, "peak_tree_mb": 1057.4, "least_free_mb": 6924.3, "failed": false}
+{"at": "2026-12-29T13:00:44", "event": "done", "what": "slot: read coll/main 21101 3072-3584", "waited": 0.0, "seconds": 93.8, "peak_tree_mb": 1118.4, "least_free_mb": 6896.4, "failed": false}
+{"at": "2026-12-29T13:02:20", "event": "done", "what": "slot: second: integ: development blocks", "waited": 1961.6, "seconds": 1321.1, "peak_tree_mb": 232.2, "least_free_mb": 5329.9, "failed": false}
+{"at": "2026-12-29T13:02:24", "event": "done", "what": "slot: read coll/main 21101 3584-4096", "waited": 0.0, "seconds": 100.1, "peak_tree_mb": 1179.0, "least_free_mb": 6622.9, "failed": false}
+{"at": "2026-12-29T13:02:48", "event": "waiting for memory or pause", "name": "read seed/oom 21101 0-512", "free": 6178009088}
+{"at": "2026-12-29T13:02:48", "event": "waiting for memory or pause", "name": "read coll/main 21101 4096-4608", "free": 6176911360}
+{"at": "2026-12-29T13:03:11", "event": "done", "what": "slot: read v110/prev 21101 0-288", "waited": 4145.9, "seconds": 47.0, "peak_tree_mb": 845.8, "least_free_mb": 6220.0, "failed": false}
+{"at": "2026-12-29T13:03:45", "event": "done", "what": "slot: second: v110: main lock", "waited": 733.2, "seconds": 84.5, "peak_tree_mb": 520.5, "least_free_mb": 6126.0, "failed": false}
+{"at": "2026-12-29T13:04:22", "event": "done", "what": "slot: second: v110: main tables 0", "waited": 0.0, "seconds": 36.7, "peak_tree_mb": 519.7, "least_free_mb": 6619.6, "failed": false}
+{"at": "2026-12-29T13:04:35", "event": "done", "what": "slot: second: v110: prev prevalence", "waited": 69.2, "seconds": 12.6, "peak_tree_mb": 49.2, "least_free_mb": 6925.6, "failed": false}
+{"at": "2026-12-29T13:04:36", "event": "done", "what": "slot: read seed/oom 21101 0-512", "waited": 964.8, "seconds": 85.1, "peak_tree_mb": 846.0, "least_free_mb": 6569.5, "failed": false}
+{"at": "2026-12-29T13:05:17", "event": "waiting for memory or pause", "name": "read coll/main 21101 4096-4608", "free": 6260162560}
+{"at": "2026-12-29T13:05:42", "event": "done", "what": "slot: read seed/oom 21101 512-864", "waited": 0.0, "seconds": 65.4, "peak_tree_mb": 900.3, "least_free_mb": 5985.8, "failed": false}
+{"at": "2026-12-29T13:08:09", "event": "done", "what": "slot: read coll/main 21101 4096-4608", "waited": 199.2, "seconds": 145.1, "peak_tree_mb": 1219.7, "least_free_mb": 6205.7, "failed": false}
+{"at": "2026-12-29T13:10:28", "event": "done", "what": "slot: read seed/oom 22307 0-512", "waited": 144.8, "seconds": 136.3, "peak_tree_mb": 871.9, "least_free_mb": 6438.4, "failed": false}
+{"at": "2026-12-29T13:12:07", "event": "done", "what": "slot: read seed/oom 22307 512-864", "waited": 0.0, "seconds": 99.4, "peak_tree_mb": 870.4, "least_free_mb": 6768.6, "failed": false}
+{"at": "2026-12-29T13:12:57", "event": "done", "what": "slot: seed: lock oom 21101-B", "waited": 0.0, "seconds": 47.8, "peak_tree_mb": 102.4, "least_free_mb": 7466.8, "failed": false}
+{"at": "2026-12-29T13:13:18", "event": "pause set", "name": "seed: lock oom 22307-B", "tree": 8799506432, "free": 7823507456}
+{"at": "2026-12-29T13:13:19", "event": "pause ended", "name": "second: coll: main lock"}
+{"at": "2026-12-29T13:13:23", "event": "pause set", "name": "seed: lock oom 22307-B", "tree": 8784564224, "free": 7672668160}
+{"at": "2026-12-29T13:13:25", "event": "pause ended", "name": "second: v110: main tables 1"}
+{"at": "2026-12-29T13:13:57", "event": "done", "what": "slot: seed: lock oom 22307-B", "waited": 0.0, "seconds": 49.4, "peak_tree_mb": 8391.9, "least_free_mb": 7116.6, "failed": false}
+{"at": "2026-12-29T13:14:44", "event": "done", "what": "slot: second: return: full check on development outputs", "waited": 2192.4, "seconds": 607.5, "peak_tree_mb": 307.3, "least_free_mb": 6011.8, "failed": false}
+{"at": "2026-12-29T13:15:00", "event": "done", "what": "slot: seed: tables oom 21101-B", "waited": 0.0, "seconds": 27.1, "peak_tree_mb": 97.2, "least_free_mb": 6929.4, "failed": false}
+{"at": "2026-12-29T13:15:31", "event": "done", "what": "slot: seed: tables oom 22307-B", "waited": 0.0, "seconds": 31.8, "peak_tree_mb": 97.0, "least_free_mb": 6838.7, "failed": false}
+{"at": "2026-12-29T13:16:33", "event": "done", "what": "slot: seed: store oom", "waited": 0.0, "seconds": 59.2, "peak_tree_mb": 118.0, "least_free_mb": 6919.4, "failed": false}
+{"at": "2026-12-29T13:19:17", "event": "done", "what": "slot: read seed/build 21101 0-512", "waited": 0.0, "seconds": 92.0, "peak_tree_mb": 842.1, "least_free_mb": 6132.0, "failed": false}
+{"at": "2026-12-29T13:19:32", "event": "done", "what": "slot: read seed/build 21101 512-576", "waited": 0.0, "seconds": 14.3, "peak_tree_mb": 831.6, "least_free_mb": 7117.6, "failed": false}
+{"at": "2026-12-29T13:20:33", "event": "done", "what": "slot: seed: lock build 21101-B", "waited": 0.0, "seconds": 58.9, "peak_tree_mb": 72.3, "least_free_mb": 6415.3, "failed": false}
+{"at": "2026-12-29T13:22:01", "event": "done", "what": "slot: read seed/valid 21101 0-144", "waited": 0.0, "seconds": 49.8, "peak_tree_mb": 853.8, "least_free_mb": 6756.7, "failed": false}
+{"at": "2026-12-29T13:22:35", "event": "done", "what": "slot: seed: build serve", "waited": 0.0, "seconds": 18.1, "peak_tree_mb": 31.1, "least_free_mb": 7195.1, "failed": false}
+{"at": "2026-12-29T13:22:44", "event": "done", "what": "slot: seed: supplementary cold start", "waited": 0.0, "seconds": 4.8, "peak_tree_mb": 31.9, "least_free_mb": 7206.7, "failed": true}
+{"at": "2026-12-29T13:22:52", "event": "done", "what": "slot: seed: build score", "waited": 0.0, "seconds": 4.5, "peak_tree_mb": 25.0, "least_free_mb": 6655.3, "failed": false}
+{"at": "2026-12-29T13:23:13", "event": "done", "what": "slot: seed: supplementary cold start", "waited": 0.0, "seconds": 6.7, "peak_tree_mb": 32.7, "least_free_mb": 7402.1, "failed": false}
+{"at": "2026-12-29T13:23:34", "event": "done", "what": "slot: seed: build artifact", "waited": 0.0, "seconds": 3.6, "peak_tree_mb": 22.5, "least_free_mb": 7536.7, "failed": false}
+{"at": "2026-12-29T13:23:41", "event": "done", "what": "slot: second: return: full check on development outputs, corrected", "waited": 9.0, "seconds": 536.6, "peak_tree_mb": 223.7, "least_free_mb": 6138.6, "failed": false}
+{"at": "2026-12-29T13:25:17", "event": "done", "what": "slot: second: return: export and replay of seed main", "waited": 529.9, "seconds": 95.3, "peak_tree_mb": 789.9, "least_free_mb": 6733.8, "failed": false}
+{"at": "2026-12-29T13:31:59", "event": "done", "what": "slot: second: integ: fixture and planted faults", "waited": 4354.9, "seconds": 400.1, "peak_tree_mb": 160.9, "least_free_mb": 7073.7, "failed": false}
+{"at": "2026-12-29T13:36:16", "event": "done", "what": "slot: second: coll: comp panel", "waited": 3040.9, "seconds": 253.4, "peak_tree_mb": 151.9, "least_free_mb": 7267.6, "failed": false}
+{"at": "2026-12-29T13:38:03", "event": "done", "what": "slot: scale: composed 100000", "waited": 2160.7, "seconds": 6400.6, "peak_tree_mb": 937.9, "least_free_mb": 4225.8, "failed": false}
+{"at": "2026-12-29T13:38:08", "event": "done", "what": "slot: read coll/comp 21101 0-512", "waited": 0.0, "seconds": 109.2, "peak_tree_mb": 860.8, "least_free_mb": 6853.2, "failed": false}
+{"at": "2026-12-29T13:39:29", "event": "done", "what": "slot: read coll/comp 21101 512-1024", "waited": 0.0, "seconds": 81.4, "peak_tree_mb": 923.5, "least_free_mb": 6573.7, "failed": false}
+{"at": "2026-12-29T13:39:52", "event": "done", "what": "slot: read coll/comp 21101 1024-1152", "waited": 0.0, "seconds": 22.5, "peak_tree_mb": 866.0, "least_free_mb": 6564.8, "failed": false}
+{"at": "2026-12-29T13:41:23", "event": "done", "what": "slot: second: return: export and replay of the finished seed lane", "waited": 177.1, "seconds": 306.7, "peak_tree_mb": 844.9, "least_free_mb": 6026.2, "failed": false}
+{"at": "2026-12-29T13:46:51", "event": "done", "what": "slot: second: integ: dev-2 and dev-1 repeated after a correction", "waited": 1169.2, "seconds": 326.5, "peak_tree_mb": 225.1, "least_free_mb": 6709.0, "failed": false}
+{"at": "2026-12-29T13:50:58", "event": "done", "what": "slot: second: coll: main lock", "waited": 2310.9, "seconds": 246.8, "peak_tree_mb": 531.6, "least_free_mb": 6760.2, "failed": false}
+{"at": "2026-12-29T13:51:53", "event": "done", "what": "slot: second: coll: main recheck", "waited": 0.0, "seconds": 54.2, "peak_tree_mb": 443.5, "least_free_mb": 7061.4, "failed": false}
+{"at": "2026-12-29T14:03:30", "event": "done", "what": "slot: second: coll: main learn", "waited": 0.0, "seconds": 697.5, "peak_tree_mb": 559.9, "least_free_mb": 6753.1, "failed": false}
+{"at": "2026-12-29T14:04:40", "event": "done", "what": "slot: second: integ: Scale tests", "waited": 929.8, "seconds": 69.6, "peak_tree_mb": 61.2, "least_free_mb": 7911.7, "failed": false}
+{"at": "2026-12-29T14:05:26", "event": "done", "what": "slot: second: v110: main tables 1", "waited": 3619.0, "seconds": 45.1, "peak_tree_mb": 520.0, "least_free_mb": 7300.7, "failed": false}
+{"at": "2026-12-29T14:06:06", "event": "done", "what": "slot: second: v110: main tables 2", "waited": 0.0, "seconds": 39.7, "peak_tree_mb": 520.2, "least_free_mb": 7390.7, "failed": false}
+{"at": "2026-12-29T14:06:24", "event": "done", "what": "slot: integ: make main", "waited": 0.0, "seconds": 48.1, "peak_tree_mb": 104.6, "least_free_mb": 7305.0, "failed": false}
+{"at": "2026-12-29T14:06:44", "event": "done", "what": "slot: second: v110: main tables 3", "waited": 0.0, "seconds": 37.9, "peak_tree_mb": 519.7, "least_free_mb": 7280.2, "failed": false}
+{"at": "2026-12-29T14:07:03", "event": "done", "what": "slot: second: v110: main reply", "waited": 0.0, "seconds": 18.7, "peak_tree_mb": 594.5, "least_free_mb": 7062.9, "failed": false}
+{"at": "2026-12-29T14:07:06", "event": "done", "what": "slot: read integ/main 21101 0-96", "waited": 0.0, "seconds": 38.9, "peak_tree_mb": 822.3, "least_free_mb": 7126.6, "failed": false}
+{"at": "2026-12-29T14:07:29", "event": "done", "what": "slot: second: v110: main channel", "waited": 0.0, "seconds": 26.0, "peak_tree_mb": 99.0, "least_free_mb": 7669.9, "failed": false}
+{"at": "2026-12-29T14:08:26", "event": "done", "what": "slot: second: v110: main score", "waited": 0.0, "seconds": 57.0, "peak_tree_mb": 79.8, "least_free_mb": 7746.3, "failed": false}
+{"at": "2026-12-29T14:08:42", "event": "done", "what": "slot: read main/other 23509 0-12", "waited": 0.0, "seconds": 9.3, "peak_tree_mb": 802.0, "least_free_mb": 7452.4, "failed": false}
+{"at": "2026-12-29T14:13:57", "event": "done", "what": "slot: v110: store main", "waited": 0.0, "seconds": 279.0, "peak_tree_mb": 541.3, "least_free_mb": 6327.8, "failed": false}
+{"at": "2026-12-29T14:22:44", "event": "done", "what": "slot: second: return: split package, whole chain on the draft", "waited": 1381.6, "seconds": 855.6, "peak_tree_mb": 844.4, "least_free_mb": 6140.8, "failed": false}
+{"at": "2026-12-29T14:23:09", "event": "done", "what": "slot: second: coll: main tables-0", "waited": 1154.9, "seconds": 24.0, "peak_tree_mb": 441.8, "least_free_mb": 6605.1, "failed": false}
+{"at": "2026-12-29T14:27:56", "event": "done", "what": "slot: second: integ: main", "waited": 962.1, "seconds": 286.6, "peak_tree_mb": 158.0, "least_free_mb": 5962.6, "failed": false}
+{"at": "2026-12-29T14:31:08", "event": "done", "what": "slot: second: return: export and replay of the finished v110 lane", "waited": 285.5, "seconds": 190.5, "peak_tree_mb": 1286.3, "least_free_mb": 13893.3, "failed": false}
+{"at": "2026-12-29T14:32:08", "event": "done", "what": "slot: second: coll: comp lock", "waited": 3074.4, "seconds": 58.3, "peak_tree_mb": 210.1, "least_free_mb": 14968.8, "failed": false}
+{"at": "2026-12-29T14:32:25", "event": "done", "what": "slot: second: coll: comp recheck", "waited": 0.0, "seconds": 16.3, "peak_tree_mb": 127.1, "least_free_mb": 15161.0, "failed": false}
+{"at": "2026-12-29T14:35:24", "event": "done", "what": "slot: second: coll: comp learn", "waited": 0.0, "seconds": 179.3, "peak_tree_mb": 234.4, "least_free_mb": 14995.0, "failed": false}
+{"at": "2026-12-29T14:35:35", "event": "done", "what": "slot: second: coll: comp tables-0", "waited": 0.0, "seconds": 10.5, "peak_tree_mb": 125.1, "least_free_mb": 14696.1, "failed": false}
+{"at": "2026-12-29T14:35:47", "event": "done", "what": "slot: second: coll: comp tables-1", "waited": 0.0, "seconds": 11.4, "peak_tree_mb": 126.4, "least_free_mb": 15103.7, "failed": false}
+{"at": "2026-12-29T14:35:59", "event": "done", "what": "slot: second: coll: comp tables-2", "waited": 0.0, "seconds": 11.4, "peak_tree_mb": 125.1, "least_free_mb": 15101.1, "failed": false}
+{"at": "2026-12-29T14:36:28", "event": "done", "what": "slot: second: coll: main tables-1", "waited": 769.0, "seconds": 29.1, "peak_tree_mb": 445.6, "least_free_mb": 14764.6, "failed": false}
+{"at": "2026-12-29T14:36:54", "event": "done", "what": "slot: second: coll: main tables-2", "waited": 0.0, "seconds": 25.9, "peak_tree_mb": 442.3, "least_free_mb": 14665.3, "failed": false}
+{"at": "2026-12-29T14:40:42", "event": "done", "what": "slot: second: return: v110 lane alone, after a correction", "waited": 318.3, "seconds": 227.6, "peak_tree_mb": 1237.6, "least_free_mb": 13767.3, "failed": false}
+{"at": "2026-12-29T14:41:07", "event": "done", "what": "slot: second: coll: main tables-3", "waited": 228.3, "seconds": 24.7, "peak_tree_mb": 442.5, "least_free_mb": 14534.4, "failed": false}
+{"at": "2026-12-29T14:42:09", "event": "done", "what": "slot: second: return: integration lane alone", "waited": 486.6, "seconds": 60.9, "peak_tree_mb": 121.2, "least_free_mb": 14598.3, "failed": false}
+{"at": "2026-12-29T14:42:22", "event": "done", "what": "slot: second: coll: comp tables-3", "waited": 372.4, "seconds": 11.1, "peak_tree_mb": 125.4, "least_free_mb": 15146.6, "failed": false}
+{"at": "2026-12-29T14:45:37", "event": "done", "what": "slot: second: return: coll lane alone", "waited": 0.0, "seconds": 160.5, "peak_tree_mb": 1073.3, "least_free_mb": 14223.3, "failed": false}
+{"at": "2026-12-29T14:46:16", "event": "done", "what": "slot: second: return: package tests", "waited": 0.0, "seconds": 9.7, "peak_tree_mb": 65.7, "least_free_mb": 15723.9, "failed": false}
+{"at": "2026-12-29T14:46:21", "event": "done", "what": "slot: second: return: planted leaks", "waited": 0.0, "seconds": 4.5, "peak_tree_mb": 9.5, "least_free_mb": 15742.1, "failed": false}
+{"at": "2026-12-29T14:58:54", "event": "done", "what": "slot: second: return: draft of all lanes", "waited": 0.0, "seconds": 752.8, "peak_tree_mb": 1286.8, "least_free_mb": 13884.5, "failed": false}
+{"at": "2026-12-29T15:21:39", "event": "done", "what": "slot: second: return: check of the draft of all lanes", "waited": 0.0, "seconds": 1364.7, "peak_tree_mb": 1287.8, "least_free_mb": 13993.4, "failed": false}

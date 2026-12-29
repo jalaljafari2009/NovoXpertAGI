@@ -1,0 +1,44 @@
+{
+ "cold_answers_differ": 0,
+ "cold_guard_ok": true,
+ "events": {
+  "candidate": 16,
+  "receipt": 48
+ },
+ "files_equal": "03c219de6c67244a4280331ea60d6fb73fcc938ef6f92bf20804a21982889ad9",
+ "states_equal_reference": true,
+ "unknown_receipts": 0,
+ "withdrawals": {
+  "earliest receipt": {
+   "changed_answers": 0,
+   "cold_differs": 0,
+   "guard_ok": true,
+   "live": 7,
+   "rebuild_same": true,
+   "reference_same": true,
+   "supported": 7
+  },
+  "rule with 2 episode supports, 1 withdrawn": {
+   "changed_answers": 0,
+   "cold_differs": 0,
+   "guard_ok": true,
+   "live": 7,
+   "must_live": true,
+   "rebuild_same": true,
+   "reference_same": true,
+   "rule_still_live": true,
+   "supported": 7
+  },
+  "rule with 2 episode supports, 2 withdrawn": {
+   "changed_answers": 27,
+   "cold_differs": 0,
+   "guard_ok": true,
+   "live": 6,
+   "must_live": false,
+   "rebuild_same": true,
+   "reference_same": true,
+   "rule_still_live": false,
+   "supported": 6
+  }
+ }
+}

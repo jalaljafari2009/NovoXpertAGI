@@ -1,0 +1,30 @@
+{
+ "case": "invented-1",
+ "guard": [
+  7,
+  7,
+  7
+ ],
+ "largest": 716,
+ "largest_evidence": 716,
+ "largest_withdrawal": 280,
+ "leaks": [],
+ "packets": 134,
+ "senders": {
+  "A": [
+   4,
+   4,
+   4
+  ],
+  "B": [
+   4,
+   4,
+   4
+  ],
+  "C": [
+   4,
+   4,
+   4
+  ]
+ }
+}

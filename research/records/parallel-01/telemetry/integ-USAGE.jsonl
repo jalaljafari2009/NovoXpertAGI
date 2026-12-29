@@ -1,0 +1,124 @@
+{"what": "a.py", "cpu_seconds": 2.6, "peak_mb": 41.1}
+{"what": "b.py", "cpu_seconds": 3.3, "peak_mb": 41.2}
+{"what": "drive_integ.py explain fixture", "cpu_seconds": 3.0, "peak_mb": 43.6}
+{"what": "drive_integ.py choose fixture", "cpu_seconds": 3.2, "peak_mb": 43.9}
+{"what": "drive_integ.py verify fixture", "cpu_seconds": 3.0, "peak_mb": 43.9}
+{"what": "drive_integ.py explain fixture", "cpu_seconds": 2.8, "peak_mb": 43.5}
+{"what": "drive_integ.py choose fixture", "cpu_seconds": 2.8, "peak_mb": 43.9}
+{"what": "drive_integ.py verify fixture", "cpu_seconds": 2.7, "peak_mb": 43.8}
+{"what": "drive_integ.py carry fixture", "cpu_seconds": 2.7, "peak_mb": 43.8}
+{"what": "drive_integ.py alone fixture", "cpu_seconds": 3.7, "peak_mb": 44.0}
+{"what": "drive_integ.py scale fixture", "cpu_seconds": 3.5, "peak_mb": 54.2}
+{"what": "drive_integ.py risk fixture", "cpu_seconds": 2.7, "peak_mb": 43.6}
+{"what": "drive_integ.py score fixture", "cpu_seconds": 3.3, "peak_mb": 44.1}
+{"what": "verify_integ.py fixture", "cpu_seconds": 3.7, "peak_mb": 41.6}
+{"what": "consume_integ.py", "cpu_seconds": 3.1, "peak_mb": 41.1}
+{"what": "test_integ.py record", "cpu_seconds": 6.5, "peak_mb": 42.1}
+{"what": "drive_integ.py explain main", "cpu_seconds": 3.1, "peak_mb": 44.0}
+{"what": "test_integ.py live", "cpu_seconds": 2.8, "peak_mb": 42.2}
+{"what": "drive_integ.py explain dev-0", "cpu_seconds": 6.3, "peak_mb": 100.8}
+{"what": "drive_integ.py choose dev-0", "cpu_seconds": 6.3, "peak_mb": 100.7}
+{"what": "drive_integ.py verify dev-0", "cpu_seconds": 5.4, "peak_mb": 100.9}
+{"what": "drive_integ.py carry dev-0", "cpu_seconds": 7.6, "peak_mb": 100.7}
+{"what": "drive_integ.py alone dev-0", "cpu_seconds": 5.0, "peak_mb": 100.8}
+{"what": "drive_integ.py scale dev-0", "cpu_seconds": 6.5, "peak_mb": 130.9}
+{"what": "drive_integ.py risk dev-0", "cpu_seconds": 5.0, "peak_mb": 103.2}
+{"what": "drive_integ.py score dev-0", "cpu_seconds": 4.9, "peak_mb": 100.9}
+{"what": "verify_integ.py dev-0", "cpu_seconds": 5.1, "peak_mb": 98.5}
+{"what": "drive_integ.py explain dev-1", "cpu_seconds": 9.0, "peak_mb": 100.4}
+{"what": "drive_integ.py choose dev-1", "cpu_seconds": 7.3, "peak_mb": 100.5}
+{"what": "drive_integ.py verify dev-1", "cpu_seconds": 8.5, "peak_mb": 100.8}
+{"what": "drive_integ.py carry dev-1", "cpu_seconds": 6.9, "peak_mb": 100.4}
+{"what": "drive_integ.py alone dev-1", "cpu_seconds": 6.5, "peak_mb": 100.6}
+{"what": "drive_integ.py scale dev-1", "cpu_seconds": 8.5, "peak_mb": 131.2}
+{"what": "drive_integ.py risk dev-1", "cpu_seconds": 5.5, "peak_mb": 100.7}
+{"what": "drive_integ.py score dev-1", "cpu_seconds": 6.5, "peak_mb": 100.8}
+{"what": "verify_integ.py dev-1", "cpu_seconds": 5.2, "peak_mb": 98.4}
+{"what": "drive_integ.py explain dev-2", "cpu_seconds": 5.3, "peak_mb": 100.5}
+{"what": "drive_integ.py choose dev-2", "cpu_seconds": 5.1, "peak_mb": 100.8}
+{"what": "drive_integ.py verify dev-2", "cpu_seconds": 4.1, "peak_mb": 100.8}
+{"what": "drive_integ.py carry dev-2", "cpu_seconds": 4.3, "peak_mb": 100.8}
+{"what": "drive_integ.py alone dev-2", "cpu_seconds": 4.0, "peak_mb": 100.6}
+{"what": "drive_integ.py scale dev-2", "cpu_seconds": 5.1, "peak_mb": 130.9}
+{"what": "drive_integ.py risk dev-2", "cpu_seconds": 5.7, "peak_mb": 103.5}
+{"what": "drive_integ.py score dev-2", "cpu_seconds": 5.0, "peak_mb": 101.1}
+{"what": "verify_integ.py dev-2", "cpu_seconds": 4.3, "peak_mb": 98.2}
+{"what": "drive_integ.py explain dev-3", "cpu_seconds": 3.9, "peak_mb": 100.4}
+{"what": "drive_integ.py choose dev-3", "cpu_seconds": 3.7, "peak_mb": 100.9}
+{"what": "drive_integ.py verify dev-3", "cpu_seconds": 3.5, "peak_mb": 100.8}
+{"what": "drive_integ.py carry dev-3", "cpu_seconds": 4.1, "peak_mb": 101.0}
+{"what": "drive_integ.py alone dev-3", "cpu_seconds": 3.4, "peak_mb": 100.8}
+{"what": "drive_integ.py scale dev-3", "cpu_seconds": 4.9, "peak_mb": 130.7}
+{"what": "drive_integ.py risk dev-3", "cpu_seconds": 4.2, "peak_mb": 100.7}
+{"what": "drive_integ.py score dev-3", "cpu_seconds": 5.0, "peak_mb": 100.7}
+{"what": "verify_integ.py dev-3", "cpu_seconds": 3.7, "peak_mb": 98.5}
+{"what": "drive_integ.py explain dev-4", "cpu_seconds": 4.6, "peak_mb": 100.8}
+{"what": "drive_integ.py choose dev-4", "cpu_seconds": 4.1, "peak_mb": 100.8}
+{"what": "drive_integ.py verify dev-4", "cpu_seconds": 4.2, "peak_mb": 101.1}
+{"what": "drive_integ.py carry dev-4", "cpu_seconds": 3.7, "peak_mb": 100.6}
+{"what": "drive_integ.py alone dev-4", "cpu_seconds": 5.4, "peak_mb": 100.5}
+{"what": "drive_integ.py scale dev-4", "cpu_seconds": 5.5, "peak_mb": 130.7}
+{"what": "drive_integ.py risk dev-4", "cpu_seconds": 6.3, "peak_mb": 103.1}
+{"what": "drive_integ.py score dev-4", "cpu_seconds": 5.9, "peak_mb": 101.0}
+{"what": "verify_integ.py dev-4", "cpu_seconds": 4.9, "peak_mb": 97.9}
+{"what": "drive_integ.py explain dev-5", "cpu_seconds": 4.2, "peak_mb": 100.5}
+{"what": "drive_integ.py choose dev-5", "cpu_seconds": 3.7, "peak_mb": 100.8}
+{"what": "drive_integ.py verify dev-5", "cpu_seconds": 4.1, "peak_mb": 100.3}
+{"what": "drive_integ.py carry dev-5", "cpu_seconds": 3.9, "peak_mb": 100.9}
+{"what": "drive_integ.py alone dev-5", "cpu_seconds": 4.1, "peak_mb": 100.6}
+{"what": "drive_integ.py scale dev-5", "cpu_seconds": 5.4, "peak_mb": 130.2}
+{"what": "drive_integ.py risk dev-5", "cpu_seconds": 8.3, "peak_mb": 103.5}
+{"what": "drive_integ.py score dev-5", "cpu_seconds": 5.2, "peak_mb": 100.1}
+{"what": "verify_integ.py dev-5", "cpu_seconds": 4.2, "peak_mb": 98.4}
+{"what": "slot: second: integ: development blocks", "waited": 1961.6, "seconds": 1321.1, "peak_tree_mb": 232.2, "least_free_mb": 5329.9, "failed": false}
+{"what": "test_integ.py mirrors", "cpu_seconds": 4.1, "peak_mb": 42.4}
+{"what": "-c", "cpu_seconds": 4.3, "peak_mb": 40.9}
+{"what": "test_integ.py mirrors 8 10", "cpu_seconds": 3.4, "peak_mb": 42.6}
+{"what": "drive_integ.py explain fixture", "cpu_seconds": 2.9, "peak_mb": 44.1}
+{"what": "drive_integ.py choose fixture", "cpu_seconds": 2.8, "peak_mb": 43.9}
+{"what": "drive_integ.py verify fixture", "cpu_seconds": 2.6, "peak_mb": 44.1}
+{"what": "drive_integ.py carry fixture", "cpu_seconds": 2.7, "peak_mb": 43.5}
+{"what": "drive_integ.py alone fixture", "cpu_seconds": 2.6, "peak_mb": 43.6}
+{"what": "drive_integ.py scale fixture", "cpu_seconds": 3.1, "peak_mb": 54.3}
+{"what": "drive_integ.py risk fixture", "cpu_seconds": 3.4, "peak_mb": 43.7}
+{"what": "drive_integ.py score fixture", "cpu_seconds": 3.5, "peak_mb": 43.7}
+{"what": "verify_integ.py fixture", "cpu_seconds": 2.8, "peak_mb": 41.3}
+{"what": "drive_integ.py explain main", "cpu_seconds": 2.3, "peak_mb": 43.5}
+{"what": "test_integ.py all", "cpu_seconds": 9.1, "peak_mb": 42.5}
+{"what": "slot: second: integ: fixture and planted faults", "waited": 4354.9, "seconds": 400.1, "peak_tree_mb": 160.9, "least_free_mb": 7073.7, "failed": false}
+{"what": "drive_integ.py explain dev-2 <local>", "cpu_seconds": 5.3, "peak_mb": 100.8}
+{"what": "drive_integ.py choose dev-2 <local>", "cpu_seconds": 4.6, "peak_mb": 100.4}
+{"what": "drive_integ.py verify dev-2 <local>", "cpu_seconds": 4.2, "peak_mb": 100.9}
+{"what": "drive_integ.py carry dev-2 <local>", "cpu_seconds": 4.1, "peak_mb": 100.9}
+{"what": "drive_integ.py alone dev-2 <local>", "cpu_seconds": 5.4, "peak_mb": 101.0}
+{"what": "drive_integ.py scale dev-2 <local>", "cpu_seconds": 5.4, "peak_mb": 129.9}
+{"what": "drive_integ.py risk dev-2 <local>", "cpu_seconds": 5.5, "peak_mb": 103.3}
+{"what": "drive_integ.py score dev-2 <local>", "cpu_seconds": 5.2, "peak_mb": 100.7}
+{"what": "verify_integ.py dev-2 <local>", "cpu_seconds": 3.6, "peak_mb": 98.2}
+{"what": "drive_integ.py explain dev-1 <local>", "cpu_seconds": 4.8, "peak_mb": 100.8}
+{"what": "drive_integ.py choose dev-1 <local>", "cpu_seconds": 4.3, "peak_mb": 100.9}
+{"what": "drive_integ.py verify dev-1 <local>", "cpu_seconds": 4.3, "peak_mb": 101.0}
+{"what": "drive_integ.py carry dev-1 <local>", "cpu_seconds": 4.2, "peak_mb": 100.3}
+{"what": "drive_integ.py alone dev-1 <local>", "cpu_seconds": 4.4, "peak_mb": 100.7}
+{"what": "drive_integ.py scale dev-1 <local>", "cpu_seconds": 5.5, "peak_mb": 130.9}
+{"what": "drive_integ.py risk dev-1 <local>", "cpu_seconds": 3.8, "peak_mb": 100.7}
+{"what": "drive_integ.py score dev-1 <local>", "cpu_seconds": 5.0, "peak_mb": 100.5}
+{"what": "verify_integ.py dev-1 <local>", "cpu_seconds": 3.9, "peak_mb": 98.4}
+{"what": "slot: second: integ: dev-2 and dev-1 repeated after a correction", "waited": 1169.2, "seconds": 326.5, "peak_tree_mb": 225.1, "least_free_mb": 6709.0, "failed": false}
+{"what": "test_integ.py scale", "cpu_seconds": 3.0, "peak_mb": 42.4}
+{"what": "slot: second: integ: Scale tests", "waited": 929.8, "seconds": 69.6, "peak_tree_mb": 61.2, "least_free_mb": 7911.7, "failed": false}
+{"what": "consume_integ.py strict", "cpu_seconds": 3.0, "peak_mb": 41.0}
+{"what": "slot: integ: make main", "waited": 0.0, "seconds": 48.1, "peak_tree_mb": 104.6, "least_free_mb": 7305.0, "failed": false}
+{"what": "make_integ.py", "cpu_seconds": 49.7, "peak_mb": 115.1}
+{"what": "slot: read integ/main 21101 0-96", "waited": 0.0, "seconds": 38.9, "peak_tree_mb": 822.3, "least_free_mb": 7126.6, "failed": false}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 46.2, "peak_mb": 334.1}
+{"what": "drive_integ.py explain main", "cpu_seconds": 6.6, "peak_mb": 48.6}
+{"what": "drive_integ.py choose main", "cpu_seconds": 6.2, "peak_mb": 48.5}
+{"what": "drive_integ.py verify main", "cpu_seconds": 5.5, "peak_mb": 48.4}
+{"what": "drive_integ.py carry main", "cpu_seconds": 5.8, "peak_mb": 48.7}
+{"what": "drive_integ.py alone main", "cpu_seconds": 5.5, "peak_mb": 48.2}
+{"what": "drive_integ.py scale main", "cpu_seconds": 6.9, "peak_mb": 64.3}
+{"what": "drive_integ.py risk main", "cpu_seconds": 5.5, "peak_mb": 48.3}
+{"what": "drive_integ.py score main", "cpu_seconds": 7.3, "peak_mb": 48.8}
+{"what": "verify_integ.py main", "cpu_seconds": 6.0, "peak_mb": 46.2}
+{"what": "slot: second: integ: main", "waited": 962.1, "seconds": 286.6, "peak_tree_mb": 158.0, "least_free_mb": 5962.6, "failed": false}

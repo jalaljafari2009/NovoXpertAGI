@@ -1,0 +1,359 @@
+{
+ "1000": {
+  "B": {
+   "ask": {
+    "n": 24,
+    "p50": 0.27,
+    "p95": 0.341,
+    "sum": 6.4
+   },
+   "confirm": {
+    "n": 60,
+    "p50": 0.131,
+    "p95": 0.22,
+    "sum": 8.3
+   },
+   "reader": {
+    "n": 24,
+    "p50": 8.968,
+    "p95": 10.569,
+    "sum": 215.9
+   },
+   "store_part_of_read": {
+    "n": 24,
+    "p50": 0.609,
+    "p95": 0.917,
+    "sum": 15.1
+   },
+   "teach": {
+    "n": 36,
+    "p50": 0.198,
+    "p95": 0.375,
+    "sum": 7.7
+   }
+  },
+  "C": {
+   "ask": {
+    "n": 24,
+    "p50": 0.007,
+    "p95": 0.011,
+    "sum": 0.2
+   },
+   "confirm": {
+    "n": 60,
+    "p50": 0.158,
+    "p95": 0.213,
+    "sum": 9.8
+   },
+   "reader": {
+    "n": 24,
+    "p50": 9.564,
+    "p95": 10.419,
+    "sum": 227.2
+   },
+   "store_part_of_read": {
+    "n": 24,
+    "p50": 0.339,
+    "p95": 0.651,
+    "sum": 8.8
+   },
+   "teach": {
+    "n": 36,
+    "p50": 0.216,
+    "p95": 0.786,
+    "sum": 9.8
+   }
+  },
+  "answered": 16,
+  "answered_and_right": 16,
+  "answered_with_a_rule": 16,
+  "answered_without_a_right_one": 0,
+  "as_expected": 24,
+  "as_expected_afterwards": 24,
+  "dropped_after_the_rule_was_withdrawn": 3,
+  "exercised": true,
+  "fallbacks": 0,
+  "items_with_an_answer": 20,
+  "kept": 13,
+  "links_confirmed": 60,
+  "links_per_answer": [
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4
+  ],
+  "profiles": [
+   "REFERENCE"
+  ],
+  "proposals_answered": 16,
+  "reader_calls": 48,
+  "records_added_by_teaching": {
+   "B": 72,
+   "C": 72
+  },
+  "records_added_in_all": {
+   "B": 454,
+   "C": 454
+  },
+  "refused": 0,
+  "requests": 173,
+  "resting_on_the_withdrawn_rule": 3,
+  "rows_sha256": "d0d623610c00f73c5d76d0d7b32321edfcc977312878a31519143cce9824014d",
+  "rules_taught": 36,
+  "script_sha256": "37a1551e6d8d37e55e2f8f4df148c2685fd3c12db95699995a91ce716422d9e2",
+  "still_answered_after_the_check_was_withdrawn": 3,
+  "stores_equal": true,
+  "truncated": 0,
+  "unequal": 0
+ },
+ "10000": {
+  "B": {
+   "ask": {
+    "n": 24,
+    "p50": 2.066,
+    "p95": 2.636,
+    "sum": 51.0
+   },
+   "confirm": {
+    "n": 60,
+    "p50": 0.818,
+    "p95": 1.093,
+    "sum": 49.5
+   },
+   "reader": {
+    "n": 24,
+    "p50": 8.436,
+    "p95": 9.681,
+    "sum": 205.7
+   },
+   "store_part_of_read": {
+    "n": 24,
+    "p50": 3.062,
+    "p95": 3.518,
+    "sum": 74.5
+   },
+   "teach": {
+    "n": 36,
+    "p50": 1.391,
+    "p95": 1.754,
+    "sum": 50.1
+   }
+  },
+  "C": {
+   "ask": {
+    "n": 24,
+    "p50": 0.006,
+    "p95": 0.011,
+    "sum": 0.3
+   },
+   "confirm": {
+    "n": 60,
+    "p50": 0.982,
+    "p95": 1.325,
+    "sum": 61.5
+   },
+   "reader": {
+    "n": 24,
+    "p50": 8.787,
+    "p95": 10.0,
+    "sum": 226.0
+   },
+   "store_part_of_read": {
+    "n": 24,
+    "p50": 0.397,
+    "p95": 0.698,
+    "sum": 10.7
+   },
+   "teach": {
+    "n": 36,
+    "p50": 1.941,
+    "p95": 2.5,
+    "sum": 71.0
+   }
+  },
+  "answered": 16,
+  "answered_and_right": 16,
+  "answered_with_a_rule": 16,
+  "answered_without_a_right_one": 0,
+  "as_expected": 24,
+  "as_expected_afterwards": 24,
+  "dropped_after_the_rule_was_withdrawn": 3,
+  "exercised": true,
+  "fallbacks": 0,
+  "items_with_an_answer": 20,
+  "kept": 13,
+  "links_confirmed": 60,
+  "links_per_answer": [
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4
+  ],
+  "profiles": [
+   "REFERENCE"
+  ],
+  "proposals_answered": 16,
+  "reader_calls": 48,
+  "records_added_by_teaching": {
+   "B": 72,
+   "C": 72
+  },
+  "records_added_in_all": {
+   "B": 454,
+   "C": 454
+  },
+  "refused": 0,
+  "requests": 173,
+  "resting_on_the_withdrawn_rule": 3,
+  "rows_sha256": "a048161e490ceedbcd2fe1d83de5924be7f9fb35cd61a2b35bb8b8e6ec297b70",
+  "rules_taught": 36,
+  "script_sha256": "37a1551e6d8d37e55e2f8f4df148c2685fd3c12db95699995a91ce716422d9e2",
+  "still_answered_after_the_check_was_withdrawn": 3,
+  "stores_equal": true,
+  "truncated": 0,
+  "unequal": 0
+ },
+ "100000": {
+  "B": {
+   "ask": {
+    "n": 24,
+    "p50": 30.652,
+    "p95": 42.115,
+    "sum": 776.0
+   },
+   "confirm": {
+    "n": 60,
+    "p50": 10.04,
+    "p95": 15.033,
+    "sum": 637.3
+   },
+   "reader": {
+    "n": 24,
+    "p50": 9.693,
+    "p95": 13.138,
+    "sum": 241.8
+   },
+   "store_part_of_read": {
+    "n": 24,
+    "p50": 39.38,
+    "p95": 55.4,
+    "sum": 1021.6
+   },
+   "teach": {
+    "n": 36,
+    "p50": 18.538,
+    "p95": 28.531,
+    "sum": 706.8
+   }
+  },
+  "C": {
+   "ask": {
+    "n": 24,
+    "p50": 0.007,
+    "p95": 0.053,
+    "sum": 0.4
+   },
+   "confirm": {
+    "n": 60,
+    "p50": 12.47,
+    "p95": 18.371,
+    "sum": 843.0
+   },
+   "reader": {
+    "n": 24,
+    "p50": 10.374,
+    "p95": 17.181,
+    "sum": 287.0
+   },
+   "store_part_of_read": {
+    "n": 24,
+    "p50": 0.568,
+    "p95": 1.418,
+    "sum": 15.6
+   },
+   "teach": {
+    "n": 36,
+    "p50": 23.32,
+    "p95": 36.196,
+    "sum": 881.8
+   }
+  },
+  "answered": 16,
+  "answered_and_right": 16,
+  "answered_with_a_rule": 16,
+  "answered_without_a_right_one": 0,
+  "as_expected": 24,
+  "as_expected_afterwards": 24,
+  "dropped_after_the_rule_was_withdrawn": 3,
+  "exercised": true,
+  "fallbacks": 0,
+  "items_with_an_answer": 20,
+  "kept": 13,
+  "links_confirmed": 60,
+  "links_per_answer": [
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4
+  ],
+  "profiles": [
+   "REFERENCE"
+  ],
+  "proposals_answered": 16,
+  "reader_calls": 48,
+  "records_added_by_teaching": {
+   "B": 72,
+   "C": 72
+  },
+  "records_added_in_all": {
+   "B": 454,
+   "C": 454
+  },
+  "refused": 0,
+  "requests": 173,
+  "resting_on_the_withdrawn_rule": 3,
+  "rows_sha256": "7ebd33a7c96f6fddc4c030f5bde490c5abb8a9ae8250a259d559aa2f13f8e71f",
+  "rules_taught": 36,
+  "script_sha256": "37a1551e6d8d37e55e2f8f4df148c2685fd3c12db95699995a91ce716422d9e2",
+  "still_answered_after_the_check_was_withdrawn": 3,
+  "stores_equal": true,
+  "truncated": 0,
+  "unequal": 0
+ }
+}

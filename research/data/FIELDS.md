@@ -628,6 +628,65 @@ Plan and verdict: [record](../records/brain-01.9/README.md). `code/` is the code
 | `edges` `sharp` `margins` `evidence` `scores` | release files only: links of A and of S, margins and evidence per link, and `[from][to][20 scores]` with columns in `score_order` |
 | `decode_agrees` `rebuilt_error` | release files only: rebuilt links equal the original ones, largest numeric difference |
 
+## parallel-01
+
+Plan and verdict: [record](../records/parallel-01/README.md). Five lanes: `seed`, `v110` (Brain 01.10), `coll`, `scale`, `integ`. Splits: `main`, `dev` and `dev2` (development), `comp` (complementary stratum), `oom` (out of menu), `build` and `valid` (persistent seed), `prev` and `obs` (unselected streams), `mech` (mechanics). A route is a reader and a readout: `21101-B` is the primary one.
+
+**The aliases differ from the other studies.** Every slot-pair block has its own map, so `L05` or `T03` of one block means nothing in another block or in `vocabulary-aliases.json`. The map of a block is in `visible/`, without the rules of its two hidden slots.
+
+The 13 large panels and three empty row files are not here, see [RELEASE-ASSETS.md](RELEASE-ASSETS.md). Without them the replay of this study cannot run.
+
+| File | Rows | Content |
+|---|---:|---|
+| `*/*/episodes.json`, `items.jsonl.gz`, `registry.json` |  | episodes with their slot pair and donors, stories without text, family of each story |
+| `*/*/targets.jsonl.gz` |  | held-out questions with their reference |
+| `*/*/visible/*.json` |  | alias map and visible rules of one block |
+| `*/*/tables-*.jsonl.gz` |  | every target under every partial set of rules and six graphs |
+| `seed/*/locked-*.json.gz`, `receipts-*`, `candidates-*`, `judged-*` |  | locked choices, questions with simulated replies, rules after the gate, whether each rule is right |
+| `seed/*/paired-*-X-minus-Y.jsonl.gz` |  | one row per target: answer of arm Y and of arm X. In `coll` the name of the contrast stands there |
+| `seed/*/metrics-*.json.gz`, `coll/*/score.json.gz`, `v110/*/score.json.gz` |  | all totals, contrasts and intervals |
+| `seed/build` |  | the persistent seed: events, snapshots, cold starts. `supplement/` is the corrected copy, run post hoc |
+| `v110/*/cells-*`, `expected-*`, `replies-*` |  | outcome for every pair of simulated source worlds, exact expectations, simulated replies |
+| `v110/obs/observed.jsonl.gz` | 23884 | answers of the checkers on an unfiltered stream |
+| `coll/*/episodes.jsonl.gz`, `traces.jsonl.gz` |  | every arm per episode; answers that a lesson changed, with their supports |
+| `coll/mech/rows.jsonl.gz` | 10200 | one run of one failure type on one case |
+| `scale/measured/N-K/rows.jsonl.gz` |  | every change and question at N records in order K |
+| `scale/e2e`, `scale/e2e1b`, `scale/explore` |  | reader runs, SUPPLEMENTARY step 1b, EXPLORATORY POST HOC deferred hub changes |
+| `integ/*/` |  | one run per folder: steps 1 to 7, stories without text, scored rows. `dev-2` keeps a failed first run beside `dev-2-again-1`. `fixture` is invented and no result |
+
+| Field | Meaning |
+|---|---|
+| `episode` `block` `case` `id` | episode, slot-pair block (the unit of comparison), held-out question, story |
+| `gold` | reference answer, null if the question has none |
+| `control` `candidate` | answers of the two arms of a contrast. In `candidates-*` the rules that passed the gate, in `diagnosis-*` the name of the arms |
+| `k` `chain` | links on the reference path; where its chain of relations was seen before |
+| `forms` `question` | form of the word per person, the two people asked about |
+| `by` `rules` `key` | answer per graph as in brain-01.9; rules in force, `slot=type` |
+| `arm` `step` `uid` `reply` | arm, number of the question, story asked, simulated reply |
+| `right` | per learned value: right or wrong |
+| `alive` `calls` `conflict` `fixed` `positive_roots` `unknown` | worlds left by the replies, questions asked, replies contradict each other, values that every remaining world shares, families behind each rule, replies without an answer |
+| `misread_links` `proof_links` `used_new_slots` `wrong_values` `cause` `move` `scope` `status` | diagnosis of a harmful move: misread links, links on the proof, learned slots used, wrong learned values, cause, change of grade, question without a reference, status of the answer. In other files `scope` is the evidence store scope |
+| `event` `kind` `known` `compatible` `votes` `root` `roots` `rid` `reply_digest` `source_revision` | event of the persistent seed: id, type, reply known, worlds left, rules it supports, family or families, rule, numbered digest, revision. In `v110` `kind` is the stratum, in `scale` the type of row |
+| `menu` `index` `agreed` `clash` `counts` `probes` | set of questions, simulated world per checker (0 is the ordinary one), replies on which both agree, definite replies differ, grades and harm per policy, number of questions |
+| `policy` `p` `rho` `expected` | repair policy, share of false sources, share of a common source, exact expectations as `[numerator, denominator]`. In `scale` `expected` is the expected status or count |
+| `A` `A2` `B` `C` `lesson` `probe` | replies of a checker in every simulated world and the reference, lesson, story asked. In `scale` `B` is the native store, `C` the indexed store and `D` the one with deferred work. `probe` marks a planted extra change there |
+| `a` `a2` `b` `c` `c_covers` `family` `length` `question_kind` | answers of the checkers and the reference, reference covers both people, family, length, standard or other question |
+| `arms` `guards` `refused` | result per arm; files, network and process calls that the guard refused |
+| `plans` `cost` `same_choice` | locked questions per pool and rule, seconds and bytes of the choice, shared and central choice are equal. In `scale` `cost` is the cost of a proof |
+| `supports` `falls_with` `calls_by_D` `grade` | families that carry each rule, the answer falls when the first or second origin is withdrawn, questions paid by site D, grade |
+| `type` `permutation` `schedule` `deliveries` `asked_during` `outcomes` `failures` `final` `rule0` `rule1` `other` `candidates` `bytes` | mechanics: failure type, number and digest of the order, packets, questions in between, store outcomes, failed expectations, number of the final state, which rules stand at the end, candidates, bytes sent |
+| `view` | integration: `candidate` with the lesson, `held` changed answers held back, `refused` without the lesson |
+| `edges` `margins` | links of the reading and their margins |
+| `claims` `scores` `sharp` `evidence` `decode_agrees` `rebuilt_error` `same_bits` | reading of a story, as in brain-01.9 |
+| `n` `batch` `cls` `ops` `first` `changed` `turned` `goals` `logical` `load` `hub` | Scale, one change: number, batch, class of change, store operations, arm that ran first, answers changed, their change of status, stored questions, bytes delivered, load of the host, reaches a hub source |
+| `B_ask` `C_ask` `D_ask` `C_derived` `checks_B` `checks_C` | first question after the change, the answer derived again, answers compared |
+| `ns` `open_ns` `import_ns` `wall_ns` `first_answer_ns` `B_ns` `C_ns` | times in nanoseconds |
+| `goals_b` `goals_c` `native_b` `after_restart` `state` `driver` `reindex` `proofs` | comparison at the end of a batch, state of the store processes, memory of the driver, rebuild of the index, number of proofs |
+| `mode` `marks` `marks_before` `during_catch_up` `catch_up` `steps` `questions` `scopes` `when` | deferred hub change: mode, open marks after and before, arrived during a catch-up, cost of the catch-up, its steps, answers compared, scopes, moment of the comparison |
+| `item` `count` `characters` `hops` `people` `relation` `records` `equal` `ok` `as_expected` `same_reading` `stores_equal` | reader runs: story, number of stories, length, links, people, relation, records in the store, both arms equal, command succeeded, answer as expected, same reading in both arms, whole scope equal |
+| `resting` `items_resting_on_the_rule` `records_added_by_teaching` `records_added_in_all` | answers that rest on the withdrawn rule, records added |
+| `sha` `digest` `items_sha256` `panel_sha256` `rules_sha256` `script_sha256` | numbered digests of records (equal numbers mean equal records), digests of the inputs and the script |
+
 ## learn01
 
 Plan and verdict: [record](../records/learn01/README.md). Files that begin with `legacy-` are the second panel of 67 old stories.

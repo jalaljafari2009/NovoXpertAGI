@@ -84,8 +84,12 @@ def _why_not_one(edges, table, vocabulary, missing, start, goal):
     return "conflicting_rules" if leads else "several_rules_needed"
 
 
-def draft(world, owner, scope, request):
-    """One result dictionary for one question. ``world`` is read and never written."""
+def draft(world, owner, scope, request, asked=()):
+    """One result dictionary for one question. ``world`` is read and never written.
+
+    asked: pairs that a person was asked about already. The first one that can still complete
+    the answer stays the choice, so an open question is not replaced by another one.
+    """
     source, (start, goal) = request.get("source"), request["question"]
     records = {r["key"]: r for r in world.project(owner, scope)["records"]}
     stored = relations(world, owner, scope)                 # confirmed relations only
@@ -111,7 +115,9 @@ def draft(world, owner, scope, request):
     vocabulary |= {result for results in held.values() for result in results}
 
     # ``question`` returns None for two reasons. The second call tells them apart.
-    found = (question(edges, table, vocabulary, start, goal, settling)
+    open_ones = (question(edges, table, vocabulary, start, goal, {pair: settling.get(pair)}) for pair in asked)
+    found = (next(filter(None, open_ones), None)
+             or question(edges, table, vocabulary, start, goal, settling)
              or question(edges, table, vocabulary, start, goal, dict.fromkeys(now.missing)))
     frequent = _most_frequent(now.missing, cases)
     if found is None:

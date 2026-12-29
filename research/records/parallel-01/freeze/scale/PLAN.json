@@ -1,0 +1,70 @@
+{
+ "lane": "Scale 01",
+ "frozen": "2026-12-28 17:47:08",
+ "source_commit": "bfa2da7e2b17604106d44aeef4b4c5d11f421743",
+ "rungs": [
+  1000,
+  10000,
+  100000
+ ],
+ "orders": [
+  1,
+  2,
+  3
+ ],
+ "seed": "measured-1",
+ "development": {
+  "seeds": [
+   "dev-7",
+   "dev-8",
+   "dev-9"
+  ],
+  "sizes": [
+   1000,
+   10000,
+   12000
+  ]
+ },
+ "changes_per_order": 300,
+ "batches": 10,
+ "probes_per_batch": 8,
+ "fresh_questions_per_order": 96,
+ "warm_lookups_per_rung": 1000,
+ "cold_starts_per_order_and_arm": 5,
+ "primary_gate": "exact equality with arm A of: outcome of every delivery, set of changed watched questions (C), answers, minimal proofs and cheapest cost of the sampled questions, live records with state, root states, all kept answers of C at every batch boundary and after a restart, index built anew. No tolerance.",
+ "targets": {
+  "rung": 100000,
+  "update_local_C_p95_ms": 250,
+  "warm_lookup_C_p95_ms": 50,
+  "process_tree_MiB": 2048,
+  "update_local_C_p95_ratio_to_1k": 4,
+  "zero_samples": "no pass"
+ },
+ "classes": {
+  "hub": "remove or restore the register book that most rules of the first scope lean on. Must change at least 10 % of the watched questions",
+  "shared_rule": "withdrawal of one check behind one rule type of one scope, chosen evenly over scopes: reported alone",
+  "local": "every other of the 300 changes"
+ },
+ "native_arm_above_10k": "gives the outcome of every change, but answers and is timed only after every fifth change and every hub change, for 40 of the lookups and 24 of the 96 fresh questions of an order. All fresh questions are checked. At batch boundaries it is compared in full for the first scope and up to three touched scopes, for all scopes at the end.",
+ "end_to_end_reader": "prepared, not run",
+ "one_million": "forecast only",
+ "code": {
+  "src/core/orchestration/index.py": "ffc7f5eacdf0382b75b4cbd17496e92abc521dfcdde37117ca936684a8cf599a",
+  "src/core/orchestration/world.py": "3ca9503a90140b62727a7ef20a1888e435a7d3e000a68e628c70925a205208b3",
+  "src/core/orchestration/composition.py": "15fa3778725cf42fd9f91474189e1c66405fc19436a1ae988ee0da2345982dd0",
+  "src/applications/cli/v3.py": "cb005a472f281ba0db2b31f3f9fe233218f314d2c1b38c50e7db7a144faa273b",
+  "src/adapters/readers/world_bridge.py": "e29308624722b5c08db6f56024f4f94053deae502a35432f4bd0f0d84420ebb3",
+  "src/tests/integration/test_world_index.py": "4a6985baee6eae3f31dadb1a25bd8814a92b8950bf825dc1ddf9d0b9fb3950fe",
+  "harness/shapes.json": "66dd8274ccf9abf7424b1990531558f5befed416b7e6288ba88d395145fae33b",
+  "harness/authority.py": "887bd33ae1df5bebf4c1fd0b32ba071daaddbcb90a340f01c5ec9dd26fc10005",
+  "harness/replay_a.py": "d80c25990171860fcb345993379a783060a495db8895a71dc750aa184af57b50",
+  "harness/gen.py": "563126edbd856e451caa11310bc87dff9d533d635e6eec4be6097969e5f058c4",
+  "harness/adapter.py": "e1dd6bb60fe03f4432f005d869586cfb0cd4305e1d28ca915ddd1ab1480fcb9a",
+  "harness/arm.py": "410f2763ca8a8b73145851091df4c86ec6f19563c0211f29987f0dc86e9d6baf",
+  "harness/run.py": "259658eff694c4c20bf8f15c2c79843fc47cd99689d5b757f0274b51d82486a0",
+  "harness/lane.py": "75b35f35bb1c373ec42f9040d706cca4bef22ddf46069f73d4d256607eef6084",
+  "harness/summary.py": "de3a3cd8b454d7d110839088c3dcc00500fc24c4126e7b8e3dd2454cf5c0d484",
+  "harness/recount.py": "62c1c03d415c42f8d06ccc09d52dddc551aaa8a6f49e5beee989e000b9690a0b",
+  "harness/test_harness.py": "f79ea04ae1fdf79a29b2b4a7faf5379fe527dab8a9f36ebaeea0e1cafb0c9f97"
+ }
+}

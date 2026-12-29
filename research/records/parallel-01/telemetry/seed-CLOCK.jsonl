@@ -1,0 +1,114 @@
+{"at": "2026-12-28T16:52:37", "split": "dev", "what": "make_seed.py dev", "seconds": 123.9, "exit": 0}
+{"at": "2026-12-28T16:55:18", "split": "dev", "what": "reader.py seed dev 21101", "seconds": 160.6, "exit": 0}
+{"at": "2026-12-28T16:58:26", "split": "dev", "what": "reader.py seed dev 22307", "seconds": 188.0, "exit": 0}
+{"at": "2026-12-28T16:58:33", "split": "dev", "what": "lock_seed.py part dev 21101-B 0 4", "seconds": 7.1, "exit": 0}
+{"at": "2026-12-28T16:58:39", "split": "dev", "what": "lock_seed.py part dev 21101-B 1 4", "seconds": 6.3, "exit": 0}
+{"at": "2026-12-28T16:58:45", "split": "dev", "what": "lock_seed.py part dev 21101-B 2 4", "seconds": 6.1, "exit": 0}
+{"at": "2026-12-28T16:58:52", "split": "dev", "what": "lock_seed.py part dev 21101-B 3 4", "seconds": 6.3, "exit": 0}
+{"at": "2026-12-28T16:58:55", "split": "dev", "what": "lock_seed.py join dev 21101-B 4", "seconds": 3.3, "exit": 0}
+{"at": "2026-12-28T16:59:01", "split": "dev", "what": "recheck_seed.py dev 21101-B", "seconds": 6.2, "exit": 0}
+{"at": "2026-12-28T16:59:10", "split": "dev", "what": "lock_seed.py part dev 22307-B 0 4", "seconds": 8.6, "exit": 0}
+{"at": "2026-12-28T16:59:16", "split": "dev", "what": "lock_seed.py part dev 22307-B 1 4", "seconds": 5.8, "exit": 0}
+{"at": "2026-12-28T16:59:21", "split": "dev", "what": "lock_seed.py part dev 22307-B 2 4", "seconds": 5.6, "exit": 0}
+{"at": "2026-12-28T16:59:27", "split": "dev", "what": "lock_seed.py part dev 22307-B 3 4", "seconds": 5.5, "exit": 0}
+{"at": "2026-12-28T16:59:30", "split": "dev", "what": "lock_seed.py join dev 22307-B 4", "seconds": 3.0, "exit": 0}
+{"at": "2026-12-28T16:59:37", "split": "dev", "what": "recheck_seed.py dev 22307-B", "seconds": 6.8, "exit": 0}
+{"at": "2026-12-28T16:59:41", "split": "dev", "what": "reply_seed.py dev 21101-B", "seconds": 4.1, "exit": 0}
+{"at": "2026-12-28T16:59:45", "split": "dev", "what": "gate_seed.py dev 21101-B", "seconds": 3.9, "exit": 0}
+{"at": "2026-12-28T16:59:49", "split": "dev", "what": "reply_seed.py dev 22307-B", "seconds": 4.1, "exit": 0}
+{"at": "2026-12-28T16:59:52", "split": "dev", "what": "gate_seed.py dev 22307-B", "seconds": 3.4, "exit": 0}
+{"at": "2026-12-28T18:26:36", "split": "dev", "what": "tables.py seed dev 21101 0 4", "seconds": 5.6, "exit": 0}
+{"at": "2026-12-28T18:26:41", "split": "dev", "what": "tables.py seed dev 21101 1 4", "seconds": 5.4, "exit": 0}
+{"at": "2026-12-28T18:26:46", "split": "dev", "what": "tables.py seed dev 21101 2 4", "seconds": 4.5, "exit": 0}
+{"at": "2026-12-28T18:26:51", "split": "dev", "what": "tables.py seed dev 21101 3 4", "seconds": 5.6, "exit": 0}
+{"at": "2026-12-28T18:26:58", "split": "dev", "what": "tables.py seed dev 22307 0 4", "seconds": 6.6, "exit": 0}
+{"at": "2026-12-28T18:27:05", "split": "dev", "what": "tables.py seed dev 22307 1 4", "seconds": 6.7, "exit": 0}
+{"at": "2026-12-28T18:27:09", "split": "dev", "what": "tables.py seed dev 22307 2 4", "seconds": 4.6, "exit": 0}
+{"at": "2026-12-28T18:27:15", "split": "dev", "what": "tables.py seed dev 22307 3 4", "seconds": 5.6, "exit": 0}
+{"at": "2026-12-28T18:31:26", "split": "dev", "what": "store_seed.py dev", "seconds": 251.0, "exit": 0}
+{"at": "2026-12-28T18:31:36", "split": "dev", "what": "score_seed.py dev 21101-B", "seconds": 9.7, "exit": 0}
+{"at": "2026-12-28T18:31:47", "split": "dev", "what": "cross_seed.py dev 21101-B", "seconds": 11.1, "exit": 0}
+{"at": "2026-12-28T18:31:50", "split": "dev", "what": "diagnose_seed.py dev 21101-B", "seconds": 3.9, "exit": 0}
+{"at": "2026-12-28T18:31:59", "split": "dev", "what": "score_seed.py dev 22307-B", "seconds": 8.9, "exit": 0}
+{"at": "2026-12-28T18:32:12", "split": "dev", "what": "cross_seed.py dev 22307-B", "seconds": 12.9, "exit": 0}
+{"at": "2026-12-28T18:32:17", "split": "dev", "what": "diagnose_seed.py dev 22307-B", "seconds": 4.4, "exit": 0}
+{"at": "2026-12-29T05:51:27", "split": "main", "what": "make_seed.py main", "seconds": 853.1, "exit": 0}
+{"at": "2026-12-29T05:55:04", "split": "oom", "what": "make_seed.py oom", "seconds": 217.3, "exit": 0}
+{"at": "2026-12-29T05:56:52", "split": "build", "what": "make_seed.py build", "seconds": 107.2, "exit": 0}
+{"at": "2026-12-29T05:57:51", "split": "valid", "what": "make_seed.py valid", "seconds": 58.4, "exit": 0}
+{"at": "2026-12-29T06:25:58", "split": "main", "what": "patience.py reader.py seed main 21101", "seconds": 1669.6, "exit": 0}
+{"at": "2026-12-29T07:15:10", "split": "main", "what": "patience.py reader.py seed main 22307", "seconds": 2951.6, "exit": 0}
+{"at": "2026-12-29T08:49:45", "split": "main", "what": "lock_seed.py part main 21101-B 0 4", "seconds": 18.0, "exit": 0}
+{"at": "2026-12-29T08:50:07", "split": "main", "what": "lock_seed.py part main 21101-B 1 4", "seconds": 22.0, "exit": 0}
+{"at": "2026-12-29T08:50:26", "split": "main", "what": "lock_seed.py part main 21101-B 2 4", "seconds": 20.0, "exit": 0}
+{"at": "2026-12-29T08:50:47", "split": "main", "what": "lock_seed.py part main 21101-B 3 4", "seconds": 20.2, "exit": 0}
+{"at": "2026-12-29T08:50:54", "split": "main", "what": "lock_seed.py join main 21101-B 4", "seconds": 6.8, "exit": 0}
+{"at": "2026-12-29T08:51:14", "split": "main", "what": "recheck_seed.py main 21101-B", "seconds": 20.2, "exit": 0}
+{"at": "2026-12-29T11:36:08", "split": "main", "what": "lock_seed.py part main 22307-B 0 4", "seconds": 26.3, "exit": 0}
+{"at": "2026-12-29T11:36:32", "split": "main", "what": "lock_seed.py part main 22307-B 1 4", "seconds": 23.2, "exit": 0}
+{"at": "2026-12-29T11:36:50", "split": "main", "what": "lock_seed.py part main 22307-B 2 4", "seconds": 18.4, "exit": 0}
+{"at": "2026-12-29T11:37:11", "split": "main", "what": "lock_seed.py part main 22307-B 3 4", "seconds": 21.1, "exit": 0}
+{"at": "2026-12-29T11:37:17", "split": "main", "what": "lock_seed.py join main 22307-B 4", "seconds": 6.2, "exit": 0}
+{"at": "2026-12-29T11:37:37", "split": "main", "what": "recheck_seed.py main 22307-B", "seconds": 19.3, "exit": 0}
+{"at": "2026-12-29T11:37:47", "split": "main", "what": "reply_seed.py main 21101-B", "seconds": 10.4, "exit": 0}
+{"at": "2026-12-29T11:37:59", "split": "main", "what": "gate_seed.py main 21101-B", "seconds": 11.6, "exit": 0}
+{"at": "2026-12-29T11:38:09", "split": "main", "what": "reply_seed.py main 22307-B", "seconds": 10.3, "exit": 0}
+{"at": "2026-12-29T11:38:16", "split": "main", "what": "gate_seed.py main 22307-B", "seconds": 7.0, "exit": 0}
+{"at": "2026-12-29T11:48:40", "split": "main", "what": "tables.py seed main 21101 0 4", "seconds": 23.6, "exit": 0}
+{"at": "2026-12-29T11:48:57", "split": "main", "what": "tables.py seed main 21101 1 4", "seconds": 17.5, "exit": 0}
+{"at": "2026-12-29T11:49:16", "split": "main", "what": "tables.py seed main 21101 2 4", "seconds": 18.7, "exit": 0}
+{"at": "2026-12-29T11:49:36", "split": "main", "what": "tables.py seed main 21101 3 4", "seconds": 19.9, "exit": 0}
+{"at": "2026-12-29T11:49:59", "split": "main", "what": "tables.py seed main 22307 0 4", "seconds": 23.2, "exit": 0}
+{"at": "2026-12-29T11:50:25", "split": "main", "what": "tables.py seed main 22307 1 4", "seconds": 26.0, "exit": 0}
+{"at": "2026-12-29T11:50:55", "split": "main", "what": "tables.py seed main 22307 2 4", "seconds": 29.9, "exit": 0}
+{"at": "2026-12-29T11:51:19", "split": "main", "what": "tables.py seed main 22307 3 4", "seconds": 24.0, "exit": 0}
+{"at": "2026-12-29T12:44:23", "split": "main", "what": "store_seed.py main", "seconds": 3183.6, "exit": 0}
+{"at": "2026-12-29T12:44:42", "split": "main", "what": "score_seed.py main 21101-B", "seconds": 19.2, "exit": 0}
+{"at": "2026-12-29T12:45:15", "split": "main", "what": "cross_seed.py main 21101-B", "seconds": 32.8, "exit": 0}
+{"at": "2026-12-29T12:45:27", "split": "main", "what": "diagnose_seed.py main 21101-B", "seconds": 11.9, "exit": 0}
+{"at": "2026-12-29T12:45:58", "split": "main", "what": "score_seed.py main 22307-B", "seconds": 31.5, "exit": 0}
+{"at": "2026-12-29T12:46:40", "split": "main", "what": "cross_seed.py main 22307-B", "seconds": 41.9, "exit": 0}
+{"at": "2026-12-29T12:47:00", "split": "main", "what": "diagnose_seed.py main 22307-B", "seconds": 19.6, "exit": 0}
+{"at": "2026-12-29T13:05:44", "split": "oom", "what": "patience.py reader.py seed oom 21101", "seconds": 1123.1, "exit": 0}
+{"at": "2026-12-29T13:12:10", "split": "oom", "what": "patience.py reader.py seed oom 22307", "seconds": 385.9, "exit": 0}
+{"at": "2026-12-29T13:12:18", "split": "oom", "what": "lock_seed.py part oom 21101-B 0 4", "seconds": 8.5, "exit": 0}
+{"at": "2026-12-29T13:12:27", "split": "oom", "what": "lock_seed.py part oom 21101-B 1 4", "seconds": 9.2, "exit": 0}
+{"at": "2026-12-29T13:12:42", "split": "oom", "what": "lock_seed.py part oom 21101-B 2 4", "seconds": 15.1, "exit": 0}
+{"at": "2026-12-29T13:12:51", "split": "oom", "what": "lock_seed.py part oom 21101-B 3 4", "seconds": 8.9, "exit": 0}
+{"at": "2026-12-29T13:12:57", "split": "oom", "what": "lock_seed.py join oom 21101-B 4", "seconds": 6.0, "exit": 0}
+{"at": "2026-12-29T13:13:08", "split": "oom", "what": "recheck_seed.py oom 21101-B", "seconds": 10.7, "exit": 0}
+{"at": "2026-12-29T13:13:17", "split": "oom", "what": "lock_seed.py part oom 22307-B 0 4", "seconds": 9.1, "exit": 0}
+{"at": "2026-12-29T13:13:28", "split": "oom", "what": "lock_seed.py part oom 22307-B 1 4", "seconds": 10.4, "exit": 0}
+{"at": "2026-12-29T13:13:39", "split": "oom", "what": "lock_seed.py part oom 22307-B 2 4", "seconds": 11.2, "exit": 0}
+{"at": "2026-12-29T13:13:51", "split": "oom", "what": "lock_seed.py part oom 22307-B 3 4", "seconds": 11.8, "exit": 0}
+{"at": "2026-12-29T13:13:57", "split": "oom", "what": "lock_seed.py join oom 22307-B 4", "seconds": 6.8, "exit": 0}
+{"at": "2026-12-29T13:14:08", "split": "oom", "what": "recheck_seed.py oom 22307-B", "seconds": 10.3, "exit": 0}
+{"at": "2026-12-29T13:14:13", "split": "oom", "what": "reply_seed.py oom 21101-B", "seconds": 5.5, "exit": 0}
+{"at": "2026-12-29T13:14:19", "split": "oom", "what": "gate_seed.py oom 21101-B", "seconds": 6.2, "exit": 0}
+{"at": "2026-12-29T13:14:26", "split": "oom", "what": "reply_seed.py oom 22307-B", "seconds": 6.9, "exit": 0}
+{"at": "2026-12-29T13:14:32", "split": "oom", "what": "gate_seed.py oom 22307-B", "seconds": 6.1, "exit": 0}
+{"at": "2026-12-29T13:14:40", "split": "oom", "what": "tables.py seed oom 21101 0 4", "seconds": 7.9, "exit": 0}
+{"at": "2026-12-29T13:14:48", "split": "oom", "what": "tables.py seed oom 21101 1 4", "seconds": 7.3, "exit": 0}
+{"at": "2026-12-29T13:14:53", "split": "oom", "what": "tables.py seed oom 21101 2 4", "seconds": 5.6, "exit": 0}
+{"at": "2026-12-29T13:14:59", "split": "oom", "what": "tables.py seed oom 21101 3 4", "seconds": 6.1, "exit": 0}
+{"at": "2026-12-29T13:15:10", "split": "oom", "what": "tables.py seed oom 22307 0 4", "seconds": 10.4, "exit": 0}
+{"at": "2026-12-29T13:15:17", "split": "oom", "what": "tables.py seed oom 22307 1 4", "seconds": 7.0, "exit": 0}
+{"at": "2026-12-29T13:15:23", "split": "oom", "what": "tables.py seed oom 22307 2 4", "seconds": 6.0, "exit": 0}
+{"at": "2026-12-29T13:15:31", "split": "oom", "what": "tables.py seed oom 22307 3 4", "seconds": 8.2, "exit": 0}
+{"at": "2026-12-29T13:16:33", "split": "oom", "what": "store_seed.py oom", "seconds": 61.9, "exit": 0}
+{"at": "2026-12-29T13:16:47", "split": "oom", "what": "score_seed.py oom 21101-B", "seconds": 13.2, "exit": 0}
+{"at": "2026-12-29T13:17:01", "split": "oom", "what": "cross_seed.py oom 21101-B", "seconds": 14.4, "exit": 0}
+{"at": "2026-12-29T13:17:09", "split": "oom", "what": "diagnose_seed.py oom 21101-B", "seconds": 8.1, "exit": 0}
+{"at": "2026-12-29T13:17:20", "split": "oom", "what": "score_seed.py oom 22307-B", "seconds": 11.0, "exit": 0}
+{"at": "2026-12-29T13:17:34", "split": "oom", "what": "cross_seed.py oom 22307-B", "seconds": 13.8, "exit": 0}
+{"at": "2026-12-29T13:17:42", "split": "oom", "what": "diagnose_seed.py oom 22307-B", "seconds": 7.8, "exit": 0}
+{"at": "2026-12-29T13:19:34", "split": "build", "what": "patience.py reader.py seed build 21101", "seconds": 112.1, "exit": 0}
+{"at": "2026-12-29T13:19:47", "split": "build", "what": "lock_seed.py part build 21101-B 0 4", "seconds": 12.5, "exit": 0}
+{"at": "2026-12-29T13:19:57", "split": "build", "what": "lock_seed.py part build 21101-B 1 4", "seconds": 10.5, "exit": 0}
+{"at": "2026-12-29T13:20:10", "split": "build", "what": "lock_seed.py part build 21101-B 2 4", "seconds": 13.1, "exit": 0}
+{"at": "2026-12-29T13:20:25", "split": "build", "what": "lock_seed.py part build 21101-B 3 4", "seconds": 14.2, "exit": 0}
+{"at": "2026-12-29T13:20:33", "split": "build", "what": "lock_seed.py join build 21101-B 4", "seconds": 8.5, "exit": 0}
+{"at": "2026-12-29T13:20:48", "split": "build", "what": "recheck_seed.py build 21101-B", "seconds": 15.0, "exit": 0}
+{"at": "2026-12-29T13:20:57", "split": "build", "what": "reply_seed.py build 21101-B", "seconds": 9.2, "exit": 0}
+{"at": "2026-12-29T13:21:07", "split": "build", "what": "gate_seed.py build 21101-B", "seconds": 9.7, "exit": 0}
+{"at": "2026-12-29T13:22:04", "split": "valid", "what": "patience.py reader.py seed valid 21101", "seconds": 56.3, "exit": 0}

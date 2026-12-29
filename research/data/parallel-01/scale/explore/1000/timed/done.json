@@ -1,0 +1,17 @@
+{
+ "how": "timed",
+ "n": 1000,
+ "order": 1,
+ "seed": "defer-1",
+ "files": {
+  "base.jsonl": "deda1cbcb193b52d0e0d70da8c93d04e954caaf51ec4c543914301a61cf38c88",
+  "goals.json": "ad13c1c6ca5f97f9e1dacb6bcc94cf3f8eadddeeda1aed6472a7f1c533356de1",
+  "events.jsonl": "b5d9d27280df03bb62d0b2db56d188d60c1399b1a59ac66a4ab7e825e0fdebfd",
+  "fresh.json": "9e9f7c382dd197dbb154526e24542de4730562bb128abaed3bc196839c341d28",
+  "lookups.json": "53f55d0ac6e5f1280de57a919cd6155197a076d9dbe2c282c2d62a55b254e213"
+ },
+ "batches": 10,
+ "step": 50,
+ "resumed": 0,
+ "rows_sha256": "c3cfe5a8c1a4830bde55ad34750c635c5aa1bcea12bd8a4f6851c2e763895fcd"
+}

@@ -1,0 +1,18 @@
+{
+ "failed": [],
+ "names": [
+  "1 an unlocked question is refused, a locked one answered",
+  "2 a changed forecast is found by the digest",
+  "3 swapped pools are reported, the right ones agree",
+  "4 one family in both pools is refused",
+  "5 one more planted path raises the refused count by one, answers equal",
+  "6 one flipped answer: found against the table, both scorers move by one point",
+  "7 a missing row is refused by the kit and by exact",
+  "8 other orders give identical integers and intervals",
+  "9 replay with 4 and with 5 parts is identical and equals the run",
+  "10 a receipt under a second name stays one family; one family gives no candidate",
+  "11 after a withdrawal and before the next pass nothing stale is served",
+  "12 the lane salt changes the hash order"
+ ],
+ "tests": 12
+}

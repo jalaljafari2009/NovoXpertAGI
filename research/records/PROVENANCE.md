@@ -16,10 +16,11 @@ Times are the commit times, UTC+03:30.
 | `4534e46` | 2026-12-28 03:35:53 | Brain 01.7 | [brain-01.7](brain-01.7/README.md) |
 | `2e3a2e8` | 2026-12-28 11:03:42 | Brain 01.8 | [brain-01.8](brain-01.8/README.md) |
 | none | package finished on 2026-12-28 | Brain 01.9 | [brain-01.9](brain-01.9/README.md) |
+| none | package finished on 2026-12-29 | Parallel-01 | [parallel-01](parallel-01/README.md) |
 | none | study folders, 2026-12-23 and 24 | Rows and results of ten code-reader studies, Test 2 and the restored rule | [code-readers](code-readers/README.md), [kinship-reading](kinship-reading/README.md) |
 | none | pilot folder, 2026-12-23 | Persistent geometry | [persistent-geometry](persistent-geometry/README.md) |
 
-Brain 01.9 was copied from its finished local package and was not in a private commit at that time. `SOURCES.json` marks it `local package, 2026-12-28`. The files of the persistent-geometry pilots were copied from their local folders and are marked `local pilot folder, 2026-12-23`, the day of the runs. No plan was frozen by hash for them. Later the rows and results of older studies were added from their local folders, marked `local study folder` with the day of the runs. Where one public file was made from several, `source` names all of them and `source_sha256` is the digest of their list, one line `digest  path` for each.
+Brain 01.9 was copied from its finished local package and was not in a private commit at that time. `SOURCES.json` marks it `local package, 2026-12-28`. Parallel-01 was copied in the same way and is marked `local package, 2026-12-29`. The files of the persistent-geometry pilots were copied from their local folders and are marked `local pilot folder, 2026-12-23`, the day of the runs. No plan was frozen by hash for them. Later the rows and results of older studies were added from their local folders, marked `local study folder` with the day of the runs. Where one public file was made from several, `source` names all of them and `source_sha256` is the digest of their list, one line `digest  path` for each.
 
 All other files were copied from `2e3a2e8` (branch `records/brain-sessions`) and `dbd1dd0` (branch `main`). A bundle of the whole private repository is kept offline. Its SHA-256 is `2adcadd3bcd13fe48935ed910bf510414aba022abc3f58afbe0ef30dd38ef79e`. The commit and bundle identifiers let the project show an unchanged history later. They are not proof for an outsider today.
 
@@ -36,6 +37,7 @@ All other files were copied from `2e3a2e8` (branch `records/brain-sessions`) and
 | Brain 01.1, 01.2T, 01.3 | `R/brain01.1/return/NOTE.md`, `R/brain01.2T/return/NOTE.md`, `R/brain01.3/return/NOTE.md` |
 | Brain 01.4 to 01.8 | `R/brain01.4/return/NOTE-01-4.md`, `R/brain01.5/return/NOTE-01-5.md`, `R/brain01.6/return/NOTE-01-6.md`, `R/brain01.7/return/NOTE-01-7.md`, `R/brain01.8/return/NOTE-01-8.md` |
 | Brain 01.9 | `NOTE-01-9.md` of the local package, with `data/decision.json` and section 7 of `PLAN-19.md` |
+| Parallel-01 | `REPORT.md` and `STATUS.json` of the local package |
 | Brain 01.8, corrections | `R/brain01.8/corrections/2026-12-28-REVIEW-01-8.md` |
 | Seed 01, Seed 02 | `M/earlier-runs/seed01/SEED_REPORT.md`, `M/earlier-runs/seed02/DEVIATIONS.md` |
 | Seed Brain 01 to 03 (summaries only) | `M/earlier-runs/seedbrain01/NOTE.md`, `seedbrain02/NOTE.md`, `seedbrain03/NOTE.md` |
@@ -95,6 +97,7 @@ This shows that the published plan is the frozen one. It does not prove **when**
 | Brain 01.7 | 2026-12-28T03:14:29 | check at 03:21:06: 50 files, 0 changed. Times in `LEDGER.jsonl` |
 | Brain 01.8 | 2026-12-28T04:13:24 | check at 04:24:29: 54 files, 0 changed. Times in `LEDGER.jsonl` |
 | Brain 01.9 | 2026-12-28T11:37:08 | check at 13:33:32: 33 files, 0 changed. The recount found the question trees written 12:21 to 12:43, before the first scoring at 13:09:14 |
+| Parallel-01 | 2026-12-29: seed 05:36:58, collective 06:07:07, Brain 01.10 06:48:27, integration 14:05:08. Shared code 2026-12-28T16:49:49 | The four learning plans are in their freeze files by digest. Words and paths were replaced in the published plans, so their digests cannot be checked from here |
 
 **Limits.** All clocks and files were on the project's own machine. No outside party stamped them. A reader has to trust the project on the order, or treat the results as exploratory. Hashes of files that are not published, or whose local paths were replaced, cannot be checked from here. For LEARN01, Branch Reader 01 and 03 the plan itself is such a file.
 

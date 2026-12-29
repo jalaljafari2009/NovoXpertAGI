@@ -1,0 +1,17 @@
+{"what": "slot: scale: rung 1000 order 1", "waited": 2707.3, "seconds": 326.0, "peak_tree_mb": 90.0, "least_free_mb": 10839.3, "failed": false}
+{"what": "slot: scale: rung 1000 order 2", "waited": 0.0, "seconds": 304.0, "peak_tree_mb": 94.3, "least_free_mb": 10848.7, "failed": false}
+{"what": "slot: scale: rung 1000 order 3", "waited": 0.0, "seconds": 301.2, "peak_tree_mb": 94.9, "least_free_mb": 11174.3, "failed": false}
+{"what": "slot: scale: rung 10000 order 1", "waited": 0.0, "seconds": 2069.9, "peak_tree_mb": 143.8, "least_free_mb": 10025.9, "failed": false}
+{"what": "slot: scale: rung 10000 order 2", "waited": 0.0, "seconds": 2203.4, "peak_tree_mb": 145.3, "least_free_mb": 6838.5, "failed": false}
+{"what": "slot: scale: rung 10000 order 3", "waited": 0.0, "seconds": 2249.8, "peak_tree_mb": 146.0, "least_free_mb": 4074.8, "failed": false}
+{"what": "slot: scale: rung 100000 order 1", "waited": 0.0, "seconds": 10452.7, "peak_tree_mb": 761.1, "least_free_mb": 3879.7, "failed": false}
+{"what": "slot: scale: rung 100000 order 2", "waited": 0.0, "seconds": 11356.8, "peak_tree_mb": 763.1, "least_free_mb": 4359.9, "failed": false}
+{"what": "slot: scale: rung 100000 order 3", "waited": 0.0, "seconds": 10481.2, "peak_tree_mb": 744.7, "least_free_mb": 1484.9, "failed": false}
+{"what": "slot: scale: reader 1000", "waited": 378.3, "seconds": 54.3, "peak_tree_mb": 794.7, "least_free_mb": 8175.0, "failed": false}
+{"what": "slot: scale: reader 1000-b", "waited": 225.2, "seconds": 40.9, "peak_tree_mb": 845.6, "least_free_mb": 7968.1, "failed": false}
+{"what": "slot: scale: reader 1000", "waited": 54.0, "seconds": 498.2, "peak_tree_mb": 862.4, "least_free_mb": 7679.6, "failed": false}
+{"what": "slot: scale: reader 10000", "waited": 6.0, "seconds": 537.7, "peak_tree_mb": 904.3, "least_free_mb": 7425.7, "failed": false}
+{"what": "slot: scale: reader 100000", "waited": 597.6, "seconds": 1272.8, "peak_tree_mb": 1023.6, "least_free_mb": 6682.8, "failed": false}
+{"what": "slot: scale: composed 1000", "waited": 7227.7, "seconds": 517.9, "peak_tree_mb": 864.1, "least_free_mb": 7188.3, "failed": false}
+{"what": "slot: scale: composed 10000", "waited": 7280.0, "seconds": 867.4, "peak_tree_mb": 892.7, "least_free_mb": 6761.3, "failed": false}
+{"what": "slot: scale: composed 100000", "waited": 2160.7, "seconds": 6400.6, "peak_tree_mb": 937.9, "least_free_mb": 4225.8, "failed": false}

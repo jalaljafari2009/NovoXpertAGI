@@ -1,0 +1,42 @@
+{
+ "probes": {
+  "clean": 2,
+  "mixed": 3
+ },
+ "rows": [
+  {
+   "block": "S03",
+   "episode": "s10",
+   "kind": "mixed",
+   "links": 3,
+   "misread": [
+    false,
+    false,
+    false
+   ],
+   "probe": "14dace34bb49",
+   "second_view_same": [
+    true,
+    true,
+    true
+   ],
+   "story_read_right": true
+  }
+ ],
+ "summary": {
+  "clean": {
+   "contradictions": 0,
+   "lowest_margin_link_is_misread": 0,
+   "second_view_differs_on_the_lowest": 0,
+   "second_view_differs_somewhere": 0,
+   "with_a_misread_link_on_the_proof": 0
+  },
+  "mixed": {
+   "contradictions": 1,
+   "lowest_margin_link_is_misread": 0,
+   "second_view_differs_on_the_lowest": 0,
+   "second_view_differs_somewhere": 0,
+   "with_a_misread_link_on_the_proof": 0
+  }
+ }
+}

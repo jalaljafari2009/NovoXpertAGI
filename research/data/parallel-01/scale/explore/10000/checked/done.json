@@ -1,0 +1,17 @@
+{
+ "how": "checked",
+ "n": 10000,
+ "order": 1,
+ "seed": "defer-1",
+ "files": {
+  "base.jsonl": "c1f3ee84435714d3e49354012985ffeb22da7bc2dbfd42fa22bbe46b0939b38d",
+  "goals.json": "5cd4bfeaa5d83a5bc52d098f25998e1084e2a93552cf223f37a9a42bedcbe51b",
+  "events.jsonl": "3f237cc036a4655a0808cdd384c2a9d0c46789c430cc5fc674140cd18b478fa7",
+  "fresh.json": "86166111d86dd44caff2b4cd60b337c2b5c6bb1bd1d447b589ef602b647e7168",
+  "lookups.json": "1e6f8096e0046bd2507672b08958dfd41ee3b7d5c503d3f991ecc65b94c942db"
+ },
+ "batches": 10,
+ "step": 50,
+ "resumed": 0,
+ "rows_sha256": "48e4f070fbb1aabe1b96da6dc3862db80a1cb18fb474a73747d2d0a0800fbda7"
+}

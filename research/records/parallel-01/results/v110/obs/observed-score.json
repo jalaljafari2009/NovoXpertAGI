@@ -1,0 +1,417 @@
+{
+ "note": "Observed on one generator with one vocabulary. Not two origins. B reads the same family record from which C is computed; its errors come only from its own reading of the words.",
+ "other": {
+  "A against A2": {
+   "counts": {
+    "both_definite_supported": 3072,
+    "both_wrong": 262,
+    "conditional_b_given_a": 1.0,
+    "error_a": 262,
+    "error_b": 262,
+    "excess": 0.07801267835828993,
+    "first_accepts_unsupported": 194,
+    "reading": "both checkers err",
+    "same_value_given_first": 1.0,
+    "same_wrong": 262,
+    "second_accepts_unsupported": 194,
+    "second_never_errs_anywhere": false,
+    "second_silent_given_first": 0.0,
+    "second_wrong_given_first": 1.0,
+    "total": 13130,
+    "uncovered_a": 9864,
+    "uncovered_b": 9864,
+    "unsupported": 4708,
+    "unsupported_agreements": 194
+   },
+   "rates": {
+    "agreement on an unsupported pair, per unsupported pair": {
+     "count": [
+      194,
+      4708
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.03447550977506832,
+      0.048060344827586206
+     ],
+     "value": 0.041206457094307564
+    },
+    "both wrong with one value, per both definite": {
+     "count": [
+      262,
+      3072
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.07204230006609386,
+      0.09946902654867257
+     ],
+     "value": 0.08528645833333333
+    },
+    "both wrong, per both definite": {
+     "count": [
+      262,
+      3072
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.07204230006609386,
+      0.09946902654867257
+     ],
+     "value": 0.08528645833333333
+    },
+    "error of the first, per definite reply on supported": {
+     "count": [
+      262,
+      3072
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.07204230006609386,
+      0.09946902654867257
+     ],
+     "value": 0.08528645833333333
+    },
+    "error of the second, per definite reply on supported": {
+     "count": [
+      262,
+      3072
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.07204230006609386,
+      0.09946902654867257
+     ],
+     "value": 0.08528645833333333
+    },
+    "second wrong given first wrong": {
+     "count": [
+      262,
+      262
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      1.0,
+      1.0
+     ],
+     "value": 1.0
+    }
+   }
+  },
+  "A against B": {
+   "counts": {
+    "both_definite_supported": 3072,
+    "both_wrong": 0,
+    "conditional_b_given_a": 0.0,
+    "error_a": 262,
+    "error_b": 0,
+    "excess": 0.0,
+    "first_accepts_unsupported": 194,
+    "reading": "the second checker has no error at all here, so its conditional error is fixed by construction and shows no independence",
+    "same_value_given_first": 0.0,
+    "same_wrong": 0,
+    "second_accepts_unsupported": 0,
+    "second_never_errs_anywhere": true,
+    "second_silent_given_first": 0.0,
+    "second_wrong_given_first": 0.0,
+    "total": 13130,
+    "uncovered_a": 9864,
+    "uncovered_b": 4708,
+    "unsupported": 4708,
+    "unsupported_agreements": 0
+   },
+   "rates": {
+    "agreement on an unsupported pair, per unsupported pair": {
+     "count": [
+      0,
+      4708
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    },
+    "both wrong with one value, per both definite": {
+     "count": [
+      0,
+      3072
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    },
+    "both wrong, per both definite": {
+     "count": [
+      0,
+      3072
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    },
+    "error of the first, per definite reply on supported": {
+     "count": [
+      262,
+      3072
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.07204230006609386,
+      0.09946902654867257
+     ],
+     "value": 0.08528645833333333
+    },
+    "error of the second, per definite reply on supported": {
+     "count": [
+      0,
+      3072
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    },
+    "second wrong given first wrong": {
+     "count": [
+      0,
+      262
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    }
+   }
+  },
+  "a_definite_outside_c": 1672,
+  "blocks": 24,
+  "covered_by_c": 13130,
+  "definite": {
+   "a": 4938,
+   "a2": 4938,
+   "b": 8422
+  },
+  "families": 1200,
+  "questions": 22684,
+  "supported": 8422
+ },
+ "standard": {
+  "A against A2": {
+   "counts": {
+    "both_definite_supported": 122,
+    "both_wrong": 14,
+    "conditional_b_given_a": 1.0,
+    "error_a": 14,
+    "error_b": 14,
+    "excess": 0.10158559527008869,
+    "first_accepts_unsupported": 14,
+    "reading": "both checkers err",
+    "same_value_given_first": 1.0,
+    "same_wrong": 14,
+    "second_accepts_unsupported": 14,
+    "second_never_errs_anywhere": false,
+    "second_silent_given_first": 0.0,
+    "second_wrong_given_first": 1.0,
+    "total": 1200,
+    "uncovered_a": 1064,
+    "uncovered_b": 1064,
+    "unsupported": 584,
+    "unsupported_agreements": 14
+   },
+   "rates": {
+    "agreement on an unsupported pair, per unsupported pair": {
+     "count": [
+      14,
+      584
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.011456628477905073,
+      0.03986135181975736
+     ],
+     "value": 0.023972602739726026
+    },
+    "both wrong with one value, per both definite": {
+     "count": [
+      14,
+      122
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.05785123966942149,
+      0.17647058823529413
+     ],
+     "value": 0.11475409836065574
+    },
+    "both wrong, per both definite": {
+     "count": [
+      14,
+      122
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.05785123966942149,
+      0.17647058823529413
+     ],
+     "value": 0.11475409836065574
+    },
+    "error of the first, per definite reply on supported": {
+     "count": [
+      14,
+      122
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.05785123966942149,
+      0.17647058823529413
+     ],
+     "value": 0.11475409836065574
+    },
+    "error of the second, per definite reply on supported": {
+     "count": [
+      14,
+      122
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.05785123966942149,
+      0.17647058823529413
+     ],
+     "value": 0.11475409836065574
+    },
+    "second wrong given first wrong": {
+     "count": [
+      14,
+      14
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      1.0,
+      1.0
+     ],
+     "value": 1.0
+    }
+   }
+  },
+  "A against B": {
+   "counts": {
+    "both_definite_supported": 122,
+    "both_wrong": 0,
+    "conditional_b_given_a": 0.0,
+    "error_a": 14,
+    "error_b": 0,
+    "excess": 0.0,
+    "first_accepts_unsupported": 14,
+    "reading": "the second checker has no error at all here, so its conditional error is fixed by construction and shows no independence",
+    "same_value_given_first": 0.0,
+    "same_wrong": 0,
+    "second_accepts_unsupported": 0,
+    "second_never_errs_anywhere": true,
+    "second_silent_given_first": 0.0,
+    "second_wrong_given_first": 0.0,
+    "total": 1200,
+    "uncovered_a": 1064,
+    "uncovered_b": 584,
+    "unsupported": 584,
+    "unsupported_agreements": 0
+   },
+   "rates": {
+    "agreement on an unsupported pair, per unsupported pair": {
+     "count": [
+      0,
+      584
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    },
+    "both wrong with one value, per both definite": {
+     "count": [
+      0,
+      122
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    },
+    "both wrong, per both definite": {
+     "count": [
+      0,
+      122
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    },
+    "error of the first, per definite reply on supported": {
+     "count": [
+      14,
+      122
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.05785123966942149,
+      0.17647058823529413
+     ],
+     "value": 0.11475409836065574
+    },
+    "error of the second, per definite reply on supported": {
+     "count": [
+      0,
+      122
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    },
+    "second wrong given first wrong": {
+     "count": [
+      0,
+      14
+     ],
+     "draws_without_a_case": 0,
+     "interval95": [
+      0.0,
+      0.0
+     ],
+     "value": 0.0
+    }
+   }
+  },
+  "a_definite_outside_c": 0,
+  "blocks": 24,
+  "covered_by_c": 1200,
+  "definite": {
+   "a": 136,
+   "a2": 136,
+   "b": 616
+  },
+  "families": 1200,
+  "questions": 1200,
+  "supported": 616
+ }
+}

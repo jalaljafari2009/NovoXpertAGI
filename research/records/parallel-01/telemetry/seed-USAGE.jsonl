@@ -1,0 +1,174 @@
+{"what": "slot: seed: intake inference", "waited": 39.0, "seconds": 93.1, "peak_tree_mb": 845.3, "least_free_mb": 11061.4, "failed": false}
+{"what": "slot: seed: make dev", "waited": 0.0, "seconds": 118.3, "peak_tree_mb": 66.4, "least_free_mb": 11351.7, "failed": false}
+{"what": "make_seed.py dev", "cpu_seconds": 123.5, "peak_mb": 80.1}
+{"what": "slot: read seed/dev 21101 0-512", "waited": 0.0, "seconds": 89.2, "peak_tree_mb": 873.6, "least_free_mb": 10997.3, "failed": false}
+{"what": "slot: read seed/dev 21101 512-864", "waited": 0.0, "seconds": 65.9, "peak_tree_mb": 886.8, "least_free_mb": 10714.0, "failed": false}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 299.4, "peak_mb": 384.0}
+{"what": "slot: read seed/dev 22307 0-512", "waited": 0.0, "seconds": 109.1, "peak_tree_mb": 871.5, "least_free_mb": 10726.1, "failed": false}
+{"what": "slot: read seed/dev 22307 512-864", "waited": 0.0, "seconds": 72.9, "peak_tree_mb": 863.1, "least_free_mb": 11237.3, "failed": false}
+{"what": "reader.py <local> <local> 22307", "cpu_seconds": 341.9, "peak_mb": 387.2}
+{"what": "lock_seed.py part dev 21101-B 0 4", "cpu_seconds": 6.9, "peak_mb": 95.6}
+{"what": "lock_seed.py part dev 21101-B 1 4", "cpu_seconds": 6.1, "peak_mb": 95.5}
+{"what": "lock_seed.py part dev 21101-B 2 4", "cpu_seconds": 6.0, "peak_mb": 95.5}
+{"what": "lock_seed.py part dev 21101-B 3 4", "cpu_seconds": 6.0, "peak_mb": 95.2}
+{"what": "lock_seed.py join dev 21101-B 4", "cpu_seconds": 3.1, "peak_mb": 41.5}
+{"what": "slot: seed: lock dev 21101-B", "waited": 0.0, "seconds": 29.1, "peak_tree_mb": 98.9, "least_free_mb": 11626.8, "failed": false}
+{"what": "recheck_seed.py dev 21101-B", "cpu_seconds": 5.7, "peak_mb": 96.1}
+{"what": "lock_seed.py part dev 22307-B 0 4", "cpu_seconds": 8.0, "peak_mb": 95.1}
+{"what": "lock_seed.py part dev 22307-B 1 4", "cpu_seconds": 5.7, "peak_mb": 95.2}
+{"what": "lock_seed.py part dev 22307-B 2 4", "cpu_seconds": 5.4, "peak_mb": 95.3}
+{"what": "lock_seed.py part dev 22307-B 3 4", "cpu_seconds": 5.3, "peak_mb": 95.6}
+{"what": "lock_seed.py join dev 22307-B 4", "cpu_seconds": 2.8, "peak_mb": 41.3}
+{"what": "slot: seed: lock dev 22307-B", "waited": 0.0, "seconds": 28.5, "peak_tree_mb": 98.5, "least_free_mb": 11582.4, "failed": false}
+{"what": "recheck_seed.py dev 22307-B", "cpu_seconds": 6.5, "peak_mb": 95.5}
+{"what": "reply_seed.py dev 21101-B", "cpu_seconds": 3.7, "peak_mb": 41.0}
+{"what": "gate_seed.py dev 21101-B", "cpu_seconds": 3.7, "peak_mb": 41.0}
+{"what": "reply_seed.py dev 22307-B", "cpu_seconds": 3.6, "peak_mb": 41.1}
+{"what": "gate_seed.py dev 22307-B", "cpu_seconds": 3.3, "peak_mb": 41.0}
+{"what": "tables.py <local> <local> 21101 0 4", "cpu_seconds": 5.0, "peak_mb": 95.2}
+{"what": "tables.py <local> <local> 21101 1 4", "cpu_seconds": 5.3, "peak_mb": 95.6}
+{"what": "tables.py <local> <local> 21101 2 4", "cpu_seconds": 4.5, "peak_mb": 95.3}
+{"what": "tables.py <local> <local> 21101 3 4", "cpu_seconds": 5.5, "peak_mb": 95.5}
+{"what": "slot: seed: tables dev 21101-B", "waited": 4826.7, "seconds": 21.2, "peak_tree_mb": 98.7, "least_free_mb": 10974.5, "failed": false}
+{"what": "tables.py <local> <local> 22307 0 4", "cpu_seconds": 6.4, "peak_mb": 94.9}
+{"what": "tables.py <local> <local> 22307 1 4", "cpu_seconds": 6.7, "peak_mb": 94.8}
+{"what": "tables.py <local> <local> 22307 2 4", "cpu_seconds": 4.5, "peak_mb": 95.1}
+{"what": "tables.py <local> <local> 22307 3 4", "cpu_seconds": 5.6, "peak_mb": 95.0}
+{"what": "slot: seed: tables dev 22307-B", "waited": 0.0, "seconds": 23.6, "peak_tree_mb": 96.8, "least_free_mb": 11291.1, "failed": false}
+{"what": "slot: seed: store dev", "waited": 198.2, "seconds": 49.7, "peak_tree_mb": 116.8, "least_free_mb": 11388.1, "failed": false}
+{"what": "store_seed.py dev", "cpu_seconds": 6.3, "peak_mb": 100.6}
+{"what": "score_seed.py dev 21101-B", "cpu_seconds": 9.6, "peak_mb": 53.7}
+{"what": "cross_seed.py dev 21101-B", "cpu_seconds": 11.0, "peak_mb": 41.4}
+{"what": "diagnose_seed.py dev 21101-B", "cpu_seconds": 3.8, "peak_mb": 104.7}
+{"what": "score_seed.py dev 22307-B", "cpu_seconds": 8.8, "peak_mb": 52.7}
+{"what": "cross_seed.py dev 22307-B", "cpu_seconds": 12.9, "peak_mb": 40.9}
+{"what": "diagnose_seed.py dev 22307-B", "cpu_seconds": 4.3, "peak_mb": 104.4}
+{"what": "slot: seed: tests", "waited": 8209.0, "seconds": 59.6, "peak_tree_mb": 132.1, "least_free_mb": 7748.9, "failed": true}
+{"what": "test_seed.py dev", "cpu_seconds": 59.6, "peak_mb": 141.3}
+{"what": "feasible_seed.py", "cpu_seconds": 18.0, "peak_mb": 231.2}
+{"what": "slot: seed: make main", "waited": 387.3, "seconds": 459.4, "peak_tree_mb": 161.4, "least_free_mb": 6881.4, "failed": false}
+{"what": "make_seed.py main", "cpu_seconds": 463.8, "peak_mb": 175.4}
+{"what": "slot: seed: make oom", "waited": 78.3, "seconds": 128.8, "peak_tree_mb": 84.8, "least_free_mb": 8443.2, "failed": false}
+{"what": "make_seed.py oom", "cpu_seconds": 134.5, "peak_mb": 98.4}
+{"what": "slot: seed: make build", "waited": 9.0, "seconds": 92.6, "peak_tree_mb": 91.7, "least_free_mb": 7862.7, "failed": false}
+{"what": "make_seed.py build", "cpu_seconds": 97.6, "peak_mb": 107.6}
+{"what": "slot: seed: make valid", "waited": 36.0, "seconds": 15.6, "peak_tree_mb": 70.8, "least_free_mb": 8209.8, "failed": false}
+{"what": "make_seed.py valid", "cpu_seconds": 22.0, "peak_mb": 80.3}
+{"what": "slot: read seed/main 21101 0-512", "waited": 1059.9, "seconds": 90.4, "peak_tree_mb": 877.1, "least_free_mb": 7615.9, "failed": false}
+{"what": "slot: read seed/main 21101 512-1024", "waited": 0.0, "seconds": 83.7, "peak_tree_mb": 886.6, "least_free_mb": 8056.8, "failed": false}
+{"what": "slot: read seed/main 21101 1024-1536", "waited": 0.0, "seconds": 86.5, "peak_tree_mb": 902.0, "least_free_mb": 7496.4, "failed": false}
+{"what": "slot: read seed/main 21101 1536-2048", "waited": 0.0, "seconds": 82.6, "peak_tree_mb": 1002.5, "least_free_mb": 7675.2, "failed": false}
+{"what": "slot: read seed/main 21101 2048-2560", "waited": 0.0, "seconds": 86.5, "peak_tree_mb": 956.7, "least_free_mb": 7968.3, "failed": false}
+{"what": "slot: read seed/main 21101 2560-3072", "waited": 0.0, "seconds": 86.8, "peak_tree_mb": 1136.8, "least_free_mb": 7830.8, "failed": false}
+{"what": "slot: read seed/main 21101 3072-3456", "waited": 0.0, "seconds": 79.8, "peak_tree_mb": 1191.0, "least_free_mb": 7527.7, "failed": false}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 1154.9, "peak_mb": 730.9}
+{"what": "slot: read seed/main 22307 0-512", "waited": 1267.1, "seconds": 96.4, "peak_tree_mb": 847.7, "least_free_mb": 7023.7, "failed": false}
+{"what": "slot: read seed/main 22307 512-1024", "waited": 0.0, "seconds": 90.0, "peak_tree_mb": 893.0, "least_free_mb": 8134.9, "failed": false}
+{"what": "slot: read seed/main 22307 1024-1536", "waited": 0.0, "seconds": 91.4, "peak_tree_mb": 993.6, "least_free_mb": 7619.5, "failed": false}
+{"what": "slot: read seed/main 22307 1536-2048", "waited": 0.0, "seconds": 86.2, "peak_tree_mb": 922.8, "least_free_mb": 7838.9, "failed": false}
+{"what": "slot: read seed/main 22307 2048-2560", "waited": 1054.0, "seconds": 89.0, "peak_tree_mb": 983.1, "least_free_mb": 7330.3, "failed": false}
+{"what": "slot: read seed/main 22307 2560-3072", "waited": 0.0, "seconds": 91.3, "peak_tree_mb": 969.5, "least_free_mb": 7382.4, "failed": false}
+{"what": "slot: read seed/main 22307 3072-3456", "waited": 0.0, "seconds": 74.4, "peak_tree_mb": 1127.8, "least_free_mb": 7318.7, "failed": false}
+{"what": "reader.py <local> <local> 22307", "cpu_seconds": 1201.8, "peak_mb": 731.9}
+{"what": "lock_seed.py part main 21101-B 0 4", "cpu_seconds": 17.7, "peak_mb": 354.4}
+{"what": "lock_seed.py part main 21101-B 1 4", "cpu_seconds": 21.5, "peak_mb": 353.5}
+{"what": "lock_seed.py part main 21101-B 2 4", "cpu_seconds": 19.6, "peak_mb": 354.3}
+{"what": "lock_seed.py part main 21101-B 3 4", "cpu_seconds": 19.8, "peak_mb": 353.9}
+{"what": "lock_seed.py join main 21101-B 4", "cpu_seconds": 6.4, "peak_mb": 45.6}
+{"what": "slot: seed: lock main 21101-B", "waited": 5656.9, "seconds": 87.1, "peak_tree_mb": 350.2, "least_free_mb": 7644.2, "failed": false}
+{"what": "recheck_seed.py main 21101-B", "cpu_seconds": 19.9, "peak_mb": 355.5}
+{"what": "lock_seed.py part main 22307-B 0 4", "cpu_seconds": 20.3, "peak_mb": 353.0}
+{"what": "lock_seed.py part main 22307-B 1 4", "cpu_seconds": 20.6, "peak_mb": 352.6}
+{"what": "lock_seed.py part main 22307-B 2 4", "cpu_seconds": 17.4, "peak_mb": 352.7}
+{"what": "lock_seed.py part main 22307-B 3 4", "cpu_seconds": 17.8, "peak_mb": 352.8}
+{"what": "lock_seed.py join main 22307-B 4", "cpu_seconds": 5.6, "peak_mb": 45.2}
+{"what": "slot: seed: lock main 22307-B", "waited": 9868.3, "seconds": 95.3, "peak_tree_mb": 349.4, "least_free_mb": 4868.1, "failed": false}
+{"what": "recheck_seed.py main 22307-B", "cpu_seconds": 18.0, "peak_mb": 354.5}
+{"what": "reply_seed.py main 21101-B", "cpu_seconds": 6.5, "peak_mb": 55.2}
+{"what": "gate_seed.py main 21101-B", "cpu_seconds": 6.4, "peak_mb": 45.2}
+{"what": "reply_seed.py main 22307-B", "cpu_seconds": 6.8, "peak_mb": 54.9}
+{"what": "gate_seed.py main 22307-B", "cpu_seconds": 5.8, "peak_mb": 45.0}
+{"what": "tables.py <local> <local> 21101 0 4", "cpu_seconds": 19.4, "peak_mb": 349.1}
+{"what": "tables.py <local> <local> 21101 1 4", "cpu_seconds": 17.1, "peak_mb": 348.7}
+{"what": "tables.py <local> <local> 21101 2 4", "cpu_seconds": 18.3, "peak_mb": 348.5}
+{"what": "tables.py <local> <local> 21101 3 4", "cpu_seconds": 19.6, "peak_mb": 348.6}
+{"what": "slot: seed: tables main 21101-B", "waited": 600.4, "seconds": 79.7, "peak_tree_mb": 346.0, "least_free_mb": 6045.2, "failed": false}
+{"what": "tables.py <local> <local> 22307 0 4", "cpu_seconds": 20.9, "peak_mb": 347.3}
+{"what": "tables.py <local> <local> 22307 1 4", "cpu_seconds": 25.0, "peak_mb": 347.5}
+{"what": "tables.py <local> <local> 22307 2 4", "cpu_seconds": 28.9, "peak_mb": 347.3}
+{"what": "tables.py <local> <local> 22307 3 4", "cpu_seconds": 23.7, "peak_mb": 347.3}
+{"what": "slot: seed: tables main 22307-B", "waited": 0.0, "seconds": 103.2, "peak_tree_mb": 344.5, "least_free_mb": 5893.4, "failed": false}
+{"what": "slot: seed: store main", "waited": 2908.9, "seconds": 271.8, "peak_tree_mb": 396.4, "least_free_mb": 5635.3, "failed": false}
+{"what": "store_seed.py main", "cpu_seconds": 29.3, "peak_mb": 358.4}
+{"what": "score_seed.py main 21101-B", "cpu_seconds": 17.9, "peak_mb": 88.7}
+{"what": "cross_seed.py main 21101-B", "cpu_seconds": 31.4, "peak_mb": 44.7}
+{"what": "diagnose_seed.py main 21101-B", "cpu_seconds": 11.5, "peak_mb": 386.5}
+{"what": "score_seed.py main 22307-B", "cpu_seconds": 28.7, "peak_mb": 87.5}
+{"what": "cross_seed.py main 22307-B", "cpu_seconds": 39.4, "peak_mb": 45.1}
+{"what": "diagnose_seed.py main 22307-B", "cpu_seconds": 16.7, "peak_mb": 384.2}
+{"what": "slot: read seed/oom 21101 0-512", "waited": 964.8, "seconds": 85.1, "peak_tree_mb": 846.0, "least_free_mb": 6569.5, "failed": false}
+{"what": "slot: read seed/oom 21101 512-864", "waited": 0.0, "seconds": 65.4, "peak_tree_mb": 900.3, "least_free_mb": 5985.8, "failed": false}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 291.1, "peak_mb": 399.1}
+{"what": "slot: read seed/oom 22307 0-512", "waited": 144.8, "seconds": 136.3, "peak_tree_mb": 871.9, "least_free_mb": 6438.4, "failed": false}
+{"what": "slot: read seed/oom 22307 512-864", "waited": 0.0, "seconds": 99.4, "peak_tree_mb": 870.4, "least_free_mb": 6768.6, "failed": false}
+{"what": "reader.py <local> <local> 22307", "cpu_seconds": 399.3, "peak_mb": 394.5}
+{"what": "lock_seed.py part oom 21101-B 0 4", "cpu_seconds": 8.1, "peak_mb": 101.1}
+{"what": "lock_seed.py part oom 21101-B 1 4", "cpu_seconds": 8.7, "peak_mb": 101.0}
+{"what": "lock_seed.py part oom 21101-B 2 4", "cpu_seconds": 9.3, "peak_mb": 101.2}
+{"what": "lock_seed.py part oom 21101-B 3 4", "cpu_seconds": 8.6, "peak_mb": 100.9}
+{"what": "lock_seed.py join oom 21101-B 4", "cpu_seconds": 5.6, "peak_mb": 44.9}
+{"what": "slot: seed: lock oom 21101-B", "waited": 0.0, "seconds": 47.8, "peak_tree_mb": 102.4, "least_free_mb": 7466.8, "failed": false}
+{"what": "recheck_seed.py oom 21101-B", "cpu_seconds": 10.0, "peak_mb": 100.8}
+{"what": "lock_seed.py part oom 22307-B 0 4", "cpu_seconds": 8.6, "peak_mb": 100.8}
+{"what": "lock_seed.py part oom 22307-B 1 4", "cpu_seconds": 9.4, "peak_mb": 100.8}
+{"what": "lock_seed.py part oom 22307-B 2 4", "cpu_seconds": 10.4, "peak_mb": 100.7}
+{"what": "lock_seed.py part oom 22307-B 3 4", "cpu_seconds": 10.7, "peak_mb": 100.4}
+{"what": "lock_seed.py join oom 22307-B 4", "cpu_seconds": 6.3, "peak_mb": 45.0}
+{"what": "slot: seed: lock oom 22307-B", "waited": 0.0, "seconds": 49.4, "peak_tree_mb": 8391.9, "least_free_mb": 7116.6, "failed": false}
+{"what": "recheck_seed.py oom 22307-B", "cpu_seconds": 9.5, "peak_mb": 100.8}
+{"what": "reply_seed.py oom 21101-B", "cpu_seconds": 5.0, "peak_mb": 44.8}
+{"what": "gate_seed.py oom 21101-B", "cpu_seconds": 5.8, "peak_mb": 44.8}
+{"what": "reply_seed.py oom 22307-B", "cpu_seconds": 6.0, "peak_mb": 44.9}
+{"what": "gate_seed.py oom 22307-B", "cpu_seconds": 5.8, "peak_mb": 45.2}
+{"what": "tables.py <local> <local> 21101 0 4", "cpu_seconds": 7.4, "peak_mb": 95.2}
+{"what": "tables.py <local> <local> 21101 1 4", "cpu_seconds": 6.9, "peak_mb": 94.9}
+{"what": "tables.py <local> <local> 21101 2 4", "cpu_seconds": 5.4, "peak_mb": 95.2}
+{"what": "tables.py <local> <local> 21101 3 4", "cpu_seconds": 6.0, "peak_mb": 95.2}
+{"what": "slot: seed: tables oom 21101-B", "waited": 0.0, "seconds": 27.1, "peak_tree_mb": 97.2, "least_free_mb": 6929.4, "failed": false}
+{"what": "tables.py <local> <local> 22307 0 4", "cpu_seconds": 9.4, "peak_mb": 95.0}
+{"what": "tables.py <local> <local> 22307 1 4", "cpu_seconds": 6.8, "peak_mb": 94.6}
+{"what": "tables.py <local> <local> 22307 2 4", "cpu_seconds": 5.9, "peak_mb": 94.7}
+{"what": "tables.py <local> <local> 22307 3 4", "cpu_seconds": 8.1, "peak_mb": 94.6}
+{"what": "slot: seed: tables oom 22307-B", "waited": 0.0, "seconds": 31.8, "peak_tree_mb": 97.0, "least_free_mb": 6838.7, "failed": false}
+{"what": "slot: seed: store oom", "waited": 0.0, "seconds": 59.2, "peak_tree_mb": 118.0, "least_free_mb": 6919.4, "failed": false}
+{"what": "store_seed.py oom", "cpu_seconds": 9.4, "peak_mb": 102.6}
+{"what": "score_seed.py oom 21101-B", "cpu_seconds": 12.2, "peak_mb": 58.6}
+{"what": "cross_seed.py oom 21101-B", "cpu_seconds": 13.6, "peak_mb": 44.8}
+{"what": "diagnose_seed.py oom 21101-B", "cpu_seconds": 7.6, "peak_mb": 109.9}
+{"what": "score_seed.py oom 22307-B", "cpu_seconds": 10.5, "peak_mb": 58.0}
+{"what": "cross_seed.py oom 22307-B", "cpu_seconds": 13.1, "peak_mb": 44.8}
+{"what": "diagnose_seed.py oom 22307-B", "cpu_seconds": 7.4, "peak_mb": 108.8}
+{"what": "slot: read seed/build 21101 0-512", "waited": 0.0, "seconds": 92.0, "peak_tree_mb": 842.1, "least_free_mb": 6132.0, "failed": false}
+{"what": "slot: read seed/build 21101 512-576", "waited": 0.0, "seconds": 14.3, "peak_tree_mb": 831.6, "least_free_mb": 7117.6, "failed": false}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 194.9, "peak_mb": 357.9}
+{"what": "lock_seed.py part build 21101-B 0 4", "cpu_seconds": 11.8, "peak_mb": 69.0}
+{"what": "lock_seed.py part build 21101-B 1 4", "cpu_seconds": 10.1, "peak_mb": 68.5}
+{"what": "lock_seed.py part build 21101-B 2 4", "cpu_seconds": 11.9, "peak_mb": 68.9}
+{"what": "lock_seed.py part build 21101-B 3 4", "cpu_seconds": 13.0, "peak_mb": 68.9}
+{"what": "lock_seed.py join build 21101-B 4", "cpu_seconds": 7.5, "peak_mb": 45.1}
+{"what": "slot: seed: lock build 21101-B", "waited": 0.0, "seconds": 58.9, "peak_tree_mb": 72.3, "least_free_mb": 6415.3, "failed": false}
+{"what": "recheck_seed.py build 21101-B", "cpu_seconds": 13.8, "peak_mb": 70.1}
+{"what": "reply_seed.py build 21101-B", "cpu_seconds": 8.4, "peak_mb": 44.6}
+{"what": "gate_seed.py build 21101-B", "cpu_seconds": 8.1, "peak_mb": 44.9}
+{"what": "slot: read seed/valid 21101 0-144", "waited": 0.0, "seconds": 49.8, "peak_tree_mb": 853.8, "least_free_mb": 6756.7, "failed": false}
+{"what": "reader.py <local> <local> 21101", "cpu_seconds": 83.9, "peak_mb": 343.1}
+{"what": "slot: seed: build serve", "waited": 0.0, "seconds": 18.1, "peak_tree_mb": 31.1, "least_free_mb": 7195.1, "failed": false}
+{"what": "build_seed.py serve", "cpu_seconds": 14.4, "peak_mb": 47.1}
+{"what": "slot: seed: supplementary cold start", "waited": 0.0, "seconds": 4.8, "peak_tree_mb": 31.9, "least_free_mb": 7206.7, "failed": true}
+{"what": "cold_mirror.py", "cpu_seconds": 7.6, "peak_mb": 45.7}
+{"what": "slot: seed: build score", "waited": 0.0, "seconds": 4.5, "peak_tree_mb": 25.0, "least_free_mb": 6655.3, "failed": false}
+{"what": "build_seed.py score", "cpu_seconds": 7.3, "peak_mb": 47.5}
+{"what": "slot: seed: supplementary cold start", "waited": 0.0, "seconds": 6.7, "peak_tree_mb": 32.7, "least_free_mb": 7402.1, "failed": false}
+{"what": "cold_mirror.py", "cpu_seconds": 6.4, "peak_mb": 45.7}
+{"what": "slot: seed: build artifact", "waited": 0.0, "seconds": 3.6, "peak_tree_mb": 22.5, "least_free_mb": 7536.7, "failed": false}
+{"what": "build_seed.py artifact", "cpu_seconds": 5.5, "peak_mb": 47.1}

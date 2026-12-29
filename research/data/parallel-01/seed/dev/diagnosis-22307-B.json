@@ -1,0 +1,20 @@
+{
+ "by_block": {
+  "pair - no_lesson": {
+   "S00": 1
+  },
+  "pair - split": {},
+  "split - no_lesson": {
+   "S00": 1
+  }
+ },
+ "counts": {
+  "pair - no_lesson": {
+   "open -> wrong: read_broken": 1
+  },
+  "pair - split": {},
+  "split - no_lesson": {
+   "open -> wrong: read_broken": 1
+  }
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "files": [
+  {
+   "what": "seed/build-supplement/differences.json",
+   "why": "a list drawn from the shipped answers, with private words; the replay prints the same differences by target"
+  },
+  {
+   "what": "seed/build: values of the learned rules, the store seed.sqlite3; seed/valid: the stored readings",
+   "why": "learned values of many slots under one alias would amount to the rule table, and so would readings beside the answers under them. Supports and right or wrong are shipped per slot, answers per target"
+  },
+  {
+   "what": "seed/artifact",
+   "why": "goes to the integration lane on this host, not into the return"
+  },
+  {
+   "what": "seed/intake",
+   "why": "private feedback traces: no content leaves the host, only the counts in REPORT.md"
+  },
+  {
+   "what": "seed: true links of the stories, true values of open slots",
+   "why": "together with the visible rules they would amount to the evaluator's rule table; misread_links of the diagnosis is shipped but not recomputed"
+  },
+  {
+   "what": "v110/dev (the first development design)",
+   "why": "it filled 1 of its 6 blocks and was closed unread and unscored, so its files stay closed; the count and the reason are in freeze/v110/CORRECTIONS.md and rows/v110/yield.json, its four program files in code/v110/first-design"
+  },
+  {
+   "what": "v110: true links of the stories, family records, truthful replies of stories outside the locked checks, list of false worlds",
+   "why": "with the visible rules they would amount to the evaluator's rule table; so the choice among the locked sets of the true world (picks.json) is shipped, not recomputed"
+  },
+  {
+   "what": "coll/*/sites, key stubs and stores",
+   "why": "working state of the simulated sites; packets and stores carry private words. Rules, answers and states per arm are in episodes.jsonl"
+  },
+  {
+   "what": "coll/mech/real-cases-log.json",
+   "why": "search log of the case selection, no result depends on it"
+  },
+  {
+   "what": "the 64 rows 'rules' of scale/harness/shapes.json and the 36 of scale/e2e1b-rules.json",
+   "why": "a complete rule table does not go into this package, aliased or not. Consequence: the workload (gen.py) cannot be made again from the package alone; the sha256 of its inputs are in every done.json"
+  },
+  {
+   "what": "scale/work, scale/runs/work and all *.sqlite3",
+   "why": "stores of up to 275 MB each, made again by the harness; their contents were compared at every batch, the result is in rows.jsonl"
+  },
+  {
+   "what": "scale/runs/dev, devm, e2e-dev, e2e-test, explore/dev*",
+   "why": "development runs before the freeze; no reported number uses them"
+  },
+  {
+   "what": "scale/src",
+   "why": "a copy of the public source; the change is scale-01.patch, the commit is in SOURCE.json"
+  },
+  {
+   "what": "integ/out/*/sites, conflict, snapshot, scale-job.json, stores",
+   "why": "working state of the simulated sites and packets with private words; states, answers, proofs and outcomes are in the eight step files"
+  },
+  {
+   "what": "integ: digests of the step files and of Scale inputs over private words",
+   "why": "replaced by numbers; equal stays equal"
+  }
+ ],
+ "note": "What is not in this package, and why"
+}

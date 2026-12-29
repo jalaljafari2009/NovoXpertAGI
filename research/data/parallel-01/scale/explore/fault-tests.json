@@ -1,0 +1,45 @@
+{
+ "no fault": {
+  "exit": 0,
+  "what": null,
+  "event": null,
+  "cls": null,
+  "error": null
+ },
+ "forgotten mark": {
+  "exit": 3,
+  "what": "every changed question is marked",
+  "event": 19,
+  "cls": "hub_down",
+  "error": null
+ },
+ "mark ignored": {
+  "exit": 3,
+  "what": "sampled answer, proofs and cost",
+  "event": 19,
+  "cls": "hub_down",
+  "error": null
+ },
+ "mark after the commit": {
+  "exit": 3,
+  "what": "every changed question is marked",
+  "event": 23,
+  "cls": "hub_up",
+  "error": null
+ },
+ "mark cleared without derivation": {
+  "exit": 3,
+  "what": "answers in the middle of the catch-up",
+  "event": 19,
+  "cls": "hub_down",
+  "error": null
+ },
+ "mark dropped by a local change": {
+  "exit": 3,
+  "what": "no mark is lost by a change",
+  "event": 24,
+  "cls": "alternative_loss",
+  "error": null
+ },
+ "plain index on a file with marks": "rebuilds before it answers"
+}

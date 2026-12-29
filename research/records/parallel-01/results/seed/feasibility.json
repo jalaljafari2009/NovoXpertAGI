@@ -1,0 +1,488 @@
+{
+ "confirmatory": false,
+ "label": "FEASIBILITY_ONLY",
+ "routes": {
+  "21101-B": {
+   "all_mean": {
+    "exact": [
+     41,
+     1728
+    ],
+    "value": 0.023726851851851853
+   },
+   "blocks": {
+    "01.9 S00": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      1,
+      5
+     ],
+     "points": 0
+    },
+    "01.9 S01": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      2,
+      9
+     ],
+     "points": 0
+    },
+    "01.9 S02": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      6,
+      7
+     ],
+     "points": 0
+    },
+    "01.9 S03": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      6,
+      10
+     ],
+     "points": 0
+    },
+    "01.9 S04": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      6,
+      4
+     ],
+     "points": 7
+    },
+    "01.9 S05": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      7,
+      4
+     ],
+     "points": 14
+    },
+    "01.9 S06": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      1,
+      8
+     ],
+     "points": 4
+    },
+    "01.9 S07": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      8,
+      3
+     ],
+     "points": 0
+    },
+    "01.9 S08": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      0,
+      2
+     ],
+     "points": 0
+    },
+    "01.9 S09": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      5,
+      8
+     ],
+     "points": 9
+    },
+    "01.9 S10": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      3,
+      4
+     ],
+     "points": 1
+    },
+    "01.9 S11": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      3,
+      1
+     ],
+     "points": 6
+    },
+    "dev S00": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      6,
+      1
+     ],
+     "points": 0
+    },
+    "dev S01": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      7,
+      5
+     ],
+     "points": 0
+    },
+    "dev S02": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      5,
+      3
+     ],
+     "points": 0
+    },
+    "dev S03": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      0,
+      2
+     ],
+     "points": 0
+    },
+    "dev S04": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      4,
+      7
+     ],
+     "points": 0
+    },
+    "dev S05": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      3,
+      2
+     ],
+     "points": 0
+    }
+   },
+   "dev_mean": {
+    "exact": [
+     0,
+     1
+    ],
+    "value": 0.0
+   },
+   "informative_dev": 1,
+   "informative_seen": 6,
+   "opportunity": true,
+   "power_at_018": {
+    "exact": [
+     1149,
+     2000
+    ],
+    "value": 0.5745
+   },
+   "power_at_030": {
+    "exact": [
+     1,
+     1
+    ],
+    "value": 1.0
+   },
+   "power_unknown": true,
+   "powered": false,
+   "projected_blocks_with_different_questions": {
+    "exact": [
+     28,
+     3
+    ],
+    "value": 9.333333333333334
+   },
+   "projected_informative_of_24": {
+    "exact": [
+     28,
+     3
+    ],
+    "value": 9.333333333333334
+   },
+   "variance": {
+    "exact": [
+     5141,
+     2820096
+    ],
+    "value": 0.001822987586238199
+   },
+   "zero_blocks": 12
+  },
+  "22307-B": {
+   "all_mean": {
+    "exact": [
+     19,
+     864
+    ],
+    "value": 0.02199074074074074
+   },
+   "blocks": {
+    "01.9 S00": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      1,
+      5
+     ],
+     "points": 0
+    },
+    "01.9 S01": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      2,
+      9
+     ],
+     "points": 0
+    },
+    "01.9 S02": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      6,
+      7
+     ],
+     "points": 0
+    },
+    "01.9 S03": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      6,
+      10
+     ],
+     "points": 0
+    },
+    "01.9 S04": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      6,
+      4
+     ],
+     "points": 18
+    },
+    "01.9 S05": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      7,
+      4
+     ],
+     "points": 0
+    },
+    "01.9 S06": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      1,
+      8
+     ],
+     "points": 0
+    },
+    "01.9 S07": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      8,
+      3
+     ],
+     "points": 0
+    },
+    "01.9 S08": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      0,
+      2
+     ],
+     "points": 0
+    },
+    "01.9 S09": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      5,
+      8
+     ],
+     "points": 6
+    },
+    "01.9 S10": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      3,
+      4
+     ],
+     "points": 1
+    },
+    "01.9 S11": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      3,
+      1
+     ],
+     "points": 5
+    },
+    "dev S00": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      6,
+      1
+     ],
+     "points": 0
+    },
+    "dev S01": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      7,
+      5
+     ],
+     "points": 0
+    },
+    "dev S02": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      5,
+      3
+     ],
+     "points": 0
+    },
+    "dev S03": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      0,
+      2
+     ],
+     "points": 0
+    },
+    "dev S04": {
+     "different_questions": 0,
+     "different_states": 0,
+     "informative": false,
+     "pair": [
+      4,
+      7
+     ],
+     "points": 0
+    },
+    "dev S05": {
+     "different_questions": 1,
+     "different_states": 1,
+     "informative": true,
+     "pair": [
+      3,
+      2
+     ],
+     "points": 8
+    }
+   },
+   "dev_mean": {
+    "exact": [
+     1,
+     72
+    ],
+    "value": 0.013888888888888888
+   },
+   "informative_dev": 2,
+   "informative_seen": 4,
+   "opportunity": true,
+   "power_at_018": {
+    "exact": [
+     4407,
+     10000
+    ],
+    "value": 0.4407
+   },
+   "power_at_030": {
+    "exact": [
+     1,
+     1
+    ],
+    "value": 1.0
+   },
+   "power_unknown": true,
+   "powered": false,
+   "projected_blocks_with_different_questions": {
+    "exact": [
+     8,
+     1
+    ],
+    "value": 8.0
+   },
+   "projected_informative_of_24": {
+    "exact": [
+     8,
+     1
+    ],
+    "value": 8.0
+   },
+   "variance": {
+    "exact": [
+     13,
+     5508
+    ],
+    "value": 0.0023602033405954975
+   },
+   "zero_blocks": 13
+  }
+ },
+ "source": {
+  "dev": "6 blocks, new",
+  "seen": "12 slot pairs of 01.9, seen before, development evidence only"
+ }
+}

@@ -36,6 +36,7 @@ Their stories come from a generator whose sentence templates derive from CLUTRR 
 | Brain 01.7 | `brain-017/panel` | listed in [DATA.md](DATA.md) |
 | Brain 01.8 | `brain-018/panel` | not published, see the digest of the complete return in [DATA.md](DATA.md) |
 | Brain 01.9 | `brain-019` | `gold.json` and `answers.json` in [DATA.md](DATA.md) |
+| Parallel-01, all lanes | salts that begin with `p01/`, in [OVERVIEW.md](parallel-01/design/OVERVIEW.md) | references are in `targets.jsonl.gz` of [`research/data/parallel-01`](../data/README.md) |
 | Seed 01, Seed 02, XR | 22101, 22102 (Seed 02) | keys were not in the source record |
 | XR Head 01, AI Review 01 | made by a task kit | reference answers, without the code, in `results/` of [xr-head-01](code-readers/xr-head-01/README.md) and [ai-review-01](code-readers/ai-review-01/README.md) |
 | Branch Reader 03 | in `gen_branch3.py` | hashes in `code-readers/branch-reader-03/FROZEN.sha256` |

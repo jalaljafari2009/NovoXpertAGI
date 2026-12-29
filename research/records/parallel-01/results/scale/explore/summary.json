@@ -1,0 +1,560 @@
+{
+ "1000": {
+  "hub_changes": 19,
+  "deferred": {
+   "hub_down": 10,
+   "hub_up": 9
+  },
+  "not_deferred_hub_changes": 0,
+  "deferred_changes_ms": {
+   "C commit": {
+    "n": 19,
+    "p50": 137.82,
+    "p95": 307.23,
+    "max": 307.23,
+    "sum_s": 2.97
+   },
+   "C lock": {
+    "n": 19,
+    "p50": 136.36,
+    "p95": 305.74,
+    "max": 305.74,
+    "sum_s": 2.95
+   },
+   "D commit": {
+    "n": 19,
+    "p50": 39.39,
+    "p95": 62.22,
+    "max": 62.22,
+    "sum_s": 0.82
+   },
+   "D lock at the change": {
+    "n": 19,
+    "p50": 38.88,
+    "p95": 61.72,
+    "max": 61.72,
+    "sum_s": 0.81
+   },
+   "D finding the dependents": {
+    "n": 19,
+    "p50": 0.94,
+    "p95": 5.55,
+    "max": 5.55,
+    "sum_s": 0.03
+   },
+   "D writing the marks": {
+    "n": 19,
+    "p50": 0.18,
+    "p95": 0.83,
+    "max": 0.83,
+    "sum_s": 0.0
+   },
+   "C first question after": {
+    "n": 19,
+    "p50": 0.33,
+    "p95": 1.0,
+    "max": 1.0,
+    "sum_s": 0.01
+   },
+   "D first question after": {
+    "n": 19,
+    "p50": 1.92,
+    "p95": 3.93,
+    "max": 3.93,
+    "sum_s": 0.04
+   },
+   "D catch-up in all": {
+    "n": 19,
+    "p50": 123.47,
+    "p95": 249.95,
+    "max": 249.95,
+    "sum_s": 2.8
+   },
+   "D catch-up lock in all": {
+    "n": 19,
+    "p50": 122.61,
+    "p95": 248.85,
+    "max": 248.85,
+    "sum_s": 2.79
+   },
+   "D longest lock of one step": {
+    "n": 19,
+    "p50": 117.37,
+    "p95": 224.81,
+    "max": 224.81,
+    "sum_s": 2.64
+   },
+   "D commit and catch-up": {
+    "n": 19,
+    "p50": 167.29,
+    "p95": 298.38,
+    "max": 298.38,
+    "sum_s": 3.63
+   }
+  },
+  "deferred_changes_work": {
+   "cpu": {
+    "C": 2.25,
+    "D commit": 0.421875,
+    "D catch-up": 2.15625
+   },
+   "rows": {
+    "C": 32137,
+    "D commit": 10690,
+    "D catch-up": 22401
+   },
+   "written": {
+    "C": 9284164,
+    "D commit": 2707708,
+    "D catch-up": 7610452
+   }
+  },
+  "marks_per_deferred_change": {
+   "min": 40,
+   "max": 54
+  },
+  "steps": 25,
+  "other_changes_ms": {
+   "C": {
+    "n": 281,
+    "p50": 33.57,
+    "p95": 84.42,
+    "max": 216.39,
+    "sum_s": 10.73
+   },
+   "D": {
+    "n": 281,
+    "p50": 33.26,
+    "p95": 79.11,
+    "max": 137.73,
+    "sum_s": 10.25
+   }
+  },
+  "timed_host_load": {
+   "p50": 0.3,
+   "p95": 0.5,
+   "max": 0.625
+  },
+  "timed_memory_mib": {
+   "C": 25.9,
+   "D": 26.2
+  },
+  "checked": {
+   "changes": 380,
+   "differences_files": 0,
+   "answers_compared": {
+    "after a crash before the commit": 900,
+    "after the index was built anew": 150,
+    "after the last restart": 150,
+    "before any catch-up": 2850,
+    "in the middle of the catch-up": 2850,
+    "with changes during the catch-up": 7650
+   },
+   "answers_compared_while_marks_were_open": 13350,
+   "hub_modes": {
+    "plain": 7,
+    "crash behind the commit": 6,
+    "crash before the commit": 6
+   },
+   "arriving_during_catch_up": {
+    "correct": 15,
+    "duplicate": 31,
+    "hub_up": 9,
+    "withdraw_used": 4,
+    "open_to_answer": 2,
+    "add_confirmed": 4,
+    "add_conflict": 5,
+    "correct_skip": 2,
+    "add_support": 7,
+    "add_story": 5,
+    "add_copy": 2,
+    "late_same": 6,
+    "late_alias": 7,
+    "unauthorized": 9,
+    "add_join": 14,
+    "revoke_used": 3,
+    "withdraw_unused": 5,
+    "foreign_partition": 4,
+    "shared_rule": 3,
+    "alternative_loss": 8,
+    "withdraw_first": 4,
+    "child_first": 1,
+    "crash_before_commit": 1,
+    "crash_after_commit": 1
+   }
+  }
+ },
+ "10000": {
+  "hub_changes": 19,
+  "deferred": {
+   "hub_down": 10,
+   "hub_up": 9,
+   "shared_rule": 2,
+   "revoke_used": 1
+  },
+  "not_deferred_hub_changes": 0,
+  "deferred_changes_ms": {
+   "C commit": {
+    "n": 22,
+    "p50": 712.05,
+    "p95": 1182.06,
+    "max": 1230.49,
+    "sum_s": 15.21
+   },
+   "C lock": {
+    "n": 22,
+    "p50": 707.93,
+    "p95": 1179.13,
+    "max": 1228.23,
+    "sum_s": 15.14
+   },
+   "D commit": {
+    "n": 22,
+    "p50": 42.34,
+    "p95": 60.47,
+    "max": 64.51,
+    "sum_s": 0.95
+   },
+   "D lock at the change": {
+    "n": 22,
+    "p50": 41.82,
+    "p95": 59.58,
+    "max": 63.44,
+    "sum_s": 0.93
+   },
+   "D finding the dependents": {
+    "n": 22,
+    "p50": 1.76,
+    "p95": 2.77,
+    "max": 2.82,
+    "sum_s": 0.04
+   },
+   "D writing the marks": {
+    "n": 22,
+    "p50": 0.64,
+    "p95": 1.02,
+    "max": 1.31,
+    "sum_s": 0.02
+   },
+   "C first question after": {
+    "n": 22,
+    "p50": 0.36,
+    "p95": 0.94,
+    "max": 1.21,
+    "sum_s": 0.01
+   },
+   "D first question after": {
+    "n": 22,
+    "p50": 2.66,
+    "p95": 8.93,
+    "max": 12.38,
+    "sum_s": 0.08
+   },
+   "D catch-up in all": {
+    "n": 22,
+    "p50": 899.0,
+    "p95": 1350.6,
+    "max": 1436.7,
+    "sum_s": 19.82
+   },
+   "D catch-up lock in all": {
+    "n": 22,
+    "p50": 895.77,
+    "p95": 1346.27,
+    "max": 1433.57,
+    "sum_s": 19.75
+   },
+   "D longest lock of one step": {
+    "n": 22,
+    "p50": 215.81,
+    "p95": 382.11,
+    "max": 514.43,
+    "sum_s": 5.42
+   },
+   "D commit and catch-up": {
+    "n": 22,
+    "p50": 945.37,
+    "p95": 1403.94,
+    "max": 1482.6,
+    "sum_s": 20.76
+   }
+  },
+  "deferred_changes_work": {
+   "cpu": {
+    "C": 13.4375,
+    "D commit": 0.453125,
+    "D catch-up": 12.984375
+   },
+   "rows": {
+    "C": 135654,
+    "D commit": 19160,
+    "D catch-up": 122041
+   },
+   "written": {
+    "C": 38071872,
+    "D commit": 3078280,
+    "D catch-up": 71172628
+   }
+  },
+  "marks_per_deferred_change": {
+   "min": 31,
+   "max": 267
+  },
+  "steps": 119,
+  "other_changes_ms": {
+   "C": {
+    "n": 278,
+    "p50": 33.86,
+    "p95": 78.92,
+    "max": 256.38,
+    "sum_s": 10.61
+   },
+   "D": {
+    "n": 278,
+    "p50": 34.72,
+    "p95": 71.31,
+    "max": 95.35,
+    "sum_s": 10.17
+   }
+  },
+  "timed_host_load": {
+   "p50": 0.247,
+   "p95": 0.406,
+   "max": 0.938
+  },
+  "timed_memory_mib": {
+   "C": 30.8,
+   "D": 29.8
+  },
+  "checked": {
+   "changes": 380,
+   "differences_files": 0,
+   "answers_compared": {
+    "after a crash before the commit": 4590,
+    "after the index was built anew": 765,
+    "after the last restart": 1494,
+    "before any catch-up": 14535,
+    "in the middle of the catch-up": 14535,
+    "with changes during the catch-up": 43620
+   },
+   "answers_compared_while_marks_were_open": 74985,
+   "hub_modes": {
+    "plain": 7,
+    "crash behind the commit": 6,
+    "crash before the commit": 6
+   },
+   "arriving_during_catch_up": {
+    "add_join": 15,
+    "correct": 15,
+    "duplicate": 26,
+    "hub_up": 9,
+    "alternative_loss": 7,
+    "add_story": 4,
+    "add_confirmed": 4,
+    "open_to_answer": 5,
+    "add_copy": 5,
+    "hub_down": 1,
+    "revoke_used": 5,
+    "add_support": 5,
+    "add_conflict": 2,
+    "withdraw_used": 4,
+    "late_alias": 8,
+    "late_same": 7,
+    "correct_skip": 3,
+    "shared_rule": 3,
+    "unauthorized": 8,
+    "foreign_partition": 4,
+    "withdraw_first": 6,
+    "withdraw_unused": 1,
+    "crash_before_commit": 2,
+    "crash_after_commit": 2,
+    "child_first": 1
+   }
+  }
+ },
+ "100000": {
+  "hub_changes": 19,
+  "deferred": {
+   "hub_down": 10,
+   "hub_up": 9
+  },
+  "not_deferred_hub_changes": 0,
+  "deferred_changes_ms": {
+   "C commit": {
+    "n": 19,
+    "p50": 8669.88,
+    "p95": 15010.95,
+    "max": 15010.95,
+    "sum_s": 191.63
+   },
+   "C lock": {
+    "n": 19,
+    "p50": 8651.21,
+    "p95": 14988.74,
+    "max": 14988.74,
+    "sum_s": 191.23
+   },
+   "D commit": {
+    "n": 19,
+    "p50": 88.52,
+    "p95": 174.67,
+    "max": 174.67,
+    "sum_s": 1.73
+   },
+   "D lock at the change": {
+    "n": 19,
+    "p50": 87.54,
+    "p95": 173.79,
+    "max": 173.79,
+    "sum_s": 1.71
+   },
+   "D finding the dependents": {
+    "n": 19,
+    "p50": 10.85,
+    "p95": 34.11,
+    "max": 34.11,
+    "sum_s": 0.27
+   },
+   "D writing the marks": {
+    "n": 19,
+    "p50": 10.37,
+    "p95": 24.31,
+    "max": 24.31,
+    "sum_s": 0.22
+   },
+   "C first question after": {
+    "n": 19,
+    "p50": 0.77,
+    "p95": 2.51,
+    "max": 2.51,
+    "sum_s": 0.02
+   },
+   "D first question after": {
+    "n": 19,
+    "p50": 3.17,
+    "p95": 11.1,
+    "max": 11.1,
+    "sum_s": 0.09
+   },
+   "D catch-up in all": {
+    "n": 19,
+    "p50": 19531.29,
+    "p95": 25187.71,
+    "max": 25187.71,
+    "sum_s": 389.79
+   },
+   "D catch-up lock in all": {
+    "n": 19,
+    "p50": 19498.68,
+    "p95": 25155.17,
+    "max": 25155.17,
+    "sum_s": 389.09
+   },
+   "D longest lock of one step": {
+    "n": 19,
+    "p50": 736.54,
+    "p95": 1358.5,
+    "max": 1358.5,
+    "sum_s": 15.22
+   },
+   "D commit and catch-up": {
+    "n": 19,
+    "p50": 19579.18,
+    "p95": 25276.23,
+    "max": 25276.23,
+    "sum_s": 391.51
+   }
+  },
+  "deferred_changes_work": {
+   "cpu": {
+    "C": 179.21875,
+    "D commit": 1.03125,
+    "D catch-up": 195.34375
+   },
+   "rows": {
+    "C": 1142461,
+    "D commit": 104191,
+    "D catch-up": 1089854
+   },
+   "written": {
+    "C": 768501452,
+    "D commit": 3355164,
+    "D catch-up": 1716770152
+   }
+  },
+  "marks_per_deferred_change": {
+   "min": 2556,
+   "max": 2560
+  },
+  "steps": 988,
+  "other_changes_ms": {
+   "C": {
+    "n": 281,
+    "p50": 41.25,
+    "p95": 91.0,
+    "max": 295.41,
+    "sum_s": 12.98
+   },
+   "D": {
+    "n": 281,
+    "p50": 42.73,
+    "p95": 84.84,
+    "max": 152.35,
+    "sum_s": 12.45
+   }
+  },
+  "timed_host_load": {
+   "p50": 0.222,
+   "p95": 0.426,
+   "max": 0.688
+  },
+  "timed_memory_mib": {
+   "C": 67.2,
+   "D": 66.7
+  },
+  "checked": {
+   "changes": 380,
+   "differences_files": 0,
+   "answers_compared": {
+    "after a crash before the commit": 44802,
+    "after the index was built anew": 7467,
+    "after the last restart": 14700,
+    "before any catch-up": 141873,
+    "in the middle of the catch-up": 141873,
+    "with changes during the catch-up": 362949
+   },
+   "answers_compared_while_marks_were_open": 646251,
+   "hub_modes": {
+    "plain": 7,
+    "crash behind the commit": 6,
+    "crash before the commit": 6
+   },
+   "arriving_during_catch_up": {
+    "correct": 13,
+    "add_join": 17,
+    "duplicate": 34,
+    "hub_up": 9,
+    "add_story": 3,
+    "correct_skip": 5,
+    "late_same": 6,
+    "late_alias": 5,
+    "unauthorized": 8,
+    "shared_rule": 3,
+    "add_support": 4,
+    "withdraw_used": 5,
+    "open_to_answer": 3,
+    "add_confirmed": 4,
+    "alternative_loss": 4,
+    "add_conflict": 4,
+    "add_copy": 2,
+    "revoke_used": 2,
+    "withdraw_unused": 3,
+    "foreign_partition": 1,
+    "withdraw_first": 2,
+    "child_first": 1,
+    "crash_before_commit": 1,
+    "crash_after_commit": 1
+   }
+  }
+ }
+}

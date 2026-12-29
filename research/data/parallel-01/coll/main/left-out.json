@@ -1,0 +1,34 @@
+{
+ "counts": {
+  "arm episodes": 11,
+  "with a served rule": 0
+ },
+ "note": "After the freeze, read only: arms whose surviving worlds lack the true values",
+ "probes": [
+  {
+   "cause": "the links were misread",
+   "episode": "s09",
+   "links_equal_true": false
+  },
+  {
+   "cause": "the links were misread",
+   "episode": "s35",
+   "links_equal_true": false
+  },
+  {
+   "cause": "the links were misread",
+   "episode": "s41",
+   "links_equal_true": false
+  },
+  {
+   "cause": "the links were misread",
+   "episode": "s44",
+   "links_equal_true": false
+  },
+  {
+   "cause": "the links were misread",
+   "episode": "s46",
+   "links_equal_true": false
+  }
+ ]
+}

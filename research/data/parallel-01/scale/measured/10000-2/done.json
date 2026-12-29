@@ -1,0 +1,56 @@
+{
+ "ready": {
+  "n": 10000,
+  "order": 2,
+  "seed": "measured-1",
+  "facts": {
+   "direct_active": 10000,
+   "records": 11440,
+   "live_records": 11007,
+   "scopes": 6,
+   "scope_sizes": [
+    5000,
+    1000
+   ],
+   "link_supports": 10687,
+   "unique_semantic_claims": 9493,
+   "stories": 498,
+   "stories_with_a_new_shape": 498,
+   "stories_generated_from_a_used_shape": 0,
+   "links_marked_generated": 1042,
+   "lessons": 384,
+   "distinct_rules": 64,
+   "checks_and_books": 204,
+   "goals": 1494,
+   "goal_status": {
+    "answered": 1017,
+    "missing": 452,
+    "conflict": 25
+   }
+  },
+  "seconds": 53.5,
+  "files": {
+   "base.jsonl": "237f08041ba97952ada3b1eb5b1f5084635d4c509f91ec22321e21977f3134a7",
+   "goals.json": "5cd4bfeaa5d83a5bc52d098f25998e1084e2a93552cf223f37a9a42bedcbe51b",
+   "events.jsonl": "1715c372e509a1880d8f14919deed83df3f1da2979e36fd1f7e1d8624f052346",
+   "fresh.json": "e74c544a417d20a8b52f44ccd1fef3e8fb228933a74cb6921f951fd5fe39750a",
+   "lookups.json": "365af68ad6cbf57c5941a55da45b91b9c69ca5917ae4f3044f48b3d9013a1990"
+  }
+ },
+ "build": {
+  "native_load_ns": 6523291200,
+  "index_build_ns": 6390715500,
+  "watch_ns": 2364353500,
+  "build_wall_ns": 9233400800,
+  "bytes_native": 14581760,
+  "bytes_indexed": 27484160
+ },
+ "resumed": 0,
+ "seconds": 2128.2,
+ "final_bytes": {
+  "B": 14864384,
+  "C": 28246016
+ },
+ "rows": 916,
+ "rows_sha256": "ed22048a2c8e00d73fa1e93506c3d871d8f87cbcd318597960f38b24e8b5dceb"
+}

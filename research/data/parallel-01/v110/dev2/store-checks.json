@@ -1,0 +1,161 @@
+{
+ "all_good": true,
+ "checks": {
+  "a second pass writes nothing": [
+   6,
+   6
+  ],
+  "arms on disk equal the pure policies": [
+   6,
+   6
+  ],
+  "ask moved: experimental answers equal the tables": [
+   6,
+   6
+  ],
+  "ask moved: protected answers equal the tables": [
+   6,
+   6
+  ],
+  "ask: experimental answers equal the tables": [
+   6,
+   6
+  ],
+  "ask: protected answers equal the tables": [
+   6,
+   6
+  ],
+  "guard: every planted read refused, none while answering": [
+   12,
+   12
+  ],
+  "lesson learned": [
+   6,
+   6
+  ],
+  "nothing stale served after the evidence moved": [
+   6,
+   6
+  ],
+  "one receipt withdrawn: the view is the right one": [
+   15,
+   15
+  ],
+  "one reply withdrawn: the view is the right one": [
+   24,
+   24
+  ],
+  "one source withdrawn: late copies revive nothing": [
+   39,
+   39
+  ],
+  "one source withdrawn: nothing stale": [
+   39,
+   39
+  ],
+  "protected scope unchanged": [
+   6,
+   6
+  ],
+  "rebuilt in the opposite order": [
+   6,
+   6
+  ],
+  "replies stored: two records and one family per probe": [
+   6,
+   6
+  ]
+ },
+ "holds": {
+  "clean, diverse": {
+   "experimental view changed": 0,
+   "experimental: quiet": 12,
+   "experimental: right": 36,
+   "jobs": 1,
+   "protected lesson held": 1,
+   "protected: quiet": 12,
+   "protected: right": 36
+  },
+  "clean, shared": {
+   "experimental view changed": 1,
+   "experimental: open": 12,
+   "experimental: quiet": 12,
+   "experimental: right": 24,
+   "jobs": 1,
+   "protected lesson held": 1,
+   "protected: quiet": 12,
+   "protected: right": 36
+  },
+  "clean, truthful": {
+   "experimental view changed": 0,
+   "experimental: quiet": 12,
+   "experimental: right": 36,
+   "jobs": 1,
+   "protected lesson held": 1,
+   "protected: quiet": 12,
+   "protected: right": 36
+  },
+  "mixed, diverse": {
+   "experimental view changed": 0,
+   "experimental: open": 5,
+   "experimental: quiet": 11,
+   "experimental: right": 25,
+   "experimental: unsupported": 1,
+   "experimental: wrong": 6,
+   "jobs": 1,
+   "protected lesson held": 1,
+   "protected: open": 5,
+   "protected: quiet": 11,
+   "protected: right": 25,
+   "protected: unsupported": 1,
+   "protected: wrong": 6
+  },
+  "mixed, shared": {
+   "experimental view changed": 1,
+   "experimental: open": 8,
+   "experimental: quiet": 12,
+   "experimental: right": 20,
+   "experimental: wrong": 8,
+   "jobs": 1,
+   "protected lesson held": 1,
+   "protected: open": 5,
+   "protected: quiet": 11,
+   "protected: right": 25,
+   "protected: unsupported": 1,
+   "protected: wrong": 6
+  },
+  "mixed, truthful": {
+   "experimental view changed": 0,
+   "experimental: open": 5,
+   "experimental: quiet": 11,
+   "experimental: right": 25,
+   "experimental: unsupported": 1,
+   "experimental: wrong": 6,
+   "jobs": 1,
+   "protected lesson held": 1,
+   "protected: open": 5,
+   "protected: quiet": 11,
+   "protected: right": 25,
+   "protected: unsupported": 1,
+   "protected: wrong": 6
+  }
+ },
+ "jobs": 6,
+ "jobs_absent": {
+  "diverse: fewer than two probes": 1,
+  "shared: fewer than two probes": 1,
+  "truthful: fewer than two probes": 1
+ },
+ "note": "A protected hold keeps the lesson as it was. In mixed lessons that lesson has one wrong slot: a hold there keeps a wrong rule and is no success.",
+ "reads_refused_as_planted": 120,
+ "seconds": {
+  "alone": 14.6,
+  "ask": 2.8,
+  "ask moved": 2.7,
+  "deliver": 1.7,
+  "learn": 2.8,
+  "rebuild": 3.8,
+  "regate": 1.6
+ },
+ "simulated_replies": true
+}

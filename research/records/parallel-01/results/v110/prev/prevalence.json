@@ -1,0 +1,246 @@
+{
+ "episodes": [
+  {
+   "block": "S00",
+   "contradicted": [
+    false,
+    false
+   ],
+   "episode": "s00",
+   "misread": [
+    false,
+    false
+   ],
+   "pair": [
+    9,
+    1
+   ],
+   "probes": 2,
+   "slots_learned": 1,
+   "status": "COMPATIBLE",
+   "unknown": [
+    false,
+    false
+   ],
+   "w_changes": false,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S00",
+   "contradicted": [
+    false,
+    false
+   ],
+   "episode": "s01",
+   "misread": [
+    true,
+    false
+   ],
+   "pair": [
+    9,
+    1
+   ],
+   "probes": 2,
+   "slots_learned": 1,
+   "status": "COMPATIBLE",
+   "unknown": [
+    false,
+    false
+   ],
+   "w_changes": false,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S01",
+   "contradicted": [
+    false,
+    false
+   ],
+   "episode": "s02",
+   "misread": [
+    false,
+    false
+   ],
+   "pair": [
+    0,
+    5
+   ],
+   "probes": 2,
+   "slots_learned": 1,
+   "status": "COMPATIBLE",
+   "unknown": [
+    false,
+    false
+   ],
+   "w_changes": false,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S01",
+   "contradicted": [
+    false,
+    false
+   ],
+   "episode": "s03",
+   "misread": [
+    false,
+    true
+   ],
+   "pair": [
+    0,
+    5
+   ],
+   "probes": 2,
+   "slots_learned": 1,
+   "status": "COMPATIBLE",
+   "unknown": [
+    false,
+    false
+   ],
+   "w_changes": false,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S02",
+   "contradicted": [
+    false,
+    false
+   ],
+   "episode": "s04",
+   "misread": [
+    false,
+    false
+   ],
+   "pair": [
+    6,
+    7
+   ],
+   "probes": 2,
+   "slots_learned": 1,
+   "status": "COMPATIBLE",
+   "unknown": [
+    false,
+    false
+   ],
+   "w_changes": false,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S02",
+   "contradicted": [
+    false,
+    false
+   ],
+   "episode": "s05",
+   "misread": [
+    false,
+    false
+   ],
+   "pair": [
+    6,
+    7
+   ],
+   "probes": 2,
+   "slots_learned": 1,
+   "status": "COMPATIBLE",
+   "unknown": [
+    false,
+    false
+   ],
+   "w_changes": false,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S03",
+   "episode": "s06",
+   "pair": [
+    0,
+    9
+   ],
+   "probes": 0,
+   "slots_learned": 0,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S03",
+   "episode": "s07",
+   "pair": [
+    0,
+    9
+   ],
+   "probes": 0,
+   "slots_learned": 0,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S04",
+   "episode": "s08",
+   "pair": [
+    4,
+    0
+   ],
+   "probes": 1,
+   "slots_learned": 1,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S04",
+   "episode": "s09",
+   "pair": [
+    4,
+    0
+   ],
+   "probes": 1,
+   "slots_learned": 1,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S05",
+   "episode": "s10",
+   "pair": [
+    2,
+    9
+   ],
+   "probes": 1,
+   "slots_learned": 1,
+   "wrong_slots": 0
+  },
+  {
+   "block": "S05",
+   "contradicted": [
+    false,
+    false
+   ],
+   "episode": "s11",
+   "misread": [
+    false,
+    false
+   ],
+   "pair": [
+    2,
+    9
+   ],
+   "probes": 2,
+   "slots_learned": 1,
+   "status": "COMPATIBLE",
+   "unknown": [
+    false,
+    false
+   ],
+   "w_changes": false,
+   "wrong_slots": 0
+  }
+ ],
+ "note": "Unselected, truthful replies, one generator. Twelve episodes describe, they do not estimate a rate well.",
+ "summary": {
+  "blocks": 6,
+  "checked_with_two_probes": 7,
+  "contradicted": 0,
+  "contradicted_though_right": 0,
+  "episodes": 12,
+  "lessons_with_a_wrong_slot": 0,
+  "some_reply_unknown": 0,
+  "w_would_change": 0,
+  "with_a_lesson": 10
+ }
+}

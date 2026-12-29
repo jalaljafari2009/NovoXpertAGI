@@ -181,6 +181,42 @@ python -B applications/cli/v3.py draft --world world.sqlite3 --question Dan Fred
 
 The exit code is 0 for each of these. A reworded copy about other names counts as another story.
 
+### Follow one goal
+
+`pursue` joins `ask` and `draft`. Each call takes one step towards an answer and stops. The goal, its budget and its last step stay in the world journal, so a later call goes on where the last one stopped.
+
+```sh
+python -B applications/cli/v3.py pursue --world world.sqlite3 --question Dan Fred --budget 2
+```
+
+The same command, four times, for the family of the example above. Main fields only:
+
+```
+1  {"status": "asked", "ask": "What is the father of a mother?", "missing_rule": ["mother", "father"], "spent": 1}
+2  {"status": "waiting", "ask": "What is the father of a mother?", "spent": 1}
+   teach --rule mother father grandfather --story story-7 --by Mina
+3  {"status": "done", "relation": "grandfather", "spent": 1}
+   withdraw --story story-7 --by Mina
+4  {"status": "asked", "no_longer_supported": {"relation": "grandfather", "lost": [["mother", "father", "grandfather"]]}, "ask": "What is the father of a mother?", "spent": 2}
+```
+
+| `status` | Meaning |
+|---|---|
+| `done` | The graph has an answer. `facts` and `rules` are those of `ask`, with the state of each rule. An answer on a `provisional` rule counts |
+| `asked` | One question for a person, with the fields of `draft`. It costs one unit |
+| `waiting` | The question is still open. It is shown again and costs nothing, also when something unrelated was taught |
+| `stopped` | With a `reason`: `budget_spent`, `no_path`, `several_rules_needed`, `conflicting_rules` or `conflict`. A later call goes on when the graph has changed |
+
+- `--budget` is the number of questions that the goal may ask **in total**. A later call may give another number. Below what is already spent, the call says `budget_spent` and changes nothing.
+- An earlier answer that fell is named in `no_longer_supported` until there is a new one. If the new one differs, `answer_changed` shows both. If the same answer now rests on something else, `support_changed` lists what was lost.
+- A rule [under doubt](#challenge-a-rule) counts as missing. `pursue` asks for that pair once, and `held` shows the rule and who challenged it. Teaching the same rule again on the same origin does not close the question.
+- A question is closed when a rule for its pair is stored. If that rule is withdrawn later, asking again costs one more unit.
+- `pursue` never answers its question and never confirms or teaches. It writes only its own record, and only when the outcome changes. The record is stored before the output is printed, so a stop in between never charges an open question twice.
+- If the graph or the goal changes while a call is running, it may be refused with `goal_changed_meanwhile`. Nothing is charged. Run it again.
+- The choice and the budget use the [existing planner](../../core/orchestration/README.md), with one skill: asking a person.
+
+**Limits.** A goal is one question in one direction, with or without `--source`. Two goals that need the same rule each ask once. `--budget` counts questions, not time or tokens. Nobody is contacted: a person has to read the output.
+
 ### Withdraw a story or a reference
 
 ```sh

@@ -19,6 +19,13 @@ upstream records and inherits their roots. A lesson names complete support sets
 for records that arrive later. A bound record is live only while one whole clause is.
 A file becomes v2 with its first binding, so that older code, which would ignore the
 revocations, refuses to open it. Unbound records project exactly as before.
+
+Suppliers (schema v3). Provenance may name the ``supplier`` of a record. The local program
+that admits the record sets it, never the sender. ``withdraw``, ``remove_alias`` and
+``revoke_root`` take the caller as ``by``. Without it the local owner calls and may withdraw
+anything. A named participant takes back only what it supplied itself, before or after the
+arrival. An origin counts while one supplier still stands behind it. A name is not a proof
+of identity: the calling program must have checked who sent the message.
 """
 from __future__ import annotations
 
@@ -32,6 +39,7 @@ import sqlite3
 
 SCHEMA = "novoxpert.world.v1"
 ROOTED_SCHEMA = "novoxpert.world.v2"
+SUPPLIED_SCHEMA = "novoxpert.world.v3"
 LEGACY_SCHEMA = "novoxpert.journal.v1"
 KINDS = frozenset({"observation", "prediction", "objection", "lesson", "decision"})
 STATES = frozenset({"proposed", "supported", "disputed"})
@@ -67,11 +75,23 @@ CREATE TABLE IF NOT EXISTS root_floors (owner TEXT NOT NULL, scope TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS pending (key TEXT NOT NULL, digest TEXT NOT NULL, owner TEXT NOT NULL,
                        scope TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (key, digest));
 """
+_SUPPLIER_TABLE = """
+CREATE TABLE IF NOT EXISTS supplier_floors (owner TEXT NOT NULL, supplier TEXT NOT NULL,
+                       target TEXT NOT NULL, revision INTEGER NOT NULL, generation INTEGER NOT NULL,
+                       PRIMARY KEY (owner, supplier, target))
+"""
 _MAX_CLAUSES = 64
 
 
 class WorldError(Exception):
     """Refused. Nothing was written."""
+
+
+class WithdrawalRefused(WorldError):
+    """The caller supplied nothing here, and somebody else did. Nothing of theirs was touched.
+
+    The attempt is noted, and the withdrawal stands for what the caller supplies later.
+    """
 
 
 class UnsupportedWorld(WorldError):
@@ -120,6 +140,18 @@ class Admitted:
     key: str
 
 
+@dataclass(frozen=True)
+class TakenBack:
+    """The result of a withdrawal by a participant."""
+    status: str               # withdrawn, or waiting when nothing of this kind has arrived yet
+    keys: tuple[str, ...]     # the records of this participant that it covers
+    still_supplied_by: tuple  # who else stands behind the same origin. None: a record without a supplier
+
+
+def _supplier(provenance):
+    return json.loads(provenance).get("supplier")
+
+
 class World:
     """One private SQLite file. Each write is one serialized transaction."""
 
@@ -149,7 +181,7 @@ class World:
         if "meta" not in tables:
             raise UnsupportedWorld("A foreign database is not a world journal")
         row = self._db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
-        if row is None or row[0] not in (SCHEMA, ROOTED_SCHEMA):
+        if row is None or row[0] not in (SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA):
             raise UnsupportedWorld(f"Unsupported world schema {row and row[0]!r}")
 
     def close(self):
@@ -210,11 +242,23 @@ class World:
 
     def admit(self, key: Key, kind, scope, payload, provenance, state="proposed") -> Admitted:
         """Admit one record. Provenance names the reader, verifier and policy versions."""
-        if type(provenance) is not dict or "provider" not in provenance:
-            raise WorldError("Provenance must name the provider")
+        self._check_provenance(provenance)
         with self._transaction():
             generation = self._bump()
-            return self._admit(key, kind, scope, payload, provenance, state, generation)
+            admitted = self._admit(key, kind, scope, payload, provenance, state, generation)
+            return self._unless_taken_back(admitted, key.owner)
+
+    @staticmethod
+    def _check_provenance(provenance):
+        if type(provenance) is not dict or "provider" not in provenance:
+            raise WorldError("Provenance must name the provider")
+        if "supplier" in provenance:
+            _text(provenance["supplier"], "supplier")
+
+    def _unless_taken_back(self, admitted, owner):
+        """Stored in any case, so that the state does not depend on the order of arrival."""
+        gone = admitted.outcome == "imported" and admitted.key in self._taken_back(owner)
+        return Admitted("withdrawn", admitted.key) if gone else admitted
 
     def quarantine(self, key: Key, payload, reason):
         _text(reason, "reason")
@@ -236,16 +280,21 @@ class World:
             self._bump()
             self._db.execute("UPDATE records SET state='supported' WHERE key=?", (key.text,))
 
-    def withdraw(self, owner, origin, lineage, revision) -> tuple[str, ...]:
+    def withdraw(self, owner, origin, lineage, revision, *, by=None) -> tuple[str, ...] | TakenBack:
         """Revoke one lineage through a revision. Return the keys that became inactive.
 
         Withdrawing an observation that is bound directly to a root revokes the root, so its
         copies and derivatives fall with it. Withdrawing a derivative removes only that record.
+        by: the participant that calls, see ``revoke_root``.
         """
+        if by is not None:
+            return self._take_back(owner, by, ["source", origin, lineage], revision)
         return self._floor(owner, origin, lineage, revision, True)
 
-    def remove_alias(self, owner, origin, lineage, revision) -> tuple[str, ...]:
+    def remove_alias(self, owner, origin, lineage, revision, *, by=None) -> tuple[str, ...] | TakenBack:
         """Delete one record name for good and leave its source alone, if another record shows it."""
+        if by is not None:
+            return self._take_back(owner, by, ["name", origin, lineage], revision)
         return self._floor(owner, origin, lineage, revision, False)
 
     def _floor(self, owner, origin, lineage, revision, source):
@@ -280,9 +329,12 @@ class World:
         return json.loads(row[0]) if row else {}
 
     # Evidence roots ----------------------------------------------------------
+    def _schema(self):
+        return self._db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0]
+
     @property
     def rooted(self):
-        return self._db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0] == ROOTED_SCHEMA
+        return self._schema() in (ROOTED_SCHEMA, SUPPLIED_SCHEMA)
 
     def _enable_roots(self):
         if not self.rooted:
@@ -304,12 +356,98 @@ class World:
         self._db.execute("INSERT OR IGNORE INTO root_floors VALUES (?, ?, ?, ?, ?)",
                          (owner, scope, root, reason, self._bump()))
 
-    def revoke_root(self, owner, scope, root, reason="source withdrawn"):
-        """Permanently withdraw one origin in one scope, whether or not anything has arrived."""
+    def revoke_root(self, owner, scope, root, reason="source withdrawn", *, by=None) -> TakenBack | None:
+        """Permanently withdraw one origin in one scope, whether or not anything has arrived.
+
+        by: the participant that calls. It takes back its own word only and gets a ``TakenBack``,
+        which names the others behind the origin. If only others supplied it, the call raises
+        ``WithdrawalRefused``. Without ``by`` the local owner withdraws the whole origin.
+        """
         for value, label in ((owner, "owner"), (scope, "scope"), (root, "root"), (reason, "reason")):
             _text(value, label)
+        if by is not None:
+            return self._take_back(owner, by, ["root", scope, root], 0)
         with self._transaction():
             self._revoke(owner, scope, root, reason)
+
+    # Suppliers -----------------------------------------------------------------
+    def _take_back(self, owner, by, target, revision) -> TakenBack:
+        """Remember a withdrawal for one participant, whoever supplied the target."""
+        _text(by, "name of the caller")
+        kind, place, name = target
+        _text(name, "root" if kind == "root" else "lineage")
+        with self._transaction():
+            generation = self._bump()
+            self._enable_roots()
+            self._db.execute(_SUPPLIER_TABLE)
+            self._db.execute("UPDATE meta SET value=? WHERE key='schema'", (SUPPLIED_SCHEMA,))
+            self._db.execute(
+                "INSERT INTO supplier_floors VALUES (?, ?, ?, ?, ?) ON CONFLICT(owner, supplier, target) "
+                "DO UPDATE SET revision=MAX(revision, excluded.revision)",
+                (owner, by, canonical(target), revision, generation))
+            originals = self._originals(owner)
+            if kind == "root":
+                hit = [(key, who) for key, who, scope, root in originals if (scope, root) == (place, name)]
+                roots = {(place, name)}
+            else:
+                hit = [(key, _supplier(p)) for key, p in self._db.execute(
+                    "SELECT key, provenance FROM records WHERE owner=? AND origin=? AND lineage=? AND revision<=?",
+                    (owner, place, name, revision))]
+                keys = {key for key, who in hit if who == by}
+                roots = {(scope, root) for key, _, scope, root in originals if key in keys and kind == "source"}
+            mine = tuple(sorted(key for key, who in hit if who == by))
+            refused = bool(hit) and not mine
+            if refused:
+                note = canonical(["withdrawal", by, target, revision])
+                self._db.execute("INSERT OR IGNORE INTO quarantine VALUES (?, ?, ?, ?)",
+                                 (note, digest(note), "withdrawal_refused", generation))
+            for scope, in self._db.execute("SELECT DISTINCT scope FROM pending WHERE owner=?", (owner,)).fetchall():
+                self._settle(owner, scope, generation)    # An origin can count again without a withdrawn rival.
+            gone = self._taken_back(owner)
+            live = {r["key"] for r in self.project(owner)["records"]}
+            others = {who for key, who, scope, root in originals
+                      if (scope, root) in roots and key in live and key not in gone and who != by}
+        if refused:
+            raise WithdrawalRefused("Only the supplier or the local owner can withdraw this")
+        return TakenBack("withdrawn" if mine else "waiting", mine, tuple(sorted(others, key=lambda w: (w is None, w or ""))))
+
+    def _originals(self, owner):
+        """(key, supplier, scope, root) of every observation that is bound directly to a root."""
+        return [(key, _supplier(p), scope, json.loads(c)[0][0]) for key, p, scope, c in self._db.execute(
+            "SELECT r.key, r.provenance, r.scope, b.clauses FROM records r JOIN bindings b ON b.key=r.key "
+            "WHERE r.owner=? AND b.original=1", (owner,))]
+
+    def _taken_back(self, owner, replaced=True) -> set:
+        """Keys of the records that their own supplier withdrew. Worked out from what is stored.
+
+        replaced: with the older revisions that the same supplier had put a withdrawn one over.
+        """
+        if self._schema() != SUPPLIED_SCHEMA:
+            return set()
+        floors = {(who, target): revision for who, target, revision in self._db.execute(
+            "SELECT supplier, target, revision FROM supplier_floors WHERE owner=?", (owner,))}
+        out, named, newest = set(), set(), {}
+        rows = [(key, origin, lineage, revision, _supplier(p)) for key, origin, lineage, revision, p in self._db.execute(
+            "SELECT key, origin, lineage, revision, provenance FROM records WHERE owner=?", (owner,))]
+        for key, origin, lineage, revision, who in rows:
+            for kind in ("source", "name"):
+                if floors.get((who, canonical([kind, origin, lineage])), -1) >= revision:
+                    out.add(key)
+                    if kind == "source":
+                        named.add(key)
+        originals = self._originals(owner)
+        # A withdrawn source takes the other names that this participant gave it.
+        roots = {(who, scope, root) for key, who, scope, root in originals
+                 if key in named or (who, canonical(["root", scope, root])) in floors}
+        out |= {key for key, who, scope, root in originals if (who, scope, root) in roots}
+        if not replaced:
+            return out
+        for key, origin, lineage, revision, who in rows:
+            if key in out:
+                newest[origin, lineage, who] = max(revision, newest.get((origin, lineage, who), -1))
+        # A revision that the same participant had already replaced does not return.
+        return out | {key for key, origin, lineage, revision, who in rows
+                      if revision < newest.get((origin, lineage, who), -1)}
 
     def _clauses(self, owner, scope, kind, root, upstream, clauses, quorum):
         """Resolve the support sets of one record, or None when its origin is unknown."""
@@ -385,8 +523,7 @@ class World:
         records of one origin are compared. An unknown origin is quarantined. A record that names
         its sources waits there and is admitted when they arrive.
         """
-        if type(provenance) is not dict or "provider" not in provenance:
-            raise WorldError("Provenance must name the provider")
+        self._check_provenance(provenance)
         upstream = [k.text if isinstance(k, Key) else k for k in upstream]
         origins = dict(root=root, upstream=upstream, clauses=[sorted(set(c)) for c in clauses], quorum=quorum,
                        content=None if content is None else digest(content))
@@ -399,7 +536,7 @@ class World:
                     key.text, digest(payload), key.owner, scope, canonical([kind, payload, provenance, state, origins])))
             elif admitted.outcome in ("imported", "revoked"):
                 self._settle(key.owner, scope, generation)
-            return admitted
+            return self._unless_taken_back(admitted, key.owner)
 
     def _admit_bound(self, key, kind, scope, payload, provenance, state, origins, generation):
         self._db.execute("SAVEPOINT evidence")
@@ -464,11 +601,11 @@ class World:
         """{root: set of contents} over the current observations, each made from one origin."""
         floors = {(o, l): r for o, l, r in self._db.execute(
             "SELECT origin, lineage, revision FROM floors WHERE owner=?", (owner,))}
-        newest = {}
-        for origin, lineage, revision, clauses, content in self._db.execute(
-                "SELECT r.origin, r.lineage, r.revision, b.clauses, b.content FROM records r JOIN bindings b "
+        newest, gone = {}, self._taken_back(owner)
+        for key, origin, lineage, revision, clauses, content in self._db.execute(
+                "SELECT r.key, r.origin, r.lineage, r.revision, b.clauses, b.content FROM records r JOIN bindings b "
                 "ON b.key=r.key WHERE r.owner=? AND r.scope=? AND r.kind='observation'", (owner, scope)):
-            if revision > floors.get((origin, lineage), -1) and revision >= newest.get(lineage, (-1,))[0]:
+            if key not in gone and revision > floors.get((origin, lineage), -1) and revision >= newest.get(lineage, (-1,))[0]:
                 newest[lineage] = revision, json.loads(clauses), content
         out = {}
         for _, clauses, content in newest.values():
@@ -482,11 +619,13 @@ class World:
             return {"active": {}, "disputed": [], "revoked": [], "unbound": [
                 r["key"] for r in self.project(owner, scope)["records"]]}
         revoked, present = self._revoked(owner, scope), self._present(owner, scope)
-        bound = {k for k, in self._db.execute("SELECT key FROM bindings")}
+        bound, gone = {k for k, in self._db.execute("SELECT key FROM bindings")}, self._taken_back(owner, False)
+        # An origin that all its suppliers took back is withdrawn, until somebody new supplies it.
+        left = {root for key, _, sc, root in self._originals(owner) if key in gone and sc == scope} - set(present)
         return {"active": {r: next(iter(c)) for r, c in sorted(present.items())
                            if len(c) == 1 and r not in revoked},
                 "disputed": sorted(r for r, c in present.items() if len(c) > 1 and r not in revoked),
-                "revoked": sorted(revoked),
+                "revoked": sorted(revoked | left),
                 "unbound": [r["key"] for r in self.project(owner, scope)["records"] if r["key"] not in bound]}
 
     # Projection ------------------------------------------------------------
@@ -494,13 +633,13 @@ class World:
         """Rebuild the active state: highest live revision per lineage, above floors."""
         floors = {(o, l): r for o, l, r in self._db.execute(
             "SELECT origin, lineage, revision FROM floors WHERE owner=?", (owner,))}
-        best = {}
+        best, gone = {}, self._taken_back(owner)
         for key, origin, lineage, revision, kind, sc, state, value, payload in self._db.execute(
                 "SELECT key, origin, lineage, revision, kind, scope, state, digest, payload "
                 "FROM records WHERE owner=? ORDER BY key", (owner,)):
             if scope is not None and sc != scope:
                 continue
-            if revision <= floors.get((origin, lineage), -1):
+            if key in gone or revision <= floors.get((origin, lineage), -1):
                 continue
             if lineage in best and best[lineage]["revision"] >= revision:
                 continue

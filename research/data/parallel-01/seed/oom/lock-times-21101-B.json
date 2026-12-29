@@ -1,0 +1,62 @@
+{
+ "o00": {
+  "forecasts": 0.255,
+  "matrix": 0.0149,
+  "matrix_cells": 144
+ },
+ "o01": {
+  "forecasts": 0.4053,
+  "matrix": 0.0202,
+  "matrix_cells": 144
+ },
+ "o02": {
+  "forecasts": 0.5015,
+  "matrix": 0.0305,
+  "matrix_cells": 144
+ },
+ "o03": {
+  "forecasts": 0.2743,
+  "matrix": 0.0235,
+  "matrix_cells": 144
+ },
+ "o04": {
+  "forecasts": 0.4087,
+  "matrix": 0.0198,
+  "matrix_cells": 144
+ },
+ "o05": {
+  "forecasts": 0.6734,
+  "matrix": 0.0125,
+  "matrix_cells": 144
+ },
+ "o06": {
+  "forecasts": 0.82,
+  "matrix": 0.0104,
+  "matrix_cells": 144
+ },
+ "o07": {
+  "forecasts": 1.0864,
+  "matrix": 0.0081,
+  "matrix_cells": 144
+ },
+ "o08": {
+  "forecasts": 0.2164,
+  "matrix": 0.009,
+  "matrix_cells": 144
+ },
+ "o09": {
+  "forecasts": 0.2131,
+  "matrix": 0.0212,
+  "matrix_cells": 144
+ },
+ "o10": {
+  "forecasts": 0.477,
+  "matrix": 0.0211,
+  "matrix_cells": 144
+ },
+ "o11": {
+  "forecasts": 0.4872,
+  "matrix": 0.0235,
+  "matrix_cells": 144
+ }
+}

@@ -1,0 +1,60 @@
+"""Evaluator only: strata from the locked histories, then the replies of every checker to the locked probes. python -B reply_v110.py dev|main     Refuses without the lock.
+One row per probe: the ordinary replies of A, A2 and B (index 0) and the eight answers that the probe has on true links in the false complete worlds (index 1..8). Selection never looks at probes, replies, targets or scores.
+clean: truthful receipts that admit both slots rightly, from the real flow, else the first locked pair of the true world whose receipts are the truthful replies. mixed: the first locked lesson in hash order with both slots and exactly one wrong.
+double-fault: both wrong, lowest tier of `coherent` first, then hash order."""
+from lane110 import *
+import mini_kin
+import tree_b
+from score19 import raw
+
+
+def strata(ep, truth, say):
+    """{kind: lesson id} of one episode for its own kind, or a reason."""
+    full = {i: s for i, s in ep["lessons"].items() if "checks" in s}
+    wrong = lambda s: sum(s["rules"][str(j)] != t for j, t in enumerate(truth))
+    order = lambda i: tie("stratum", ep["kind"], ep["episode"], i)
+    if ep["kind"] == "clean":
+        for f in ep["flow"]:
+            if f["first"] == say[ep["prior"]] and f["second"] and (i := f["lessons"].get(say[f["second"]])) in full and wrong(full[i]) == 0:
+                return i, "flow"
+        for c in sorted(ep["coherent"], key=lambda c: c["tier"]):
+            if ep["seen"]["worlds"][c["world"]] == list(truth) and all(say[u] == t for u, t in c["receipts"]) and c["lesson"] in full and wrong(full[c["lesson"]]) == 0:
+                return c["lesson"], f"tier {c['tier']}"
+        return None, "truthful receipts admit no full lesson"
+    if ep["kind"] == "mixed":
+        got = sorted((i for i, s in full.items() if wrong(s) == 1), key=order)
+        return (got[0], "hash order") if got else (None, "no locked lesson with exactly one wrong slot")
+    got = sorted((c["tier"], order(c["lesson"]), c["lesson"]) for c in ep["coherent"] if c["lesson"] in full and wrong(full[c["lesson"]]) == 2)
+    return (got[0][2], f"tier {got[0][0]}") if got else (None, "no locked lesson with two wrong slots")
+
+
+def main(split):
+    s = begin(split)
+    folder, sealed = s["folder"], s["sealed"]
+    lock = opened(folder / f"locked-{ROUTE}.json")
+    gold, answers, events = load(sealed / "gold.json"), load(sealed / "answers.json"), load(sealed / "events.json")
+    stories, picks, out = view_of(folder, ROUTE), {}, []
+    small = mini_kin.make(L.words, L.word_of)
+    for name, ep in sorted(lock.items()):
+        truth, W, pair = gold["truth"][name], [tuple(w) for w in ep["seen"]["worlds"]], tuple(ep["pair"])
+        where = lambda u: ep["seen"]["where"].get(u) or [u, *stories(u)[1]]
+        said = lambda u: answers[where(u)[0]]["{1},{2}".format(*where(u))]
+        lesson, how = strata(ep, truth, {u: raw(said(u)) for u in ep["seen"]["standard"]})
+        false = [i for i, w in enumerate(W) if w != tuple(truth)]
+        picks[name] = dict(episode=name, block=ep["twin"], pair=pair, kind=ep["kind"], lesson=lesson, how=how, false_worlds=false)
+        if lesson is None:
+            continue
+        z, table = ep["lessons"][lesson], [L.table(pair, dict(enumerate(W[i]))) for i in false]
+        for u in sorted({*z["checks"]["standard"]["probes"], *z["checks"]["expanded"]["probes"], *z["four"]}):
+            d, a, b = where(u)
+            true = sorted(map(tuple, gold["stories"][d]["edges"]))
+            wrong = [L.solve(true, (a, b), t)["answer"] for t in table]
+            if L.solve(true, (a, b), RULES)["answer"] != said(u)["composition"]:
+                raise SystemExit("The recorded composition is not the one of the table")
+            out.append(dict(episode=name, lesson=lesson, probe=u, donor=d, standard=u == d, A=[said(u)["composition"], *wrong], A2=[small(true, a, b, RULES)["answer"], *wrong], B=[tree_b.reply(events[d], a, b), *wrong], C=said(u)["tree"], in_tree=said(u)["in_tree"]))
+    seal(sealed / f"replies-{ROUTE}.json", dict(picks=picks, replies=out, lock=load(folder / f"locked-{ROUTE}.json")["digest"]))
+    print(json.dumps(dict(strata={k: dict(Counter(p["how"] for p in picks.values() if p["kind"] == k)) for k in KINDS}, probes=len(out), a_a2_differ=sum(r["A"][0] != r["A2"][0] for r in out), a_b_differ=sum(r["A"][0] != r["B"][0] for r in out))))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

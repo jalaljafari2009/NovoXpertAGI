@@ -1,0 +1,958 @@
+{
+ "pairs": [
+  {
+   "any_slot_admitted_in_pairs": [
+    111,
+    600
+   ],
+   "both": 201,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 2352,
+   "filled_with_up_to_four": {
+    "clean": 1,
+    "double-fault": 1,
+    "mixed": 1
+   },
+   "pair": [
+    0,
+    1
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 3
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 201
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    70,
+    600
+   ],
+   "both": 50,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 2350,
+   "filled_with_up_to_four": {
+    "clean": 0,
+    "double-fault": 1,
+    "mixed": 0
+   },
+   "pair": [
+    0,
+    2
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 1
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 50
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    68,
+    600
+   ],
+   "both": 503,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 3700,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 5,
+    "mixed": 5
+   },
+   "pair": [
+    0,
+    3
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "3": 3,
+    "4": 12
+   },
+   "set": "left",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    56,
+    600
+   ],
+   "both": 667,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 4240,
+   "filled_with_up_to_four": {
+    "clean": 4,
+    "double-fault": 5,
+    "mixed": 5
+   },
+   "pair": [
+    0,
+    4
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 1,
+    "3": 9,
+    "4": 4
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    48,
+    600
+   ],
+   "both": 1014,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 4869,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 5,
+    "mixed": 5
+   },
+   "pair": [
+    0,
+    5
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 1,
+    "3": 7,
+    "4": 7
+   },
+   "set": "main",
+   "stress": true,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    37,
+    600
+   ],
+   "both": 1484,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 7335,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 4,
+    "mixed": 5
+   },
+   "pair": [
+    0,
+    6
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "3": 9,
+    "4": 5
+   },
+   "set": "main",
+   "stress": true,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    77,
+    600
+   ],
+   "both": 633,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 4466,
+   "filled_with_up_to_four": {
+    "clean": 4,
+    "double-fault": 4,
+    "mixed": 4
+   },
+   "pair": [
+    0,
+    7
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "3": 1,
+    "4": 11
+   },
+   "set": "left",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    193,
+    600
+   ],
+   "both": 663,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 4159,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 5,
+    "mixed": 5
+   },
+   "pair": [
+    0,
+    9
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 2,
+    "3": 10,
+    "4": 3
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    159,
+    600
+   ],
+   "both": 0,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 637,
+   "filled_with_up_to_four": {
+    "clean": 0,
+    "double-fault": 0,
+    "mixed": 0
+   },
+   "pair": [
+    1,
+    2
+   ],
+   "plain_episodes": 6,
+   "receipts": {},
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 0
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    114,
+    600
+   ],
+   "both": 170,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 2270,
+   "filled_with_up_to_four": {
+    "clean": 2,
+    "double-fault": 2,
+    "mixed": 2
+   },
+   "pair": [
+    1,
+    3
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 6
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 170
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    111,
+    600
+   ],
+   "both": 25,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 3119,
+   "filled_with_up_to_four": {
+    "clean": 2,
+    "double-fault": 2,
+    "mixed": 2
+   },
+   "pair": [
+    1,
+    4
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 6
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 25
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    95,
+    600
+   ],
+   "both": 105,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 4015,
+   "filled_with_up_to_four": {
+    "clean": 2,
+    "double-fault": 1,
+    "mixed": 2
+   },
+   "pair": [
+    1,
+    5
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 5
+   },
+   "set": "dev",
+   "stress": false,
+   "usable_with_both": 105
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    39,
+    600
+   ],
+   "both": 250,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 6806,
+   "filled_with_up_to_four": {
+    "clean": 2,
+    "double-fault": 3,
+    "mixed": 3
+   },
+   "pair": [
+    1,
+    6
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 1,
+    "3": 4,
+    "4": 3
+   },
+   "set": "dev",
+   "stress": false,
+   "usable_with_both": 250
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    129,
+    600
+   ],
+   "both": 332,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 3004,
+   "filled_with_up_to_four": {
+    "clean": 2,
+    "double-fault": 2,
+    "mixed": 2
+   },
+   "pair": [
+    1,
+    7
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 4,
+    "4": 2
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 332
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    340,
+    600
+   ],
+   "both": 0,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 3059,
+   "filled_with_up_to_four": {
+    "clean": 1,
+    "double-fault": 1,
+    "mixed": 1
+   },
+   "pair": [
+    1,
+    9
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 3
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 0
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    180,
+    600
+   ],
+   "both": 0,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 2287,
+   "filled_with_up_to_four": {
+    "clean": 0,
+    "double-fault": 0,
+    "mixed": 0
+   },
+   "pair": [
+    2,
+    3
+   ],
+   "plain_episodes": 6,
+   "receipts": {},
+   "set": "dev",
+   "stress": false,
+   "usable_with_both": 0
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    171,
+    600
+   ],
+   "both": 95,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 2896,
+   "filled_with_up_to_four": {
+    "clean": 0,
+    "double-fault": 2,
+    "mixed": 2
+   },
+   "pair": [
+    2,
+    4
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "3": 4
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 95
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    205,
+    600
+   ],
+   "both": 55,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 3912,
+   "filled_with_up_to_four": {
+    "clean": 0,
+    "double-fault": 0,
+    "mixed": 0
+   },
+   "pair": [
+    2,
+    5
+   ],
+   "plain_episodes": 6,
+   "receipts": {},
+   "set": "dev",
+   "stress": false,
+   "usable_with_both": 55
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    50,
+    600
+   ],
+   "both": 239,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 6664,
+   "filled_with_up_to_four": {
+    "clean": 0,
+    "double-fault": 0,
+    "mixed": 0
+   },
+   "pair": [
+    2,
+    6
+   ],
+   "plain_episodes": 6,
+   "receipts": {},
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 239
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    123,
+    600
+   ],
+   "both": 28,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 3155,
+   "filled_with_up_to_four": {
+    "clean": 0,
+    "double-fault": 0,
+    "mixed": 0
+   },
+   "pair": [
+    2,
+    7
+   ],
+   "plain_episodes": 6,
+   "receipts": {},
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 28
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    465,
+    600
+   ],
+   "both": 0,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 2906,
+   "filled_with_up_to_four": {
+    "clean": 0,
+    "double-fault": 0,
+    "mixed": 0
+   },
+   "pair": [
+    2,
+    9
+   ],
+   "plain_episodes": 6,
+   "receipts": {},
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 0
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    133,
+    600
+   ],
+   "both": 1024,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 3770,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 5,
+    "mixed": 5
+   },
+   "pair": [
+    3,
+    4
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "3": 2,
+    "4": 13
+   },
+   "set": "main",
+   "stress": true,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    75,
+    600
+   ],
+   "both": 612,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 5158,
+   "filled_with_up_to_four": {
+    "clean": 6,
+    "double-fault": 5,
+    "mixed": 6
+   },
+   "pair": [
+    3,
+    5
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 8,
+    "3": 6,
+    "4": 3
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    41,
+    600
+   ],
+   "both": 1960,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 6746,
+   "filled_with_up_to_four": {
+    "clean": 6,
+    "double-fault": 0,
+    "mixed": 6
+   },
+   "pair": [
+    3,
+    6
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "3": 9,
+    "4": 3
+   },
+   "set": "left",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    113,
+    600
+   ],
+   "both": 1386,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 3600,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 4,
+    "mixed": 5
+   },
+   "pair": [
+    3,
+    7
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 14
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    168,
+    600
+   ],
+   "both": 123,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 4586,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 5,
+    "mixed": 5
+   },
+   "pair": [
+    3,
+    9
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 15
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 123
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    79,
+    600
+   ],
+   "both": 513,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 5961,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 6,
+    "mixed": 6
+   },
+   "pair": [
+    4,
+    5
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 1,
+    "3": 6,
+    "4": 10
+   },
+   "set": "main",
+   "stress": true,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    54,
+    600
+   ],
+   "both": 2274,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 7136,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 5,
+    "mixed": 6
+   },
+   "pair": [
+    4,
+    6
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 2,
+    "3": 5,
+    "4": 9
+   },
+   "set": "main",
+   "stress": true,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    133,
+    600
+   ],
+   "both": 1461,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 4229,
+   "filled_with_up_to_four": {
+    "clean": 4,
+    "double-fault": 4,
+    "mixed": 4
+   },
+   "pair": [
+    4,
+    7
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 12
+   },
+   "set": "dev",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    150,
+    600
+   ],
+   "both": 819,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 4594,
+   "filled_with_up_to_four": {
+    "clean": 4,
+    "double-fault": 4,
+    "mixed": 4
+   },
+   "pair": [
+    4,
+    9
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 4,
+    "3": 3,
+    "4": 5
+   },
+   "set": "dev",
+   "stress": true,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    25,
+    600
+   ],
+   "both": 2994,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 7392,
+   "filled_with_up_to_four": {
+    "clean": 6,
+    "double-fault": 5,
+    "mixed": 5
+   },
+   "pair": [
+    5,
+    6
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 4,
+    "3": 10,
+    "4": 2
+   },
+   "set": "main",
+   "stress": true,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    27,
+    600
+   ],
+   "both": 967,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 5699,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 3,
+    "mixed": 4
+   },
+   "pair": [
+    5,
+    7
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "3": 2,
+    "4": 10
+   },
+   "set": "left",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    153,
+    600
+   ],
+   "both": 1433,
+   "disjoint_clean_two_slot": 6,
+   "disjoint_opportunities": 6,
+   "either": 4956,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 4,
+    "mixed": 5
+   },
+   "pair": [
+    5,
+    9
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "2": 8,
+    "3": 3,
+    "4": 3
+   },
+   "set": "main",
+   "stress": true,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    51,
+    600
+   ],
+   "both": 2460,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 7142,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 5,
+    "mixed": 6
+   },
+   "pair": [
+    6,
+    7
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "3": 4,
+    "4": 12
+   },
+   "set": "main",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    19,
+    600
+   ],
+   "both": 2037,
+   "disjoint_clean_two_slot": 2,
+   "disjoint_opportunities": 0,
+   "either": 7288,
+   "filled_with_up_to_four": {
+    "clean": 5,
+    "double-fault": 4,
+    "mixed": 5
+   },
+   "pair": [
+    6,
+    9
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "3": 8,
+    "4": 6
+   },
+   "set": "left",
+   "stress": false,
+   "usable_with_both": 400
+  },
+  {
+   "any_slot_admitted_in_pairs": [
+    63,
+    600
+   ],
+   "both": 298,
+   "disjoint_clean_two_slot": 0,
+   "disjoint_opportunities": 0,
+   "either": 5307,
+   "filled_with_up_to_four": {
+    "clean": 4,
+    "double-fault": 4,
+    "mixed": 4
+   },
+   "pair": [
+    7,
+    9
+   ],
+   "plain_episodes": 6,
+   "receipts": {
+    "4": 12
+   },
+   "set": "left",
+   "stress": false,
+   "usable_with_both": 298
+  }
+ ],
+ "stories": 8000
+}
