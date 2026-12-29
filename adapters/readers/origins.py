@@ -111,6 +111,24 @@ def named_roots(world: World, owner, scope, kind, name) -> set:
     return {o["root"] for o in world.originals(owner, scope) if _called(o) == (kind, name)}
 
 
+def set_aside(world: World, owner, scope) -> dict:
+    """{key: what a person should see} of the relations and rules that rest on a record that was taken back."""
+    def about(key, p):
+        words = [p["head"], p["relation"], p["tail"]] if "head" in p else [*p["compose"], p["result"]] if "compose" in p else []
+        return {"record": json.loads(key)[3], "kind": "relation" if "head" in p else "rule" if words else "record",
+                "names": [" ".join(words)] if words else []}
+    records, people = world.project(owner, scope)["records"], {}
+    for r in records:                                         # Who gave the command, when the owner withdrew.
+        if r["payload"].get("withdrawn"):
+            people.setdefault(r["payload"]["withdrawn"], set()).add(r["payload"]["withdrawn_by"])
+    return {r["key"]: dict(
+        about(r["key"], r["payload"]), supplied_by=[world.provenance(r["key"]).get("supplier") or "local owner"],
+        reason=r["reason"], made_from=[dict(about(m["record"], world.payload(m["record"])), taken_back_by=sorted({
+            name for who in m["taken_back_by"] for name in ([who] if who else people.get(m["record"], ["local owner"]))}))
+            for m in r["made_from"]])
+        for r in records if "reason" in r and {"head", "compose"} & set(r["payload"])}
+
+
 def holds(world: World, owner, scope) -> dict:
     """{origin on hold: what a person should see}: its names, who supplied it, and the withdrawn origins it equals."""
     waiting = world.evidence(owner, scope)["held"]

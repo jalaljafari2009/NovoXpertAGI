@@ -526,12 +526,13 @@ def _on_hold(world, scope, question, source, edges, records):
 
     It concerns the question with a relation on a path between the two people, or with a teaching
     or a challenge about a pair that comes up on such a path. All rules count here, also those
-    that wait or are under doubt. The question may have an answer already.
+    that wait or are under doubt. The question may have an answer already. A record that rests on
+    another one that was taken back is listed in the same way, but no release makes it count.
     """
-    from adapters.readers.origins import holds, revoked
+    from adapters.readers.origins import holds, revoked, set_aside
     from core.orchestration.composition import CHALLENGE, answer, pairs_met, paths, rules, stored_rules
-    views = holds(world, OWNER, scope)
-    if not views:
+    views, aside = holds(world, OWNER, scope), set_aside(world, OWNER, scope)
+    if not views and not aside:
         return []
     # A teaching or a challenge waits by itself, or with its story. No rule is stored for it as long as it waits.
     waiting = [(r["payload"], r["key"]) for r in records.values() if r["state"] == "on_hold"
@@ -561,7 +562,8 @@ def _on_hold(world, scope, question, source, edges, records):
             if gone.isdisjoint(clause):                   # A support set without its withdrawn part waits for nothing.
                 for root in set(views).intersection(clause):
                     found.setdefault(root, set()).update({what} - {None})
-    return [(views[root], frozenset(found[root])) for root in sorted(found)]
+    return ([(views[root], frozenset(found[root])) for root in sorted(found)]
+            + [(aside[key], frozenset()) for key in sorted(set(aside) & set(gives))])
 
 
 def _let_count(world, scope, roots, note, by):
@@ -594,12 +596,14 @@ def _release(world, scope, request):
 
 
 def _withdraw(world, scope, request):
-    """Withdraw one thing, and say which other sources wait from now on because their content is the same."""
-    from adapters.readers.origins import holds
+    """Withdraw one thing, and say what waits from now on: other sources with the same content, and what was made from it."""
+    from adapters.readers.origins import holds, set_aside
     from adapters.readers.sharing import to_take_back
-    before = holds(world, OWNER, scope)
+    def on_hold():
+        return {**holds(world, OWNER, scope), **set_aside(world, OWNER, scope)}
+    before = on_hold()
     out = _take_out(world, scope, request)
-    waiting = [view for root, view in holds(world, OWNER, scope).items() if root not in before]
+    waiting = [view for name, view in on_hold().items() if name not in before]
     shared = to_take_back(world, OWNER, scope, TAUGHT) if out["ok"] else []
     return dict(out, **({"on_hold": waiting} if waiting else {}), **({"takeback_to_send": shared} if shared else {}))
 
