@@ -207,7 +207,7 @@ class World:
 
     def copy(self) -> World:
         """The same content in memory, to see what a change would do. The file stays as it is."""
-        out = World(":memory:")
+        out = _Trial(":memory:")
         self._db.backup(out._db)
         return out
 
@@ -912,6 +912,30 @@ class World:
         preserved = sum(n for s, n in rows if s != LEGACY_SCHEMA)
         return {"compatible": compatible, "incompatible_preserved": preserved,
                 "lossless_downgrade": preserved == 0}
+
+
+class _Trial(World):
+    """A copy that nobody else can write to. What it has worked out holds until its next own write.
+
+    Whoever reads from it gets the same objects again and must not change them.
+    """
+    _known, _at = None, None
+
+    def _once(self, work, *args):
+        if self._db.in_transaction:               # A write that is not finished can still be undone.
+            return work(*args)
+        if self._at != self._db.total_changes:
+            self._known, self._at = {}, self._db.total_changes
+        name = work.__name__, args
+        if name not in self._known:
+            self._known[name] = work(*args)
+        return self._known[name]
+
+    def project(self, owner, scope=None):
+        return self._once(super().project, owner, scope)
+
+    def evidence(self, owner, scope):
+        return self._once(super().evidence, owner, scope)
 
 
 def source_identity(events, schema=LEGACY_SCHEMA):

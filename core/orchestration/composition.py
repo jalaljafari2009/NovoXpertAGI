@@ -233,6 +233,11 @@ def pairs_met(edges, table, start, goal) -> set:
     return _compose(edges, table, start, goal)[1]
 
 
+def leads_to(edges, table, start, goal) -> set:
+    """Every relation that a path composes to. More edges and more rules never make it smaller."""
+    return set(_compose(edges, table, start, goal)[0])
+
+
 def answer(edges, table, start, goal) -> Answer:
     """edges: (head, relation, tail, key). Every simple path of at most MAX_HOPS is composed."""
     found, met = _compose(edges, table, start, goal)

@@ -65,6 +65,22 @@ class RootTests(unittest.TestCase):
         self.assertEqual(observe(w, "again", "A"), "revoked")
         self.assertEqual((lessons(w), active(w)), (set(), {"B"}))
 
+    def test_a_copy_in_memory_follows_its_own_writes_and_forgets_an_undone_one(self):
+        with World(":memory:") as w:
+            observe(w, "a", "root:a")
+            with w.copy() as trial:
+                self.assertEqual(active(trial), active(w))
+                observe(trial, "b", "root:b")
+                self.assertEqual((len(active(trial)), len(trial.project(OWNER, SCOPE)["records"])), (2, 2))
+                with self.assertRaises(RuntimeError), trial._transaction():
+                    trial._db.execute("DELETE FROM records")
+                    self.assertEqual(trial.project(OWNER, SCOPE)["records"], [])
+                    raise RuntimeError("undone")
+                self.assertEqual(len(trial.project(OWNER, SCOPE)["records"]), 2)
+                trial.revoke_root(OWNER, SCOPE, "root:a", "test")
+                self.assertEqual((len(active(trial)), len(active(w))), (1, 1))
+            self.assertEqual(len(w.project(OWNER, SCOPE)["records"]), 1)
+
     def test_a_renamed_receipt_keeps_a_rule_alive_only_while_nothing_is_bound(self):
         w = self.open()
         for k, kind, payload in ((key("a"), "observation", {"name": "a"}), (key("a2"), "observation", {"name": "a2"}),

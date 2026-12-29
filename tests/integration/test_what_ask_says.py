@@ -8,10 +8,11 @@ answers over another path. ``draft`` and ``pursue`` say the same.
 Every person has a journal of their own, as in test_shared_rule.py. Stories, people and rules
 are invented, and nothing here opens a connection.
 """
-from itertools import permutations
+from itertools import combinations, permutations
 import json
 from pathlib import Path
 import random
+import shutil
 import sys
 import unittest
 from unittest import mock
@@ -79,17 +80,17 @@ class WhatAskSays(unittest.TestCase):
             seen.add(json.dumps(out, sort_keys=True))
         self.assertEqual(len(seen), 1)                                     # The same output in every order.
 
-    def test_both_copies_are_named_when_there_is_no_answer(self):
-        """Without Dan's first check nothing answers. Each of the two copies would do."""
+    def test_both_copies_are_listed_and_one_is_named_when_there_is_no_answer(self):
+        """Without Dan's first check nothing answers. Each of the two copies would do, so the hint names one."""
         ben = self.brain("ben")
         for sender, checks, back in self.FOUR:
             ben.receive(self.file(sender, *checks.replace("1", ""), back=back), sender)
         out = ben.ask()
-        self.assertEqual((out["status"], len(out["on_hold"]), len(out["release_after_check"])), ("missing", 2, 2))
-        self.assertIn("One of them is enough", out["hint"])
+        self.assertEqual((out["status"], len(out["on_hold"]), out["release_after_check"]),
+                         ("missing", 2, [out["on_hold"][0]["origin"]]))
         ben.direct("release", origin=out["release_after_check"][0], by="Mina", note="She asked Dan")
         now = ben.ask()
-        self.assertEqual((now["status"], now["on_hold"][0]["origin"]), ("answered", out["release_after_check"][1]))
+        self.assertEqual((now["status"], now["on_hold"][0]["origin"]), ("answered", out["on_hold"][1]["origin"]))
 
     def test_waiting_copies_are_named_beside_a_conflict(self):
         ben = self.brain("ben")
@@ -202,7 +203,7 @@ class WhatAskSays(unittest.TestCase):
         self.assertEqual(out["release_after_check"], [out["on_hold"][0]["origin"], "zoe:sent"])
         self.assertIn("All of them are needed", out["hint"])
 
-    def test_every_source_that_is_enough_by_itself_is_suggested(self):
+    def test_one_of_two_sources_that_are_each_enough_is_suggested(self):
         """Two rules for two different paths wait, and both lead to the same relation."""
         ben = self.brain("ben")
         ben.tell("more", OTHER_PATH)
@@ -210,9 +211,9 @@ class WhatAskSays(unittest.TestCase):
             for sender, back in (("dan", False), ("cleo", False), ("cleo", True)):
                 ben.receive(self.file(sender, check, rule=rule, back=back), sender)
         out = ben.ask()
-        self.assertEqual((out["status"], out["release_after_check"]), ("missing", [c["origin"] for c in out["on_hold"]]))
+        self.assertEqual((out["status"], out["release_after_check"]), ("missing", [out["on_hold"][0]["origin"]]))
         self.assertEqual(len(out["on_hold"]), 2)
-        self.assertIn("One of them is enough", out["hint"])
+        self.assertNotIn("needed", out["hint"])
 
     def test_a_waiting_doubt_does_not_stand_in_the_way_of_the_suggestion(self):
         """The doubt is named. A release of the other source would lead to an answer, and only that is suggested."""
@@ -229,6 +230,134 @@ class WhatAskSays(unittest.TestCase):
         out = ben.ask()
         self.assertEqual((out["status"], self.waiting(out), out["release_after_check"]),
                          ("missing", ["against", "sent"], ["mallory:sent"]))
+
+    # The hint: the smallest set of sources, or nothing --------------------------------------------
+    def stories(self, *what):
+        """Ben's journal with stories from participants that all wait. what: (name, rule or relations)."""
+        ben = self.brain("ben")
+        ben.direct("withdraw", story="asked", by="Mina")
+        for name, says in what:
+            taught = isinstance(says[0], str)
+            self.supply(ben, name, "Story " + name, [(f"{name} 1", "brother", f"{name} 2")] if taught else says, who="dan")
+            if taught:
+                ben.teach("teacher " + name, name, list(says))
+        for name, _ in what:
+            self.supply(ben, "copy of " + name, "Story " + name, who="eve")
+            with World(ben.world) as w:
+                w.revoke_root(v3.OWNER, v3.GRAPH_SCOPE, "eve:copy of " + name, by="eve")
+        return ben
+
+    def suggested(self, ben, *people):
+        with mock.patch.object(World, "copy", autospec=True, side_effect=World.copy) as copies:
+            out = ben.ask(*people)
+        self.tried = copies.call_count
+        self.assertEqual(out["status"], "missing")
+        return [o.removeprefix("dan:") for o in out["release_after_check"]] if "release_after_check" in out else None, out
+
+    def test_waiting_sources_that_lead_to_different_answers_are_not_suggested(self):
+        """m1 and m2 say niece, m7 says cousin, and m6 tells the story. With m6, each side leads to its own answer.
+
+        All four together give an answer too, because two independent teachings outweigh one.
+        """
+        ben = self.stories(("m1", NIECE), ("m2", NIECE), ("m6", base.FAMILY), ("m7", COUSIN))
+        found, out = self.suggested(ben)
+        self.assertEqual((found, "hint" in out, len(out["on_hold"])), (None, False, 4))
+        ben = self.stories(("m1", NIECE), ("m2", NIECE), ("m6", base.FAMILY))        # The same without m7.
+        found, out = self.suggested(ben)
+        self.assertEqual(found, ["m1", "m6"])
+        self.assertIn("All of them are needed", out["hint"])
+
+    def test_two_rules_against_each_other_are_not_suggested(self):
+        """Also when two teachings of the one would outweigh the other."""
+        for niece in (["m1"], ["m1", "m2"]):
+            ben = self.stories(*((name, NIECE) for name in niece), ("m7", COUSIN))
+            ben.tell("asked again", base.FAMILY)
+            found, out = self.suggested(ben)
+            self.assertEqual((found, "hint" in out, len(out["on_hold"])), (None, False, len(niece) + 1))
+
+    def test_one_source_that_is_enough_is_named_alone(self):
+        ben = self.stories(("m1", NIECE), ("m2", NIECE), ("m3", NIECE))
+        ben.tell("asked again", base.FAMILY)
+        found, out = self.suggested(ben)
+        self.assertEqual((found, len(out["on_hold"])), (["m1"], 3))
+        self.assertNotIn("needed", out["hint"])
+        self.assertEqual(self.tried, 1)                                      # Nothing else could come of the others.
+
+    def test_the_smallest_set_is_named(self):
+        """Three sources close the first path and two close the second one. Their names do not matter."""
+        for three, two in ("ab", "ba"):
+            ben = self.stories(*sorted([
+                (three + "1", NIECE), (three + "2", base.FAMILY[:1]), (three + "3", base.FAMILY[1:]),
+                (two + "1", [*STRANGER[:2], "niece"]), (two + "2", OTHER_PATH)], key=lambda story: story[0]))
+            found, out = self.suggested(ben)
+            self.assertEqual((found, len(out["on_hold"])), ([two + "1", two + "2"], 5))
+            self.assertIn("All of them are needed", out["hint"])
+
+    def test_with_more_than_eight_it_says_that_not_all_were_tried(self):
+        many = [(f"m{i}", NIECE) for i in range(1, 9)]
+        for more, expected in ((many[:7], ["m1", "z"]), (many, ["m1", "z"])):
+            ben = self.stories(*more, ("z", base.FAMILY))
+            found, out = self.suggested(ben)
+            self.assertEqual((found, len(out["on_hold"])), (expected, len(more) + 1))
+            self.assertEqual("were tried" in out["hint"], len(more) == 8)
+        self.assertIn("9 sources on hold could help, and only 8 of them were tried", out["hint"])
+        ben = self.stories(*many, ("n", COUSIN), ("z", base.FAMILY))         # Also when nothing is suggested.
+        found, out = self.suggested(ben)
+        self.assertEqual((found, "release_after_check" in out), (None, False))
+        self.assertIn("10 sources on hold could help, and only 8 of them were tried", out["hint"])
+
+    def test_a_source_that_cannot_help_does_not_count_among_the_eight(self):
+        """The ninth one teaches again what a standing rule says, on a path that still has another gap."""
+        again = ["sister", "son", "nephew"]
+        ben = self.stories(*((f"m{i}", NIECE) for i in range(1, 8)), ("again", again), ("z", base.FAMILY))
+        ben.tell("longer", [("Kim", "sister", "Eli"), ("Eli", "son", "Fay"), ("Fay", "friend", "Mona")])
+        ben.tell("own", [("Kay", "brother", "Lou")])
+        ben.teach("Nima", "own", again)
+        found, out = self.suggested(ben)
+        self.assertEqual((found, len(out["on_hold"])), (["m1", "z"], 9))
+        self.assertNotIn("were tried", out["hint"])
+
+    def test_a_rival_that_does_not_win_changes_nothing(self):
+        """Two own teachings say niece. The rule that waits says cousin and is not needed, whether it counts or not."""
+        ben = self.stories(("m1", COUSIN), ("z", base.FAMILY))
+        for story, teacher in (("west", "Nima"), ("east", "Lale")):
+            ben.tell(story)
+            ben.teach(teacher, story)
+        found, out = self.suggested(ben)
+        self.assertEqual((found, len(out["on_hold"]), self.tried), (["z"], 2, 2))
+
+    def test_the_suggestion_is_the_one_that_every_set_would_give(self):
+        """``ask`` skips sets that cannot lead to another answer, and remembers what it worked out on its copy.
+
+        Here every set is really released, each in a file of its own, on invented mixtures.
+        """
+        kinds = [NIECE, COUSIN, [*STRANGER[:2], "niece"], [*STRANGER[:2], "stranger"], base.FAMILY, base.FAMILY[:1],
+                 base.FAMILY[1:], OTHER_PATH]
+        seen = set()
+        for seed in (4, 7, 12, 13, 24, 25):                                  # From one source up to three together.
+            rng = random.Random(seed)
+            ben = self.stories(*((f"m{i}", kinds[k]) for i, k in enumerate(rng.choices(range(len(kinds)), k=rng.randint(2, 5)))))
+            if seed % 2:
+                ben.tell("asked again", base.FAMILY)
+            if ben.ask()["status"] != "missing":
+                continue
+            found, out = self.suggested(ben)
+            answers, names = {}, sorted(view["origin"] for view in out.get("on_hold", ()))
+            for some in (some for size in range(len(names)) for some in combinations(names, size + 1)):
+                file = str(shutil.copy(ben.world, ben.home / "trial.sqlite3"))
+                with World(file) as trial:
+                    for origin in some:
+                        v3._release(trial, v3.GRAPH_SCOPE, {"by": "x", "origin": origin, "note": "x"})
+                    now = v3._ask(trial, v3.GRAPH_SCOPE, {"question": ASKED})
+                if now["status"] == "answered":
+                    answers.setdefault(now["relation"], []).append([o.removeprefix("dan:") for o in some])
+            seen.add(len(answers))
+            if len(answers) == 1:
+                (sets,) = answers.values()
+                self.assertIn(found, [s for s in sets if len(s) == len(sets[0])], (seed, sets))
+            else:
+                self.assertIsNone(found, (seed, answers))
+        self.assertEqual(seen, {0, 1, 2})                                    # No answer, one, and two that differ.
 
     # 2. The limit ---------------------------------------------------------------------------------
     def limit(self, out):

@@ -274,8 +274,11 @@ When the answer is missing **only** because of a hold, `ask` also says which sou
 
 - `ask` releases nothing. It tries the release on a copy of the journal in memory, and the file stays as it is. Whether the source is really independent, only a person can check.
 - It names only sources on hold, never the origin that was withdrawn.
-- It suggests nothing if something else is missing too, if a rule is under doubt, or if the sources on hold lead to different answers. `on_hold` still lists them.
-- With several sources the hint says whether one of them is enough or all of them are needed. At most eight are tried, one of each kind first, so many copies of one rule do not hide another source that is needed.
+- It tries the sets of waiting sources by size, the smallest first, and names **one smallest set** that leads to the answer. Another set of the same size can do as well, and `on_hold` lists every source.
+- The hint adds "All of them are needed" only if the set has more than one source. No smaller set gives the answer then.
+- If two sets lead to different answers, it suggests nothing. It also suggests nothing if no set leads to an answer, for example because something else is missing too or because the rule is under doubt. `on_hold` still lists the sources.
+- At most eight sources are tried, so at most 255 sets. One of each kind comes first, so many copies of one rule do not hide another source that is needed. If more than eight could help, the hint says that not all of them were tried, also when it names no source: `12 sources on hold could help, and only 8 of them were tried.` What it suggests then holds for those eight only.
+- A set that cannot lead to another answer is not tried. The most work comes from eight sources of which some only contradict: 128 sets took 0.9 seconds in a journal with 66 records and 7.4 seconds with 1,066. If one source is enough and nothing contradicts it, one try is enough.
 
 **Limits.** A reworded or translated copy is a different text, so it counts as another origin and is **not** put on hold. `withdraw --relation` still removes one record only, and a rule taught on that story stays. A story stored before December 28, 2026 has no text digest. Its relations, confirmations and rules are bound when the story is withdrawn, but its renamed copies are not recognized. The first `confirm` or `teach` turns the journal into schema `novoxpert.world.v2`, which older code refuses to open.
 

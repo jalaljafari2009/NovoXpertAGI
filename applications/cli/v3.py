@@ -44,6 +44,7 @@ an answer, ``ask`` says which source a person could release after a check. They 
 from __future__ import annotations
 
 import argparse
+from itertools import combinations
 import json
 import os
 from pathlib import Path
@@ -463,52 +464,65 @@ def _ask(world, scope, request):
 def _ask_and_suggest(world, scope, request):
     """``ask``, and which sources on hold are the only reason for a missing answer.
 
-    Each release is tried on a copy in memory. The journal stays as it is, and a person decides.
+    The sets of waiting sources are tried by size, the smallest first, each on a copy in memory. The
+    journal stays as it is, and a person decides. Two sets that lead to different answers suggest nothing.
     A withdrawn origin is never on hold itself, so it cannot be among the sources that are tried.
     """
-    out = _ask(world, scope, request)
+    from core.orchestration.composition import leads_to, stored_rules
+    out, question = _ask(world, scope, request), request["question"]
     if out["status"] != "missing" or "on_hold" not in out:
         return out
     records, edges = _supported(world, scope, request.get("source"))
-    waiting = _to_try(_on_hold(world, scope, request["question"], request.get("source"), edges, records))
-    if not waiting:
-        return out
+    gives = {view["origin"]: what for view, what in _on_hold(
+        world, scope, question, request.get("source"), edges, records) if any(helps for _, _, helps in what)}
+    waiting, stored = _to_try(gives), stored_rules(world, OWNER, scope)
 
     def answer(origins):
         with world.copy() as trial:
-            for origin in origins:
-                _release(trial, scope, {"by": "trial", "origin": origin, "note": "trial"})
+            _let_count(trial, scope, origins, "trial", "trial")
             _, edges = _supported(trial, scope, request.get("source"))
-            found = _composed(edges, trial, scope, request["question"], out["basis"])
+            found = _composed(edges, trial, scope, question, out["basis"])
             return found["relation"] if found["status"] == "answered" else None
 
-    relation = answer(waiting)
-    if relation is None:                          # Something else is missing too, or the sources disagree.
-        return out
-    needed, how = [origin for origin in waiting if answer([origin]) == relation], " One of them is enough."
-    if not needed:
-        needed, how = waiting, " All of them are needed."
-        for origin in reversed(waiting):
-            fewer = [other for other in needed if other != origin]
-            needed = fewer if answer(fewer) == relation else needed
-    return dict(out, release_after_check=needed, hint=(
-        f"The answer is missing only because of a source on hold: {', '.join(needed)}."
-        f"{how if len(needed) > 1 else ''} Check first that it is a source of its own and not a copy. "
-        "Only then can the owner let it count, with release --origin."))
+    def possible(origins):
+        """What these sources could lead to at most, if no rule stood against another one."""
+        things, table = set().union(*(gives[o] for o in origins)), {pair: dict(r) for pair, r in stored.items()}
+        for kind, (first, second, third), _ in things:
+            if kind == "rule":
+                table.setdefault((first, second), {})[third] = "waits"
+        return leads_to(edges + [(*what, "waits") for kind, what, _ in things if kind == "relation"], table, *question)
+
+    found = {}
+    for some in (some for size in range(len(waiting)) for some in combinations(waiting, size + 1)):
+        if possible(some) - set(found):           # Otherwise this set cannot lead to another answer.
+            relation = answer(some)
+            if relation is not None:
+                found.setdefault(relation, sorted(some))
+        if len(found) > 1:
+            break
+    hint = []
+    if len(found) == 1:
+        (needed,) = found.values()
+        out["release_after_check"] = needed
+        hint = [f"The answer is missing only because of a source on hold: {', '.join(needed)}."
+                f"{' All of them are needed.' if len(needed) > 1 else ''} Check first that it is a source of its own and "
+                "not a copy. Only then can the owner let it count, with release --origin."]
+    if len(gives) > len(waiting):
+        hint.append(f"{len(gives)} sources on hold could help, and only {len(waiting)} of them were tried.")
+    return dict(out, hint=" ".join(hint)) if hint else out
 
 
-def _to_try(waiting):
-    """The sources whose release could lead to an answer. One of each kind comes first, so that copies hide nothing."""
+def _to_try(gives):
+    """At most MAX_TRIALS of the sources that could help. One of each kind comes first, so that copies hide nothing."""
     kinds, ranked = {}, []
-    for view, gives in waiting:
-        if gives:
-            kinds[gives] = kinds.get(gives, 0) + 1
-            ranked.append((kinds[gives], view["origin"]))
+    for origin, what in gives.items():
+        kinds[what] = kinds.get(what, 0) + 1
+        ranked.append((kinds[what], origin))
     return [origin for _, origin in sorted(ranked)][:MAX_TRIALS]
 
 
 def _on_hold(world, scope, question, source, edges, records):
-    """Every source on hold that concerns one question, as (view, what it could give to an answer).
+    """Every source on hold that concerns one question, as (view, {(relation or rule, its words, could it close the gap)}).
 
     It concerns the question with a relation on a path between the two people, or with a teaching
     or a challenge about a pair that comes up on such a path. All rules count here, also those
@@ -534,8 +548,8 @@ def _on_hold(world, scope, question, source, edges, records):
             some.setdefault(rule[:2], {}).setdefault(rule[2], key)
     used = {taught.get(key) for key in answer(told, table, *question).used}    # Also needed only after another one.
     met = pairs_met(told, every, *question)
-    gives = {edge[3]: edge[:3] for path in paths(told, *question) for edge in path}
-    gives |= {key: rule if rule[:2] in missing or rule in used else None for key, rule in taught.items() if rule[:2] in met}
+    gives = {edge[3]: ("relation", edge[:3], True) for path in paths(told, *question) for edge in path}
+    gives |= {key: ("rule", rule, rule[:2] in missing or rule in used) for key, rule in taught.items() if rule[:2] in met}
     gives |= {key: None for p, key in waiting if p.get("schema") == CHALLENGE
               and p["refutes"][2] in every.get(tuple(p["refutes"][:2]), {}) and tuple(p["refutes"][:2]) in met}
     # A rule that stands can have a second support set that waits.
@@ -550,9 +564,16 @@ def _on_hold(world, scope, question, source, edges, records):
     return [(views[root], frozenset(found[root])) for root in sorted(found)]
 
 
+def _let_count(world, scope, roots, note, by):
+    from adapters.readers import challenges, teachings
+    for root in roots:
+        world.release_root(OWNER, scope, root, note, released_by=by)
+    teachings.settle_all(world, OWNER, scope, TAUGHT)
+    challenges.settle_all(world, OWNER, scope)
+
+
 def _release(world, scope, request):
     """Let a source on hold count again. Only the local owner can decide that two origins are really two."""
-    from adapters.readers import challenges, teachings
     from adapters.readers.origins import holds, named_roots, revoked
     from adapters.readers.world_bridge import graph
     by, (kind, name) = request["by"], next((k, request[k]) for k in ("origin", "story", "reference") if k in request)
@@ -560,10 +581,7 @@ def _release(world, scope, request):
     roots = known & {name} if kind == "origin" else named_roots(world, OWNER, scope, kind, name)
     views, evidence = holds(world, OWNER, scope), world.evidence(OWNER, scope)
     if roots & set(views):
-        for root in sorted(roots & set(views)):
-            world.release_root(OWNER, scope, root, request["note"], released_by=by)
-        teachings.settle_all(world, OWNER, scope, TAUGHT)
-        challenges.settle_all(world, OWNER, scope)
+        _let_count(world, scope, sorted(roots & set(views)), request["note"], by)
         return {"ok": True, "status": "released", "released_by": by, "note": request["note"],
                 "target": [views[root] for root in sorted(roots & set(views))]}
     if roots and roots <= revoked(world, OWNER, scope):
