@@ -19,7 +19,7 @@
 | Plan several steps | A script or a person chose the order in most studies | **Partly.** The planner takes one permitted step and replans. `pursue` uses it to follow one question through `ask` and `draft`, one step per call. It never teaches | [T39](TASKS.md) |
 | Start with useful knowledge | Not shown | **Missing** | [T40](TASKS.md) |
 | Share between people | [Not tested between independent people](../research/FINDINGS.md#sharing-between-users) | **Partly.** Data-only exchange between local journals. No signatures and no network | [T14, T15](TASKS.md) |
-| Notice a late copy that claims a new origin | [Only a check outside the store noticed it](../research/records/parallel-01/README.md) | **Runs.** The copy is [on hold](specifications/evidence-and-flow.md#copies-on-hold), and no answer rests on it until the owner releases it. A reworded copy is not recognized | |
+| Notice a late copy that claims a new origin | [Only a check outside the store noticed it](../research/records/parallel-01/README.md) | **Runs.** The copy is [on hold](specifications/evidence-and-flow.md#copies-on-hold), and no answer rests on it until the owner releases it. A reworded copy is not recognized | [T47](TASKS.md), in review |
 | Stay fast with many records | [An index met its targets at 100,000 records](../research/records/parallel-01/README.md), except for changes to a source that most rules rest on | **Missing.** The index exists as a patch against an older commit | [T45, T46](TASKS.md) |
 
 ## Rules for moving a result
