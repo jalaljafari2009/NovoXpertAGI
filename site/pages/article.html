@@ -1,0 +1,90 @@
+<!--{
+ "title": "Distributed Collective Intelligence: article and abstract",
+ "description": "The article behind NovoXpertAGI: an AI that learns from single checked answers with fixed weights and can take a lesson back. Abstract, limits, PDF and citation.",
+ "updated": "2026-12-29",
+ "copies": {
+  "distributed-collective-intelligence.pdf": "research/papers/distributed-collective-intelligence.pdf"
+ },
+ "citation": {
+  "citation_title": "Distributed Collective Intelligence: Live learning, agent orchestration and user-owned knowledge graphs in NovoXpertAGI",
+  "citation_author": "Jafari, Jalal",
+  "citation_publication_date": "2026/12/28",
+  "citation_language": "en",
+  "citation_pdf_url": "{{address}}{{page}}distributed-collective-intelligence.pdf"
+ },
+ "schema": [
+  {
+   "@type": "ScholarlyArticle",
+   "@id": "{{address}}#article",
+   "name": "Distributed Collective Intelligence",
+   "headline": "Distributed Collective Intelligence: Live learning, agent orchestration and user-owned knowledge graphs in NovoXpertAGI",
+   "abstract": "Can one person's experiment help another solve a new problem without either having to give up control of their work? NovoXpertAGI proposes a distributed intelligence built from private, evolving knowledge graphs. Executable Relational Geometry and Transport (ERGT) constructs a directed graph from each input. It measures how the tokens relate, turns the measurements into directed lengths, and leaves the decision to an exact solver that may abstain. A local graph compares explanations, identifies missing evidence and assigns a test to a person, an agent or a model. Participants choose which lessons to share. Recipients can check a lesson, limit its scope and withdraw the conclusions that depend on it.",
+   "author": {
+    "@type": "Person",
+    "name": "Jalal Jafari"
+   },
+   "datePublished": "2026-12-28",
+   "dateModified": "2026-12-29",
+   "inLanguage": "en",
+   "creativeWorkStatus": "Preprint, not peer reviewed",
+   "license": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "{{address}}{{page}}",
+   "image": "{{address}}preview.png",
+   "isPartOf": {
+    "@id": "{{address}}#website"
+   },
+   "encoding": {
+    "@type": "MediaObject",
+    "encodingFormat": "application/pdf",
+    "contentUrl": "{{address}}{{page}}distributed-collective-intelligence.pdf"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "NovoXpertAGI",
+     "item": "{{address}}"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Distributed Collective Intelligence",
+     "item": "{{address}}{{page}}"
+    }
+   ]
+  }
+ ]
+}-->
+<div class="hero plain">
+<div class="say">
+<h1>Distributed Collective Intelligence</h1>
+<p class="lead">Live learning, agent orchestration and user-owned knowledge graphs in NovoXpertAGI</p>
+<p>Jalal Jafari, 28 December 2026. <strong>A preprint that is not peer reviewed.</strong> All results come from our own tests on synthetic data, mostly with one trained reader and simulated replies.</p>
+<p class="act"><a class="button" href="distributed-collective-intelligence.pdf">Read the article (PDF, 0.6 MB)</a> <a href="{{repository}}blob/main/research/papers/distributed-collective-intelligence.tex">TeX source</a></p>
+</div>
+</div>
+
+<article>
+<h2>Abstract</h2>
+<p>Can one person's experiment help another solve a new problem without either having to give up control of their work? NovoXpertAGI proposes a distributed intelligence built from private, evolving knowledge graphs. Executable Relational Geometry and Transport (ERGT) constructs a directed graph from each input. It measures how the tokens relate, turns the measurements into directed lengths, and leaves the decision to an exact solver that may abstain. A local graph compares explanations, identifies missing evidence and assigns a test to a person, an agent or a model. Participants choose which lessons to share. Recipients can check a lesson, limit its scope and withdraw the conclusions that depend on it.</p>
+<p>We examine how this architecture could learn during use and reduce repeated demand for GPU inference. With fixed reader weights, eight prior observations and eight selected replies raised correct answers from 14 to 52 on 80 selected synthetic targets after restart, with no further teacher calls. The teacher was simulated, the episodes were screened so that a useful question existed, and one reader seed was used. A simpler selector tied. In a separate trial, relearning a disputed rule resolved 40 abstentions correctly and two incorrectly. In two test workspaces, a fixed lesson travelled without source code and could be withdrawn. Two later trials mark the limit. Brain 01.8 was inconclusive. Brain 01.9 showed no gain from choosing a third question, on a panel that could not have shown one, and repair did harm when one false checker stood behind both replies. These results support local learning and expose a risk in sharing it. Net GPU savings and collective improvement across independent users remain open. The formulas of the reader and of the memory are listed with a code address, a check and one of four states: Demonstrated, Experimental, Proposed or Open.</p>
+
+<h2>What you find in it</h2>
+<p>The article describes the complete design in one document of about 100 pages, from the first word of an input to a decision, a question, a learned rule and its withdrawal. It gives the formulas with their place in the code, reports the failures beside the results and says what would refute its claim. The first two pages are written for every reader.</p>
+
+<h2>Corrections since this edition</h2>
+<p>The article says that a change in the stored geometry was reversed after its evidence had been withdrawn. Our script compared a stored value there and did not run the reader again, so please read that claim with this limit. The <a href="{{repository}}blob/main/research/FINDINGS.md#what-we-corrected">list of corrections</a> has the details. The PDF stays as it was published, and the next edition can correct it.</p>
+
+<h2>Cite it</h2>
+<p>Jafari, J. (2026). <cite>Distributed Collective Intelligence: Live learning, agent orchestration and user-owned knowledge graphs in NovoXpertAGI</cite>. Preprint, not peer reviewed. {{address}}{{page}}</p>
+<p>The article and its source are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: you may share and change them if you name the author. The code is under the MIT license. Our file <a href="{{repository}}blob/main/CITATION.cff">CITATION.cff</a> holds the same data for reference managers.</p>
+
+<h2>Shorter ways in</h2>
+<ul>
+<li><a href="{{root}}take-back-a-lesson/">How do you take back one wrong thing that an AI has learned?</a></li>
+<li><a href="{{root}}experiments-and-failures/">Our experiments, with the failures</a></li>
+</ul>
+</article>

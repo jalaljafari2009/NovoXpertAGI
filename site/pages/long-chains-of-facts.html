@@ -1,0 +1,91 @@
+<!--{
+ "title": "Why is reasoning over long chains hard for an AI?",
+ "description": "In a long chain of facts one misread or missing link spoils the answer. What helps, what we measured for reading, solving and finding mistakes, and what failed.",
+ "updated": "2026-12-29",
+ "schema": [
+  {
+   "@type": "TechArticle",
+   "headline": "Why is reasoning over long chains hard, and what can be done?",
+   "description": "In a long chain of facts one misread or missing link spoils the answer. What helps, what we measured for reading, solving and finding mistakes, and what failed.",
+   "url": "{{address}}{{page}}",
+   "mainEntityOfPage": "{{address}}{{page}}",
+   "image": "{{address}}preview.png",
+   "dateModified": "2026-12-29",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "{{address}}#website"
+   },
+   "author": {
+    "@type": "Organization",
+    "name": "NovoXpertAGI contributors",
+    "url": "{{repository}}"
+   },
+   "about": [
+    "multi-hop reasoning",
+    "neuro-symbolic AI",
+    "error detection"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "NovoXpertAGI",
+     "item": "{{address}}"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Why is reasoning over long chains hard, and what can be done?",
+     "item": "{{address}}{{page}}"
+    }
+   ]
+  }
+ ]
+}-->
+<div class="hero plain">
+<div class="say">
+<h1>Why is reasoning over long chains hard, and what can be done?</h1>
+<p class="lead">Because every link has to be right, and one bad link is enough to spoil the answer. It helps to write each link down as a fact of its own, to let an exact program walk along the chain, and to let it stop where a link is missing.</p>
+<p><strong>Two limits come first.</strong> This finds a missing link much better than a wrong one. And all numbers on this page are our own tests on synthetic data.</p>
+</div>
+</div>
+
+<article>
+<h2>An example from an invented timetable</h2>
+<p>You want to visit an island. The bus leaves at 8:10 and meets the train at 9:05. The train meets the ferry at 11:30, and the ferry arrives at 12:15. Three links, and you know when you arrive.</p>
+<p>Now somebody misreads one line and believes that the ferry leaves at 11:00. The bus and the train are still right, and the answer is wrong all the same. The longer the journey, the more lines there are to misread:</p>
+<figure class="chart">
+<h3>Chains without a mistake, out of 100</h3>
+<svg viewBox="0 0 360 240" role="img" aria-label="If each link is read correctly 95 times out of 100, a chain of 1 link is completely right 95 times, of 2 links 90 times, of 5 links 77 times, of 10 links 60 times and of 20 links 36 times."><text class="left" x="0" y="34">1 link</text><rect class="track" x="80" y="18" width="220" height="24" rx="4"/><path class="bar" d="M80 18h205.0a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-205.0z"/><text class="left" x="310" y="35">95</text><text class="left" x="0" y="80">2 links</text><rect class="track" x="80" y="64" width="220" height="24" rx="4"/><path class="bar" d="M80 64h194.0a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-194.0z"/><text class="left" x="310" y="81">90</text><text class="left" x="0" y="126">5 links</text><rect class="track" x="80" y="110" width="220" height="24" rx="4"/><path class="bar" d="M80 110h165.4a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-165.4z"/><text class="left" x="310" y="127">77</text><text class="left" x="0" y="172">10 links</text><rect class="track" x="80" y="156" width="220" height="24" rx="4"/><path class="bar" d="M80 156h128.0a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-128.0z"/><text class="left" x="310" y="173">60</text><text class="left" x="0" y="218">20 links</text><rect class="track" x="80" y="202" width="220" height="24" rx="4"/><path class="bar" d="M80 202h75.2a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-75.2z"/><text class="left" x="310" y="219">36</text></svg>
+<figcaption>How many of 100 chains are read without any mistake, if each link is read correctly 95 times out of 100 and the mistakes are independent. This is a calculation and not a measurement.</figcaption>
+</figure>
+<p>So there are three different jobs: to <strong>read</strong> each link, to <strong>follow</strong> the chain, and to <strong>notice a mistake</strong> in it. A program can be good at one and bad at another. That is why we measure them apart.</p>
+
+<h2>What we measured</h2>
+<ul class="results">
+<li><strong class="big">90 of 100</strong><div><h3>Reading and following together</h3>
+<p>Our reader turns a short story into facts, and an exact solver answers. It was right in 0.903 of the cases. Trained without the weighted links that it computes between words it reached 0.787, but that version also differs in one training setting, so the links do not explain the whole gap. <a href="{{repository}}blob/main/research/records/kinship-reading/README.md">Record: Kinship text</a></p></div></li>
+<li><strong class="big">485 of 485</strong><div><h3>Following a changed link</h3>
+<p>In 485 cases one edited fact had to change the answer, and it changed every time. In 1,688 other cases the answer had to stay, and it stayed. <a href="https://github.com/jalaljafari2009/ERGT-R1">Record: ERGT-R1</a></p></div></li>
+<li><strong class="big">2,372 of 2,400</strong><div><h3>Noticing a missing link</h3>
+<p>We cut one link out of a chain. The program then abstained in 2,372 of 2,400 decisions and did not invent the link. <a href="https://github.com/jalaljafari2009/ERGT-R1">Record: ERGT-R1</a></p></div></li>
+<li><strong class="big">65 of 100</strong><div><h3>Noticing a wrong link</h3>
+<p>This is the weak place. Many facts have a reverse: if the bus meets the train, the train meets the bus. A missing or contradicting reverse pointed to 65 % of the reading errors, and 75 % of these warnings were right. Errors that agree with each other stayed hidden. <a href="{{repository}}blob/main/research/records/brain-01.1/README.md">Record: Brain 01.1</a></p></div></li>
+</ul>
+<p>The first test and the last one use invented stories. The second and the third use lists of facts and a search for a path. The results belong to different tests, so they cannot be multiplied or compared with each other.</p>
+<p><strong>One idea failed.</strong> We let the program read a doubtful place again. The facts became cleaner in 80 stories and worse in 6. But 3 answers were gained and 3 were lost, so the answers were no better.</p>
+
+<h2>What we do not know</h2>
+<ul>
+<li><strong>How to find mistakes that fit together.</strong> A chain without a contradiction is not yet a right chain.</li>
+<li><strong>Whether our reader is the best one.</strong> For learning rules, an ordinary Transformer reader with special training did as well. <a href="{{repository}}blob/main/research/records/learn02/README.md">Record: LEARN02</a></li>
+<li><strong>Whether it works on real texts.</strong> All stories were short and invented, with marked names, and nobody outside the project has repeated the tests.</li>
+<li><strong>Whether it works for program code.</strong> There, no learned reader of ours works yet. <a href="{{repository}}blob/main/research/records/code-readers/README.md">Record: Code readers</a></li>
+</ul>
+
+<h2>Check it yourself</h2>
+<p>The code, the data and the trained models of the second and the third test are public in <a href="https://github.com/jalaljafari2009/ERGT-R1">ERGT-R1</a>, with a guide that names the file behind each table. If you know a cheap way to notice a wrong link, <a href="{{repository}}issues/new/choose">please tell us</a>. It is one of our open problems.</p>
+</article>

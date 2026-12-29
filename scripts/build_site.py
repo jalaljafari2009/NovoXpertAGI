@@ -5,7 +5,8 @@
 
 The address of the website stands in one place, ``site/site.json``. Every page gets the frame
 ``site/frame.html``. A page in ``site/pages/`` starts with a comment that holds its title, its
-description, its date and its schema.org data as JSON.
+description, its date and its schema.org data as JSON. It can also name files of this repository
+that are copied beside it (``copies``), and what Google Scholar reads about an article (``citation``).
 """
 import argparse
 from html import escape
@@ -14,7 +15,8 @@ from pathlib import Path
 import re
 import shutil
 
-SITE = Path(__file__).resolve().parents[1] / "site"
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
 
 
 def pages():
@@ -47,7 +49,11 @@ def build(out):
         data = {"@context": "https://schema.org", "@graph": about["schema"]}
         values["schema"] = fill(json.dumps(data, ensure_ascii=False), {**settings, "page": page}).replace("<", "\\u003c")
         values["content"] = fill(text, values)
+        values["citation"] = "".join(f'<meta name="{name}" content="{escape(fill(value, values))}">\n'
+                                     for name, value in about.get("citation", {}).items())
         (out / page).mkdir(exist_ok=True)
+        for name, source in about.get("copies", {}).items():
+            shutil.copyfile(ROOT / source, out / page / name)
         (out / page / "index.html").write_text(fill(frame, values), encoding="utf-8", newline="\n")
     address = settings["address"]
     entries = "".join(f"<url><loc>{escape(address + page)}</loc><lastmod>{about['updated']}</lastmod></url>\n"

@@ -39,7 +39,7 @@
 | T17 | E2 preparation: a volunteer instruction page and an opt-in coarse-count sheet | `done` | | Two documents in a pull request; nobody is contacted | [Volunteer guide](E2_VOLUNTEER_GUIDE.md), [count sheet](E2_COUNT_SHEET.md) |
 | T18 | E2 pilot with 12 volunteers | `owner` | T17 | The owner recruits and records consent | [Status](STATUS.md#blocked-now-and-why) |
 | T19 | E3 and E4: wider release, Marketplace, signing | `blocked` | T18 shows a reason | Owner decisions recorded | [Status](STATUS.md#decisions-that-stay-with-the-project-owner) |
-| T51 | Make the project easy to find: the citation, a small website, the text for a DOI and a list of places that could link to us | `in review` | | Part 1: `CITATION.cff` names the current article. Part 2: the front page and one question page are a draft, `python -B -m unittest discover -s tests/unit -p test_site.py`. Nothing is online. The other pages and the text for a DOI follow, each in its own pull request | [Issue #70](https://github.com/jalaljafari2009/NovoXpertAGI/issues/70), [citation](../CITATION.cff), [website](../site/README.md) |
+| T51 | Make the project easy to find: the citation, a small website, the text for a DOI and a list of places that could link to us | `in review` | | Part 1: `CITATION.cff` names the current article. Part 2: a draft of the front page, five question pages and a page for the article, `python -B -m unittest discover -s tests/unit -p test_site.py`. Nothing is online. The text for a DOI has its own pull request | [Issue #70](https://github.com/jalaljafari2009/NovoXpertAGI/issues/70), [citation](../CITATION.cff), [website](../site/README.md) |
 
 ## Evaluation and research
 

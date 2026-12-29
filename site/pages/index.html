@@ -13,7 +13,7 @@
    "headline": "Distributed Collective Intelligence: Live learning, agent orchestration and user-owned knowledge graphs in NovoXpertAGI",
    "author": {"@type": "Person", "name": "Jalal Jafari"}, "datePublished": "2026-12-28", "inLanguage": "en",
    "creativeWorkStatus": "Preprint, not peer reviewed", "license": "https://creativecommons.org/licenses/by/4.0/",
-   "url": "{{repository}}blob/main/research/papers/distributed-collective-intelligence.pdf"}
+   "url": "{{address}}article/"}
  ]
 }-->
 <div class="hero">
@@ -21,17 +21,17 @@
 <h1>An AI that learns from checked answers and can take them back</h1>
 <p class="lead">NovoXpertAGI is an open research project. We keep what an AI learns outside its trained weights, in a graph where every rule names its source. So one lesson can be learned, doubted or taken back without training the AI again.</p>
 <p><strong>It is an early prototype.</strong> We test it ourselves, on invented stories. It is not ready for real work, and nobody outside the project has repeated our results yet.</p>
-<p class="act"><a class="button" href="#join">Join with an hour or an evening</a> <a href="{{repository}}blob/main/research/papers/distributed-collective-intelligence.pdf">Read the article (PDF)</a></p>
+<p class="act"><a class="button" href="#join">Join with an hour or an evening</a> <a href="{{root}}article/">Read the article</a></p>
 </div>
 <img src="{{root}}brain.svg" width="880" height="800" alt="A brain drawn as a graph. Three people bring checked lessons, shown as orange ticks. One point holds a question mark. One point is dashed, because its lesson was withdrawn.">
 </div>
 
 <section>
 <h2>What it can do in our tests</h2>
-<p>Each number comes from one of our own controlled tests on synthetic tasks. The teachers were simulated.</p>
+<p>Each number comes from one of our own controlled tests on synthetic tasks.</p>
 <ul class="results">
 <li><strong class="big">14 → 52</strong><div><h3>It learns without new training</h3>
-<p>Right answers out of 80, before and after eight observations and eight chosen replies. No weight changed. The cases were chosen so that a useful question existed. <a href="{{repository}}blob/main/research/records/brain-01.5/README.md">Record: Brain 01.5</a></p></div></li>
+<p>Right answers out of 80, before and after eight observations and eight chosen replies. No weight changed. The teacher was simulated, and the cases were chosen so that a useful question existed. <a href="{{repository}}blob/main/research/records/brain-01.5/README.md">Record: Brain 01.5</a></p></div></li>
 <li><strong class="big">2,372 of 2,400</strong><div><h3>It says “I don’t know”</h3>
 <p>We cut one link out of a chain of facts. In 2,372 of 2,400 decisions the program then abstained and did not invent the link. <a href="https://github.com/jalaljafari2009/ERGT-R1">Record: ERGT-R1</a></p></div></li>
 <li><strong class="big">16 → 0</strong><div><h3>It takes a lesson back</h3>
@@ -53,11 +53,11 @@
 <section id="questions">
 <h2>Questions that brought us here</h2>
 <ul class="questions">
+<li><a href="{{root}}say-i-dont-know/">How can an AI say “I don’t know”?</a><p>It answers only when every step is there. With the price of silence.</p></li>
 <li><a href="{{root}}take-back-a-lesson/">How do you take back one wrong thing that an AI has learned?</a><p>Withdraw the source, not the name of the file. With our measurements and their limit.</p></li>
-<li><span>How can an AI say “I don’t know”?</span><p>In preparation</p></li>
-<li><span>Why is reasoning over long chains hard, and what can be done?</span><p>In preparation</p></li>
-<li><span>How can you check which facts an AI’s answer rests on?</span><p>In preparation</p></li>
-<li><span>Our experiments, with the failures</span><p>In preparation</p></li>
+<li><a href="{{root}}long-chains-of-facts/">Why is reasoning over long chains hard, and what can be done?</a><p>One bad link spoils the answer. A missing link is easier to notice than a wrong one.</p></li>
+<li><a href="{{root}}check-the-facts-behind-an-answer/">How can you check which facts an AI’s answer rests on?</a><p>Change a fact and see whether the answer follows.</p></li>
+<li><a href="{{root}}experiments-and-failures/">Our experiments, with the failures</a><p>What worked, what failed, and what we had to correct.</p></li>
 </ul>
 </section>
 

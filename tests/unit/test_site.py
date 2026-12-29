@@ -130,8 +130,9 @@ class Website(unittest.TestCase):
     def link(self, path, href):
         target, _, anchor = urljoin(self.address + path, href).partition("#")
         if target.startswith(self.address):
-            self.assertIn(target[len(self.address):], self.paths, href)
-            self.assertTrue(not anchor or anchor in self.pages[target[len(self.address):]].ids, href)
+            place = target[len(self.address):]
+            self.assertTrue(place in self.paths or (self.out / place).is_file(), href)
+            self.assertTrue(not anchor or anchor in self.pages[place].ids, href)
         elif target.startswith(self.repository):
             place = target[len(self.repository):]
             if place.startswith("blob/main/"):
@@ -142,6 +143,23 @@ class Website(unittest.TestCase):
                 self.assertRegex(place, r"^$|^discussions$|^(issues|pull)/\d+$|^issues/new/choose$")
         else:
             self.assertTrue(target.startswith(ELSEWHERE), href)
+
+    def test_the_front_page_leads_to_every_page(self):
+        found = {urljoin(self.address, a["href"])[len(self.address):] for a in self.pages[""].all("a")}
+        self.assertEqual(set(self.paths) - found, set())
+        self.assertNotIn("In preparation", self.raw[""])
+
+    def test_the_article_can_be_found_by_google_scholar(self):
+        """It asks for the title, the author, the date and the PDF in the same folder as the page with the abstract."""
+        page, pdf = self.pages["article/"], "distributed-collective-intelligence.pdf"
+        source = (ROOT / "research/papers" / pdf).read_bytes()
+        self.assertEqual((self.out / "article" / pdf).read_bytes(), source)
+        self.assertLess(len(source), 5_000_000)
+        self.assertEqual(page.meta("citation_pdf_url"), f"{self.address}article/{pdf}")
+        self.assertEqual((page.meta("citation_author"), page.meta("citation_publication_date")), ("Jafari, Jalal", "2026/12/28"))
+        written = " ".join((ROOT / "CITATION.cff").read_text(encoding="utf-8").split())
+        self.assertIn(page.meta("citation_title"), written)
+        self.assertIn("not peer reviewed", " ".join(page.words))
 
     def test_every_result_names_its_record(self):
         for path, _ in self.pages.items():
