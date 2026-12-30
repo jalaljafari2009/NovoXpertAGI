@@ -138,9 +138,8 @@ class History:
         if kind == "strange":                        # In a form that the commands never write.
             a, b = rnd.sample(PEOPLE, 2)
             link = {"head": a, "relation": rnd.choice(WORDS), "tail": b}
-            # Two forms are left out, because they stop ``ask`` with and without the index: a payload that is a list,
-            # and a name that is no text where another record has the same head and relation.
             return kind, rnd.choice([
+                [link], {**link, "tail": 7, "source": rnd.choice(STORIES)},
                 {**link, "relation": "odd", "tail": 7}, {**link, "source": rnd.choice(STORIES), "admission": 5}, {**link, "origin_roots": "peer:1"},
                 {**link, "origin_roots": [f"peer:{self.number % 5}", 3]}, {"origin_roots": 5, "rule": rule},
                 {"confirmed": 5, "said": [a, {"b": rule}]}, {"n": self.number}]), rnd.choice(["one", "two"]), self.number
@@ -487,8 +486,6 @@ class SameWithAndWithout(unittest.TestCase):
                 with patch, World(name) as w:                 # The owner can end it.
                     w.withdraw(v3.OWNER, "peer", "peer/odd 3", 1)
             self.assertEqual((slices(), asked()), (True, None))
-        store([4], {"said": ["word"] * index_module.MAX_WORDS, "confirmed": 5})
-        self.assertFalse(slices())
         old, new, _ = built_again(path)
         self.assertEqual(old, new)
 

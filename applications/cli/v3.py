@@ -268,6 +268,9 @@ def read(request, environ=None):
                 out.update(_near_question(
                     world, scope, context["question"], lambda: _answers(world, scope, stored, context["question"]),
                     keys=[k.text for k in stored.keys], told=lambda found: found["answer"])[0])
+            out.update(_unreadable(world, scope))
+    except WrongShape as exc:
+        return dict(out, stored={"status": "failed", "reason": exc.reason, "problem": str(exc)})
     except sqlite3.Error:
         return dict(out, stored={"status": "failed", "reason": "world_unusable"})
     if out["stored"]["conflict"]:
@@ -773,7 +776,8 @@ def stored_graph(request):
     for name, limit in (("source", 200), ("record", 200), ("story", 200), ("reference", 500), ("note", 500),
                         ("origin", 200)):
         if name in request:
-            _word(request[name], name, limit)
+            loose = name in ("source", "record") and isinstance(request[name], str)      # Another program chose it.
+            _word(request[name].strip() if loose else request[name], name, limit)
     if op not in QUESTIONS:
         _word(request.get(NAMED.get(op, "by")), "name of the person")
     if op in QUESTIONS:
@@ -805,7 +809,7 @@ def stored_graph(request):
             raise ValueError("A relation name in a rule cannot hold a slash")
     if "relation" in request or op == "confirm":
         _words(request.get("relation"), 3, "relation")
-    elif op == "withdraw" and set(request) & ({"source"} if "challenge" in request else {"source", "record"}):
+    elif op == "withdraw" and named and set(request) & ({"source"} if "challenge" in request else {"source", "record"}):
         raise ValueError("A source selects a relation, and a record selects a relation or a challenge")
     path = request.get("world")
     if not isinstance(path, str) or not Path(path).is_absolute():

@@ -6,19 +6,25 @@ as without them, and name each of them. Everything here is invented.
 """
 from __future__ import annotations
 
+import contextlib
+import io
 from itertools import count
 import json
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import unittest
 from unittest import mock
 
 from adapters.readers import sharing
-from adapters.readers.origins import admit_story
-from applications.cli import v3
+from adapters.readers.origins import admit_story, open_reference
+from adapters.readers.teachings import observe_received
+from adapters.readers.world_bridge import store_reading
+from applications.cli import install, v3
 from core.orchestration import index as index_module, shape
 from core.orchestration.index import NoIndex
+from core.orchestration.reader import Binding, Reading, ReadResult, Region
 from core.orchestration.world import Key, World, digest
 from core.orchestration import world as world_module
 
@@ -82,8 +88,14 @@ class UnusualPayload(unittest.TestCase):
                     w.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"{name} {i}", 1), "observation", SCOPE,
                                      {"head": a, "relation": r, "tail": b, "source": name},
                                      {"provider": "peer", "supplier": "peer"}, "supported", upstream=[source])
+            self.source, _ = admit_story(w, v3.OWNER, SCOPE, "far", "Text of far.", root="peer:far", supplier="peer")
             admit_story(w, v3.OWNER, SCOPE, "copy", "Text of told.", root="peer:copy", supplier="peer")
         self.run_on(self.base, "teach", rule=RULE, reference="a book", by="Omid")
+        package = install.load("family-rules-1")               # A few of its rules, because each one is a command.
+        few = mock.patch.object(install, "load", lambda name: dict(package, rules=package["rules"][:6]))
+        few.start()
+        self.addCleanup(few.stop)
+        self.expected = []
 
     def run_on(self, path, op, **fields):
         numbers = count()
@@ -112,16 +124,18 @@ class UnusualPayload(unittest.TestCase):
         with World(path) as w:
             for number, (_, kind, payload) in enumerate(bad):
                 done = w.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"bad {number}", 1), kind, SCOPE, payload,
-                                        {"provider": "peer", "supplier": "Zoe"}, "supported", root=f"peer:bad {number}")
+                                        {"provider": "peer", "supplier": "Zoe"}, "supported", upstream=[self.source])
                 self.assertEqual(done.outcome, "imported")
         return path
 
     def check(self, bad):
         """Run every command in turn on both journals. Return what the last ``ask`` could not read."""
         path, plain = self.beside(bad), str(self.folder / "plain")
-        shutil.copy(self.base, plain)
-        for op, fields in self.commands():
-            out, expected = self.run_on(path, op, **fields), self.run_on(plain, op, **fields)
+        if not self.expected:
+            shutil.copy(self.base, plain)
+            self.expected = [self.run_on(plain, op, **fields) for op, fields in self.commands()]
+        for (op, fields), expected in zip(self.commands(), self.expected, strict=True):
+            out = self.run_on(path, op, **fields)
             named = out.pop("unreadable", [])
             out.pop("read_everything", None)
             self.assertEqual(out, expected, op)
@@ -143,6 +157,86 @@ class UnusualPayload(unittest.TestCase):
             for start in range(0, len(bad), 90):
                 with self.subTest(start=start, sliced=not small), patch:
                     self.check(bad[start:start + 90])
+
+    def test_more_of_them_than_a_slice_takes_in(self):
+        with mock.patch.object(index_module, "SMALL", 0), mock.patch.object(index_module, "MAX_ODD", 3):
+            self.check([("", "observation", [n]) for n in range(5)])
+            path = self.beside([("", "observation", [n]) for n in range(5)])
+            self.assertEqual(self.run_on(path, "ask", question=["Ann", "Cem"])["read_everything"]["records"], 4)     # It stops counting there.
+
+    def test_the_owner_can_withdraw_one_by_its_name(self):
+        path = self.beside([("", "observation", ["Ann"]), ("", "decision", {"head": "Ann", "tail": 5})])
+        with World(path) as w:                                 # Another store uses the same name.
+            w.admit(Key(v3.OWNER, "from other", "invented/1", "bad 1", 1), "decision", SCOPE, [7], {"provider": "peer"})
+        ask = {"question": ["Ann", "Cem"]}
+        first, second, other = sorted(self.run_on(path, "ask", **ask)["unreadable"], key=lambda r: (r["record"], r["store"] != "from peer"))
+        self.assertEqual((first["record"], first["store"], first["supplied_by"], first["problem"]),
+                         ("bad 0", "from peer", "Zoe", "the payload is not an object"))
+        self.assertEqual(second["problem"], "relation is missing")
+        out = self.run_on(path, "withdraw", record="bad 0", by="Mina")
+        self.assertTrue(out["ok"], out)
+        self.assertEqual({r["key"] for r in out["unreadable"]}, {second["key"], other["key"]})
+        self.assertEqual(self.run_on(path, "withdraw", record="bad 0", by="Mina")["reason"], "not_found")
+        self.assertEqual(self.run_on(path, "withdraw", record="told 0", by="Mina")["reason"], "not_found")   # A sound one.
+        self.assertEqual(self.run_on(path, "withdraw", record="bad 1", by="Mina")["reason"], "several_records")
+        for store in ("from peer", "from other"):
+            self.assertTrue(self.run_on(path, "withdraw", record="bad 1", source=store, by="Mina")["ok"])
+        self.assertEqual(self.run_on(path, "ask", **ask), self.run_on(self.base, "ask", **ask))
+        with self.assertRaises(ValueError):
+            self.run_on(path, "withdraw", by="Mina")
+
+    def test_the_command_line_takes_the_record_alone(self):
+        path = self.beside([("", "observation", ["Ann"])])
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertEqual(v3.main(["withdraw", "--world", path, "--record", "bad 0", "--by", "Mina"]), 0)
+        self.assertTrue(json.loads(said.getvalue())["ok"])
+
+    def test_a_wrong_shape_is_refused_and_nothing_is_stored(self):
+        def stored(w):
+            return w.project(v3.OWNER)["records"]
+        region = Region("told", "An invented text.", "kinship_text")
+
+        def reading(head):
+            return ReadResult("fixture", "proposed", "stub", "stub/1", "0" * 64, Reading(
+                (Binding("Ann", "son", "Ben", (0, 1), 1.0), Binding(head, "son", "Ben", (0, 1), 1.0)), (), ()), None)
+        with World(self.base) as w:
+            before = stored(w)
+            for number, refused in enumerate((
+                    lambda: admit_story(w, v3.OWNER, SCOPE, 7, "Text.", root="peer:y", supplier="peer"),
+                    lambda: admit_story(w, v3.OWNER, SCOPE, "x" * 501, "Text.", root="peer:y", supplier="peer"),
+                    lambda: open_reference(w, v3.OWNER, SCOPE, "x" * 501),
+                    lambda: store_reading(w, v3.OWNER, SCOPE, region, reading("")),
+                    lambda: store_reading(w, v3.OWNER, SCOPE, region, reading("x" * 501)),
+                    lambda: observe_received(w, v3.OWNER, SCOPE, v3.TAUGHT, "Alice", ["son", 5, "niece"],
+                                             {"origins": ["peer:y"], "check": "0" * 32}))):
+                with self.subTest(number=number), self.assertRaises(shape.WrongShape) as caught:
+                    refused()
+                self.assertEqual(caught.exception.reason, "wrong_shape")
+                self.assertEqual(stored(w), before)
+
+    def test_a_command_says_that_it_refused_a_wrong_shape(self):
+        with mock.patch.object(v3, "_teach", side_effect=shape.WrongShape("rule has a wrong form")):
+            out = self.run_on(self.base, "teach", rule=RULE, reference="a book", by="Sara")
+        self.assertEqual((out["ok"], out["reason"], out["problem"]), (False, "wrong_shape", "rule has a wrong form"))
+
+    def test_planted_faults_are_noticed(self):
+        """One lets a wrong shape through when reading, the other leaves it out without a word."""
+        bad = [("", "observation", {**SOUND["relation"], "tail": ["Ben"]})]
+        self.check(bad)
+        sound, named = shape.records, shape.misshapen
+
+        def lets_through(world, owner, scope):
+            return world.project(owner, scope)["records"]
+        users = [m for m in list(sys.modules.values()) if getattr(m, "records_of", None) is sound]
+        self.assertGreater(len(users), 6)
+        with contextlib.ExitStack() as stack:
+            for module in users:
+                stack.enter_context(mock.patch.object(module, "records_of", lets_through))
+            with self.assertRaises((AssertionError, TypeError)):
+                self.check(bad)
+        with mock.patch.object(v3, "misshapen", lambda *a: named(*a)[1:]), self.assertRaises(AssertionError):
+            self.check(bad)
+        self.check(bad)
 
 
 if __name__ == "__main__":
