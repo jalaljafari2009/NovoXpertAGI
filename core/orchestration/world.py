@@ -258,14 +258,13 @@ class World:
             (key.owner, key.store, lineage)).fetchone()
         withdrawn = floor is not None and key.revision <= floor[0]
         row = self._db.execute("SELECT digest FROM records WHERE key=?", (text,)).fetchone()
-        if row and withdrawn:
-            return Admitted("withdrawn", text)
+        if row and row[0] != value:
+            # Also when this content was set aside for another reason, for example because it came before its source.
+            self._db.execute("INSERT INTO quarantine VALUES (?, ?, 'conflict', ?) ON CONFLICT(key, digest) DO UPDATE "
+                             "SET reason=excluded.reason, generation=excluded.generation WHERE reason<>excluded.reason",
+                             (text, value, generation))
         if row:
-            if row[0] == value:
-                return Admitted("already_seen", text)
-            self._db.execute("INSERT OR IGNORE INTO quarantine VALUES (?, ?, ?, ?)",
-                             (text, value, "conflict", generation))
-            return Admitted("conflict", text)
+            return Admitted("withdrawn" if withdrawn else "already_seen" if row[0] == value else "conflict", text)
         self._db.execute(
             "INSERT INTO records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (text, key.owner, key.store, key.schema, lineage, key.revision, kind, scope,
@@ -538,7 +537,7 @@ class World:
                 out[source] = who
         return out
 
-    def _set_aside(self, owner, best):
+    def _set_aside(self, owner, best, conflicts):
         """Put on hold what rests on a record that was taken back, unless something that stands says the same.
 
         Worked out from the bottom: at first only what was not made from such a record stands.
@@ -569,6 +568,8 @@ class World:
         for source in {source for key in waiting for source in sources[key]} & doubtful:
             scope, value = self._db.execute("SELECT scope, digest FROM records WHERE key=?", (source,)).fetchone()
             instead[source] = [other for other in same.get((scope, value), ()) if self.bound_to(other) == self.bound_to(source)]
+            if source in conflicts:                          # Nobody knows which of its contents was used.
+                instead[source] = []
 
         def rests(source):
             return source not in doubtful or any(other not in doubtful for other in instead[source])
@@ -941,7 +942,7 @@ class World:
                 item["state"] = "disputed"
         if self.rooted:
             self._apply_roots(owner, best)
-            self._set_aside(owner, best)
+            self._set_aside(owner, best, set(conflicts))
         return {"records": [best[k] for k in sorted(best)], "conflicts": conflicts}
 
     def _apply_roots(self, owner, best):

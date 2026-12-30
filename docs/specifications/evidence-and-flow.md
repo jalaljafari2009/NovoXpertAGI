@@ -51,6 +51,7 @@ A plain record is withdrawn by its name. If the same receipt was stored a second
 - `admit_evidence` stores a record with its origins. `bind` adds them to an older record once. A binding never changes.
 - `withdraw` on an original observation revokes its root for good in that scope. A bound copy that arrives later gets the outcome `revoked` and supports nothing. `remove_alias` deletes one name and leaves the source. If that was its last name, an observation made from this source alone goes on counting, and what was made from it and others counts only beside such a record. `withdraw` and `revoke_root` also work before anything has arrived. What arrives after its withdrawal is stored, gets the outcome `withdrawn` and never counts. `evidence` lists active, disputed, revoked and unbound records, and what is [on hold](#copies-on-hold).
 - A record that names an unknown source waits in quarantine and is admitted when the source arrives. Two different payloads of one root are disputed and support nothing.
+- **Two contents under one record name** and revision are a conflict, whether they came before or after their source. The record is `disputed` until a new revision replaces it, and `project` lists it in `conflicts`. Which content is shown depends on the order, and of the others the journal keeps only the digest. What was made from such a record goes on counting.
 
 **File format.** A journal without bindings keeps schema `novoxpert.world.v1` and projects as before. The first binding or root revocation makes it `novoxpert.world.v2`. Older code refuses that file, because it would ignore the revocations.
 
@@ -86,7 +87,7 @@ Alice sends a story. Dana reads a relation in it, and Ben makes a record of his 
  "made_from": [{"record": "[\"local-owner\",\"reader:dana\",...]", "taken_back_by": ["dana"]}]}
 ```
 
-- **It counts again** while another record that stands says the same about the same origins, for example because Ben reads the story himself or Eve reads it as Dana did. "The same" means an equal payload and equal origins. Only a record that `project` shows as `supported` can do this: no proposal, no disputed record, and none whose name was removed. Records that support each other in a circle do not count for this.
+- **It counts again** while another record that stands says the same about the same origins, for example because Ben reads the story himself or Eve reads it as Dana did. "The same" means an equal payload and equal origins. Only a record that `project` shows as `supported` can do this: no proposal, no disputed record, and none whose name was removed. If [two contents](#withdrawal-by-origin) came under the name of the record that was taken back, nothing says the same as it, because nobody knows which one was used. Records that support each other in a circle do not count for this.
 - **Everything further on waits too:** what was made from Ben's record, and from that. Each names the record at the beginning.
 - **Who took it back** does not matter. `null` stands for the local owner. `remove_alias` takes only a name and has no such effect.
 - **Your own records too.** Otherwise a participant's withdrawal never puts on hold what the owner of the journal supplied. Here it can, if the owner's record was made from the participant's reading: the owner chose to build on it. The way out: the owner reads the source and stores the same statement as a record of their own. If it says what the participant's reading said, the record that waits counts again.
@@ -149,6 +150,7 @@ python -B -m unittest discover -s tests/integration -p test_copies_on_hold.py
 
 ```sh
 python -B -m unittest discover -s tests/integration -p test_world_roots.py -v
+python -B -m unittest discover -s tests/integration -p test_two_contents.py
 ```
 
 ## Verdict of a lesson
