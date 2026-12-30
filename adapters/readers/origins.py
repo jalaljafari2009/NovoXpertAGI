@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 
+from core.orchestration.shape import checked, fault, records as records_of
 from core.orchestration.world import Key, World, digest
 from .world_bridge import graph, text_digest
 
@@ -47,13 +48,13 @@ def root_of(world, record):
 
 def _origins(world, owner, scope, received=False):
     """The names under which origins were opened here. received: with those of other participants."""
-    return [r for r in world.project(owner, scope)["records"] if r["payload"].get("schema") == ORIGIN
+    return [r for r in records_of(world, owner, scope) if r["payload"].get("schema") == ORIGIN
             and (r["origin"] == STORE or received)]
 
 
 def _open_origin(world, owner, scope, root, name, kind):
     key = Key(owner, STORE, ORIGIN, digest([scope, root, name])[:32], 1)
-    world.admit_evidence(key, "observation", scope, {"schema": ORIGIN, "kind": kind, "name": name, "root": root},
+    world.admit_evidence(key, "observation", scope, checked({"schema": ORIGIN, "kind": kind, "name": name, "root": root}),
                          {"provider": "local-provenance"}, "supported", root=root, content=root)
     return key.text
 
@@ -63,10 +64,11 @@ def admit_story(world: World, owner, scope, name, text, *, root, supplier, task=
 
     The local program assigns the root and has checked who the supplier is. Bind the relations
     of the story with ``upstream=[key]``. The text itself is not stored, only its digest.
+    Raises ``WrongShape`` and stores nothing if the name is none.
     """
     key = Key(owner, STORE + ":" + supplier, ORIGIN, digest([scope, root, name])[:32], 1)
     return key, world.admit_evidence(
-        key, "observation", scope, {"schema": ORIGIN, "kind": "story", "name": name, "root": root},
+        key, "observation", scope, checked({"schema": ORIGIN, "kind": "story", "name": name, "root": root}),
         {"provider": "local-provenance", "supplier": supplier}, "supported", root=root,
         content="text:" + text_digest(task, text)).outcome
 
@@ -98,6 +100,8 @@ def held(world: World, owner, scope) -> set:
 def _called(original):
     """(kind, name) of one stored original, for a person."""
     p = original["payload"]
+    if fault(p):
+        return "record", json.loads(original["key"])[3]
     if p.get("schema") == ORIGIN:
         return p["kind"], p["name"]
     for kind, rule, by in (("teaching", "rule", "taught_by"), ("challenge", "refutes", "challenged_by")):
@@ -114,10 +118,11 @@ def named_roots(world: World, owner, scope, kind, name) -> set:
 def set_aside(world: World, owner, scope) -> dict:
     """{key: what a person should see} of the relations and rules that rest on a record that was taken back."""
     def about(key, p):
+        p = {} if fault(p) else p
         words = [p["head"], p["relation"], p["tail"]] if "head" in p else [*p["compose"], p["result"]] if "compose" in p else []
         return {"record": json.loads(key)[3], "kind": "relation" if "head" in p else "rule" if words else "record",
                 "names": [" ".join(words)] if words else []}
-    records, people = world.project(owner, scope)["records"], {}
+    records, people = records_of(world, owner, scope), {}
     for r in records:                                         # Who gave the command, when the owner withdrew.
         if r["payload"].get("withdrawn"):
             people.setdefault(r["payload"]["withdrawn"], set()).add(r["payload"]["withdrawn_by"])
@@ -138,7 +143,7 @@ def holds(world: World, owner, scope) -> dict:
     for o in world.originals(owner, scope):
         stored.setdefault(o["root"], []).append(o)
     keys = {o["key"]: root for root, found in stored.items() for o in found}
-    for r in world.project(owner, scope)["records"]:          # Who gave the command, when the owner withdrew.
+    for r in records_of(world, owner, scope):          # Who gave the command, when the owner withdrew.
         root = r["payload"].get("withdrawn_origin") or keys.get(r["payload"].get("withdrawn"))
         if root:
             people.setdefault(root, set()).add(r["payload"]["withdrawn_by"])
@@ -164,7 +169,7 @@ def bind_origins(world: World, owner, scope, taught_schema):
 
     state = world.evidence(owner, scope)
     unbound, dead = set(state["unbound"]), set(state["revoked"])
-    records = world.project(owner, scope)["records"]
+    records = records_of(world, owner, scope)
 
     def bind(record, upstream):
         if upstream:
@@ -209,13 +214,13 @@ def withdraw_origin(world: World, owner, scope, kind, name, by, note, taught_sch
     if not roots:
         return None
     names = {o["payload"]["name"] for o in origins if o["payload"]["root"] in roots} - {None}   # None: from a file.
-    before = world.project(owner, scope)["records"]
+    before = records_of(world, owner, scope)
     for root in sorted(roots):          # The note goes first, as for every other withdrawal.
         world.admit(Key(owner, "withdrawal:" + by, "novoxpert.withdrawal/1", digest([scope, root])[:32], 1),
                     "objection", scope, {"withdrawn_origin": root, "withdrawn_by": by, "note": note},
                     {"provider": "person", "verifier": by}, "supported")
         world.revoke_root(owner, scope, root, kind + " withdrawn")
-    after = {r["key"] for r in world.project(owner, scope)["records"]}
+    after = {r["key"] for r in records_of(world, owner, scope)}
     gone = [r for r in before if r["key"] not in after]
     return {kind: name, "same_origin": sorted(names - {name}),
             "relations_stopped": sum("head" in r["payload"] and r["state"] == "supported" for r in gone),

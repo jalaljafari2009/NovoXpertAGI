@@ -11,6 +11,7 @@ from __future__ import annotations
 from adapters.readers.origins import reference_root, root_of
 from core.orchestration.composition import MAX_HOPS, answer, longer_path, paths
 from core.orchestration.index import TAUGHT, line_of
+from core.orchestration.shape import fault
 
 
 MAX_FAR = 5000             # So many relations are read to say whether a longer path exists.
@@ -122,7 +123,7 @@ def about_command(world, op, request):
         def told(records):
             """Relations with their text, which may be known as an origin although nothing is bound to it yet."""
             for key, p in records:
-                root = root_of(world, {"key": key, "payload": p})
+                root = None if fault(p) else root_of(world, {"key": key, "payload": p})
                 near.reach([("line", line_of(key))] + ([("root", root)] if root else []))
         if op in ("withdraw", "share"):
             near.reach([("shared", None)])                # A withdrawal says which shared rules to take back.

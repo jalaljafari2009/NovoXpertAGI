@@ -10,11 +10,12 @@ PACKAGE = ROOT / "core/orchestration"
 M0 = {"model", "planning", "agents.orchestrator.dispatch"}
 ALLOWED = {
     "reader": set(),
-    "index": set(),
+    "shape": set(),
+    "index": {"shape"},
     "world": {"index"},
     "exchange": {"world"},
     "learning": {"world"},
-    "composition": {"world"},
+    "composition": {"shape", "world"},
     "profile": {"reader", "world"},
     "lesson": {"profile", "world"},
     "rehearsal": {"reader"},

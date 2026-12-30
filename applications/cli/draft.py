@@ -22,6 +22,7 @@ from adapters.readers.teachings import TAUGHT
 from adapters.readers.world_bridge import relations
 from core.orchestration.composition import (answer, held_rules, paths, question, received_only, rules, search_limit,
                                              settled_answer)
+from core.orchestration.shape import records as records_of
 
 
 def _cases(edges, records, roots):
@@ -75,7 +76,7 @@ def draft(world, owner, scope, request, asked=()):
     the answer stays the choice, so an open question is not replaced by another one.
     """
     source, (start, goal) = request.get("source"), request["question"]
-    records = {r["key"]: r for r in world.project(owner, scope)["records"]}
+    records = {r["key"]: r for r in records_of(world, owner, scope)}
     stored = relations(world, owner, scope)                 # confirmed relations only
     edges = [e for e in stored if source in (None, records[e[3]]["payload"].get("source"))]
     table, held, received = (find(world, owner, scope) for find in (rules, held_rules, received_only))

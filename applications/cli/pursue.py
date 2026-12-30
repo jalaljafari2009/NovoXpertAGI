@@ -20,6 +20,7 @@ from adapters.readers.world_bridge import relations
 from core.orchestration.composition import rules
 from core.orchestration.model import Skill, View
 from core.orchestration.planning import decide
+from core.orchestration.shape import records as records_of
 from core.orchestration.world import Key, digest
 from .draft import draft
 
@@ -72,7 +73,7 @@ def pursue(world, owner, scope, request, answered):
     """
     source, budget = request.get("source"), request["budget"]
     record = digest([scope, *request["question"], source])[:32]
-    records = {r["key"]: r for r in world.project(owner, scope)["records"]}
+    records = {r["key"]: r for r in records_of(world, owner, scope)}
     last, revision = next(((r["payload"], r["revision"]) for r in records.values()
                            if r["origin"] == STORE and json.loads(r["key"])[3] == record), (NEW, 0))
     out = {"ok": True, "question": request["question"], "source": source, "budget": budget}

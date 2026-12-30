@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from .shape import is_rule, records as records_of
 from .world import Key, World
 
 RULE = "novoxpert.composition-rule/1"
@@ -55,10 +56,10 @@ def stored_rules(world: World, owner, scope) -> dict:
     record it cites is withdrawn. It is left out here once none of the cited records is live. A
     later revision of a cited record counts in its place only if it teaches the same rule.
     """
-    table, records, own = {}, world.project(owner, scope)["records"], _own(world, owner, scope)
+    table, records, own = {}, records_of(world, owner, scope), _own(world, owner, scope)
     live = {r["key"] for r in records}
     teaches = {(r["key"].rpartition(",")[0], *r["payload"]["rule"]) for r in records
-               if isinstance(r["payload"].get("rule"), list)}
+               if is_rule(r["payload"].get("rule"))}
     for r in records:
         if r["kind"] == "lesson" and r["state"] == "supported" and "compose" in r["payload"]:
             cited = r["payload"].get("depends_on")
@@ -80,7 +81,7 @@ def received_only(world: World, owner, scope) -> set:
 
 def _paired(world, owner, scope, schema, field, counts=lambda key: True) -> set:
     """Rules named by a live lesson on independent pairs. The world journal checks its quorum."""
-    return {tuple(r["payload"][field]) for r in world.project(owner, scope)["records"]
+    return {tuple(r["payload"][field]) for r in records_of(world, owner, scope)
             if r["kind"] == "lesson" and r["state"] == "supported" and r["payload"].get("schema") == schema
             and counts(r["key"])}
 
@@ -103,7 +104,7 @@ def live_challenges(world: World, owner, scope) -> list:
     """The records of challenges whose check and origin still stand."""
     evidence = world.evidence(owner, scope)
     fallen = {*evidence["revoked"], *evidence["held"]}
-    return [r for r in world.project(owner, scope)["records"]
+    return [r for r in records_of(world, owner, scope)
             if r["kind"] == "observation" and r["state"] == "supported"
             and r["payload"].get("schema") == CHALLENGE and not fallen & set(r["payload"]["origin_roots"])]
 

@@ -24,6 +24,7 @@ import re
 from secrets import token_hex
 
 from core.orchestration.exchange import preview
+from core.orchestration.shape import checked, records as records_of
 from core.orchestration.world import Key, World, canonical, digest
 from .challenges import rule_views
 from .origins import ORIGIN, STORE as ORIGINS, bind_origins
@@ -101,7 +102,7 @@ def unpack(raw: bytes, sender, scope):
 
 # Sharing -------------------------------------------------------------------------
 def _shared(world: World, owner, scope):
-    return [r["payload"] for r in world.project(owner, scope)["records"] if r["payload"].get("schema") == SHARE]
+    return [r["payload"] for r in records_of(world, owner, scope) if r["payload"].get("schema") == SHARE]
 
 
 def _identity(teaching):
@@ -113,9 +114,9 @@ def _identity(teaching):
 def _remember(world, owner, scope, name, identity, rule, count, check):
     """Store the number before anybody sees it, so that a takeback can always name it."""
     key = Key(owner, STORE, SHARE, digest([name, identity, count])[:32], 1)
-    world.admit(key, "decision", scope, {
+    world.admit(key, "decision", scope, checked({
         "schema": SHARE, "as": name, "identity": identity, "rule": list(rule), "check": check, "count": count,
-        "taken_back": False}, {"provider": "local-share"}, "proposed")
+        "taken_back": False}), {"provider": "local-share"}, "proposed")
 
 
 def share(world: World, owner, scope, schema, rule, name):
@@ -177,7 +178,7 @@ def _store(world, owner, scope, schema, sender, rule, teaching):
         # The name of the story or reference is not in the file. Here it is only a digest.
         world.admit_evidence(
             Key(owner, ORIGINS + ":" + sender, ORIGIN, digest([scope, root])[:32], 1), "observation", scope,
-            {"schema": ORIGIN, "kind": "story" if root.startswith("text:") else "reference", "name": None, "root": root},
+            checked({"schema": ORIGIN, "kind": "story" if root.startswith("text:") else "reference", "name": None, "root": root}),
             {"provider": "shared-file", "supplier": sender}, "supported", root=root, content=root)
     return observe_received(world, owner, scope, schema, sender, rule, teaching)
 

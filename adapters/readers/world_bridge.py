@@ -27,6 +27,7 @@ from dataclasses import dataclass
 
 from core.orchestration.profile import EVENT, PROFILE, Event, admit, support
 from core.orchestration.reader import ReadResult, Region
+from core.orchestration.shape import checked, records as records_of
 from core.orchestration.world import Key, World, digest
 from .keyed_filter import syntax_checker
 
@@ -78,7 +79,7 @@ def _admit_code(world, owner, scope, region, result, store, evidence):
     lineage = origin + "/" + record
 
     def live():
-        return _admissions(world.project(owner, scope)["records"]).get(lineage)
+        return _admissions(records_of(world, owner, scope)).get(lineage)
 
     def put(event, revision):
         world.admit(Key(owner, origin, ADMISSION, record, revision), "decision", scope,
@@ -165,7 +166,7 @@ def store_reading(world: World, owner, scope, region: Region, result: ReadResult
                 payload["admission"] = lineage
             record = digest([region.source, scope, *triple])[:32]
             key = Key(owner, store, SCHEMA, record, revision)
-            outcomes.append(world.admit(key, "prediction", scope, payload, provenance, "proposed").outcome)
+            outcomes.append(world.admit(key, "prediction", scope, checked(payload), provenance, "proposed").outcome)
             keys.append(key)
     return Stored("stored", result.reason, result.provider, tuple(keys), reading.unresolved,
                   tuple(outcomes), judged)
@@ -176,7 +177,7 @@ def graph(world: World, owner, scope):
 
     A confirmation does not remove such a reason.
     """
-    records = world.project(owner, scope)["records"]
+    records = records_of(world, owner, scope)
     admissions, rows = _admissions(records), []
     for r in records:
         p = r["payload"]

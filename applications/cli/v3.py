@@ -60,6 +60,7 @@ if str(ROOT) not in sys.path:
 from core.orchestration import learning, service
 from core.orchestration.reader import ENV, ENV_PYTHON, ErgtReader, ReadResult, Region
 from core.orchestration.rehearsal import IMPLEMENTATIONS, Message, Shop, fixture_for
+from core.orchestration.shape import WrongShape, misshapen, records as records_of
 from core.orchestration.world import Key, World, WorldError, digest
 
 MAX_ORDERS = 8
@@ -176,11 +177,18 @@ def _answers(world, scope, stored, ask):
     """
     from adapters.readers.world_bridge import relations
     mine = {k.text for k in stored.keys}
-    contested = {r["key"] for r in world.project(OWNER, scope)["records"] if r["payload"].get("contested")}
+    contested = {r["key"] for r in records_of(world, OWNER, scope) if r["payload"].get("contested")}
     proposed = [e for e in relations(world, OWNER, scope, supported_only=False)
                 if e[3] in mine and e[3] not in contested]
     return {"answer": _composed(relations(world, OWNER, scope), world, scope, ask, "supported records"),
             "proposal": _composed(proposed, world, scope, ask, "unconfirmed relations of this reading")}
+
+
+def _unreadable(world, scope):
+    """Name what no command reads, so that the owner can withdraw it. ``withdraw --record`` does that."""
+    with world.near(OWNER, scope, lambda near: None):         # Every slice holds them.
+        found = misshapen(world, OWNER, scope)
+    return {"unreadable": found} if found else {}
 
 
 def _open_world(path):
@@ -425,7 +433,7 @@ def _challenge(world, scope, request):
 def _supported(world, scope, source):
     """The records of one scope, and the relations that an answer may rest on."""
     from adapters.readers.world_bridge import relations
-    records = {r["key"]: r for r in world.project(OWNER, scope)["records"]}
+    records = {r["key"]: r for r in records_of(world, OWNER, scope)}
     return records, [e for e in relations(world, OWNER, scope)
                      if source in (None, records[e[3]]["payload"].get("source"))]
 
@@ -477,7 +485,7 @@ def _ask_and_suggest(world, scope, request):
     from core.orchestration.composition import stored_rules
     question, source = request["question"], request.get("source")
     with world.one_state():
-        out = _near_ask(world, scope, request)
+        out = dict(_near_ask(world, scope, request), **_unreadable(world, scope))
         if out["status"] != "missing" or "on_hold" not in out:
             return out
         with world.near(OWNER, scope, about_question(*question, source)):
@@ -630,6 +638,13 @@ def _withdraw(world, scope, request):
 
 def _take_out(world, scope, request):
     by = request["by"]
+    if not {"story", "reference", "rule", "relation", "challenge"} & set(request):      # Only the record is named.
+        found = [r for r in misshapen(world, OWNER, scope) if r["record"] == request["record"]
+                 and request.get("source") in (None, r["store"])]
+        if len(found) != 1:
+            return _refused("several_records" if found else "not_found", candidates=found)
+        view, = found
+        return _take_out_record(world, scope, request, Key(*json.loads(view.pop("key"))), view)
     for kind in ("story", "reference"):
         if request.get(kind) is not None:         # The origin goes, and everything that rests on it.
             from adapters.readers.origins import withdraw_origin
@@ -661,8 +676,11 @@ def _take_out(world, scope, request):
         if refusal:
             return refusal
         view = _relation_view(record)
-    # The note goes with it, in the same transaction.
-    target = Key(*json.loads(record["key"]))
+    return _take_out_record(world, scope, request, Key(*json.loads(record["key"])), view)
+
+
+def _take_out_record(world, scope, request, target, view):
+    by = request["by"]                            # The note goes with it, in the same transaction.
     world.admit(Key(OWNER, "withdrawal:" + by, "novoxpert.withdrawal/1", digest(target.text)[:32], 1),
                 "objection", scope, {"withdrawn": target.text, "withdrawn_by": by, "note": request.get("note")},
                 {"provider": "person", "verifier": by}, "supported")
@@ -699,8 +717,9 @@ def _draft(world, scope, request):
     with world.one_state():
         out, sliced = _near_question(world, scope, request["question"], lambda: draft(world, OWNER, scope, request),
                                      request.get("source"))
-        # A question without an answer is compared with every stored story.
-        return out if not sliced or out["status"] in ("already_answered", "conflict") else draft(world, OWNER, scope, request)
+        if sliced and out["status"] not in ("already_answered", "conflict"):
+            out = draft(world, OWNER, scope, request)         # It is compared with every stored story.
+        return dict(out, **_unreadable(world, scope))
 
 
 def _install(world, scope, request):
@@ -711,7 +730,7 @@ def _install(world, scope, request):
 def _pursue(world, scope, request):
     from applications.cli.pursue import pursue
     with world.one_state(writes=True):
-        return pursue(world, OWNER, scope, request, _near_ask(world, scope, request))
+        return dict(pursue(world, OWNER, scope, request, _near_ask(world, scope, request)), **_unreadable(world, scope))
 
 
 def _change(op, command):
@@ -720,8 +739,10 @@ def _change(op, command):
         # All or nothing: a command has several parts, and what it says must be what it did.
         # ``share`` tries the takeback on a copy, which cannot be made while this one writes.
         whole = nullcontext() if op == "share" else world.one_state(writes=True)
-        with whole, world.near(OWNER, scope, about_command(world, op, request)):
-            return command(world, scope, request)
+        with whole:
+            with world.near(OWNER, scope, about_command(world, op, request)):
+                out = command(world, scope, request)
+            return dict(out, **_unreadable(world, scope))
     return run
 
 
@@ -762,8 +783,9 @@ def stored_graph(request):
             raise ValueError("The budget is a whole number of questions, 0 or more")
     elif op in ("teach", "challenge") and ("story" in request) == ("reference" in request):
         raise ValueError("Name the story the rule comes from, or a general reference, not both")
-    elif op == "withdraw" and len({"rule", "relation", "story", "reference", "challenge"} & set(request)) != 1:
-        raise ValueError("Withdraw one rule, one relation, one story, one reference or one challenge")
+    elif op == "withdraw" and len(named := {"rule", "relation", "story", "reference", "challenge"} & set(request)) != 1 and (
+            named or "record" not in request):
+        raise ValueError("Withdraw one rule, one relation, one story, one reference, one challenge or one unreadable record")
     elif op == "release" and (len({"story", "reference", "origin"} & set(request)) != 1 or "note" not in request):
         raise ValueError("Release one story, one reference or one origin, and say why in the note")
     if op == "install":
@@ -797,7 +819,10 @@ def stored_graph(request):
                         "release": _release, "share": _share}
             run = _change(op, commands[op]) if op in commands else {
                 "ask": _ask_and_suggest, "draft": _draft, "pursue": _pursue, "install": _install, "receive": _receive}[op]
-            return dict(out, **run(world, scope, request), **_crowded(world))
+            out.update(run(world, scope, request))
+            return dict(out, **(_unreadable(world, scope) if op in ("install", "receive") else {}), **_crowded(world))
+    except WrongShape as exc:
+        return dict(out, **_refused(exc.reason, problem=str(exc)))
     except (WorldError, sqlite3.Error) as exc:
         return dict(out, **_refused("world_busy" if _busy(exc) else "world_unusable"))
 
@@ -958,7 +983,7 @@ def graph_main(op, argv):
         target.add_argument("--reference", help="The general reference on hold")
         target.add_argument("--origin", help="The origin, as ask and withdraw print it")
     if op in ("confirm", "withdraw"):
-        target = parser.add_mutually_exclusive_group(required=True)
+        target = parser.add_mutually_exclusive_group(required=op == "confirm")
         target.add_argument("--relation", nargs=3, metavar=("HEAD", "RELATION", "TAIL"))
         if op == "withdraw":
             target.add_argument("--rule", nargs=2, metavar=("FIRST", "SECOND"))
@@ -967,7 +992,7 @@ def graph_main(op, argv):
             target.add_argument("--story", help="A story, with its renamed copies and the rules taught on it")
             target.add_argument("--reference", help="A general reference, with the rules taught from it")
         parser.add_argument("--source", help="Story of the relation, when several hold it")
-        parser.add_argument("--record", help="Record name, when several readers reported it")
+        parser.add_argument("--record", help="Record name, when several readers reported it. Alone, with withdraw: an unreadable record")
     args = vars(parser.parse_args(argv))
     for name in ("world", "file", "out"):
         if args.get(name) is not None:

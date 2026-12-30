@@ -20,9 +20,9 @@ The index is derived data in the same file, in the tables ``ix_*``:
   differ. A reader then reads everything, and the next write builds the index again.
 * Deleting the tables loses nothing.
 
-A record in a form that the index does not know is ``odd``. Every slice of its scope takes it in,
-with everything that one of its words could name. That is limited by MAX_ODD and MAX_WORDS, and
-beyond it requests read everything, as before. ``Index.crowded`` then says why. A record that the
+A record is ``odd`` when it has a fault in shape.py. It supports nothing, but every slice of its
+scope takes it in, so that each command can name it. That is limited by MAX_ODD, and beyond it
+requests read everything, as before. ``Index.crowded`` then says why. A record that the
 owner has withdrawn does not count, so the owner can end this. A row that was changed by hand
 without a new generation is not noticed.
 """
@@ -31,8 +31,10 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 
-VERSION = "novoxpert.world-index/1"
-MAX_ODD, MAX_WORDS = 100, 2000            # Odd records of one scope that a slice takes in, and all words in them.
+from .shape import fault
+
+VERSION = "novoxpert.world-index/2"        # 2: a record is odd when shape.py says so.
+MAX_ODD = 100                              # So many odd records of one scope a slice takes in.
 SMALL = 64                                 # Up to so many records, reading all is faster than choosing.
 # Labels from adapters/readers: an opened origin, a teaching, and what was shared in a file.
 ORIGIN, TAUGHT, SHARED = "novoxpert.origin/1", "novoxpert.taught-rule/1", "novoxpert.share/1"
@@ -72,27 +74,15 @@ def _pair(p):
 
 
 def _odd(p):
-    """Is there a field that the index looks at, but not in the form that the commands write?"""
-    if type(p) is not dict:
-        return True
-    ours = str(p.get("schema")).startswith("novoxpert.")       # Another program may use the same words.
-    return (any(f in p and not _words(p[f], n) for f, n in _PAIRS.items() if ours or f == "compose")
-            or "compose" in p and not isinstance(p.get("result"), str)
-            or _LINK <= set(p) and not all(isinstance(p[f], str) for f in _LINK)
-            or any(not isinstance(p.get(f), (str, type(None))) for f in (
-                "source", "story", "reference", "confirmed", "withdrawn", "withdrawn_origin", "admission"))
-            or p.get("schema") == ORIGIN and not (
-                isinstance(p.get("name"), (str, type(None))) and all(isinstance(p.get(f), str) for f in ("kind", "root")))
-            or not _words(p.get("origin_roots", []))
-            or not (_words(p.get("depends_on") or []) and all(map(line_of, p.get("depends_on") or []))))
+    """No command reads such a record. A slice takes it in only so that it can be named."""
+    return fault(p) is not None
 
 
 def _filed(lineage, p):
     """(sort, value) of everything a record is found by, without the origins that it is bound to."""
     yield "line", lineage
     if _odd(p):
-        yield "odd", None                  # What is well formed in it is filed as well.
-    if type(p) is not dict:
+        yield "odd", None                  # Nothing rests on it, so nothing else has to find it.
         return
     if _LINK <= set(p) and all(isinstance(p[f], str) for f in _LINK):
         yield "head", p["head"]
@@ -112,30 +102,6 @@ def _filed(lineage, p):
         yield "name", [p["kind"], p["name"]]
     if p.get("schema") == SHARED:
         yield "shared", None
-
-
-def _all_words(value):
-    """Every text in a payload of any form, in its order."""
-    out, todo = [], [value]
-    while todo:
-        value = todo.pop()
-        if isinstance(value, str):
-            out.append(value)
-        elif isinstance(value, (list, dict)):
-            todo += reversed(list(value) if isinstance(value, list) else [x for item in value.items() for x in item])
-    return out
-
-
-def _guessed(p):
-    """What the words of an odd record could name. Too much only makes the slice larger."""
-    words = _all_words(p)
-    for word in words:
-        yield from (("source", word), ("name", ["story", word]), ("name", ["reference", word]), ("line", word))
-        if line_of(word):
-            yield "line", line_of(word)
-        yield from _about_root(word)
-    for pair in zip(words, words[1:]):
-        yield "pair", list(pair)
 
 
 def _bindable(p):
@@ -170,9 +136,7 @@ def links(key, p, content=None, clauses=(), value=None, sources=()):
     roots = {r for c in clauses for r in c}
     if content is not None:
         out.append(("content", content))
-    if _odd(p):
-        out += _guessed(p)
-    else:
+    if not _odd(p):
         roots |= {*p.get("origin_roots", ()), *([p["root"]] if p.get("schema") == ORIGIN else ())}
         out += [("line", line_of(k)) for k in (*(p.get("depends_on") or ()), p.get("confirmed")) if k and line_of(k)]
         if p.get("admission") is not None:
@@ -349,17 +313,17 @@ class Index:
         near.reach([("line", lineage) for lineage in self._strange])
         fill(near)
 
-    def _crowd(self, owner, scope, more=()):
-        """Are there too many odd records for a slice? more: payloads that are about to be stored."""
+    def _crowd(self, owner, scope, more=0):
+        """Are there too many odd records for a slice? more: how many are about to be stored."""
         found = self._db.execute(
-            "SELECT r.lineage, r.payload FROM ix_look l CROSS JOIN ix_key k ON k.n=l.n CROSS JOIN main.records r ON r.key=k.key "
+            "SELECT r.lineage FROM ix_look l CROSS JOIN ix_key k ON k.n=l.n CROSS JOIN main.records r ON r.key=k.key "
             "LEFT JOIN floors f ON f.owner=r.owner AND f.origin=r.origin AND f.lineage=r.lineage "
             "WHERE l.token=? AND r.revision > COALESCE(f.revision, -1) LIMIT ?",
             (_token(owner, scope, "odd", None), MAX_ODD + 1)).fetchall()
-        payloads = [json.loads(p) for _, p in found] + list(more)
-        self._strange = sorted({lineage for lineage, _ in found})
-        crowded = len(payloads) > MAX_ODD or sum(len(_all_words(p)) for p in payloads) > MAX_WORDS
-        self.crowded = len(payloads) if crowded else None
+        self._strange = sorted({lineage for lineage, in found})
+        count = len(found) + more
+        crowded = count > MAX_ODD
+        self.crowded = count if crowded else None
         return crowded
 
     def _clear(self):
@@ -423,7 +387,7 @@ class Near:
 
     def expect(self, key, payload):
         """A record is about to be stored. If it is one odd record too many, everything is read from now on."""
-        if _odd(payload) and self._index._crowd(self._owner, self._scope, [payload]):
+        if _odd(payload) and self._index._crowd(self._owner, self._scope, 1):
             self._index.close()
 
     def reach(self, wanted):
