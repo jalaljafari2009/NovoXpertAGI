@@ -3,8 +3,8 @@
 
 Dana sends two different readings of one story under one name. If both came before the story,
 the journal used to keep one of them as ``supported`` and forgot the other one. ``every_order``
-opens the journal again for every step, so each step follows a restart. People and stories are
-invented. Nothing here runs or measures ERGT.
+plays every order in memory, and two of them with a restart after each step. People and stories
+are invented. Nothing here runs or measures ERGT.
 """
 from itertools import permutations
 import json
@@ -38,8 +38,22 @@ class TwoContents(unittest.TestCase):
     setUp, run_steps = (getattr(made_from.MadeFromTakenBack, name) for name in ("setUp", "run_steps"))
 
     def every_order(self, *steps, look=look):
-        """The one result of ``look`` in all orders. Only the text that a disputed record shows is the one that came first."""
-        found = {json.dumps(self.run_steps(*order, look=look)): order for order in permutations(steps)}
+        """The one result of ``look`` in all orders. Only the text that a disputed record shows is the one that came first.
+
+        Orders that begin alike share these steps. The given order and the reverse one, in which the source comes
+        last, also run in a file that is closed and opened again after every step.
+        """
+        found = {json.dumps(self.run_steps(*order, look=look)): order for order in (steps, steps[::-1])}
+
+        def go_on(w, left, order):
+            if not left:
+                found.setdefault(json.dumps(look(w)), order)
+            for i, step in enumerate(left):
+                with w.copy() as later:
+                    step(later)
+                    go_on(later, left[:i] + left[i + 1:], (*order, step))
+        with World(":memory:") as w:
+            go_on(w, steps, ())
         self.assertEqual(len(found), 1, list(found))
         return json.loads(next(iter(found)))
 
@@ -118,19 +132,8 @@ class TwoContents(unittest.TestCase):
         """Eve's reading was taken back. Dana says the same, but under that name she also says something else."""
         eve, ben = made("eve", SAYS[0], STORY), made("ben", {"from": "Eve"}, ("reader:eve", "relation"))
         self.assertEqual(self.every_order(tell, eve, ben, take_back("eve"), one)[0]["reader:ben/relation"], "supported")
-        self.assertEqual(self.run_orders(tell, eve, ben, take_back("eve"), one, two)[0],
+        self.assertEqual(self.every_order(tell, eve, ben, take_back("eve"), one, two)[0],
                          self.disputed(**{"reader:ben/relation": "on_hold"})[0])
-
-    def run_orders(self, *steps):
-        """As ``every_order``, in memory and not opened again for every step, because there are many orders."""
-        found = set()
-        for order in permutations(steps):
-            with World(":memory:") as w:
-                for step in order:
-                    step(w)
-                found.add(json.dumps(look(w)))
-        self.assertEqual(len(found), 1, found)
-        return json.loads(found.pop())
 
     def test_nothing_says_the_same_as_a_record_with_two_contents(self):
         """Dana takes both back. Nobody knows which one Ben used, so one of them is not enough, and neither are both."""
@@ -138,7 +141,7 @@ class TwoContents(unittest.TestCase):
         waits = {"peer:alice/story": "supported", "reader:ben/relation": "on_hold"}
         self.assertEqual(self.every_order(tell, one, two, ben, take_back("dana"))[0], waits)
         eve, cleo = made("eve", SAYS[0], STORY), made("cleo", SAYS[1], STORY)
-        self.assertEqual(self.run_orders(tell, one, two, ben, take_back("dana"), eve)[0], dict(waits, **{"reader:eve/relation": "supported"}))
+        self.assertEqual(self.every_order(tell, one, two, ben, take_back("dana"), eve)[0], dict(waits, **{"reader:eve/relation": "supported"}))
         self.assertEqual(self.run_steps(tell, one, two, ben, take_back("dana"), eve, cleo, look=states)["reader:ben/relation"], "on_hold")
 
     def test_a_new_revision_settles_it(self):
