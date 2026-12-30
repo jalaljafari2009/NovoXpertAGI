@@ -5,7 +5,8 @@ One command is halted at a place where it reads or writes the journal, and anoth
 the other one there. It finishes, or it waits because the journal is locked. Afterwards both
 outputs and the whole journal must equal those of one order.
 
-NOVOX_PLACES=all halts at every place. By default it is a sample. Everything here is invented.
+NOVOX_PLACES=1 halts at every place and takes more than an hour, 5 at every fifth one. By default
+it is a small sample. Everything here is invented.
 """
 from __future__ import annotations
 
@@ -34,7 +35,7 @@ SECOND = {
     "teach": ("teach", {"rule": [*RULE[:2], "cousin"], "reference": "a table", "by": "Mina"}),
     "teach the missing rule": ("teach", {"rule": ["sister", "son", "nephew"], "reference": "a table", "by": "Mina"}),
 }
-ALL = os.environ.get("NOVOX_PLACES") == "all"
+STEP = int(os.environ.get("NOVOX_PLACES", 0))
 WAIT = .15                                           # Seconds for the other command, which may have to wait.
 
 
@@ -149,7 +150,8 @@ class OneState(unittest.TestCase):
         with mock.patch.object(sqlite3, "connect", counted):
             run(self.path, *first)
         # The first ones open the journal. Only there can the second command finish while the first one waits.
-        some = range(1, count[0] + 1) if ALL else sorted({*range(1, 9), *range(9, count[0] + 1, max(1, count[0] // 6))})
+        step = STEP or max(1, count[0] // 6)
+        some = sorted({*range(1, 9), *range(9, count[0] + 1, step)})
         for place in some:
             result, reached, overlapped = self.halted(first, second, place)
             if reached:
@@ -161,11 +163,12 @@ class OneState(unittest.TestCase):
     def check(self, op, small):
         with mock.patch.object(index_module, "SMALL", small):
             for name, second in SECOND.items():
-                for question in (PEOPLE, ["Ann", "Eli"]):
+                # By default only the question that this command can change.
+                for question in (PEOPLE, ["Ann", "Eli"]) if STEP else (["Ann", "Eli"] if "missing" in name else PEOPLE,):
                     with self.subTest(op, beside=name, question=question, sliced=not small):
                         first = (op, {"question": question, **FIRST[op]})
                         halted, inside, wrong = self.places(first, second)
-                        if ALL:
+                        if STEP:
                             print(op, name, question, "sliced" if not small else "whole", halted, inside, wrong, flush=True)
                         self.assertGreater(halted, 6)
                         self.assertGreater(inside, 0)
