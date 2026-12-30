@@ -1,0 +1,180 @@
+# SPDX-License-Identifier: MIT
+"""Two commands at once: the outcome is that of one of the two orders.
+
+One command is halted at a place where it reads or writes the journal, and the other one runs
+there. It finishes, or it waits because the journal is locked. Afterwards both outputs and the
+whole journal must equal those of one order. A second test starts two real processes together.
+
+NOVOX_PLACES=all halts at every place. By default it is a sample. Everything here is invented.
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from unittest import mock
+
+from adapters.readers.origins import admit_story
+from applications.cli import v3
+from core.orchestration import index as index_module
+from core.orchestration.world import Key, World
+
+ROOT, SCOPE = Path(__file__).resolve().parents[2], v3.GRAPH_SCOPE
+PEOPLE, RULE = ["Ann", "Cem"], ["son", "sister", "niece"]
+FIRST = {"ask": {}, "draft": {}, "pursue": {"budget": 3}}
+SECOND = {
+    "withdraw --story": ("withdraw", {"story": "told", "by": "Mina"}),
+    "withdraw --rule": ("withdraw", {"rule": RULE[:2], "by": "Mina"}),
+    "challenge": ("challenge", {"rule": RULE, "reference": "a book", "by": "Mina"}),
+    "teach": ("teach", {"rule": [*RULE[:2], "cousin"], "reference": "a table", "by": "Mina"}),
+    "teach the missing rule": ("teach", {"rule": ["sister", "son", "nephew"], "reference": "a table", "by": "Mina"}),
+}
+ALL = os.environ.get("NOVOX_PLACES") == "all"
+WAIT = .15                                           # Seconds for the other command, which may have to wait.
+
+
+def run(path, op, fields):
+    """What the shipped command does: a result, or the exception that would be a traceback."""
+    try:
+        return json.loads(json.dumps(v3.handle({"v": 1, "op": op, "world": path, **fields}, {})))
+    except Exception as exc:                         # Compared like a result. No order gives one.
+        return {"crashed": type(exc).__name__}
+
+
+def journal(path):
+    """Every row of every table, without the lookup tables, which another test compares."""
+    with sqlite3.connect(path) as db:
+        names = [n for n, in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
+                 if not n.startswith(("ix_", "sqlite_"))]
+        out = {n: sorted(map(repr, db.execute(f"SELECT * FROM {n}"))) for n in names}
+    db.close()
+    return out
+
+
+class OneState(unittest.TestCase):
+    maxDiff = 2000
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.base, self.path = str(Path(folder.name) / "base"), str(Path(folder.name) / "world")
+        with World(self.base) as world:
+            for name, edges in (("told", [("Ann", "son", "Ben"), ("Ben", "sister", "Cem")]),
+                                ("other", [("Ann", "sister", "Dora"), ("Dora", "son", "Eli")])):
+                source, _ = admit_story(world, v3.OWNER, SCOPE, name, f"Text of {name}.", root=f"peer:{name}", supplier="peer")
+                for i, (a, r, b) in enumerate(edges):
+                    world.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"{name} {i}", 1), "observation", SCOPE,
+                                         {"head": a, "relation": r, "tail": b, "source": name},
+                                         {"provider": "peer", "supplier": "peer"}, "supported", upstream=[source])
+        for by in ("Omid", "Sara"):
+            out = run(self.base, "teach", {"rule": RULE, "reference": f"book of {by}", "by": by})
+            self.assertTrue(out["ok"], out)
+
+    def start(self):
+        shutil.copy(self.base, self.path)
+
+    def orders(self, first, second):
+        """The two results that are allowed: ((first, second), journal)."""
+        out = []
+        for turned in (False, True):
+            self.start()
+            pair = [run(self.path, *command) for command in ((second, first) if turned else (first, second))]
+            out.append((pair[::-1] if turned else pair, journal(self.path)))
+        return out
+
+    def halted(self, first, second, place):
+        """(result, did the first reach the place, did the second finish while the first was halted)."""
+        self.start()
+        seen, result, done, other = [0], {}, [False], None
+
+        def act():
+            result["second"] = run(self.path, *second)
+
+        def look(statement):
+            nonlocal other
+            if threading.current_thread() is not main or statement.startswith("--"):
+                return
+            seen[0] += 1
+            if seen[0] == place:
+                other = threading.Thread(target=act)
+                other.start()
+                other.join(WAIT)
+                done[0] = not other.is_alive()
+        main, connect = threading.current_thread(), sqlite3.connect
+
+        def watched(*args, **kwargs):
+            db = connect(*args, **kwargs)
+            if threading.current_thread() is main and args[0] == self.path:
+                db.set_trace_callback(look)
+            return db
+        with mock.patch.object(sqlite3, "connect", watched):
+            result["first"] = run(self.path, *first)
+        if other is None:
+            return None, False, False
+        other.join()
+        return ([result["first"], result["second"]], journal(self.path)), True, done[0]
+
+    def places(self, first, second):
+        """Halt the first command at its places, and return (halted, overlapping, wrong results)."""
+        allowed, wrong, halted, inside = self.orders(first, second), [], 0, 0
+        self.start()
+        count, connect = [0], sqlite3.connect
+
+        def counted(*args, **kwargs):
+            db = connect(*args, **kwargs)
+            if args[0] == self.path:
+                db.set_trace_callback(lambda s: count.__setitem__(0, count[0] + (not s.startswith("--"))))
+            return db
+        with mock.patch.object(sqlite3, "connect", counted):
+            run(self.path, *first)
+        # The first ones open the journal. Only there can the second command finish while the first one waits.
+        some = range(1, count[0] + 1) if ALL else sorted({*range(1, 9), *range(9, count[0] + 1, max(1, count[0] // 6))})
+        for place in some:
+            result, reached, overlapped = self.halted(first, second, place)
+            if reached:
+                halted, inside = halted + 1, inside + overlapped
+                if result not in allowed:
+                    wrong.append((place, [{k: r.get(k) for k in ("crashed", "status", "reason")} for r in result[0]]))
+        return halted, inside, wrong
+
+    def check(self, op, small):
+        with mock.patch.object(index_module, "SMALL", small):
+            for name, second in SECOND.items():
+                for question in (PEOPLE, ["Ann", "Eli"]):
+                    with self.subTest(op, beside=name, question=question, sliced=not small):
+                        first = (op, {"question": question, **FIRST[op]})
+                        halted, inside, wrong = self.places(first, second)
+                        if ALL:
+                            print(op, name, question, "sliced" if not small else "whole", halted, inside, wrong, flush=True)
+                        self.assertGreater(halted, 6)
+                        self.assertGreater(inside, 0)
+                        self.assertEqual(wrong, [])
+
+    def test_ask(self):
+        self.check("ask", 64)
+
+    def test_ask_with_a_slice(self):
+        self.check("ask", 0)
+
+    def test_draft(self):
+        self.check("draft", 64)
+
+    def test_draft_with_a_slice(self):
+        self.check("draft", 0)
+
+    def test_pursue(self):
+        self.check("pursue", 64)
+
+    def test_pursue_with_a_slice(self):
+        self.check("pursue", 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

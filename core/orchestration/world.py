@@ -189,6 +189,7 @@ class World:
     def __init__(self, path, *, timeout=30.0):
         self._db = sqlite3.connect(str(path), timeout=timeout, isolation_level=None)
         self._before_commit = None  # Fault injection for tests only.
+        self._whole = None           # The kind of transaction that a whole command runs in.
         self._index = Index(self._db)
         try:
             self._open()
@@ -226,7 +227,11 @@ class World:
         self.close()
 
     def copy(self) -> World:
-        """The same content in memory, to see what a change would do. The file stays as it is.
+        """The same content in memory, to see what a change would do."""
+        return self.snapshot()
+
+    def snapshot(self) -> World:
+        """The content of this moment in memory. The file stays as it is.
 
         While a slice is open, only the slice is copied, with all withdrawals and releases.
         """
@@ -255,23 +260,54 @@ class World:
         return self._index.crowded
 
     @contextmanager
+    def one_state(self, writes=False):
+        """Every read in the block sees the same state, whatever other processes do meanwhile.
+
+        A reader lets other readers in, and a writer waits for its end before it commits. With
+        ``writes`` other writers wait from the start, so what was read still holds when it is
+        written about. If the block raises, nothing of it is stored.
+        """
+        if self._whole:
+            raise WorldError("A command has one state")
+        self._db.execute("BEGIN IMMEDIATE" if writes else "BEGIN")
+        self._whole = "write" if writes else "read"
+        try:
+            yield
+            self._whole = None
+            self._db.execute("COMMIT")
+        except BaseException:
+            self._whole = None
+            self._db.execute("ROLLBACK")
+            self._index.ended(False)
+            raise
+
+    @contextmanager
     def _transaction(self, hook=True):
+        if self._whole == "read":
+            raise WorldError("This block only reads")
+        if self._whole:                       # one_state() begins, commits and takes back.
+            yield from self._changes(hook)
+            self._index.ended(True)
+            return
         self._db.execute("BEGIN IMMEDIATE")
         try:
-            if hook and self._index.begin():     # Built just now. The holds of an old journal are marked once.
-                for owner, in self._db.execute("SELECT DISTINCT owner FROM main.records").fetchall():
-                    self._mark_holds(owner)
-            yield
-            if hook:
-                self._index.finish()
-                if self._before_commit is not None:
-                    self._before_commit()
+            yield from self._changes(hook)
             self._db.execute("COMMIT")
         except BaseException:
             self._db.execute("ROLLBACK")
             self._index.ended(False)
             raise
         self._index.ended(True)
+
+    def _changes(self, hook):
+        if hook and self._index.begin():         # Built just now. The holds of an old journal are marked once.
+            for owner, in self._db.execute("SELECT DISTINCT owner FROM main.records").fetchall():
+                self._mark_holds(owner)
+        yield
+        if hook:
+            self._index.finish()
+            if self._before_commit is not None:
+                self._before_commit()
 
     # The slice ---------------------------------------------------------------
     @contextmanager

@@ -44,6 +44,7 @@ an answer, ``ask`` says which source a person could release after a check. They 
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from itertools import combinations
 import json
 import os
@@ -470,22 +471,34 @@ def _ask_and_suggest(world, scope, request):
     The sets of waiting sources are tried by size, the smallest first, each on a copy in memory. The
     journal stays as it is, and a person decides. Two sets that lead to different answers suggest nothing.
     A withdrawn origin is never on hold itself, so it cannot be among the sources that are tried.
+    Trying can take long, so the journal is no longer read then, and another process can write.
     """
-    from applications.cli.near import about_command
-    from core.orchestration.composition import leads_to, stored_rules
-    out, question = _ask(world, scope, request), request["question"]
-    if out["status"] != "missing" or "on_hold" not in out:
-        return out
-    records, edges = _supported(world, scope, request.get("source"))
-    gives = {view["origin"]: what for view, what in _on_hold(
-        world, scope, question, request.get("source"), edges, records) if any(helps for _, _, helps in what)}
-    waiting, stored = _to_try(gives), stored_rules(world, OWNER, scope)
+    from applications.cli.near import about_command, about_question
+    from core.orchestration.composition import stored_rules
+    question, source = request["question"], request.get("source")
+    with world.one_state():
+        out = _near_ask(world, scope, request)
+        if out["status"] != "missing" or "on_hold" not in out:
+            return out
+        with world.near(OWNER, scope, about_question(*question, source)):
+            records, edges = _supported(world, scope, source)
+            gives = {view["origin"]: what for view, what in _on_hold(
+                world, scope, question, source, edges, records) if any(helps for _, _, helps in what)}
+            waiting, stored = _to_try(gives), stored_rules(world, OWNER, scope)
+            if not waiting:
+                return out
+            with world.near(OWNER, scope, about_command(world, "release", {"origins": waiting})):
+                start = world.snapshot()          # What this question and every release here need, or everything.
+    with start:
+        return _suggest(start, scope, request, out, edges, stored, gives, waiting)
+
+
+def _suggest(start, scope, request, out, edges, stored, gives, waiting):
+    from core.orchestration.composition import leads_to
+    question = request["question"]
 
     def answer(origins):
-        if not start:                             # A small copy of what this question and every release here need.
-            with world.near(OWNER, scope, about_command(world, "release", {"origins": waiting})) as sliced:
-                start.append(world.copy() if sliced else world)
-        with start[0].copy() as trial:
+        with start.copy() as trial:
             _let_count(trial, scope, origins, "trial", "trial")
             _, edges = _supported(trial, scope, request.get("source"))
             found = _composed(edges, trial, scope, question, out["basis"], notice=False)
@@ -499,18 +512,14 @@ def _ask_and_suggest(world, scope, request):
                 table.setdefault((first, second), {})[third] = "waits"
         return leads_to(edges + [(*what, "waits") for kind, what, _ in things if kind == "relation"], table, *question)
 
-    found, start = {}, []
-    try:
-        for some in (some for size in range(len(waiting)) for some in combinations(waiting, size + 1)):
-            if possible(some) - set(found):       # Otherwise this set cannot lead to another answer.
-                relation = answer(some)
-                if relation is not None:
-                    found.setdefault(relation, sorted(some))
-            if len(found) > 1:
-                break
-    finally:
-        if start and start[0] is not world:
-            start[0].close()
+    found = {}
+    for some in (some for size in range(len(waiting)) for some in combinations(waiting, size + 1)):
+        if possible(some) - set(found):           # Otherwise this set cannot lead to another answer.
+            relation = answer(some)
+            if relation is not None:
+                found.setdefault(relation, sorted(some))
+        if len(found) > 1:
+            break
     hint = []
     if len(found) == 1:
         (needed,) = found.values()
@@ -681,16 +690,17 @@ def _near_question(world, scope, question, decide, source=None, keys=(), told=la
     return out, sliced
 
 
-def _near_ask(world, scope, request, ask=_ask):
-    return _near_question(world, scope, request["question"], lambda: ask(world, scope, request), request.get("source"))[0]
+def _near_ask(world, scope, request):
+    return _near_question(world, scope, request["question"], lambda: _ask(world, scope, request), request.get("source"))[0]
 
 
 def _draft(world, scope, request):
     from applications.cli.draft import draft
-    out, sliced = _near_question(world, scope, request["question"], lambda: draft(world, OWNER, scope, request),
-                                 request.get("source"))
-    # A question without an answer is compared with every stored story.
-    return out if not sliced or out["status"] in ("already_answered", "conflict") else draft(world, OWNER, scope, request)
+    with world.one_state():
+        out, sliced = _near_question(world, scope, request["question"], lambda: draft(world, OWNER, scope, request),
+                                     request.get("source"))
+        # A question without an answer is compared with every stored story.
+        return out if not sliced or out["status"] in ("already_answered", "conflict") else draft(world, OWNER, scope, request)
 
 
 def _install(world, scope, request):
@@ -700,13 +710,16 @@ def _install(world, scope, request):
 
 def _pursue(world, scope, request):
     from applications.cli.pursue import pursue
-    return pursue(world, OWNER, scope, request, _near_ask(world, scope, request))
+    with world.one_state(writes=True):
+        return pursue(world, OWNER, scope, request, _near_ask(world, scope, request))
 
 
 def _change(op, command):
     def run(world, scope, request):
         from applications.cli.near import about_command
-        with world.near(OWNER, scope, about_command(world, op, request)):
+        # A withdrawal is all or nothing. It has several parts, and what it says must be what it did.
+        whole = world.one_state(writes=True) if op == "withdraw" else nullcontext()
+        with whole, world.near(OWNER, scope, about_command(world, op, request)):
             return command(world, scope, request)
     return run
 
@@ -777,18 +790,20 @@ def stored_graph(request):
     out = {"v": 1, "op": op, "scope": scope}
     if not Path(path).is_file():
         return dict(out, **_refused("world_missing"))
-    world = _open_world(path)
-    if world is None:
-        return dict(out, **_refused("world_unusable"))
     try:
-        with world:
+        with World(path) as world:
             commands = {"confirm": _confirm, "teach": _teach, "challenge": _challenge, "withdraw": _withdraw,
                         "release": _release, "share": _share}
             run = _change(op, commands[op]) if op in commands else {
-                "ask": lambda *of: _near_ask(*of, _ask_and_suggest), "draft": _draft, "pursue": _pursue, "install": _install, "receive": _receive}[op]
+                "ask": _ask_and_suggest, "draft": _draft, "pursue": _pursue, "install": _install, "receive": _receive}[op]
             return dict(out, **run(world, scope, request), **_crowded(world))
-    except (WorldError, sqlite3.Error):
-        return dict(out, **_refused("world_unusable"))
+    except (WorldError, sqlite3.Error) as exc:
+        return dict(out, **_refused("world_busy" if _busy(exc) else "world_unusable"))
+
+
+def _busy(exc):
+    """Did another process keep the journal locked for longer than this one waits?"""
+    return any((getattr(e, "sqlite_errorcode", None) or 0) & 0xFF == sqlite3.SQLITE_BUSY for e in (exc, exc.__context__))
 
 
 def handle(request, environ=None):
