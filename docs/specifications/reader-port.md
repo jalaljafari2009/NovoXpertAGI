@@ -260,7 +260,7 @@ A renamed copy that `read` stores has the same origin and falls with the story. 
 The list also names a relation or a rule that waits for another cause, with a `reason` in place of `same_content_as`. No release makes it count:
 
 - It was [made from a record that was taken back](evidence-and-flow.md#made-from-a-record-that-was-taken-back). `made_from` says who took it back.
-- It rests on [contents that contradict each other](evidence-and-flow.md#contents-that-contradict-each-other). `made_from` says who supplied them, for an origin with several texts who gave each text. So the owner can find the wrong one.
+- It rests on [contents that contradict each other](evidence-and-flow.md#contents-that-contradict-each-other). `made_from` says who supplied them, for an origin with several texts who gave each text and in which records. So the owner can find the wrong one and [remove it](evidence-and-flow.md#contents-that-contradict-each-other).
 
 An answer that rests on such a record becomes `missing`, or it stays with a second support that is sound.
 

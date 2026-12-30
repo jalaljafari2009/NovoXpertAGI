@@ -38,7 +38,7 @@ def root_of(world, record):
     bound = world.bound_to(record["key"])
     if len(bound) == 1 and len(bound[0]) == 1:
         return bound[0][0]
-    known = world.provenance(record["key"]).get("text_digest")
+    known = world.provenance(record["key"], to_bind=True).get("text_digest")
     if known:
         return "text:" + known
     region = record["payload"].get("region_digest")
@@ -58,13 +58,14 @@ def _open_origin(world, owner, scope, root, name, kind):
     return key.text
 
 
-def admit_story(world: World, owner, scope, name, text, *, root, supplier, task="kinship_text"):
+def admit_story(world: World, owner, scope, name, text, *, root, supplier, task="kinship_text", revision=1):
     """Store a story that a participant sent. Return its key and the outcome.
 
     The local program assigns the root and has checked who the supplier is. Bind the relations
     of the story with ``upstream=[key]``. The text itself is not stored, only its digest.
+    Another text under the same name is ``disputed``. The right one ends that with the next revision.
     """
-    key = Key(owner, STORE + ":" + supplier, ORIGIN, digest([scope, root, name])[:32], 1)
+    key = Key(owner, STORE + ":" + supplier, ORIGIN, digest([scope, root, name])[:32], revision)
     return key, world.admit_evidence(
         key, "observation", scope, {"schema": ORIGIN, "kind": "story", "name": name, "root": root},
         {"provider": "local-provenance", "supplier": supplier}, "supported", root=root,
@@ -112,20 +113,43 @@ def named_roots(world: World, owner, scope, kind, name) -> set:
 
 
 def set_aside(world: World, owner, scope) -> dict:
-    """{key: what a person should see} of the relations and rules that rest on a record that was taken back."""
+    """{key: what a person should see} of the relations and rules that wait for another cause than a copy.
+
+    made_from: where it begins. A record that was taken back or that several contents came under, or an
+    origin with several texts, for each text with the names of the story and with the records to remove.
+    """
     def about(key, p):
         words = [p["head"], p["relation"], p["tail"]] if "head" in p else [*p["compose"], p["result"]] if "compose" in p else []
+        if p.get("schema") == ORIGIN:
+            return {"record": json.loads(key)[3], "kind": p["kind"], "names": [p["name"]] if p["name"] else []}
         return {"record": json.loads(key)[3], "kind": "relation" if "head" in p else "rule" if words else "record",
                 "names": [" ".join(words)] if words else []}
     records, people = world.project(owner, scope)["records"], {}
     for r in records:                                         # Who gave the command, when the owner withdrew.
         if r["payload"].get("withdrawn"):
             people.setdefault(r["payload"]["withdrawn"], set()).add(r["payload"]["withdrawn_by"])
+
+    def called(who, owners=("local owner",)):
+        return sorted({name for one in who for name in ([one] if one else owners)})
+
+    def text(given):
+        found = [about(key, world.payload(key)) for key in given["records"]]
+        return {"names": sorted({n for f in found for n in f["names"]}), "supplied_by": called(given["supplied_by"]),
+                "records": [{"store": store, "record": record, "revision": revision}
+                            for _, store, _, record, revision in map(json.loads, given["records"])]}
+
+    def cause(m):
+        if "origin" in m:
+            return {"origin": m["origin"], "texts": [text(given) for given in m["texts"]]}
+        out = about(m["record"], world.payload(m["record"]))
+        if "contents_by" in m:
+            out["contents_by"] = called(m["contents_by"])
+        if "taken_back_by" in m:
+            out["taken_back_by"] = called(m["taken_back_by"], people.get(m["record"], ["local owner"]))
+        return out
     return {r["key"]: dict(
         about(r["key"], r["payload"]), supplied_by=[world.provenance(r["key"]).get("supplier") or "local owner"],
-        reason=r["reason"], made_from=[dict(about(m["record"], world.payload(m["record"])), taken_back_by=sorted({
-            name for who in m["taken_back_by"] for name in ([who] if who else people.get(m["record"], ["local owner"]))}))
-            for m in r["made_from"]])
+        reason=r["reason"], made_from=[cause(m) for m in r["made_from"]])
         for r in records if "reason" in r and {"head", "compose"} & set(r["payload"])}
 
 

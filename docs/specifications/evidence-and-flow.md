@@ -104,6 +104,10 @@ python -B -m unittest discover -s tests/integration -p test_made_from_taken_back
 
 **What is disputed supports nothing, and nothing made from it counts.** It is put on hold with a reason. It is never deleted.
 
+**Who can meet this:** mostly somebody whose program stores what participants send, through `admit_story` or `admit_evidence`. With the commands of `v3.py` alone a text is its own origin. Another text under the same story name is then another origin, so no origin gets two texts.
+
+**One case is left with the commands:** you `read` a corrected text under the old story name. Each relation that is found again is then one name with two contents, and it is `disputed`. Give the corrected text a new story name. Or withdraw the old story: its reading falls, and the new one is left as a proposal that you can confirm.
+
 A **content** is what a record says together with what it was made from: its `root` with the text, its `upstream` or its `clauses`. The same content twice is no contradiction. There are two kinds:
 
 | Contradiction | Example | `disputed` | On hold |
@@ -141,8 +145,10 @@ An origin for which only disputed records stand supports nothing either. A rule 
 **Why what was made from such a record waits for good:** nobody knows which content was used. It counts again only while **every** content that ever came under this name and revision is also said by a record that stands. As above, that means an equal payload and equal origins, for an original also an equal text, and the state `supported`. The record itself can be the one that says its last content. If the contents have different origins, the origins of what was made from them are not known, and nothing says the same as that. The usual way out is to make it again, from the new revision or directly from the source.
 
 - **A story that `admit_story` stored with two texts.** It writes revision 1 unless you pass `revision`. Alice ends the dispute with the right text and `revision=2`.
-- **One wrong text of an origin.** `withdraw` by the owner takes the whole origin. To remove only the text of Mallory, the owner calls `remove_alias` for her record. [`ask`](reader-port.md#a-copy-of-a-withdrawn-story) names who gave each text.
-- **Order.** The same messages give the same state in every order, and a disputed record shows the same content in every order.
+- **One wrong text of an origin.** `withdraw` by the owner takes the whole origin. To remove only the text of Mallory, the owner calls `remove_alias` for that record. This is a method of the journal and not a command of `v3.py`. [`ask`](reader-port.md#a-copy-of-a-withdrawn-story) names who gave each text.
+- **It can begin again.** `remove_alias` covers one name up to one revision. If Mallory sends another text under this origin, with a new revision or a new name, the dispute begins again. So the program that assigns the origins also has to stop letting Mallory in under this one.
+- **Known limit: a rule may come back that was taught on the wrong text.** A rule names the origin, so it counts again whichever text is left, and nobody notices. Look at the rules that were taught on this story. `ask` names the story and the person for each rule that it uses. Take the one that does not fit back with `v3.py withdraw --rule`.
+- **Order.** The same messages give the same state in every order, and a disputed record shows the same content in every order. The same content once more changes nothing, also if it comes with another `state` or from another supplier. Of these the first one stays.
 - **Files.** The file becomes `novoxpert.world.v6` as soon as one name has several contents and something in the file is bound to an origin. Older code refuses it, because it would count what waits. Earlier versions kept only the digest of a second content. In a journal from before, such a content is unknown: the record stays `disputed` until a new revision comes, and what was made from it waits.
 
 ### Copies on hold

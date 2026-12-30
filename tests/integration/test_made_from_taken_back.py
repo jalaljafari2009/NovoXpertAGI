@@ -15,7 +15,7 @@ import unittest
 from unittest import mock
 
 from applications.cli import v3
-from core.orchestration.world import HELD_SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA, TRACED_SCHEMA, Key, World
+from core.orchestration.world import CONTRADICTED_SCHEMA, HELD_SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA, TRACED_SCHEMA, Key, World
 sys.path.insert(0, str(Path(__file__).parent))
 import test_copies_on_hold as base  # noqa: E402
 import test_shared_rule as people  # noqa: E402
@@ -193,10 +193,11 @@ class MadeFromTakenBack(unittest.TestCase):
                            {"provider": "reader", "supplier": "eve"}, "supported")
         steps = (tell, read, eve, turn, back)
         self.assertEqual(self.run_steps(*steps, look=lambda w: (self.schema(w), look(w)[1])), (TRACED_SCHEMA, {}))
-        for falls in (take_back("eve"), take_back("eve", by=False), made("eve", aunt, STORY), made("eve", aunt, STORY, revision=2),
+        second = made("eve", aunt, STORY)                                          # Two contents need a newer format.
+        for falls in (take_back("eve"), take_back("eve", by=False), second, made("eve", aunt, STORY, revision=2),
                       admit, lambda w: w.remove_alias(ME, "reader:eve", "reader:eve/relation", 1)):
             self.assertEqual(self.run_steps(*steps, falls, look=lambda w: (self.schema(w), states(w)["reader:ben/relation"])),
-                             (TRACED_SCHEMA, "on_hold"))
+                             (CONTRADICTED_SCHEMA if falls is second else TRACED_SCHEMA, "on_hold"))
         for order in permutations((read, eve, turn, back)):                       # The same format in every order.
             self.assertEqual(self.run_steps(tell, *order, look=self.schema), TRACED_SCHEMA)
 

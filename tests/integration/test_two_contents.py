@@ -38,7 +38,7 @@ class TwoContents(unittest.TestCase):
     setUp, run_steps = (getattr(made_from.MadeFromTakenBack, name) for name in ("setUp", "run_steps"))
 
     def every_order(self, *steps, look=look):
-        """The one result of ``look`` in all orders. Only the text that a disputed record shows is the one that came first.
+        """The one result of ``look`` in all orders.
 
         Orders that begin alike share these steps. The given order and the reverse one, in which the source comes
         last, also run in a file that is closed and opened again after every step.
@@ -135,14 +135,14 @@ class TwoContents(unittest.TestCase):
         self.assertEqual(self.every_order(tell, eve, ben, take_back("eve"), one, two)[0],
                          self.disputed(**{"reader:ben/relation": "on_hold"})[0])
 
-    def test_nothing_says_the_same_as_a_record_with_two_contents(self):
-        """Dana takes both back. Nobody knows which one Ben used, so one of them is not enough, and neither are both."""
+    def test_both_contents_have_to_be_said_again(self):
+        """Dana takes both back. Nobody knows which one Ben used, so one of them is not enough."""
         ben = made("ben", {"from": "Dana"}, DANA)
         waits = {"peer:alice/story": "supported", "reader:ben/relation": "on_hold"}
         self.assertEqual(self.every_order(tell, one, two, ben, take_back("dana"))[0], waits)
         eve, cleo = made("eve", SAYS[0], STORY), made("cleo", SAYS[1], STORY)
         self.assertEqual(self.every_order(tell, one, two, ben, take_back("dana"), eve)[0], dict(waits, **{"reader:eve/relation": "supported"}))
-        self.assertEqual(self.run_steps(tell, one, two, ben, take_back("dana"), eve, cleo, look=states)["reader:ben/relation"], "on_hold")
+        self.assertEqual(self.run_steps(tell, one, two, ben, take_back("dana"), eve, cleo, look=states)["reader:ben/relation"], "supported")
 
     def test_a_new_revision_settles_it(self):
         found = self.every_order(tell, one, two, made("dana", SAYS[2], STORY, revision=2))
@@ -180,7 +180,7 @@ class TwoContents(unittest.TestCase):
                 with World(":memory:") as w:
                     for step in steps:
                         step(w)
-                    found.add(json.dumps([look(w), made_from.look(w)[1]]))
+                    found.add(json.dumps([look(w), w.project(ME, SCOPE)]))
             self.assertEqual(len(found), 1, (seed, found))
 
     # The notes ----------------------------------------------------------------------------------

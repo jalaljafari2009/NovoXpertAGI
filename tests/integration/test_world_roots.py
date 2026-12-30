@@ -193,8 +193,9 @@ class RootTests(unittest.TestCase):
         observe(w, "a", "A"), observe(w, "b", "B"), teach(w, "r", ["A", "B"])
         observe(w, "a-other", "A", "different")
         e = w.evidence(OWNER, SCOPE)
-        self.assertEqual((e["disputed"], set(e["active"]), lessons(w)), (["A"], {"B"}, set()))
-        self.assertEqual({r["state"] for r in w.project(OWNER, SCOPE)["records"] if r["payload"]["name"][0] == "a"}, {"disputed"})
+        self.assertEqual((e["disputed"], set(e["active"])), (["A"], {"B"}))
+        self.assertEqual([r["state"] for r in w.project(OWNER, SCOPE)["records"] if r["kind"] == "lesson"], ["on_hold"])
+        self.assertEqual({r["state"] for r in w.project(OWNER, SCOPE)["records"] if r["kind"] == "observation" and r["payload"]["name"][0] == "a"}, {"disputed"})
 
     def test_unknown_origin_is_quarantined(self):
         w = self.open()
@@ -207,11 +208,16 @@ class RootTests(unittest.TestCase):
         self.assertEqual(copy(w, "z", "b"), "unresolved")                     # no evidence across scopes
 
     def test_a_binding_cannot_be_edited(self):
+        """Other origins are another content of the record. It is disputed until one of them is withdrawn."""
         w = self.open()
         observe(w, "a", "A")
         self.assertEqual(w.bind(key("a"), root="FRESH"), "conflict")
         self.assertEqual(w.admit_evidence(key("a"), "observation", SCOPE, {"name": "a", "value": "v"}, BY, "supported", root="FRESH", content="v").outcome, "conflict")
-        self.assertEqual(active(w), {"A"})
+        self.assertEqual((active(w), w.evidence(OWNER, SCOPE)["disputed"]), (set(), ["A", "FRESH"]))
+        self.assertEqual([r["state"] for r in w.project(OWNER, SCOPE)["records"]], ["disputed"])
+        self.assertEqual(w.bind(key("a"), root="FRESH"), "conflict")
+        w.revoke_root(OWNER, SCOPE, "FRESH")
+        self.assertEqual((active(w), [r["state"] for r in w.project(OWNER, SCOPE)["records"]]), ({"A"}, ["supported"]))
 
     def test_scopes_are_separate_and_unrelated_rules_stay(self):
         w = self.open()

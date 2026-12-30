@@ -36,11 +36,17 @@ Records made from other records (schema v5). A derivative rests on the origins o
 and also on what those sources say. If one of them was taken back although its origin stands,
 for example a misreading, everything made from it is ``on_hold`` with a ``reason``. It counts
 again while another record that stands says the same about the same origins. Nothing is deleted.
+
+Contradictions (schema v6). One record name and revision stands for one content: what it says and
+what it was made from. A second one is kept in ``contents`` with its origins, and the record is
+``disputed`` while two of them stand. What was made from it is ``on_hold``, also later, because
+nobody knows which content was used. What rests on an origin with two texts is ``on_hold`` too.
 """
 from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import wraps
 from hashlib import sha256
 from itertools import product
 import json
@@ -52,7 +58,9 @@ ROOTED_SCHEMA = "novoxpert.world.v2"
 SUPPLIED_SCHEMA = "novoxpert.world.v3"
 HELD_SCHEMA = "novoxpert.world.v4"
 TRACED_SCHEMA = "novoxpert.world.v5"
-_SCHEMAS = (SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA, HELD_SCHEMA, TRACED_SCHEMA)     # Each one can read all before it.
+CONTRADICTED_SCHEMA = "novoxpert.world.v6"
+# Each one can read all before it.
+_SCHEMAS = (SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA, HELD_SCHEMA, TRACED_SCHEMA, CONTRADICTED_SCHEMA)
 LEGACY_SCHEMA = "novoxpert.journal.v1"
 KINDS = frozenset({"observation", "prediction", "objection", "lesson", "decision"})
 STATES = frozenset({"proposed", "supported", "disputed"})
@@ -104,8 +112,21 @@ _SOURCE_TABLE = """
 CREATE TABLE IF NOT EXISTS source_floors (owner TEXT NOT NULL, origin TEXT NOT NULL, lineage TEXT NOT NULL,
                        revision INTEGER NOT NULL, PRIMARY KEY (owner, origin, lineage))
 """
+# Every content of a record name after the first one. Its key is that of the record with a digest behind it.
+_COLUMNS = "key, owner, origin, source_schema, lineage, revision, kind, scope, state, digest, payload, provenance, generation"
+_CONTENTS_TABLE = """
+CREATE TABLE IF NOT EXISTS contents (key TEXT PRIMARY KEY, owner TEXT NOT NULL, origin TEXT NOT NULL,
+                       source_schema TEXT NOT NULL, lineage TEXT NOT NULL, revision INTEGER NOT NULL,
+                       kind TEXT NOT NULL, scope TEXT NOT NULL, state TEXT NOT NULL, digest TEXT NOT NULL,
+                       payload TEXT NOT NULL, provenance TEXT NOT NULL, generation INTEGER NOT NULL, name TEXT NOT NULL)
+"""
 _MAX_CLAUSES = 64
 MADE_FROM_TAKEN_BACK = "made from a record that was taken back"
+MADE_FROM_CONTRADICTION = "made from contents that contradict each other"
+MADE_FROM_BOTH = "made from a record that was taken back and from contents that contradict each other"
+# How the origins of one content stand, from the worst to the best. Older: their text is another one now, or they are too few.
+_GONE, _OLDER, _CONTESTED, _HELD, _ACTIVE = range(5)
+_NOT_SETTLED = ""       # Stands beside the text of an origin for which only disputed records speak.
 
 
 class WorldError(Exception):
@@ -185,8 +206,60 @@ def _supplier(provenance):
     return json.loads(provenance).get("supplier")
 
 
+def _people(names):
+    """Sorted, with the local owner (None) at the end."""
+    return sorted(names, key=lambda who: (who is None, who or ""))
+
+
+@dataclass(frozen=True)
+class _Several:
+    """A record name that several contents came under."""
+    contents: tuple[str, ...]  # their keys, in an order that does not depend on the order of arrival
+    complete: bool             # False: one more is known only by its digest, or it waits for its source
+
+
+@dataclass(frozen=True)
+class _Traced:
+    """What can be said about something that was made from a record with several contents."""
+    alive: bool = False                    # it stands with at least one of the contents that may have been used
+    roots: frozenset = frozenset()         # the origins of all these contents
+    origins: str | None = ""               # its support sets, "" as long as unknown, None if the contents differ in them
+    level: int = _ACTIVE                   # how it stands with the worst of these contents that have not fallen
+    quorum: int = 1                        # so many origins does one of its support sets need
+    alone: frozenset = frozenset()         # the origins that it may have been made from alone
+
+
+def _remembered(work):
+    """Within one answer this is worked out once. Nobody may change the result."""
+    @wraps(work)
+    def once(self, *args):
+        if self._memory is None:
+            return work(self, *args)
+        name = work.__name__, args
+        if name not in self._memory:
+            self._memory[name] = work(self, *args)
+        return self._memory[name]
+    return once
+
+
+def _one_answer(work):
+    """Nothing is written inside, so what the parts of this answer have in common is worked out once."""
+    @wraps(work)
+    def answer(self, *args, **kwargs):
+        if self._memory is not None:
+            return work(self, *args, **kwargs)
+        self._memory = {}
+        try:
+            return work(self, *args, **kwargs)
+        finally:
+            self._memory = None
+    return answer
+
+
 class World:
     """One private SQLite file. Each write is one serialized transaction."""
+
+    _memory = None
 
     def __init__(self, path, *, timeout=30.0):
         self._db = sqlite3.connect(str(path), timeout=timeout, isolation_level=None)
@@ -255,7 +328,8 @@ class World:
         return int(self._db.execute("SELECT value FROM meta WHERE key='generation'").fetchone()[0])
 
     # Admission -------------------------------------------------------------
-    def _admit(self, key: Key, kind, scope, payload, provenance, state, generation):
+    def _admit(self, key: Key, kind, scope, payload, provenance, state, generation, plain=True):
+        """plain: without origins. Then a second content is kept here, otherwise by ``_admit_bound``."""
         if kind not in KINDS or state not in STATES:
             raise WorldError("Unknown kind or state")
         _text(scope, "scope")
@@ -265,14 +339,14 @@ class World:
             "SELECT revision FROM floors WHERE owner=? AND origin=? AND lineage=?",
             (key.owner, key.store, lineage)).fetchone()
         withdrawn = floor is not None and key.revision <= floor[0]
-        row = self._db.execute("SELECT digest FROM records WHERE key=?", (text,)).fetchone()
-        if row and row[0] != value:
-            # Also when this content was set aside for another reason, for example because it came before its source.
-            self._db.execute("INSERT INTO quarantine VALUES (?, ?, 'conflict', ?) ON CONFLICT(key, digest) DO UPDATE "
-                             "SET reason=excluded.reason, generation=excluded.generation WHERE reason<>excluded.reason",
-                             (text, value, generation))
+        row = self._db.execute("SELECT digest, kind, scope FROM records WHERE key=?", (text,)).fetchone()
         if row:
-            return Admitted("withdrawn" if withdrawn else "already_seen" if row[0] == value else "conflict", text)
+            same = row == (value, kind, scope)
+            if not same:
+                self._note_conflict(text, value if row[0] != value else digest([value, kind, scope]), generation)
+            if not same and plain:
+                self._keep(key, kind, scope, payload, provenance, state, digest([value, kind, scope]), generation)
+            return Admitted("withdrawn" if withdrawn else "already_seen" if same else "conflict", text)
         self._db.execute(
             "INSERT INTO records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (text, key.owner, key.store, key.schema, lineage, key.revision, kind, scope,
@@ -280,12 +354,34 @@ class World:
         # Stored in any case, so that a copy of it is found whatever came first.
         return Admitted("withdrawn" if withdrawn else "imported", text)
 
+    def _note_conflict(self, key, value, generation):
+        # Also when this content was set aside for another reason, for example because it came before its source.
+        self._db.execute("INSERT INTO quarantine VALUES (?, ?, 'conflict', ?) ON CONFLICT(key, digest) DO UPDATE "
+                         "SET reason=excluded.reason, generation=excluded.generation WHERE reason<>excluded.reason",
+                         (key, value, generation))
+
+    def _keep(self, key, kind, scope, payload, provenance, state, mark, generation) -> str:
+        """Store one more content of a record name. Return its key."""
+        text = canonical([*json.loads(key.text), mark])
+        self._db.execute(_CONTENTS_TABLE)
+        self._db.execute(f"INSERT OR IGNORE INTO contents ({_COLUMNS}, name) VALUES ({', '.join('?' * 14)})", (
+            text, key.owner, key.store, key.schema, key.store + "/" + key.record, key.revision, kind, scope, state,
+            digest(payload), canonical(payload), canonical(provenance), generation, key.text))
+        return text
+
+    @_remembered
+    def _all(self):
+        """The table of every stored content: ``records`` holds the first one of each name."""
+        return "records" if not self._has("contents") else (
+            f"(SELECT {_COLUMNS} FROM records UNION ALL SELECT {_COLUMNS} FROM contents)")
+
     def admit(self, key: Key, kind, scope, payload, provenance, state="proposed") -> Admitted:
         """Admit one record. Provenance names the reader, verifier and policy versions."""
         self._check_provenance(key, provenance)
         with self._transaction():
             generation = self._bump()
             admitted = self._admit(key, kind, scope, payload, provenance, state, generation)
+            self._mark_contradictions(key.owner)
             return self._unless_taken_back(admitted, key.owner)
 
     @staticmethod
@@ -320,7 +416,9 @@ class World:
             if rows[evidence_key.text][1] == rows[key.text][1]:
                 raise WorldError("Promotion needs evidence from an independent origin")
             self._bump()
-            self._db.execute("UPDATE records SET state='supported' WHERE key=?", (key.text,))
+            content = self._content_of(key.text)               # What a person sees, and not the others under this name.
+            for table in ("records", "contents")[:1 + self._has("contents")]:
+                self._db.execute(f"UPDATE {table} SET state='supported' WHERE key=?", (content,))
 
     def withdraw(self, owner, origin, lineage, revision, *, by=None) -> tuple[str, ...] | TakenBack:
         """Revoke one lineage through a revision. Return the keys that became inactive.
@@ -371,17 +469,38 @@ class World:
             "AND lineage=?3), 0), COALESCE((SELECT revision FROM floors WHERE owner=?1 AND origin=?2 "
             "AND lineage=?3), 0))", (owner, origin, lineage)).fetchone()[0]
 
-    def provenance(self, key) -> dict:
-        """The provenance stored with one record, by key text. Empty when there is no such record."""
-        row = self._db.execute("SELECT provenance FROM records WHERE key=?", (key,)).fetchone()
+    @_one_answer
+    def _content_of(self, key) -> str:
+        """The key of the content that a record name stands for: the one that is shown, otherwise always the same one."""
+        if not self._has("contents") or not self._db.execute("SELECT 1 FROM contents WHERE name=?", (key,)).fetchone():
+            return key
+        owner = json.loads(key)[0]
+        return self._project(owner)[2].get(key) or self._contradicted(owner)[key].contents[0]
+
+    @_one_answer
+    def _to_bind(self, key) -> str:
+        """The key of the content that ``bind`` gives its origins: the one that is shown. While two stand, the first one."""
+        shown = self._content_of(key)
+        return key if shown != key and self._in_dispute(json.loads(key)[0]).get(key) else shown
+
+    @_one_answer
+    def provenance(self, key, to_bind=False) -> dict:
+        """The provenance stored with one record, by key text. Empty when there is no such record.
+
+        to_bind: that of the content that ``bind`` takes, if several contents came under this name.
+        """
+        row = self._db.execute(f"SELECT provenance FROM {self._all()} WHERE key=?",
+                               ((self._to_bind if to_bind else self._content_of)(key),)).fetchone()
         return json.loads(row[0]) if row else {}
 
+    @_one_answer
     def payload(self, key) -> dict:
         """What one stored record says, by key text, also after a withdrawal. For names, not as evidence."""
-        row = self._db.execute("SELECT payload FROM records WHERE key=?", (key,)).fetchone()
+        row = self._db.execute(f"SELECT payload FROM {self._all()} WHERE key=?", (self._content_of(key),)).fetchone()
         return json.loads(row[0]) if row else {}
 
     # Evidence roots ----------------------------------------------------------
+    @_remembered
     def _schema(self):
         return self._db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0]
 
@@ -392,6 +511,7 @@ class World:
     def _at_least(self, schema):
         return _SCHEMAS.index(self._schema()) >= _SCHEMAS.index(schema)
 
+    @_remembered
     def _has(self, table):
         return self._db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() is not None
 
@@ -407,14 +527,30 @@ class World:
         if not self.rooted:
             return []
         return sorted({(scope, json.loads(c)[0][0]) for scope, c in self._db.execute(
-            "SELECT r.scope, b.clauses FROM records r JOIN bindings b ON b.key=r.key WHERE r.owner=? "
+            f"SELECT r.scope, b.clauses FROM {self._all()} r JOIN bindings b ON b.key=r.key WHERE r.owner=? "
             "AND r.origin=? AND r.lineage=? AND r.revision<=? AND b.original=1",
             (owner, origin, lineage, revision))})
 
+    @_one_answer
     def bound_to(self, key) -> list[list[str]]:
-        """The support sets of one record, by key text. Empty when it is not bound."""
+        """The support sets of one record, by key text. Empty when it is not bound.
+
+        If it was made from contents with different origins, one set with all of them: it may rest on each.
+        """
+        key = self._content_of(key)
         row = self.rooted and self._db.execute("SELECT clauses FROM bindings WHERE key=?", (key,)).fetchone()
+        traced = row and self._traced(json.loads(key)[0]).get(key)
+        if traced and (traced.origins or traced.roots):
+            return json.loads(traced.origins) if traced.origins else [sorted(traced.roots)]
         return json.loads(row[0]) if row else []
+
+    @_one_answer
+    def _traced(self, owner):
+        several, known = self._contradicted(owner), {}
+
+        def standing(scope):
+            return known[scope] if scope in known else known.setdefault(scope, self._standing(owner, scope))
+        return self._trace(owner, several, standing)
 
     def _revoke(self, owner, scope, root, reason):
         self._enable(ROOTED_SCHEMA)
@@ -458,6 +594,7 @@ class World:
             root: {"released_by": who, "reason": reason} for root, who, reason in self._db.execute(
                 "SELECT root, released_by, reason FROM releases WHERE owner=? AND scope=? ORDER BY root", (owner, scope))}
 
+    @_one_answer
     def _held(self, owner, scope, present=None) -> dict:
         """{origin on hold: {withdrawn origin with equal content: who withdrew it}}. None is the local owner.
 
@@ -473,7 +610,7 @@ class World:
         if floors or self._at_least(SUPPLIED_SCHEMA):
             gone = self._taken_back(owner, False)
             for key, p, origin, lineage, revision, c, content in self._db.execute(
-                    "SELECT r.key, r.provenance, r.origin, r.lineage, r.revision, b.clauses, b.content FROM records r "
+                    f"SELECT r.key, r.provenance, r.origin, r.lineage, r.revision, b.clauses, b.content FROM {self._all()} r "
                     "JOIN bindings b ON b.key=r.key WHERE r.owner=? AND r.scope=? AND b.original=1", (owner, scope)):
                 rows.setdefault(json.loads(c)[0][0], []).append(
                     (key in gone, _supplier(p), (origin, lineage), revision, content))
@@ -504,7 +641,7 @@ class World:
                 if any(who == by and revision > names.get(name, revision) for _, who, name, revision, _ in live):
                     continue
                 out.setdefault(root, {}).setdefault(other, set()).add(by)
-        return {root: {other: sorted(who, key=lambda w: (w is None, w or "")) for other, who in sorted(found.items())}
+        return {root: {other: _people(who) for other, who in sorted(found.items())}
                 for root, found in sorted(out.items())}
 
     def _mark_holds(self, owner):
@@ -518,6 +655,208 @@ class World:
             self._enable(HELD_SCHEMA)
         if self.rooted and not self._at_least(TRACED_SCHEMA) and self._sources_taken_back(owner):
             self._enable(TRACED_SCHEMA)
+        self._mark_contradictions(owner)
+
+    # Contents that contradict each other -------------------------------------------------
+    def _mark_contradictions(self, owner):
+        """Older code would count what was made from a record with several contents."""
+        if self.rooted and not self._at_least(CONTRADICTED_SCHEMA) and self._contradicted(owner):
+            self._enable(CONTRADICTED_SCHEMA)
+
+    @_remembered
+    def _contradicted(self, owner) -> dict[str, _Several]:
+        """{record: its contents} of the stored records that several contents came under, for good."""
+        known, noted, waiting = {}, {}, set()
+        if self._has("contents"):
+            for key, name in self._db.execute("SELECT key, name FROM contents WHERE owner=?", (owner,)):
+                known.setdefault(name, []).append(key)
+        for key, value in self._db.execute(
+                "SELECT q.key, q.digest FROM quarantine q JOIN records r ON r.key=q.key "
+                "WHERE r.owner=? AND q.reason IN ('conflict', 'binding_conflict')", (owner,)):
+            noted.setdefault(key, set()).add(value)
+        if self.rooted:
+            waiting = {key for key, in self._db.execute(
+                "SELECT DISTINCT p.key FROM pending p JOIN bindings b ON b.key=p.key WHERE p.owner=?", (owner,))}
+        out = {}
+        for name in {*known, *noted, *waiting}:
+            order, marks = [], set()
+            for key in (name, *known.get(name, ())):
+                value, kind, scope = self._db.execute(
+                    f"SELECT digest, kind, scope FROM {self._all()} WHERE key=?", (key,)).fetchone()
+                bound, sources = self._bound_as(key) or ((None, None, None, ""), [])
+                order.append((value, kind, scope, sources, bound[3] if not sources else "", bound[2] or "", key))
+                # By these a content is noted, the second one by an earlier version.
+                marks |= {value, digest([name, *bound]), *json.loads(key)[5:]}
+            complete = name not in waiting and noted.get(name, set()) <= marks
+            if len(order) > 1 or not complete:
+                out[name] = _Several(tuple(key for *_, key in sorted(order)), complete)
+        return out
+
+    def _from_several(self, key) -> bool:
+        """Was this record made from one with several contents, directly or further on?"""
+        return self._at_least(CONTRADICTED_SCHEMA) and not self._contradicted(key.owner).keys().isdisjoint(
+            source for source, in self._db.execute(
+                "WITH RECURSIVE up(source) AS (SELECT source FROM made_from WHERE key=? "
+                "UNION SELECT m.source FROM made_from m JOIN up ON m.key=up.source) SELECT source FROM up", (key.text,)))
+
+    @_remembered
+    def _bound_as(self, key):
+        """((original, quorum, content, support sets), what it was made from) of one content. None: it is not bound."""
+        row = self.rooted and self._db.execute(
+            "SELECT original, quorum, content, clauses FROM bindings WHERE key=?", (key,)).fetchone()
+        return (row, [source for source, in self._db.execute("SELECT source FROM made_from WHERE key=? ORDER BY source", (key,))]
+                if self._has("made_from") else []) if row else None
+
+    def _standing(self, owner, scope):
+        """(active, sound, there, texts) of the origins in one scope, each part of the next one.
+
+        active: they count. sound: also those on hold because of a copy. there: also those with
+        several texts, or for which only disputed records stand.
+        """
+        present, revoked = self._present(owner, scope), self._revoked(owner, scope)
+        sound = {root for root, texts in present.items() if len(texts) == 1} - revoked
+        return sound - set(self._held(owner, scope, present)), sound, set(present) - revoked, present
+
+    @staticmethod
+    def _level(clauses, content, quorum, standing):
+        """How one content stands with these support sets. What was made from one origin also needs its present text."""
+        active, sound, there, texts = standing
+        if not any(set(c) <= there for c in clauses):
+            return _GONE
+        if content is not None and len(clauses) == 1 and len(clauses[0]) == 1 and content not in texts[clauses[0][0]]:
+            return _OLDER
+        return next((level for level, roots in ((_ACTIVE, active), (_HELD, sound), (_CONTESTED, there))
+                     if any(len(c) >= quorum and set(c) <= roots for c in clauses)), _OLDER)
+
+    def _shown(self, key, kind, bound, traced, standing):
+        """How one content stands. ``_GONE``: a record with this one alone would not be shown."""
+        if not bound:
+            return _ACTIVE
+        (_, quorum, content, clauses), _ = bound
+        if traced is None:
+            level = self._level(json.loads(clauses), content, quorum, standing)
+        elif not traced.alive:
+            return _GONE
+        else:
+            few = traced.origins and not any(len(c) >= traced.quorum for c in json.loads(traced.origins))
+            level = _OLDER if few else traced.level
+        return _GONE if level == _OLDER and kind != "observation" else level
+
+    @_remembered
+    def _made_from(self, owner):
+        """({content: the records it was made from}, {record: the contents made from it})"""
+        sources, made = {}, {}
+        for key, source in self._db.execute(
+                f"SELECT m.key, m.source FROM made_from m JOIN {self._all()} r ON r.key=m.key "
+                "WHERE r.owner=? ORDER BY m.key, m.source", (owner,)) if self._has("made_from") else ():
+            sources.setdefault(key, []).append(source)
+            made.setdefault(source, []).append(key)
+        return sources, made
+
+    def _trace(self, owner, several, standing) -> dict[str, _Traced]:
+        """{content: what can be said about it} of all that was made from a record with several contents, and further on.
+
+        It rests on the origins of one of these contents, and nobody knows of which one. Worked out from
+        the bottom, also through circles. standing: gives the origins of a scope as ``_standing`` does.
+        None: only the support sets are needed.
+        """
+        if not several:
+            return {}
+        sources, made = self._made_from(owner)
+        of = {key: name for name, found in several.items() for key in found.contents}
+        below, todo = set(), [name for name in several if name in made]
+        while todo:
+            for key in made.get(todo.pop(), ()):
+                if key not in below:
+                    below.add(key)
+                    todo.append(of.get(key, key))
+        out, plain = {}, {}
+
+        def content(key):
+            if key in below:
+                return out.get(key, _Traced())
+            if key not in plain:
+                (_, quorum, text, clauses), _ = self._bound_as(key) or ((None, 1, None, "[]"), ())
+                sets, level, roots = json.loads(clauses), _ACTIVE, ()
+                if standing and sets:
+                    origins = standing(self._db.execute(f"SELECT scope FROM {self._all()} WHERE key=?", (key,)).fetchone()[0])
+                    level, roots = self._level(sets, text, quorum, origins), (r for c in sets if set(c) <= origins[2] for r in c)
+                alone = frozenset(sets[0]) if len(sets) == 1 and len(sets[0]) == 1 else frozenset()
+                plain[key] = _Traced(level > _GONE, frozenset(roots), clauses, level, quorum, alone)
+            return plain[key]
+
+        def record(name):
+            if name not in several:
+                return content(name)
+            found = [content(key) for key in several[name].contents]
+            origins = {f.origins for f in found} - {""}
+            unknown = len(origins) > 1 or not several[name].complete
+            return _Traced(any(f.alive for f in found), frozenset().union(*(f.roots for f in found)),
+                           None if unknown else next(iter(origins), ""),
+                           min((f.level for f in found if f.alive), default=_GONE), max(f.quorum for f in found),
+                           frozenset().union(*(f.alone for f in found)))
+
+        def joined(parts):
+            """The support sets of something that was made from all of these, as in ``_clauses``."""
+            if None in parts or "" in parts:
+                return None if None in parts else ""
+            parts = [json.loads(p) for p in parts]
+            if prod(map(len, parts)) > _MAX_CLAUSES ** 2:
+                return None
+            sets = {tuple(sorted(set().union(*choice))) for choice in product(*parts)}
+            return canonical([list(c) for c in sorted(sets)])
+        todo = sorted(below)
+        while todo:
+            again = set()
+            for key in todo:
+                found = [record(name) for name in sources[key]]
+                alive = all(f.alive for f in found)
+                now = _Traced(alive, frozenset().union(*(f.roots for f in found)) if alive else frozenset(),
+                              joined([f.origins for f in found]), min(f.level for f in found),
+                              max(self._bound_as(key)[0][1], *(f.quorum for f in found)),
+                              frozenset.intersection(*(f.alone for f in found)))
+                if now != content(key) or key not in out:
+                    out[key] = now
+                    again.update(made.get(of.get(key, key), ()))
+            todo = sorted(again)
+        return out
+
+    @_remembered
+    def _in_dispute(self, owner) -> dict[str, bool]:
+        """{record with several contents: do two of them stand now, or one beside a content that is not known?}
+
+        False: only the last content is left. A record that is not shown at all is missing here.
+        """
+        several = self._contradicted(owner)
+        if not several:
+            return {}
+        floors, gone = self._floors(owner), self._taken_back(owner)
+        there = {}
+
+        def standing(scope):
+            if scope not in there:                       # Only whether an origin is there, however many texts it has.
+                texts = self._texts(owner, scope)
+                roots = set(texts) - self._revoked(owner, scope)
+                there[scope] = roots, roots, roots, texts
+            return there[scope]
+        traced, out = self._trace(owner, several, standing) if self.rooted else {}, {}
+        for name, found in several.items():
+            left = 0
+            origin, lineage, revision = self._db.execute(
+                "SELECT origin, lineage, revision FROM records WHERE key=?", (name,)).fetchone()
+            if revision <= floors.get((origin, lineage), -1):
+                continue
+            rows = self._db.execute(
+                f"SELECT key, scope, revision, kind FROM {self._all()} WHERE owner=? AND origin=? AND lineage=? AND revision>=?",
+                (owner, origin, lineage, revision)).fetchall()
+            later = {scope for key, scope, other, _ in rows if other > revision and key not in gone}
+            for key, scope, _, kind in rows:
+                if key in found.contents and key not in gone and scope not in later:
+                    bound = self._bound_as(key)
+                    left += self._shown(key, kind, bound, traced.get(key), bound and standing(scope)) > _GONE
+            if left:
+                out[name] = left > 1 or not found.complete
+        return out
 
     # What was made from a record that was taken back --------------------------------------
     def _sources_taken_back(self, owner, key=None) -> dict:
@@ -547,60 +886,129 @@ class World:
                 out[source] = who
         return out
 
-    def _set_aside(self, owner, best, conflicts):
-        """Put on hold what rests on a record that was taken back, unless something that stands says the same.
+    def _set_aside(self, owner, shown, several, traced, disputed, standing):
+        """Put on hold what was made from a record that was taken back or that several contents came under.
 
-        Worked out from the bottom: at first only what was not made from such a record stands.
-        Records that support each other in a circle therefore never do.
+        shown: {record: (its item, the key of the content)}. It counts again only while every content that
+        may have been used is said by something that stands. Worked out from the bottom: at first only what was
+        not made from such a record stands. Records that support each other in a circle therefore never do.
         """
-        gone = self._sources_taken_back(owner)
-        if not gone:
+        gone = {key: who for key, who in self._sources_taken_back(owner).items() if key not in several}
+        if not gone and not several:
             return
-        sources, made = {}, {}
-        for key, source in self._db.execute("SELECT m.key, m.source FROM made_from m JOIN records r ON r.key=m.key "
-                                            "WHERE r.owner=? ORDER BY m.key, m.source", (owner,)):
-            sources.setdefault(key, []).append(source)
-            made.setdefault(source, []).append(key)
-        waiting, todo = set(), sorted(gone)
+        sources, made = self._made_from(owner)
+        first = {*gone, *several} & set(made)
+        of = {key: name for name, found in several.items() for key in found.contents}
+        waiting, todo = set(), sorted(first)
         while todo:                                          # Everything further on.
             new = set(made.get(todo.pop(), ())) - waiting
             waiting |= new
-            todo.extend(new)
+            todo.extend(of.get(key, key) for key in new)
         live, same = {}, {}
-        for item in best.values():
-            if item["state"] not in ("on_hold", "disputed"):
-                live[item["key"]] = item
+        for record, (item, key) in shown.items():
+            on_hold_as_a_copy = item["state"] == "on_hold" and "made_from" not in item
+            if not disputed.get(record) if key in traced else item["state"] != "disputed" and not on_hold_as_a_copy:
+                live[key] = item
             if item["state"] == "supported":                 # An idea or a disputed record replaces nothing.
-                same.setdefault((item["scope"], item["digest"]), []).append(item["key"])
+                same.setdefault((item["scope"], item["digest"]), []).append(key)
         if not waiting & set(live):
             return
-        doubtful, instead = set(gone) | waiting, {}
-        for source in {source for key in waiting for source in sources[key]} & doubtful:
-            scope, value = self._db.execute("SELECT scope, digest FROM records WHERE key=?", (source,)).fetchone()
-            instead[source] = [other for other in same.get((scope, value), ()) if self.bound_to(other) == self.bound_to(source)]
-            if source in conflicts:                          # Nobody knows which of its contents was used.
-                instead[source] = []
+
+        def origins(key, text):
+            bound = self._bound_as(key)
+            sets = traced[key].origins if key in traced else bound and bound[0][3]
+            return sets and (sets, bound[0][2] if text else None)
+        says = {}
+        for source in {source for key in waiting for source in sources[key]}:
+            if source in first or source in waiting:
+                for key in several[source].contents if source in several else (source,):
+                    scope, value, original = self._db.execute(
+                        f"SELECT r.scope, r.digest, b.original FROM {self._all()} r LEFT JOIN bindings b ON b.key=r.key "
+                        "WHERE r.key=?", (key,)).fetchone()
+                    rests_on = origins(key, original)
+                    says[key] = [other for other in same.get((scope, value), ())
+                                 if rests_on and origins(other, original) == rests_on]
+
+        def said(key):
+            return any(other not in waiting for other in says[key])
 
         def rests(source):
-            return source not in doubtful or any(other not in doubtful for other in instead[source])
+            if source in several:                            # Nobody knows which of its contents was used.
+                return several[source].complete and all(map(said, several[source].contents))
+            return source not in gone and source not in waiting or said(source)
         progress = True
         while progress:
             new = {key for key in waiting if all(map(rests, sources[key]))}
-            waiting -= new
-            doubtful -= new - set(gone)                      # What was taken back itself stays so.
+            waiting -= new                                   # What was taken back itself stays so.
             progress = bool(new)
 
-        causes = {key: [] for key in waiting}                # Which records at the beginning, sorted.
-        for first in sorted(source for source in gone if not rests(source)):
-            reached, todo = set(), [first]
+        causes = {key: {} for key in waiting}                # Which records at the beginning.
+        for name in sorted(name for name in first if not rests(name)):
+            reached, todo = set(), [name]
             while todo:
                 new = {key for key in made.get(todo.pop(), ()) if key in waiting} - reached
                 reached |= new
-                todo.extend(key for key in new if key in made and key not in gone and not rests(key))
+                todo.extend(key for key in (of.get(key, key) for key in new)
+                            if key in made and key not in first and not rests(key))
+            cause = self._cause(owner, name, several, gone)
             for key in reached:
-                causes[key].append({"record": first, "taken_back_by": gone[first]})
+                causes[key][name] = cause
         for key in waiting & set(live):
-            live[key].update(state="on_hold", reason=MADE_FROM_TAKEN_BACK, made_from=causes[key])
+            item, more = live[key], {}
+            if key in traced:
+                more = self._contested(owner, traced[key].roots, several, disputed, standing(item["scope"]), item["scope"])
+            elif "made_from" in item:
+                more = {canonical(cause): cause for cause in item["made_from"]}
+                more = {cause.get("record", text): cause for text, cause in more.items()}
+            self._hold(item, {**more, **causes[key]})
+
+    def _cause(self, owner, name, several, gone):
+        """One record at the beginning, as ``project`` shows it."""
+        if name not in several:
+            return {"record": name, "taken_back_by": gone[name]}
+        rows = [self._db.execute(f"SELECT key, origin, lineage, revision, provenance FROM {self._all()} WHERE key=?", (key,)).fetchone()
+                for key in several[name].contents]
+        out = {"record": name, "contents_by": _people({_supplier(p) for *_, p in rows})}
+        backs = [self._who_took_back(owner, *row) for row in rows]
+        return dict(out, taken_back_by=_people(set().union(*backs))) if all(backs) else out
+
+    def _who_took_back(self, owner, key, origin, lineage, revision, provenance) -> set:
+        """Who withdrew one content as a source, and not only its name. None is the local owner."""
+        supplier, out = _supplier(provenance), set()
+        if key in self._withdrawn_by_suppliers(owner, False)[1] or self._at_least(SUPPLIED_SCHEMA) and self._db.execute(
+                "SELECT 1 FROM supplier_floors WHERE owner=? AND supplier=? AND target=? AND revision>=?",
+                (owner, supplier or "", canonical(["source", origin, lineage]), revision)).fetchone():
+            out.add(supplier)
+        if self._has("source_floors") and self._db.execute(
+                "SELECT 1 FROM source_floors WHERE owner=? AND origin=? AND lineage=? AND revision>=?",
+                (owner, origin, lineage, revision)).fetchone():
+            out.add(None)
+        return out
+
+    def _contested(self, owner, roots, several, disputed, standing, scope) -> dict:
+        """{record or origin: the cause} of those of these origins that have several texts, or only disputed records."""
+        out, (_, _, there, present) = {}, standing
+        roots = sorted(root for root in roots if root in there and len(present[root]) > 1)
+        texts = self._texts(owner, scope) if roots else {}
+        for root in roots:
+            records = {record for given in texts[root].values() for record, _ in given}
+            for record in sorted(records & set(several)):
+                if disputed.get(record, True):               # Also one whose name was removed.
+                    out[record] = self._cause(owner, record, several, {})
+            if len(texts[root]) > 1 and len(records) > 1:
+                out[canonical(["origin", root])] = {"origin": root, "texts": sorted((
+                    {"records": sorted({record for record, _ in given}), "supplied_by": _people({who for _, who in given})}
+                    for given in texts[root].values()), key=canonical)}
+        return out
+
+    @staticmethod
+    def _hold(item, causes):
+        """Mark one item with the reason and with what stands at the beginning, the records first."""
+        found = [causes[name] for name in sorted(causes, key=lambda name: ("origin" in causes[name], name))]
+        taken_back, contradicted = (any(field in cause for cause in found for field in fields) for fields in (
+            ("taken_back_by",), ("contents_by", "origin")))
+        item.update(state="on_hold", made_from=found, reason=(
+            MADE_FROM_BOTH if taken_back and contradicted else MADE_FROM_CONTRADICTION if contradicted else MADE_FROM_TAKEN_BACK))
 
     # Suppliers -----------------------------------------------------------------
     def _take_back(self, owner, by, target, revision) -> TakenBack:
@@ -621,11 +1029,12 @@ class World:
                 roots = {(place, name)}
             else:
                 hit = [(key, _supplier(p)) for key, p in self._db.execute(
-                    "SELECT key, provenance FROM records WHERE owner=? AND origin=? AND lineage=? AND revision<=?",
+                    f"SELECT key, provenance FROM {self._all()} WHERE owner=? AND origin=? AND lineage=? AND revision<=?",
                     (owner, place, name, revision))]
                 keys = {key for key, who in hit if who == by}
                 roots = {(scope, root) for key, _, scope, root in originals if key in keys and kind == "source"}
-            mine = tuple(sorted(key for key, who in hit if who == by))
+            of = {key: name for name, found in self._contradicted(owner).items() for key in found.contents}
+            mine = tuple(sorted({of.get(key, key) for key, who in hit if who == by}))
             refused = bool(hit) and not mine
             if refused:
                 note = canonical(["withdrawal", by, target, revision])
@@ -636,23 +1045,25 @@ class World:
             gone = self._taken_back(owner)
             live = {r["key"] for r in self.project(owner)["records"]}
             others = {who for key, who, scope, root in originals
-                      if (scope, root) in roots and key in live and key not in gone and who != by}
+                      if (scope, root) in roots and of.get(key, key) in live and key not in gone and who != by}
             self._mark_holds(owner)
         if refused:
             raise WithdrawalRefused("Only the supplier or the local owner can withdraw this")
-        return TakenBack("withdrawn" if mine else "waiting", mine, tuple(sorted(others, key=lambda w: (w is None, w or ""))))
+        return TakenBack("withdrawn" if mine else "waiting", mine, tuple(_people(others)))
 
+    @_remembered
     def _originals(self, owner):
         """(key, supplier, scope, root) of every observation that is bound directly to a root."""
         return [(key, _supplier(p), scope, json.loads(c)[0][0]) for key, p, scope, c in self._db.execute(
-            "SELECT r.key, r.provenance, r.scope, b.clauses FROM records r JOIN bindings b ON b.key=r.key "
+            f"SELECT r.key, r.provenance, r.scope, b.clauses FROM {self._all()} r JOIN bindings b ON b.key=r.key "
             "WHERE r.owner=? AND b.original=1", (owner,))]
 
     def originals(self, owner, scope) -> list[dict]:
         """Every stored original observation of one scope, the withdrawn ones too. For names, not as evidence."""
-        return [{"key": key, "supplier": _supplier(p), "root": json.loads(c)[0][0], "payload": json.loads(payload)}
+        return [{"key": canonical(json.loads(key)[:5]), "supplier": _supplier(p), "root": json.loads(c)[0][0],
+                 "payload": json.loads(payload)}
                 for key, p, payload, c in (self._db.execute(
-                    "SELECT r.key, r.provenance, r.payload, b.clauses FROM records r JOIN bindings b ON b.key=r.key "
+                    f"SELECT r.key, r.provenance, r.payload, b.clauses FROM {self._all()} r JOIN bindings b ON b.key=r.key "
                     "WHERE r.owner=? AND r.scope=? AND b.original=1 ORDER BY r.key", (owner, scope)) if self.rooted else ())]
 
     def _taken_back(self, owner, replaced=True) -> set:
@@ -662,6 +1073,7 @@ class World:
         """
         return self._withdrawn_by_suppliers(owner, replaced)[0]
 
+    @_remembered
     def _withdrawn_by_suppliers(self, owner, replaced=True) -> tuple[set, set]:
         """The keys of ``_taken_back``, and those of them that are originals taken back as a source, not only by name."""
         if not self._at_least(SUPPLIED_SCHEMA):
@@ -670,7 +1082,7 @@ class World:
             "SELECT supplier, target, revision FROM supplier_floors WHERE owner=?", (owner,))}
         out, named, newest = set(), set(), {}
         rows = [(key, origin, lineage, revision, _supplier(p)) for key, origin, lineage, revision, p in self._db.execute(
-            "SELECT key, origin, lineage, revision, provenance FROM records WHERE owner=?", (owner,))]
+            f"SELECT key, origin, lineage, revision, provenance FROM {self._all()} WHERE owner=?", (owner,))]
         for key, origin, lineage, revision, who in rows:
             for kind in ("source", "name"):
                 if floors.get((who, canonical([kind, origin, lineage])), -1) >= revision:
@@ -709,6 +1121,10 @@ class World:
                 row = self._db.execute(
                     "SELECT b.clauses, b.content, r.scope, r.owner, b.quorum FROM bindings b JOIN records r "
                     "ON r.key=b.key WHERE b.key=?", (key,)).fetchone()
+                if row is None and self._has("contents"):               # Only another content of this name has origins.
+                    row = self._db.execute(
+                        "SELECT b.clauses, b.content, r.scope, r.owner, b.quorum FROM bindings b JOIN contents r "
+                        "ON r.key=b.key WHERE r.name=? ORDER BY r.key", (key,)).fetchone()
                 if row is None or row[2] != scope or row[3] != owner:
                     return None
                 parts.append(json.loads(row[0]))
@@ -723,7 +1139,7 @@ class World:
             content = contents[0] if len(contents) == 1 or one and len(set(contents)) == 1 else None
             return [list(c) for c in sorted(joined)], False, content, quorum
         # Known once it has arrived, also when it was withdrawn or replaced since. Whether it counts is decided later.
-        known = {*self._present(owner, scope), *(root for _, _, sc, root in self._originals(owner) if sc == scope)}
+        known = {*self._texts(owner, scope), *(root for _, _, sc, root in self._originals(owner) if sc == scope)}
         found = {tuple(sorted(set(c))) for c in clauses}
         if len(found) > _MAX_CLAUSES:
             raise WorldError("Too many support sets")
@@ -734,33 +1150,60 @@ class World:
                 return None
         return [list(c) for c in sorted(found)], False, None, quorum
 
-    def _bind(self, key, owner, scope, kind, value, root, upstream, clauses, quorum, content, generation):
-        """Attach the origins of one stored record. A binding never changes."""
+    def _resolve(self, owner, scope, kind, value, root, upstream, clauses, quorum, content):
+        """(original, quorum, content, support sets) as they are stored, or None when an origin is unknown."""
         resolved = self._clauses(owner, scope, kind, root, upstream, clauses, quorum)
         if resolved is None:
-            self._db.execute("INSERT OR IGNORE INTO quarantine VALUES (?, ?, ?, ?)",
-                             (key, value, "unresolved_root", generation))
-            return "unresolved"
+            return None
         support, original, inherited, quorum = resolved
         content = content if content is not None else inherited
         if kind == "observation" and content is None:
             content = value
-        row = (key, int(original), quorum, content, canonical(support))
-        old = self._db.execute(
-            "SELECT key, original, quorum, content, clauses FROM bindings WHERE key=?", (key,)).fetchone()
-        if old is not None:
-            if old == row:
-                return "already_seen"
-            self._db.execute("INSERT OR IGNORE INTO quarantine VALUES (?, ?, ?, ?)",
-                             (key, digest(row), "binding_conflict", generation))
-            return "conflict"
-        self._db.execute("INSERT INTO bindings VALUES (?, ?, ?, ?, ?, ?)", (*row, generation))
+        return int(original), quorum, content, canonical(support)
+
+    def _attach(self, key, owner, row, upstream, generation):
+        """Store the origins of one content. They never change."""
+        self._db.execute("INSERT INTO bindings VALUES (?, ?, ?, ?, ?, ?)", (key, *row, generation))
         if upstream:
             self._db.execute(_MADE_TABLE)
             self._db.executemany("INSERT INTO made_from VALUES (?, ?)", [(key, source) for source in sorted(set(upstream))])
             if self._sources_taken_back(owner, key):
                 self._enable(TRACED_SCHEMA)
-        return "bound"
+
+    def _same_origins(self, key, row, upstream):
+        """Whether a stored content was bound in this way. An earlier version did not note what it was made from."""
+        bound = self._bound_as(key)
+        return bound is not None and bound[0] == row and (not bound[1] or bound[1] == sorted(set(upstream)))
+
+    def _bind(self, key, owner, scope, kind, value, root, upstream, clauses, quorum, content, generation):
+        """Attach the origins of one stored record. Others under the same name are another content."""
+        row = self._resolve(owner, scope, kind, value, root, upstream, clauses, quorum, content)
+        if row is None:
+            self._db.execute("INSERT OR IGNORE INTO quarantine VALUES (?, ?, ?, ?)",
+                             (key, value, "unresolved_root", generation))
+            return "unresolved"
+        if self._bound_as(key) is None:
+            self._attach(key, owner, row, upstream, generation)
+            return "bound"
+        return "already_seen" if self._same_origins(key, row, upstream) else "conflict"
+
+    def _further(self, key, kind, scope, payload, provenance, state, origins, generation):
+        """Keep one more content of a record name together with its origins. False: its source has not arrived yet."""
+        value = digest(payload)
+        row = self._resolve(key.owner, scope, kind, value, **origins)
+        if row is None:
+            return False
+        for other, *what in self._db.execute(
+                f"SELECT key, digest, kind, scope FROM {self._all()} WHERE key=?1 OR key IN (SELECT key FROM contents WHERE name=?1)",
+                (key.text,)).fetchall() if self._has("contents") else ():
+            if what == [value, kind, scope] and self._same_origins(other, row, origins["upstream"]):
+                return True
+        mark = digest([value, kind, scope, row, sorted(set(origins["upstream"]))])
+        if self._db.execute("SELECT 1 FROM records WHERE key=? AND digest=?", (key.text, value)).fetchone():
+            self._note_conflict(key.text, mark, generation)      # Another payload is noted with its own digest.
+        kept = self._keep(key, kind, scope, payload, provenance, state, mark, generation)
+        self._attach(kept, key.owner, row, origins["upstream"], generation)
+        return True
 
     def admit_evidence(self, key: Key, kind, scope, payload, provenance, state="proposed", *,
                        root=None, upstream=(), clauses=(), quorum=1, content=None) -> Admitted:
@@ -774,57 +1217,71 @@ class World:
         its sources waits there and is admitted when they arrive.
         """
         self._check_provenance(key, provenance)
-        upstream = [k.text if isinstance(k, Key) else k for k in upstream]
-        origins = dict(root=root, upstream=upstream, clauses=[sorted(set(c)) for c in clauses], quorum=quorum,
+        upstream = sorted({k.text if isinstance(k, Key) else k for k in upstream})
+        origins = dict(root=root, upstream=upstream, clauses=sorted(sorted(set(c)) for c in clauses), quorum=quorum,
                        content=None if content is None else digest(content))
         with self._transaction():
             self._enable(ROOTED_SCHEMA)
             generation = self._bump()
-            admitted = self._admit_bound(key, kind, scope, payload, provenance, state, origins, generation)
-            if admitted.outcome == "unresolved" and (upstream or clauses):
-                self._db.execute("INSERT OR IGNORE INTO pending VALUES (?, ?, ?, ?, ?)", (
-                    key.text, digest(payload), key.owner, scope, canonical([kind, payload, provenance, state, origins])))
-            elif admitted.outcome in ("imported", "revoked", "withdrawn"):
+            admitted, waits = self._admit_bound(key, kind, scope, payload, provenance, state, origins, generation)
+            if waits and (upstream or clauses):
+                self._wait(key, kind, scope, payload, provenance, state, origins)
+            elif admitted.outcome in ("imported", "revoked", "withdrawn", "conflict"):
                 self._settle(key.owner, scope, generation)
+            self._mark_contradictions(key.owner)
             admitted = self._unless_taken_back(admitted, key.owner)
             if admitted.outcome == "imported" and kind == "observation":
                 held = self._held(key.owner, scope)           # Nothing outside this scope has changed.
                 if held:
                     self._enable(HELD_SCHEMA)
-                if {r for c in self.bound_to(key.text) for r in c} & set(held):
-                    return Admitted("on_hold", key.text)
+                    if {r for c in self.bound_to(key.text) for r in c} & set(held):
+                        return Admitted("on_hold", key.text)
             if admitted.outcome == "withdrawn":
                 self._mark_holds(key.owner)               # Its content is known only now.
-            elif admitted.outcome == "imported" and upstream and self._sources_taken_back(key.owner, key.text) and any(
+            elif admitted.outcome == "imported" and upstream and (
+                    self._from_several(key) or self._sources_taken_back(key.owner, key.text)) and any(
                     r["key"] == key.text and "reason" in r for r in self.project(key.owner, scope)["records"]):
                 return Admitted("on_hold", key.text)
             return admitted
 
+    def _wait(self, key, kind, scope, payload, provenance, state, origins):
+        """Remember a content until its source arrives. The same content once more changes nothing."""
+        value, body = digest(payload), canonical([kind, payload, provenance, state, origins])
+        for other in self._db.execute("SELECT scope, body FROM pending WHERE key=?", (key.text,)).fetchall():
+            what = json.loads(other[1])
+            if (other[0], what[0], digest(what[1]), what[4]) == (scope, kind, value, json.loads(canonical(origins))):
+                return
+        taken = self._db.execute("SELECT 1 FROM pending WHERE key=? AND digest=?", (key.text, value)).fetchone()
+        self._db.execute("INSERT INTO pending VALUES (?, ?, ?, ?, ?)", (
+            key.text, digest(body) if taken else value, key.owner, scope, body))      # The same words from another source.
+
     def _admit_bound(self, key, kind, scope, payload, provenance, state, origins, generation):
+        """(what became of it, does it wait for its source)"""
         self._db.execute("SAVEPOINT evidence")
-        admitted = self._admit(key, kind, scope, payload, provenance, state, generation)
-        done = lambda outcome: self._db.execute("RELEASE evidence") and Admitted(outcome, key.text)
-        if admitted.outcome == "conflict" or admitted.outcome == "withdrawn" and self._db.execute(
-                "SELECT 1 FROM bindings WHERE key=?", (key.text,)).fetchone():
-            return done(admitted.outcome)
-        if admitted.outcome == "already_seen" and self._db.execute(
-                "SELECT 1 FROM bindings WHERE key=?", (key.text,)).fetchone() is None:
-            return done("unresolved")                       # an old record is bound through bind() only
-        bound = self._bind(key.text, key.owner, scope, kind, digest(payload), generation=generation, **origins)
-        if bound == "unresolved":
+        admitted, value = self._admit(key, kind, scope, payload, provenance, state, generation, plain=False), digest(payload)
+        done = lambda outcome, waits=False: self._db.execute("RELEASE evidence") and (Admitted(outcome, key.text), waits)
+        first = (value, kind, scope) == self._db.execute(
+            "SELECT digest, kind, scope FROM records WHERE key=?", (key.text,)).fetchone()
+        if first and admitted.outcome != "imported" and self._bound_as(key.text) is None and admitted.outcome == "already_seen":
+            return done("unresolved", True)                 # an old record is bound through bind() only
+        bound = self._bind(key.text, key.owner, scope, kind, value, generation=generation, **origins) if first else "conflict"
+        if bound == "unresolved" and admitted.outcome == "imported" or bound == "unresolved" and self._bound_as(key.text) is None:
             self._db.execute("ROLLBACK TO evidence")
             self._db.execute("INSERT OR IGNORE INTO quarantine VALUES (?, ?, ?, ?)",
-                             (key.text, digest(payload), "unresolved_root", generation))
-            return done("unresolved")
-        if bound == "conflict":
-            return done("conflict")
-        roots = {r for c in json.loads(self._db.execute(
-            "SELECT clauses FROM bindings WHERE key=?", (key.text,)).fetchone()[0]) for r in c}
+                             (key.text, value, "unresolved_root", generation))
+            return done("unresolved", True)
+        outcome = "withdrawn" if admitted.outcome == "withdrawn" else "conflict"
+        if bound == "unresolved":                           # The same words, and their source is not known yet.
+            return done(outcome, True)
+        if bound == "conflict" and not self._further(key, kind, scope, payload, provenance, state, origins, generation):
+            return done(outcome, True)
         if admitted.outcome == "withdrawn":
             # The owner withdrew it before it came. A source goes with its origin, as in the other order.
             for sc, own in self._own_roots(key.owner, key.store, key.store + "/" + key.record, self._meant(key)):
                 self._revoke(key.owner, sc, own, "original withdrawn")
-            return done("withdrawn")
+        if bound == "conflict" or admitted.outcome == "withdrawn":
+            return done(outcome)
+        roots = {r for c in json.loads(self._bound_as(key.text)[0][3]) for r in c}
         if kind == "observation" and roots & self._revoked(key.owner, scope):
             return done("revoked")
         return done(admitted.outcome)
@@ -845,67 +1302,109 @@ class World:
                     "SELECT key, digest, body FROM pending WHERE owner=? AND scope=? ORDER BY key, digest",
                     (owner, scope)).fetchall():
                 kind, payload, provenance, state, origins = json.loads(body)
-                now = self._admit_bound(Key(*json.loads(text)), kind, scope, payload, provenance, state,
-                                        origins, generation)
-                if now.outcome != "unresolved":
+                _, waits = self._admit_bound(Key(*json.loads(text)), kind, scope, payload, provenance, state,
+                                             origins, generation)
+                if not waits:
                     self._db.execute("DELETE FROM pending WHERE key=? AND digest=?", (text, value))
-                    self._db.execute("DELETE FROM quarantine WHERE key=? AND digest=? "
-                                     "AND reason='unresolved_root'", (text, value))
+                    if not any(digest(json.loads(other)[1]) == digest(payload) for other, in self._db.execute(
+                            "SELECT body FROM pending WHERE key=?", (text,))):
+                        self._db.execute("DELETE FROM quarantine WHERE key=? AND digest=? "
+                                         "AND reason='unresolved_root'", (text, digest(payload)))
                     progress = True
 
     def bind(self, key: Key, *, root=None, upstream=(), clauses=(), quorum=1, content=None) -> str:
-        """Give a record from before v2 its origins, resolved from trusted local provenance."""
+        """Give a record from before v2 its origins, resolved from trusted local provenance.
+
+        If several contents came under this name, these are the origins of the last one that is left,
+        and of the one that came first as long as they contradict each other.
+        """
         with self._transaction():
             self._enable(ROOTED_SCHEMA)
+            content_key = self._to_bind(key.text)
             row = self._db.execute(
-                "SELECT owner, scope, kind, digest FROM records WHERE key=?", (key.text,)).fetchone()
+                f"SELECT owner, scope, kind, digest, payload, provenance, state FROM {self._all()} WHERE key=?",
+                (content_key,)).fetchone()
             if row is None:
                 raise WorldError("Unknown record")
             generation = self._bump()
-            outcome = self._bind(key.text, *row, root, [k.text if isinstance(k, Key) else k for k in upstream],
-                                 clauses, quorum, None if content is None else digest(content), generation)
-            if outcome == "bound":
+            origins = dict(root=root, upstream=[k.text if isinstance(k, Key) else k for k in upstream], clauses=clauses,
+                           quorum=quorum, content=None if content is None else digest(content))
+            outcome = self._bind(content_key, *row[:4], generation=generation, **origins)
+            if outcome == "conflict":
+                self._further(key, row[2], row[1], json.loads(row[4]), json.loads(row[5]), row[6], origins, generation)
+            if outcome in ("bound", "conflict"):
                 self._settle(row[0], row[1], generation)
                 self._mark_holds(row[0])
             return outcome
 
+    def _floors(self, owner):
+        return {(o, l): r for o, l, r in self._db.execute("SELECT origin, lineage, revision FROM floors WHERE owner=?", (owner,))}
+
+    @_remembered
     def _revoked(self, owner, scope):
         return {r for r, in self._db.execute(
             "SELECT root FROM root_floors WHERE owner=? AND scope=?", (owner, scope))}
 
+    @_remembered
     def _present(self, owner, scope):
         """{root: set of contents} over the current originals.
+
+        If only disputed records stand for an origin, ``_NOT_SETTLED`` is one of them. So the origin of an
+        observation counts exactly when there is one content.
+        """
+        texts = self._texts(owner, scope)
+        out, several = {root: set(given) for root, given in texts.items()}, self._contradicted(owner) if texts else {}
+        if several:
+            now = self._in_dispute(owner)
+            disputed = {name for name in several if now.get(name, True)}    # Also if only its name was removed.
+            for root, given in texts.items():
+                if {record for found in given.values() for record, _ in found} <= disputed:
+                    out[root].add(_NOT_SETTLED)
+        return out
+
+    @_remembered
+    def _texts(self, owner, scope) -> dict:
+        """{root: {content: {(record, supplier)}}} over the current originals, with every content of a record.
 
         Only an original says that its origin is there and what it contains. What was made from it says
         neither, so it falls with the origin. One exception: when an original has only lost its name
         (``remove_alias``), what was made from it still stands for the origin.
         """
-        floors = {(o, l): r for o, l, r in self._db.execute(
-            "SELECT origin, lineage, revision FROM floors WHERE owner=?", (owner,))}
-        newest, last, (gone, sources) = {}, {}, self._withdrawn_by_suppliers(owner)
-        rows = [(key, origin, lineage, revision, json.loads(clauses), content, original)
-                for key, origin, lineage, revision, clauses, content, original in self._db.execute(
-                "SELECT r.key, r.origin, r.lineage, r.revision, b.clauses, b.content, b.original FROM records r JOIN bindings b "
-                "ON b.key=r.key WHERE r.owner=? AND r.scope=? AND r.kind='observation'", (owner, scope))]
-        for key, origin, lineage, revision, clauses, content, original in rows:
-            name = origin, lineage
-            if key not in gone and revision > floors.get(name, -1) and revision >= newest.get(name, (-1,))[0]:
-                newest[name] = revision, clauses, content, original
-            if revision >= last.get(name, (-1,))[0]:
-                last[name] = revision, clauses
-        out, made, nameless = {}, set(), {}
-        for _, clauses, content, original in newest.values():
-            if original:
-                out.setdefault(clauses[0][0], set()).add(content)
-            elif len(clauses) == 1 and len(clauses[0]) == 1:
-                made.add(clauses[0][0])
-        if made - set(out):
-            for key, origin, lineage, revision, clauses, content, original in rows:
+        floors, newest, last, (gone, sources) = self._floors(owner), {}, {}, self._withdrawn_by_suppliers(owner)
+        rows = [(key, (origin, lineage), revision, json.loads(clauses), content, original, p)
+                for key, origin, lineage, revision, clauses, content, original, p in self._db.execute(
+                "SELECT r.key, r.origin, r.lineage, r.revision, b.clauses, b.content, b.original, r.provenance "
+                f"FROM {self._all()} r JOIN bindings b ON b.key=r.key "
+                "WHERE r.owner=? AND r.scope=? AND r.kind='observation'", (owner, scope))]
+        for row in rows:
+            key, name, revision, *_ = row
+            for found, counts in ((newest, key not in gone and revision > floors.get(name, -1)), (last, True)):
+                if counts and revision >= (now := found.get(name, (-1, ())))[0]:
+                    found[name] = revision, ((*now[1], row) if revision == now[0] else (row,))
+        out, nameless = {}, {}
+
+        def give(where, row):
+            key, _, _, clauses, content, _, p = row
+            where.setdefault(clauses[0][0], {}).setdefault(content, set()).add((canonical(json.loads(key)[:5]), _supplier(p)))
+        standing = [row for _, found in newest.values() for row in found]
+        for row in standing:
+            if row[5]:
+                give(out, row)
+        if {row[3][0][0] for row in rows if row[5]} - set(out):
+            traced, made = self._trace(owner, self._contradicted(owner), None), set()
+            for key, _, _, clauses, _, original, _ in standing:
+                if key in traced:
+                    made |= traced[key].alone
+                elif not original and len(clauses) == 1 and len(clauses[0]) == 1:
+                    made.add(clauses[0][0])
+            for row in rows:
                 # Neither taken back as a source nor replaced by a revision with another origin.
-                if original and clauses[0][0] in made and key not in sources and last[origin, lineage][1] == clauses:
-                    nameless.setdefault(clauses[0][0], set()).add(content)
+                if row[5] and row[3][0][0] in made and row[0] not in sources and any(
+                        row[3] == other[3] for other in last[row[1]][1]):
+                    give(nameless, row)
         return {**nameless, **out}
 
+    @_one_answer
     def evidence(self, owner, scope) -> dict:
         """Active, disputed, revoked and held origins of one scope, and records without a known origin.
 
@@ -920,72 +1419,99 @@ class World:
         # An origin that all its suppliers took back is withdrawn, until somebody new supplies it.
         left = {root for key, _, sc, root in self._originals(owner) if key in gone and sc == scope} - set(present)
         held = self._held(owner, scope, present)
+        records, _, shown = self._project(owner, scope)
+        if shown:    # As long as its contents contradict each other, it is enough that the first one has its origins.
+            disputed = self._in_dispute(owner)
+            shown = {name: key for name, key in shown.items() if not (name in bound and disputed.get(name))}
         return {"active": {r: next(iter(c)) for r, c in sorted(present.items())
                            if len(c) == 1 and r not in revoked and r not in held},
                 "held": held, "released": self._released(owner, scope),
                 "disputed": sorted(r for r, c in present.items() if len(c) > 1 and r not in revoked),
                 "revoked": sorted(revoked | left),
-                "unbound": [r["key"] for r in self.project(owner, scope)["records"] if r["key"] not in bound]}
+                "unbound": [r["key"] for r in records if shown.get(r["key"], r["key"]) not in bound]}
 
     # Projection ------------------------------------------------------------
     def project(self, owner, scope=None) -> dict:
         """Rebuild the active state: highest live revision per lineage, above floors."""
-        floors = {(o, l): r for o, l, r in self._db.execute(
-            "SELECT origin, lineage, revision FROM floors WHERE owner=?", (owner,))}
-        best, gone = {}, self._taken_back(owner)
+        records, conflicts, _ = self._project(owner, scope)
+        return {"records": records, "conflicts": conflicts}
+
+    @_one_answer
+    def _project(self, owner, scope=None):
+        """(records, conflicts, {record with several contents: the key of the one that is shown})"""
+        floors, gone, best, several = self._floors(owner), self._taken_back(owner), {}, self._contradicted(owner)
+        of = {key: name for name, found in several.items() for key in found.contents}
         for key, origin, lineage, revision, kind, sc, state, value, payload in self._db.execute(
                 "SELECT key, origin, lineage, revision, kind, scope, state, digest, payload "
-                "FROM records WHERE owner=? ORDER BY key", (owner,)):
+                f"FROM {self._all()} WHERE owner=? ORDER BY key", (owner,)):
             if scope is not None and sc != scope:
                 continue
             if key in gone or revision <= floors.get((origin, lineage), -1):
                 continue
             name = origin, lineage      # "a" with the record "b/c" and "a/b" with the record "c" have the same lineage.
-            if name in best and best[name]["revision"] >= revision:
-                continue
-            best[name] = {"key": key, "origin": origin, "revision": revision,
-                          "kind": kind, "scope": sc, "state": state, "digest": value,
-                          "payload": json.loads(payload)}
-        conflicts = sorted(k for k, in self._db.execute(
-            "SELECT DISTINCT q.key FROM quarantine q JOIN records r ON r.key=q.key "
-            "WHERE r.owner=? AND q.reason='conflict'", (owner,)))
-        for item in best.values():
-            if item["key"] in conflicts:
-                item["state"] = "disputed"
-        if self.rooted:
-            self._apply_roots(owner, best)
-            self._set_aside(owner, best, set(conflicts))
-        return {"records": [best[k] for k in sorted(best, key=lambda name: name[::-1])], "conflicts": conflicts}
+            record = of.get(key, key)
+            if name in best:
+                (now, _), *_ = best[name]
+                if (now["revision"], record) > (revision, now["key"]):
+                    continue
+                if now["key"] != record:
+                    best[name] = []
+            best.setdefault(name, []).append(({
+                "key": record, "origin": origin, "revision": revision, "kind": kind, "scope": sc, "state": state, "digest": value,
+                "payload": json.loads(payload)}, key))
+        shown = {item["key"]: (name, found) for name, found in best.items() for item, _ in found[:1]}
+        disputed = self._in_dispute(owner)
+        kept = self._apply_roots(owner, shown, several, disputed)
+        return ([kept[record][0] for record in sorted(kept, key=lambda record: shown[record][0][::-1])], sorted(several),
+                {record: key for record, (_, key) in kept.items() if record in several})
 
-    def _apply_roots(self, owner, best):
-        """Drop bound records without a live support set. A superseded revision never returns.
+    def _apply_roots(self, owner, shown, several, disputed) -> dict:
+        """{record: (its item, the key of the content)} of the records that are shown, each with its state.
 
-        A record that would stand if its origins were not on hold stays visible as ``on_hold``.
-        What was made from an older text of its origin does not stand. An observation is then ``disputed``.
+        A bound record without a live support set is dropped. A superseded revision never returns.
+        A record that would stand if its origins were not on hold stays visible as ``on_hold``. So does
+        one that rests on an origin with several texts. What was made from an older text of its origin
+        does not stand either. An observation is then ``disputed``.
         """
-        bindings = {k: (q, json.loads(c), content) for k, q, c, content in self._db.execute(
-            "SELECT key, quorum, clauses, content FROM bindings")}
-        states = {}
-        for name, item in list(best.items()):
-            if item["key"] not in bindings:
-                continue
-            scope = item["scope"]
-            if scope not in states:
-                present, revoked = self._present(owner, scope), self._revoked(owner, scope)
-                sound = {r for r, c in present.items() if len(c) == 1} - revoked
-                states[scope] = sound - set(self._held(owner, scope, present)), sound, set(present) - revoked, present
-            active, sound, unrevoked, present = states[scope]
-            quorum, clauses, content = bindings[item["key"]]
-            older = content is not None and len(clauses) == 1 and len(clauses[0]) == 1 and (
-                content not in present.get(clauses[0][0], (content,)))
-            if not older and any(len(c) >= quorum and set(c) <= active for c in clauses):
-                continue
-            if not older and any(len(c) >= quorum and set(c) <= sound for c in clauses):
-                item["state"] = "on_hold"
-            elif item["kind"] == "observation" and any(set(c) <= unrevoked for c in clauses):
-                item["state"] = "disputed"                  # shown, never counted as evidence
-            else:
-                del best[name]
+        known, out = {}, {}
+
+        def standing(scope):
+            if scope not in known:
+                known[scope] = self._standing(owner, scope)
+            return known[scope]
+        bindings = {k: (row, ()) for k, *row in self._db.execute(
+            "SELECT key, original, quorum, content, clauses FROM bindings")} if self.rooted else {}
+        traced = self._trace(owner, several, standing) if self.rooted else {}
+        for record, (_, found) in shown.items():
+            left = []
+            for item, key in found:
+                if key not in bindings:
+                    left.append((item, key))
+                    continue
+                (original, _, _, clauses), _ = bindings[key]
+                level = self._shown(key, item["kind"], bindings[key], traced.get(key), standing(item["scope"]))
+                if level == _GONE:
+                    continue
+                if level == _OLDER or level == _CONTESTED and original:
+                    item["state"] = "disputed"                  # shown, never counted as evidence
+                elif level == _HELD:
+                    item["state"] = "on_hold"
+                elif level == _CONTESTED and item["state"] != "disputed":
+                    there = standing(item["scope"])
+                    roots = traced[key].roots if key in traced else {
+                        root for c in json.loads(clauses) if set(c) <= there[2] for root in c}
+                    self._hold(item, self._contested(owner, roots, several, disputed, there, item["scope"]))
+                left.append((item, key))
+            if left:
+                place = several[record].contents.index if record in several else None
+                out[record] = min(left, key=lambda x: place(x[1])) if place else left[0]
+                if disputed.get(record):
+                    out[record][0].update(state="disputed")
+                    for field in ("reason", "made_from"):
+                        out[record][0].pop(field, None)
+        if self.rooted:
+            self._set_aside(owner, out, several, traced, disputed, standing)
+        return out
 
     def state_digest(self, owner, scope=None) -> str:
         return digest(self.project(owner, scope))
@@ -1086,8 +1612,11 @@ class _Trial(World):
             self._known[name] = work(*args)
         return self._known[name]
 
-    def project(self, owner, scope=None):
-        return self._once(super().project, owner, scope)
+    def _project(self, owner, scope=None):
+        return self._once(super()._project, owner, scope)
+
+    def _traced(self, owner):
+        return self._once(super()._traced, owner)
 
     def evidence(self, owner, scope):
         return self._once(super().evidence, owner, scope)
