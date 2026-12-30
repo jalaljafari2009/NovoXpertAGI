@@ -228,6 +228,17 @@ class OneNumber(unittest.TestCase):
             out = ben.direct("withdraw", ok=False, rule=PAIR, by="ben", **{"from": "mallory"})
             self.assertEqual(out["reason"], "not_found")
 
+    def test_withdraw_from_who_passed_it_on_holds_the_same_teaching_of_the_other(self):
+        """Cleo passed on what Alice had sent to Ben too. It is one teaching, so the copy of Alice waits for a release."""
+        cleo = self.someone("cleo", (self.good, "alice"))
+        for order in (1, -1):
+            ben = self.someone("ben", *[(self.good, "alice"), (cleo.share(), "cleo")][::order])
+            self.assertEqual(ben.answer()[:2], ("answered", "niece"))
+            (waits,) = ben.direct("withdraw", rule=PAIR, by="ben", **{"from": "cleo"})["on_hold"]
+            self.assertEqual(ben.answer(), NOTHING)
+            ben.direct("release", origin=waits["origin"], by="ben", note="Alice sent it to me herself")
+            self.assertEqual((ben.answer()[:2], ben.answer()[3]), (("answered", "niece"), ["alice"]))
+
     def test_a_stop_at_any_write_is_finished_by_the_same_command(self):
         teaching = json.loads(self.good)["teachings"][0]
         wrong = sealed(self.good, publisher="mallory", teachings=[dict(teaching, check=c * 32, origins=[INVENTED]) for c in "ab"])

@@ -104,7 +104,7 @@ Whoever receives two teachings under one number from one name counts neither (`c
 python -B applications/cli/v3.py withdraw --world ben.sqlite3 --rule mother sister --from cleo --by ben
 ```
 
-With `--from`, `withdraw --rule` takes only what came in files from this person. What Ben taught himself and what others sent stays.
+With `--from`, `withdraw --rule` takes only what came in files from this person. What Ben taught himself stays, and so does what others sent. **One exception:** if somebody else sent the same teaching, that copy is on hold until `release --origin`. `withdraw` lists it in `on_hold`.
 
 **The price:** somebody who knows the number of Alice's teaching can keep Ben from passing it on, by sending him something else under the same number. Ben sees this and can end it alone with one command. His own answers do not change.
 
