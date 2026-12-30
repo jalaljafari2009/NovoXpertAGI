@@ -8,6 +8,8 @@
 
 ## Times
 
+This table, the file sizes and the two cases from reviews were measured on commit 9d699de, before the merge with #78. The three hard cases were measured on b1b69ca, after it. Everything is measured again once #78 is in `main`.
+
 Median of one operation, without → **with** the index:
 
 | Median | 1,113 records | 10,111 records | 100,109 records |
@@ -67,6 +69,44 @@ With the index the time still grows here, because the question passes through th
 
 The journals and answers of both ways were compared in both cases and are equal.
 
+## Three hard cases
+
+**Records of an unknown form,** among 10,000 others:
+
+| Such records | One question | `confirm` one relation | Reads everything |
+|---:|---:|---:|---|
+| 0 | 97 ms | 60 ms | no |
+| 1 | 107 ms | 77 ms | no |
+| 10 | 138 ms | 84 ms | no |
+| 100 | 330 ms | 293 ms | no |
+| 101 | 20.2 s | 4.0 s | yes |
+
+Without the index one question among 10,000 records takes as long as the last row, whatever the records look like.
+
+**One chain of 1,200 records, each made from the one before:**
+
+| Median | Without | With |
+|---|---:|---:|
+| Store one more on top | 12 ms | 262 ms |
+| Take back 1 of them, each | 279 ms | 525 ms |
+| Store one more after 1 were taken back | 307 ms | 585 ms |
+| Take back 10 of them, each | 256 ms | 635 ms |
+| Store one more after 10 were taken back | 347 ms | 676 ms |
+| Take back 100 of them, each | 246 ms | 518 ms |
+| Store one more after 100 were taken back | 342 ms | 545 ms |
+| One question at the lower end, after all of this | 20.8 s | 16.9 s |
+
+**Here the index costs time.** The chain is the whole journal, so nothing can be left out, and choosing the slice comes on top. A record that is stored on top of a chain reads the whole chain first, which the version without the index does not do. The state after every group of withdrawals and the answers are the same.
+
+**The hint of `ask`.** Eight sources wait and no set of them leads to an answer, so all 255 sets are tried:
+
+| Records | One question | Copies | Runs |
+|---:|---:|---:|---:|
+| 10,000 | 6.3 s | 256 | 3 |
+| 100,000 | 4.2 s | 256 | 1 |
+
+The time does not grow with the journal, because every set is tried on a small copy. I therefore did not add another limit.
+
 ## How it works
 
 The index only chooses which records are read. For every record it stores what the record is about: name, person, story, pair of relations, origin and content. A request opens a slice with the records it names and everything that decides about them. The code that decides did not change its rules and reads the slice instead of the journal.
@@ -75,21 +115,25 @@ The index only chooses which records are read. For every record it stores what t
 - **It is written in the same transaction as the record.** After a write by older code without the index, the numbers of the last write differ. A reader then reads everything, and the next write builds the index again.
 - **Deleting the `ix_*` tables loses nothing.** The next write builds the same index.
 - **A command that only reads writes nothing.** On a journal without an index it reads everything, as before.
-- A record that the index cannot file makes its scope read everything. Journals of up to 64 records do that too, because it is faster.
+- **A record of a form that the index does not know is read with every request of its scope.** What is well formed in it is filed as usual. Above 100 such records a request reads the whole journal and says so in `read_everything`. The ones that the owner has withdrawn do not count.
+- **A record made from another one is read together with it,** in both directions and over any number of steps, and so are records that say the same.
+- **`ask` still says when a longer path exists.** The slice holds the paths of up to four links and one longer path, if there is one among at most 5,000 relations. If that does not settle it, `search_limit` says `"determined": false`.
+- Journals of up to 64 records are read whole, because it is faster.
 
 ## How equality was tested
 
 [test_world_index.py](../../../tests/integration/test_world_index.py) runs the same random steps in two files, one with and one without the index. After every step it compares the result, two questions with `ask` and `draft`, the whole state, and the index with one that is built again. The steps are readings, `confirm`, `teach`, `challenge`, `withdraw`, `release`, `pursue`, `share`, `receive`, and records and withdrawals of participants.
 
-- **24 histories of 45 steps, 1,080 steps: no difference.** The tests run 2 histories of 20 steps.
-- **An earlier run found a real fault.** A teaching that arrived while its origin was on hold was not found by `release`, so its rule did not come back. It is fixed and has a test. The 24 histories ran after the fix and include the one that found it.
+- **24 histories of 45 steps, 1,080 steps: no difference.** After the merge with #78 this was repeated with 24 new histories, which also contain long chains, records made from others and records of an unknown form. The tests run 2 histories of 20 steps.
+- **An earlier run found a real fault.** A teaching that arrived while its origin was on hold was not found by `release`, so its rule did not come back. It is fixed and has a test. The first 24 histories ran after the fix and include the one that found it.
 - A write that is interrupted at any point leaves the journal as it was, also when it builds the index.
 - Six deliberate faults in the index are all noticed.
 
 ## Limits
 
+- **Writing on a long chain of records made from each other is slower than before,** see above.
 - **A source that very many rules rest on is still slow to withdraw.** That is [T46](../../../docs/TASKS.md) and was not measured here. Withdrawing a whole package is such a case.
-- When a source on hold is the only reason for a missing answer, `ask` tries each release on a copy of the whole journal in memory. That cost still grows with the journal and was not measured.
+- **The hint of `ask` can take long.** Its time depends on the number of sources on hold that could help, up to 8, and hardly on the size of the journal.
 - The lists of withdrawals are read whole, so the time grows with their number.
 - A row that somebody changes by hand, without a new number for the last write, is not noticed.
 - **Do not compare with the 16 ms for repeated questions in Parallel-01.** Those used kept answers, which this index leaves out.
@@ -101,6 +145,7 @@ The index only chooses which records are read. For every record it stores what t
 ```sh
 python -B research/benchmarks/world-index-1/measure.py --records 100000 --index yes --out OUT.json
 python -B research/benchmarks/world-index-1/reviews.py --out OUT.json
+python -B research/benchmarks/world-index-1/limits.py --case odd --out OUT.json
 NOVOX_INDEX_SEEDS=30 python -B -m unittest discover -s tests/integration -p test_world_index.py
 ```
 
