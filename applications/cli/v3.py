@@ -482,10 +482,10 @@ def _ask_and_suggest(world, scope, request):
     waiting, stored = _to_try(gives), stored_rules(world, OWNER, scope)
 
     def answer(origins):
-        if not copies:                            # It holds only what this question and every release here need.
-            with world.near(OWNER, scope, about_command(world, "release", {"origins": waiting})):
-                copies.append(world.copy())
-        with copies[0].copy() as trial:
+        if not start:                             # A small copy of what this question and every release here need.
+            with world.near(OWNER, scope, about_command(world, "release", {"origins": waiting})) as sliced:
+                start.append(world.copy() if sliced else world)
+        with start[0].copy() as trial:
             _let_count(trial, scope, origins, "trial", "trial")
             _, edges = _supported(trial, scope, request.get("source"))
             found = _composed(edges, trial, scope, question, out["basis"], notice=False)
@@ -499,7 +499,7 @@ def _ask_and_suggest(world, scope, request):
                 table.setdefault((first, second), {})[third] = "waits"
         return leads_to(edges + [(*what, "waits") for kind, what, _ in things if kind == "relation"], table, *question)
 
-    found, copies = {}, []
+    found, start = {}, []
     try:
         for some in (some for size in range(len(waiting)) for some in combinations(waiting, size + 1)):
             if possible(some) - set(found):       # Otherwise this set cannot lead to another answer.
@@ -509,8 +509,8 @@ def _ask_and_suggest(world, scope, request):
             if len(found) > 1:
                 break
     finally:
-        for copy in copies:
-            copy.close()
+        if start and start[0] is not world:
+            start[0].close()
     hint = []
     if len(found) == 1:
         (needed,) = found.values()
