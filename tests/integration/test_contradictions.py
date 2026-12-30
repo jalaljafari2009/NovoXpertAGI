@@ -278,6 +278,24 @@ class OneName(Journal):
             {"record": "reader:cleo/relation", "taken_back_by": ["cleo"]}, {"record": "reader:dana/relation", "contents_by": ["dana"]}]])
 
     # The file -----------------------------------------------------------------------------------
+    def test_a_confirmation_holds_for_the_content_that_is_shown(self):
+        """Nobody has seen the other one. If it is left alone later, it is still a proposal."""
+        idea = lambda says, source: made("dana", says, source, state="proposed")
+        with World(":memory:") as w:
+            for step in (tell, tell_other, idea(SISTER, STORY), idea(AUNT, OTHER)):
+                step(w)
+            dana, evidence = (Key(ME, store, "invented/1", record, 1) for store, record in (DANA, STORY))
+            shown = w.payload(dana.text)
+            w.promote(dana, evidence)
+            w.revoke_root(ME, SCOPE, "B" if shown == SISTER else "A")
+            self.assertEqual((w.payload(dana.text), states(w)["reader:dana/relation"]), (shown, "supported"))
+        with World(":memory:") as w:
+            for step in (tell, tell_other, idea(SISTER, STORY), idea(AUNT, OTHER)):
+                step(w)
+            w.promote(dana, evidence)
+            w.revoke_root(ME, SCOPE, "A" if shown == SISTER else "B")
+            self.assertEqual((w.payload(dana.text) == shown, states(w)["reader:dana/relation"]), (False, "proposed"))
+
     def test_the_format_of_the_file(self):
         for steps in ((tell, one, two), (tell, one, two, turn), (tale("alice", "x"), tale("alice", "y")), (tell, one, elsewhere)):
             self.assertEqual(self.run_steps(*steps, look=self.schema), CONTRADICTED_SCHEMA)
@@ -432,6 +450,13 @@ class OneOrigin(Journal):
         found, _ = self.every_order(*steps, remove("peer:alice", "story"))   # Now Mallory's text is left. Dana read the other one.
         self.assertEqual(found, {"peer:mallory/story": "supported", "reader:dana/relation": "disputed", "reader:ben/relation": "disputed",
                                  "rules/rule": "supported"})
+
+    def test_the_owner_withdraws_every_origin_of_a_name(self):
+        """Alice's name stood for the origins A and B, so Bob's record of B falls too."""
+        steps = *(tale("alice", "text of " + root, root) for root in "AB"), tale("bob", "text of B", "B"), rule(["B"])
+        self.assertEqual(self.every_order(*steps, lambda w: w.withdraw(ME, "peer:alice", "peer:alice/story", 1))[0], {})
+        self.assertEqual(self.every_order(*steps, lambda w: w.withdraw(ME, "peer:alice", "peer:alice/story", 1, by="alice"))[0],
+                         {"peer:bob/story": "supported", "rules/rule": "supported"})
 
     def test_nobody_knows_which_text_was_right_when_all_names_are_removed(self):
         steps = tale("alice", "right"), tale("mallory", "wrong"), made("dana", SISTER, STORY), rule(["A"])
