@@ -1,0 +1,107 @@
+<!--{
+ "title": "How to check which facts an AI’s answer rests on",
+ "description": "An answer can carry the list of facts and rules that it used. Change one of them, and the answer has to follow. How we test that, and what a good trace cannot show.",
+ "updated": "2026-12-29",
+ "schema": [
+  {
+   "@type": "TechArticle",
+   "headline": "How can you check which facts an AI’s answer rests on?",
+   "description": "An answer can carry the list of facts and rules that it used. Change one of them, and the answer has to follow. How we test that, and what a good trace cannot show.",
+   "url": "{{address}}{{page}}",
+   "mainEntityOfPage": "{{address}}{{page}}",
+   "image": "{{address}}preview.png",
+   "dateModified": "2026-12-29",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "{{address}}#website"
+   },
+   "author": {
+    "@type": "Organization",
+    "name": "NovoXpertAGI contributors",
+    "url": "{{repository}}"
+   },
+   "about": [
+    "explainable AI",
+    "provenance",
+    "faithfulness of explanations"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "NovoXpertAGI",
+     "item": "{{address}}"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "How can you check which facts an AI’s answer rests on?",
+     "item": "{{address}}{{page}}"
+    }
+   ]
+  }
+ ]
+}-->
+<div class="hero plain">
+<div class="say">
+<h1>How can you check which facts an AI’s answer rests on?</h1>
+<p class="lead">Ask for the list of facts and rules that produced the answer, and then test the list. Change a fact on it, and the answer has to follow. Change a fact that is not on it, and the answer has to stay.</p>
+<p><strong>Two limits come first.</strong> Such a list shows what the program used. It does not show that those facts are true. And all numbers on this page are our own tests on synthetic data.</p>
+</div>
+</div>
+
+<article>
+<h2>An example from an invented shop</h2>
+<p>A customer wants to bring back a coat. The shop’s assistant says: “You can return it until 15 June.” Behind the answer stand two things: the receipt, which says that the coat was bought on 16 May, and the rule that a purchase can be returned for 30 days.</p>
+<p>An explanation that is written afterwards can sound just as good and still name the wrong reason. So we do not judge how it sounds. We change something and look:</p>
+<figure class="pair">
+<div>
+<h3>Change a fact on the list</h3>
+<svg viewBox="0 0 360 230" role="img" aria-label="The date on the receipt changes from 16 May to 2 May. The rule of 30 days stays. The answer has to change from 15 June to 1 June.">
+<path class="wrong" d="M92 78 150 152"/><path class="line" d="M268 78 210 152"/>
+<g class="bad"><rect x="8" y="22" width="168" height="56" rx="6"/><text x="92" y="56">Bought: 2 May</text></g>
+<g class="good"><rect x="184" y="22" width="168" height="56" rx="24"/><text x="268" y="56">Rule: 30 days</text></g>
+<g class="bad"><rect x="70" y="152" width="220" height="56" rx="6"/><text x="180" y="186">Answer: until 1 June</text></g>
+</svg>
+</div>
+<div>
+<h3>Change a fact that is not on it</h3>
+<svg viewBox="0 0 360 230" role="img" aria-label="The colour of the coat changes to blue. The receipt of 16 May and the rule of 30 days stay. The answer has to stay 15 June.">
+<path class="line" d="M62 78 150 152M180 78V152"/>
+<g class="good"><rect x="2" y="22" width="116" height="56" rx="6"/><text x="60" y="56">16 May</text><rect x="124" y="22" width="112" height="56" rx="24"/><text x="180" y="56">30 days</text></g>
+<g class="bad"><rect x="242" y="22" width="116" height="56" rx="6"/><text x="300" y="56">Blue coat</text></g>
+<g class="good"><rect x="70" y="152" width="220" height="56" rx="6"/><text x="180" y="186">Answer: until 15 June</text></g>
+</svg>
+</div>
+<figcaption>Orange marks what we changed and what has to change with it. The colour of the coat has no line to the answer.</figcaption>
+</figure>
+<p>If the answer stays although the date changed, the list was only decoration. If it changes because of the colour, the list is not complete.</p>
+
+<h2>What we measured</h2>
+<ul class="results">
+<li><strong class="big">485 of 485</strong><div><h3>The answer follows its facts</h3>
+<p>In 485 cases one edited fact had to change the answer, and it changed every time. In 1,688 other cases the edit did not matter, and the answer stayed. <a href="https://github.com/jalaljafari2009/ERGT-R1">Record: ERGT-R1</a></p></div></li>
+<li><strong class="big">2,304 of 2,304</strong><div><h3>A second program finds the same decision</h3>
+<p>From the recorded facts a second solver reproduced each decision and the costs of both candidates. Both solvers come from the same project. <a href="https://github.com/jalaljafari2009/ERGT-R1">Record: ERGT-R1</a></p></div></li>
+<li><strong class="big">342 → 0</strong><div><h3>No answer without its support</h3>
+<p>After a source was withdrawn, a plain table still gave 342 answers that nothing supported any more. The graph gave none. But 336 of the 342 were still true: missing support is not the same as a mistake. The replies in this test were simulated. <a href="{{repository}}blob/main/research/records/parallel-01/README.md">Record: Parallel-01</a></p></div></li>
+</ul>
+<p><strong>We also got it wrong.</strong> The first report of the last test compared the graph with itself, so its zero was automatic. A comparison with a program that had learned nothing gave zero as well, and we kept both versions. In the same study the answers of a taught rule stayed after its check was withdrawn, in 3 of 3 cases. <a href="{{repository}}pull/45">That was repaired later.</a></p>
+
+<h2>What we do not know</h2>
+<ul>
+<li><strong>Whether the facts on the list are true.</strong> A misread receipt gives a clean list and a wrong date. Our simplest check never flagged 164 of 469 false facts. <a href="{{repository}}blob/main/research/records/brain-01.1/README.md">Record: Brain 01.1</a></li>
+<li><strong>Whether people read such lists.</strong> We have not tested with users how long a list may be before nobody checks it.</li>
+<li><strong>How to do this for a language model.</strong> Its knowledge is spread over its weights. You can change its input and watch the answer, but it holds no list of facts that you could test one by one.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<p>You need Python 3.10 or newer, Git, and no other package. These lines compute the 342 and many other numbers of our studies again from the stored rows, in a few seconds and without a network:</p>
+<pre tabindex="0"><code>git clone {{repository}}
+cd NovoXpertAGI
+python -B research/data/check_data.py --numbers</code></pre>
+<p>If a number does not match, <a href="{{repository}}issues/new/choose">please tell us</a>.</p>
+</article>

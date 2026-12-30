@@ -1,0 +1,104 @@
+<!--{
+ "title": "Our AI experiments, with the failures and corrections",
+ "description": "What worked, what failed and what we had to correct in our experiments with an AI that learns from checked answers. Every number links to its record.",
+ "updated": "2026-12-29",
+ "schema": [
+  {
+   "@type": "TechArticle",
+   "headline": "Our experiments, with the failures",
+   "description": "What worked, what failed and what we had to correct in our experiments with an AI that learns from checked answers. Every number links to its record.",
+   "url": "{{address}}{{page}}",
+   "mainEntityOfPage": "{{address}}{{page}}",
+   "image": "{{address}}preview.png",
+   "dateModified": "2026-12-29",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "{{address}}#website"
+   },
+   "author": {
+    "@type": "Organization",
+    "name": "NovoXpertAGI contributors",
+    "url": "{{repository}}"
+   },
+   "about": [
+    "negative results",
+    "reproducibility",
+    "continual learning"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "NovoXpertAGI",
+     "item": "{{address}}"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Our experiments, with the failures",
+     "item": "{{address}}{{page}}"
+    }
+   ]
+  }
+ ]
+}-->
+<div class="hero plain">
+<div class="say">
+<h1>Our experiments, with the failures</h1>
+<p class="lead">In our tests a program learned from a few checked answers, stopped where it lacked a fact and took lessons back. Several other ideas failed, and some of our first claims were wrong. We publish all of it.</p>
+<p><strong>Read every number with this in mind:</strong> these are our own tests, on synthetic data, mostly with one reader and simulated teachers. Nobody outside the project has repeated them.</p>
+</div>
+</div>
+
+<article>
+<h2>How a good result can fool you</h2>
+<p>Imagine an invented quiz in which the right answer is always the longest one. Somebody who knows nothing and always picks the longest answer gets full marks. The quiz does not measure knowledge. It measures length.</p>
+<p>That happened to us. One of our readers for program code seemed to follow the branches of a program. Later we found that the distance between two words gave every right answer away. We withdrew the claim, and now we look for such shortcuts before we train anything. <a href="{{repository}}blob/main/research/records/code-readers/branch-reader-01/README.md">Record: Branch Reader 01</a></p>
+
+<h2>What worked in our tests</h2>
+<ul class="results">
+<li><strong class="big">14 → 52</strong><div><h3>Learning without new training</h3>
+<p>Right answers out of 80, before and after eight observations and eight chosen replies. The cases were chosen so that a useful question existed. <a href="{{repository}}blob/main/research/records/brain-01.5/README.md">Record: Brain 01.5</a></p></div></li>
+<li><strong class="big">116 → 20</strong><div><h3>Repairing a lesson that is half wrong</h3>
+<p>Wrong answers after such lessons, without and with repair. This holds only while the replies are true. <a href="{{repository}}blob/main/research/records/brain-01.9/README.md">Record: Brain 01.9</a></p></div></li>
+<li><strong class="big">53 → 8</strong><div><h3>Asking less often</h3>
+<p>Questions needed for the same 36 right answers, without and with a memory. Any simple store of old answers would do that too. <a href="{{repository}}blob/main/research/records/learn02b/README.md">Record: LEARN02-B</a></p></div></li>
+</ul>
+
+<h2>What failed</h2>
+<ul class="results failed">
+<li><strong class="big">5 of 8</strong><div><h3>Choosing the best question</h3>
+<p>Our clever way to choose had to win for 7 of 8 rules and won for 5. An earlier version lost to a simple count. <a href="{{repository}}blob/main/research/records/learn02b/README.md">Record: LEARN02-B</a></p></div></li>
+<li><strong class="big">85 and 31</strong><div><h3>Sharing skills</h3>
+<p>On 364 invented tasks six shared skills gained 85 solutions and lost 31. The interval of the net effect includes zero, so we do not claim that sharing helps. <a href="{{repository}}blob/main/research/experiments/skill-transfer/lab/STRATEGY_REPLAY.md">Record: Strategy replay</a></p></div></li>
+<li><strong class="big">24 of 24</strong><div><h3>Reading program code</h3>
+<p>A perfect score on familiar forms. Then the same reader ignored every <code>else</code>, because its training had none. No learned reader for code works yet. <a href="{{repository}}blob/main/research/records/code-readers/README.md">Record: Code readers</a></p></div></li>
+</ul>
+<p><strong>The most serious one:</strong> if a single wrong source gives every reply, repair damages good lessons. Two checks help only when they are truly independent, and we have only one. That blocks any real use of the learning part. <a href="{{repository}}blob/main/research/records/brain-01.9/README.md">Record: Brain 01.9</a></p>
+
+<h2>What we had to correct</h2>
+<ul>
+<li><strong>“Withdrawal is exact.”</strong> It was, until we tested a copy under another name. The rule survived in 12 of 12 cases, and we repaired the program. <a href="{{root}}take-back-a-lesson/">Read that story</a></li>
+<li><strong>“The graph learned a fact in six of six stories.”</strong> Each story had been taught its own answer. That shows storage and not learning.</li>
+<li><strong>“This study is a clear negative result.”</strong> Too few of its cases could show a difference, so it says nothing in either direction.</li>
+</ul>
+<p>The <a href="{{repository}}blob/main/research/FINDINGS.md#what-we-corrected">complete list of corrections</a> keeps the wrong version beside the right one.</p>
+
+<h2>What we do not know</h2>
+<ul>
+<li><strong>Whether two checkers that were built apart make different mistakes.</strong> A volunteer is <a href="{{repository}}issues/25">writing the second one</a>.</li>
+<li><strong>Whether one person’s lesson helps another person.</strong> So far all sites were programs on one computer.</li>
+<li><strong>Whether learned rules save money or calls to large models.</strong> We have not measured it.</li>
+<li><strong>Whether somebody else gets the same numbers.</strong></li>
+</ul>
+
+<h2>Check it yourself</h2>
+<p>The last question needs you. These lines compute many of our numbers again from the stored rows, with Python 3.10 or newer, Git and no other package:</p>
+<pre tabindex="0"><code>git clone {{repository}}
+cd NovoXpertAGI
+python -B research/data/check_data.py --numbers</code></pre>
+<p>A result that differs from ours is a full contribution. <a href="{{repository}}issues/26">See the open tasks</a>, or <a href="{{repository}}discussions">tell us what does not convince you</a>.</p>
+</article>

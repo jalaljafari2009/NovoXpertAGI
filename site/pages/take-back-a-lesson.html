@@ -1,0 +1,82 @@
+<!--{
+ "title": "How to take back one wrong thing an AI has learned",
+ "description": "Keep each lesson outside the trained weights and tie it to its source. Withdraw the source, and all that rests on it goes. What we measured, and what we do not know.",
+ "updated": "2026-12-29",
+ "schema": [
+  {"@type": "TechArticle", "headline": "How do you take back one wrong thing that an AI has learned?",
+   "description": "Keep each lesson outside the trained weights and tie it to its source, so that withdrawing the source removes everything that rests on it.",
+   "url": "{{address}}{{page}}", "mainEntityOfPage": "{{address}}{{page}}", "image": "{{address}}preview.png",
+   "dateModified": "2026-12-29", "inLanguage": "en", "isPartOf": {"@id": "{{address}}#website"},
+   "author": {"@type": "Organization", "name": "NovoXpertAGI contributors", "url": "{{repository}}"},
+   "about": ["belief revision", "provenance", "continual learning"]},
+  {"@type": "BreadcrumbList", "itemListElement": [
+   {"@type": "ListItem", "position": 1, "name": "NovoXpertAGI", "item": "{{address}}"},
+   {"@type": "ListItem", "position": 2, "name": "How do you take back one wrong thing that an AI has learned?", "item": "{{address}}{{page}}"}]}
+ ]
+}-->
+<div class="hero plain">
+<div class="say">
+<h1>How do you take back one wrong thing that an AI has learned?</h1>
+<p class="lead">Keep what the AI learns outside its trained weights, as single lessons that each name their source. Then you can withdraw one source, and every rule and answer that rests on it goes too, without training the AI again.</p>
+<p><strong>Two limits come first.</strong> Our program recognizes an exact copy of a withdrawn text. It does not recognize a reworded one. And all numbers on this page are our own tests on synthetic data.</p>
+</div>
+</div>
+
+<article>
+<h2>An example from an invented library</h2>
+<p>A library has an assistant that answers visitors. One morning it reads a note: “Books on the red shelf can be borrowed for four weeks.” The note is wrong, because those books must stay in the building. But the assistant has made a rule of it and tells it to every visitor. In the meantime a colleague has saved the same note under another name.</p>
+<p>What happens when somebody notices the mistake?</p>
+<figure class="pair">
+<div>
+<h3>Delete the note by its name</h3>
+<svg viewBox="0 0 360 300" role="img" aria-label="The note is deleted. Its copy under another name still holds the rule about four weeks, and the rule still gives the wrong answer to visitors.">
+<path class="gone" d="M65 66V112"/><path class="wrong" d="M190 66 150 112M128 160V206"/><path class="line" d="M302 66V112M302 160V206"/>
+<g class="out"><rect x="8" y="16" width="112" height="50" rx="6"/><text x="64" y="46">Note</text></g>
+<g class="bad"><rect x="134" y="16" width="112" height="50" rx="6"/><text x="190" y="46">Its copy</text><rect x="34" y="112" width="188" height="48" rx="24"/><text x="128" y="141">Rule: four weeks</text><rect x="34" y="206" width="188" height="50" rx="6"/><text x="128" y="236">Wrong answers</text></g>
+<g class="good"><rect x="262" y="16" width="90" height="50" rx="6"/><text x="307" y="46">Sign</text><rect x="246" y="112" width="110" height="48" rx="24"/><text x="301" y="141">Other rule</text><rect x="246" y="206" width="110" height="50" rx="6"/><text x="301" y="236">Its answers</text></g>
+<text class="note" x="128" y="284">The mistake lives on</text>
+</svg>
+</div>
+<div>
+<h3>Withdraw the source</h3>
+<svg viewBox="0 0 360 300" role="img" aria-label="The source is withdrawn. The note, its copy, the rule and the wrong answers all go. The other rule, which rests on a sign, stays with its answers.">
+<path class="gone" d="M65 66 106 112M190 66 150 112M128 160V206"/><path class="line" d="M302 66V112M302 160V206"/>
+<g class="out"><rect x="8" y="16" width="112" height="50" rx="6"/><text x="64" y="46">Note</text><rect x="134" y="16" width="112" height="50" rx="6"/><text x="190" y="46">Its copy</text><rect x="34" y="112" width="188" height="48" rx="24"/><text x="128" y="141">Rule: four weeks</text><rect x="34" y="206" width="188" height="50" rx="6"/><text x="128" y="236">Wrong answers</text></g>
+<g class="good"><rect x="262" y="16" width="90" height="50" rx="6"/><text x="307" y="46">Sign</text><rect x="246" y="112" width="110" height="48" rx="24"/><text x="301" y="141">Other rule</text><rect x="246" y="206" width="110" height="50" rx="6"/><text x="301" y="236">Its answers</text></g>
+<text class="note" x="128" y="284">Everything built on it is gone</text>
+</svg>
+</div>
+<figcaption>Dashed parts are gone. The rule on the right of each picture has a source of its own, a sign on the wall, so it stays in both cases.</figcaption>
+</figure>
+<p>The note and its copy have different names but the same content, so they count as one source. Two things follow from that:</p>
+<ul>
+<li><strong>A rule stays if it has another, independent source.</strong> If the head of the library had confirmed the four weeks independently, the rule would rest on that word too and would remain.</li>
+<li><strong>A person can overrule the program.</strong> Sometimes two people really hold the same text. An exact copy of a withdrawn text is therefore kept “on hold”: it is visible, but no answer uses it until the owner of the program releases it.</li>
+</ul>
+
+<h2>What we measured</h2>
+<ul class="results">
+<li><strong class="big">12 of 12</strong><div><h3>Deleting by name failed every time</h3>
+<p>A copy under another name kept the learned rule alive in 12 of 12 cases. Our earlier tests had looked perfect, because none of them contained such a copy. <a href="{{repository}}blob/main/research/records/brain-01.4/README.md">Record: Brain 01.4</a></p></div></li>
+<li><strong class="big">16 → 0</strong><div><h3>Withdrawing the source worked</h3>
+<p>On the same stored data, the old program kept 16 of 16 learned rules after their source was withdrawn. The repaired program kept 0 of 16. <a href="{{repository}}blob/main/research/records/brain-01.5/README.md">Record: Brain 01.5</a></p></div></li>
+<li><strong class="big">342 → 0</strong><div><h3>A plain table forgets why it knows</h3>
+<p>A simple table of learned values still gave 342 answers whose support had been withdrawn. The graph gave none. But 336 of the 342 were still true: the graph removes answers without support, which is not the same as wrong answers. <a href="{{repository}}blob/main/research/records/parallel-01/README.md">Record: Parallel-01</a></p></div></li>
+</ul>
+<p>We also found a mistake of our own. When we withdrew the check behind a rule that a person had taught, its answers stayed, in 3 of 3 cases. <a href="{{repository}}pull/45">That was repaired later</a>, and the study was not repeated on the repaired program.</p>
+
+<h2>What we do not know</h2>
+<ul>
+<li><strong>How to recognize a reworded copy.</strong> A shortened, translated or rewritten text counts as a new source. If it repeats the mistake, a person has to notice.</li>
+<li><strong>How to catch a source that pretends to be two.</strong> The program does not detect that. <a href="{{repository}}blob/main/research/records/brain-01.5/README.md">Record: Brain 01.5</a></li>
+<li><strong>Whether it works in daily use.</strong> The stories, the teachers and the replies were invented or simulated, and nobody outside the project has repeated the tests.</li>
+<li><strong>How to remove something from the weights of a language model.</strong> We do not do that. Our method helps only with knowledge that was kept outside the weights from the start.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<p>You need Python 3.10 or newer, Git, and no other package. These lines run our tests for copies of a withdrawn source:</p>
+<pre tabindex="0"><code>git clone {{repository}}
+cd NovoXpertAGI
+python -B -m unittest discover -s tests/integration -p test_copies_on_hold.py</code></pre>
+<p>If you find a case in which something wrong survives, <a href="{{repository}}issues/new/choose">please tell us</a>. That is the most useful thing you can send. The exact rules are in the <a href="{{repository}}blob/main/docs/specifications/evidence-and-flow.md#copies-on-hold">specification</a>, and all our results, with the failures, in <a href="{{repository}}blob/main/research/FINDINGS.md">what we learned</a>.</p>
+</article>

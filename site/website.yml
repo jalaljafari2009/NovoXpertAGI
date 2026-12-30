@@ -1,0 +1,42 @@
+# Publishes the website that scripts/build_site.py makes from site/, and nothing else.
+# It does nothing in this folder. Move it to .github/workflows/ to use it.
+# It starts only by hand, on main, after the project owner has switched GitHub Pages on
+# (Settings, Pages, Source: GitHub Actions).
+name: website
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: website
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -B -m unittest discover -s tests/unit -p test_site.py
+      - run: python -B scripts/build_site.py --out _site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

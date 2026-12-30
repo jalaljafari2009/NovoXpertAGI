@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="{{address}}{{page}}">
+<link rel="icon" href="{{root}}icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NovoXpertAGI">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{address}}{{page}}">
+<meta property="og:image" content="{{address}}preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NovoXpertAGI. An AI that can take a lesson back. A drawing of a brain made of a graph.">
+<meta name="twitter:card" content="summary_large_image">
+{{citation}}<script type="application/ld+json">{{schema}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="top">
+<a class="brand" href="{{root}}"><img src="{{root}}icon.svg" width="34" height="34" alt="">NovoXpertAGI</a>
+<nav aria-label="Main">
+<a href="{{root}}#questions">Questions</a>
+<a href="{{root}}#join">Join</a>
+<a href="{{repository}}">Code</a>
+</nav>
+</header>
+<main id="content">
+{{content}}
+</main>
+<footer>
+<p>NovoXpertAGI is an open research project, founded by Jalal Jafari and written by <a href="{{repository}}blob/main/README.md#the-people-behind-it">volunteers</a>. The code is under the <a href="{{repository}}blob/main/LICENSE">MIT license</a>, the article under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<p>This website sets no cookies, runs no scripts and counts nobody. GitHub hosts it and sees the internet address of each visitor.</p>
+<p>Last change of this page: <time datetime="{{updated}}">{{updated}}</time>. Something wrong here? <a href="{{repository}}issues/new/choose">Tell us</a>.</p>
+</footer>
+</body>
+</html>

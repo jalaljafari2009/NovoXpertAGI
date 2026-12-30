@@ -1,0 +1,105 @@
+<!--{
+ "title": "How can an AI say “I don’t know”?",
+ "description": "An AI can stop at a gap if it needs a complete path of facts for every answer. How that works, what we measured, and what silence costs.",
+ "updated": "2026-12-29",
+ "schema": [
+  {
+   "@type": "TechArticle",
+   "headline": "How can an AI say “I don’t know”?",
+   "description": "An AI can stop at a gap if it needs a complete path of facts for every answer. How that works, what we measured, and what silence costs.",
+   "url": "{{address}}{{page}}",
+   "mainEntityOfPage": "{{address}}{{page}}",
+   "image": "{{address}}preview.png",
+   "dateModified": "2026-12-29",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "{{address}}#website"
+   },
+   "author": {
+    "@type": "Organization",
+    "name": "NovoXpertAGI contributors",
+    "url": "{{repository}}"
+   },
+   "about": [
+    "abstention",
+    "selective prediction",
+    "neuro-symbolic AI"
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "NovoXpertAGI",
+     "item": "{{address}}"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "How can an AI say “I don’t know”?",
+     "item": "{{address}}{{page}}"
+    }
+   ]
+  }
+ ]
+}-->
+<div class="hero plain">
+<div class="say">
+<h1>How can an AI say “I don’t know”?</h1>
+<p class="lead">Let it answer only when it can lay a complete path of stored facts and rules from the question to the answer. If one piece is missing, it stops, says “I don’t know” and names the missing piece.</p>
+<p><strong>Two limits come first.</strong> A complete path can still be wrong, because a fact can be false or misread. And all numbers on this page are our own tests on synthetic data.</p>
+</div>
+</div>
+
+<article>
+<h2>An example from an invented library</h2>
+<p>A visitor asks the library’s assistant: “May I take the atlas home?” The assistant knows that the atlas is on the red shelf, and that everything on the red shelf stays in the building. The path is complete, so it answers “No”.</p>
+<p>The next visitor asks the same about the globe. The assistant knows that the globe is in room 3. It has no rule about room 3.</p>
+<figure class="pair">
+<div>
+<h3>The path is complete</h3>
+<svg viewBox="0 0 360 300" role="img" aria-label="The atlas is on the red shelf. A rule says that the red shelf stays in the building. So the answer is no.">
+<path class="line" d="M180 60V86M180 134V160M180 208V234"/>
+<g class="good"><rect x="80" y="12" width="200" height="48" rx="6"/><text x="180" y="42">The atlas</text><rect x="80" y="86" width="200" height="48" rx="6"/><text x="180" y="116">is on the red shelf</text><rect x="80" y="160" width="200" height="48" rx="24"/><text x="180" y="190">Rule: it stays here</text><rect x="80" y="234" width="200" height="48" rx="6"/><text x="180" y="264">Answer: no</text></g>
+</svg>
+</div>
+<div>
+<h3>A piece is missing</h3>
+<svg viewBox="0 0 360 300" role="img" aria-label="The globe is in room 3. There is no rule for room 3, so the path breaks off. The answer is: I don’t know, what is the rule for room 3?">
+<path class="line" d="M180 60V86"/><path class="gone" d="M180 134V160M180 208V234"/>
+<g class="good"><rect x="80" y="12" width="200" height="48" rx="6"/><text x="180" y="42">The globe</text><rect x="80" y="86" width="200" height="48" rx="6"/><text x="180" y="116">is in room 3</text></g>
+<g class="open"><rect x="80" y="160" width="200" height="48" rx="24"/><text x="180" y="190">No rule for room 3</text></g>
+<g class="bad"><rect x="80" y="234" width="200" height="48" rx="6"/><text x="180" y="264">I don’t know</text></g>
+</svg>
+</div>
+<figcaption>Both questions sound alike. Only the first one has a path from the question to an answer.</figcaption>
+</figure>
+<p>A program that only continues a text could say “Yes, for four weeks, like our books”. That sounds right, and nothing in the library supports it. Our program stops at the gap instead. The gap is also useful, because it is the next question for the librarian: “What is the rule for room 3?”</p>
+
+<h2>What we measured</h2>
+<ul class="results">
+<li><strong class="big">2,372 of 2,400</strong><div><h3>It noticed a missing link</h3>
+<p>We cut one link out of a chain of facts and asked again. In 2,372 of 2,400 decisions the program abstained. In the other 28 it did not. <a href="https://github.com/jalaljafari2009/ERGT-R1">Record: ERGT-R1</a></p></div></li>
+<li><strong class="big">63 → 26</strong><div><h3>Its gaps showed what to ask</h3>
+<p>Of 80 questions 63 stayed open at first. After eight observations and eight chosen replies 26 were open, right answers rose from 14 to 52, and wrong ones went from 3 to 2. The teacher was simulated, and the cases were chosen so that a useful question existed. <a href="{{repository}}blob/main/research/records/brain-01.5/README.md">Record: Brain 01.5</a></p></div></li>
+<li><strong class="big">485, 0, 115</strong><div><h3>A new reader kept quiet where it was unsure</h3>
+<p>The first reader trained on open data answered 485 of 600 questions correctly and none wrongly. It left 115 open, all in stories with a wording that it had not seen in training. These are the questions of its development. The final test is still closed. <a href="{{repository}}issues/43">Record: Open reader</a></p></div></li>
+</ul>
+
+<h2>What we do not know</h2>
+<ul>
+<li><strong>How much silence is worth.</strong> A program that always says “I don’t know” is never wrong and helps nobody. In one test, lessons from other places turned 139 right answers into open ones. <a href="{{repository}}blob/main/research/records/parallel-01/README.md">Record: Parallel-01</a></li>
+<li><strong>How to notice every misread fact.</strong> If two misread facts agree with each other, nothing looks missing. Our simplest check never flagged 164 of 469 false facts. <a href="{{repository}}blob/main/research/records/brain-01.1/README.md">Record: Brain 01.1</a></li>
+<li><strong>How to get the missing piece without help.</strong> To know what is missing is not to have it. The program needs a person, a test or another source.</li>
+<li><strong>Whether this helps a chatbot.</strong> We did not add it to a language model. It works only where facts and rules are written down one by one.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<p>You need Python 3.10 or newer, Git, and no other package. This small rehearsal is about an invented shop that got the same receipt twice. Did the customer pay once or twice? The receipts fit both, and the program says so:</p>
+<pre tabindex="0"><code>git clone {{repository}}
+cd NovoXpertAGI
+python -B applications/cli/v3.py check</code></pre>
+<p>Look for <code>"decision": "unresolved"</code> and for <code>"next"</code>, which names what it would have to look up. The word <code>fixture</code> means that a test double stands in for the reader. If you find a case in which the program invents a missing piece, <a href="{{repository}}issues/new/choose">please tell us</a>.</p>
+</article>
