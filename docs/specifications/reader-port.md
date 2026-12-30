@@ -129,6 +129,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 ```
 
 - `--source` and `--story` take the `source` name that `read` printed. Give each text a name with `read --source`.
+- **Two commands at the same time give the result of one of the two orders.** `ask`, `draft`, `pursue` and `withdraw` see one state of the journal from start to end, and a writer waits until they have finished. After 30 seconds it answers `world_busy` and has changed nothing.
 - `confirm` and `withdraw` act on one record. If several match, the command lists them and changes nothing. Choose with `--source` or `--record`.
 - A contested, disputed or unadmitted relation cannot be confirmed.
 - `teach` needs a story that is stored in the same scope, or `--reference TEXT` for a rule that comes from no story. One teaching makes a rule `provisional`, see [provisional and confirmed](#provisional-and-confirmed).
