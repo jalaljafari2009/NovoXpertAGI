@@ -150,10 +150,29 @@ An origin for which only disputed records stand supports nothing either. A rule 
 - **One wrong text of an origin.** `withdraw` by the owner takes the whole origin. To remove only the text of Mallory, the owner calls `remove_alias(owner, store, store + "/" + record, revision)` for that record. This is a method of the journal and not a command of `v3.py`. [`ask`](reader-port.md#a-copy-of-a-withdrawn-story) names who gave each text, with the store, the record and the revision.
 - **`withdraw` by the owner on an original with several contents** withdraws the origins of all of them.
 - **One person gave both texts under two record names.** `withdraw` with their name takes back everything that they supplied for this origin, so both. To keep the right one, they correct the wrong record with a new revision, or remove its name.
-- **It can begin again.** `remove_alias` covers one name up to one revision. If Mallory sends another text under this origin, with a new revision or a new name, the dispute begins again. So the program that assigns the origins also has to stop letting Mallory in under this one.
 - **Known limit: a rule may come back that was taught on the wrong text.** A rule names the origin, so it counts again whichever text is left, and nobody notices. Look at the rules that were taught on this story. `ask` names the story and the person for each rule that it uses. Take the one that does not fit back with `v3.py withdraw --rule`.
 - **Order.** The same messages give the same state in every order, and a disputed record shows the same content in every order. The same content once more changes nothing. One exception from the order: if it comes once more with another `state` or from another supplier, the first one stays.
 - **Files.** The file becomes `novoxpert.world.v6` as soon as one name has several contents, one of them is stored, and something in the file is bound to an origin. Older code refuses it, because it would count what waits. Earlier versions kept only the digest of a second content. In a journal from before, such a content is unknown: the record stays `disputed` until a new revision comes, and what was made from it waits.
+
+**Known limit: one text can stop a whole origin.** Whoever is let in under the origin of somebody else can give it another text, and then everything that rests on this origin waits. The journal cannot know who is right. **What you can do:** look in `ask` who gave each text, and remove the wrong one with `remove_alias`, a method of the journal and not a command. What was made from the right one then counts again. The same person can do it again with a new revision or a new name. So the program that assigns the origins also has to stop letting this person in under that origin.
+
+**How many records stop counting,** in a chain in which each record was made from the one before and has one record beside it. "Before" is the journal without this rule:
+
+| Records in the chain | Second text under the origin, before and now | Second content under one record name, before | Now | On another source |
+|---:|---:|---:|---:|---:|
+| 2 | 7 | 1 | 5 | 0 |
+| 4 | 11 | 1 | 9 | 0 |
+| 8 | 19 | 1 | 17 | 0 |
+| 16 | 35 | 1 | 33 | 0 |
+| 32 | 67 | 1 | 65 | 0 |
+
+- **Second text under the origin:** the story, its first reading, the chain, the records beside it, and the rule that rests on this story alone. Before, they were `disputed`, and the rule disappeared. Now only the story is `disputed`. The others wait with the reason and name both texts.
+- **Second content under one name:** only the participant, or the program that speaks for them, can cause this under their own name.
+- A rule with a second support that is sound goes on in every row.
+
+```sh
+python -B -m unittest discover -s tests/integration -p test_contradictions.py
+```
 
 ### Copies on hold
 
