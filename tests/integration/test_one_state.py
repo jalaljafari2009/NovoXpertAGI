@@ -28,8 +28,8 @@ SCOPE = v3.GRAPH_SCOPE
 PEOPLE, RULE = ["Ann", "Cem"], ["son", "sister", "niece"]
 FIRST = {"ask": {}, "draft": {}, "pursue": {"budget": 3}}
 SECOND = {
-    "withdraw --story": ("withdraw", {"story": "told", "by": "Mina"}),
-    "withdraw --rule": ("withdraw", {"rule": RULE[:2], "by": "Mina"}),
+    "withdraw --story": ("withdraw", {"story": "told", "by": "Mina", "note": "Told twice"}),
+    "withdraw --rule": ("withdraw", {"rule": RULE[:2], "by": "Mina", "note": "A wrong table"}),
     "challenge": ("challenge", {"rule": RULE, "reference": "a book", "by": "Mina"}),
     "teach": ("teach", {"rule": [*RULE[:2], "cousin"], "reference": "a table", "by": "Mina"}),
     "teach the missing rule": ("teach", {"rule": ["sister", "son", "nephew"], "reference": "a table", "by": "Mina"}),
@@ -180,6 +180,8 @@ class OneState(unittest.TestCase):
             before = journal(self.path)
             bump, stops, whole = World._bump, [0], (run(self.path, op, fields), journal(self.path))
             self.assertTrue(whole[0]["ok"], whole[0])
+            if "note" in fields:                     # Who withdrew it and why must be in what is compared.
+                self.assertTrue(any(fields["note"] in row and "Mina" in row for row in whole[1]["records"]), name)
             place = 0
             while True:
                 place, seen = place + 1, [0]
