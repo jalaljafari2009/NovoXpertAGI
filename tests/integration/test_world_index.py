@@ -102,8 +102,9 @@ class History:
                             {"reference": rnd.choice(BOOKS)}])
         ask = {"question": self.question(rnd), **rnd.choice([{}, {}, {"source": rnd.choice(STORIES[:3])}])}
         kind = rnd.choices(["read", "again", "confirm", "teach", "challenge", "withdraw", "release", "pursue", "send",
-                            "take back", "revoke", "note", "correct", "share", "receive", "make", "withdraw by name"],
-                           [2, 2, 9, 9, 4, 3, 3, 3, 3, 2, 1, 1, 2, 2, 4, 6, 4])[0]
+                            "take back", "revoke", "note", "correct", "share", "receive", "make", "withdraw by name",
+                            "chain", "strange"],
+                           [2, 2, 9, 9, 4, 3, 3, 3, 3, 2, 1, 1, 2, 2, 4, 6, 4, 3, 2])[0]
         if kind == "read":
             return "read", self.text(), rnd.choice(STORIES)
         if kind == "again":                          # The same text under another name.
@@ -132,11 +133,22 @@ class History:
                 [True, False]), self.number
         if kind == "withdraw by name":
             return kind, rnd.choice(["peer", "node", None]), rnd.random(), self.number
+        if kind == "chain":                          # Mostly too long for an answer, which must still be said.
+            return kind, rnd.sample(PEOPLE, 2), rnd.choice([3, 5, 8, 16, 32]), rnd.choice(["peer", "node"]), self.number
+        if kind == "strange":                        # In a form that the commands never write.
+            a, b = rnd.sample(PEOPLE, 2)
+            link = {"head": a, "relation": rnd.choice(WORDS), "tail": b}
+            return kind, rnd.choice([
+                {**link, "tail": 7}, {**link, "source": rnd.choice(STORIES), "admission": 5}, {**link, "origin_roots": "peer:1"},
+                {**link, "origin_roots": [f"peer:{self.number % 5}", 3]}, {"origin_roots": 5, "rule": rule},
+                {"confirmed": 5, "said": [a, {"b": rule}]}, [a, b], {"n": self.number}]), rnd.choice(["one", "two"]), self.number
         return kind, rnd.choice(["peer", "node"]), rnd.choice(STORIES), rnd.random(), self.number
 
     def question(self, rnd):
         """Most often one that a stored text and one rule could answer."""
         told = rnd.choice(self.texts)
+        if self.chains and rnd.random() < .3:
+            return rnd.choice(self.chains)
         return [told[0][0], told[1][2]] if rnd.random() < .8 else rnd.sample(PEOPLE, 2)
 
     def relations(self, w):
@@ -180,6 +192,19 @@ class History:
                     Key(v3.OWNER, "from " + who, "invented/1", "corrected", number), "observation", SCOPE,
                     {"head": person, "relation": "son", "tail": "Hal", "source": "corrected"},
                     {"provider": "peer", "supplier": who}, "supported", root=f"{who}:corrected {number}").outcome
+            if kind == "strange":                    # Two forms under one name and revision, too.
+                payload, name, number = rest
+                return w.admit_evidence(
+                    Key(v3.OWNER, "from peer", f"invented/{number % 2}", "strange " + name, 1 + number % 3), "observation", SCOPE,
+                    payload, {"provider": "peer", "supplier": "peer"}, "supported", root=f"peer:{number % 5}").outcome
+            if kind == "chain":
+                (start, goal), length, who, number = rest
+                people = [start, *(f"{number}.{i}" for i in range(1, length)), goal]
+                return [w.admit_evidence(
+                    Key(v3.OWNER, "from " + who, "invented/1", f"{number}-{i}", 1), "observation", SCOPE,
+                    {"head": a, "relation": "son", "tail": b, "source": f"chain {number}"}, {"provider": "peer", "supplier": who},
+                    "supported", root=f"{who}:chain {number}{'' if i else ' start'}", content=f"chain {number}").outcome
+                    for i, (a, b) in enumerate(zip(people, people[1:]))]
             if kind == "make":
                 who, picks, same, number = rest
                 bound = [r for r in sorted(w.project(v3.OWNER, SCOPE)["records"], key=lambda r: r["key"])
@@ -223,13 +248,15 @@ class History:
             return w.admit(Key(v3.OWNER, who, "invented/1", str(number), 1), "decision", SCOPE, {"n": number},
                            {"provider": "peer", "supplier": who}).outcome
 
-    texts = ()
+    texts = chains = ()
 
     def do(self, step):
         """Take one step in both files. Return the two results."""
         if step[0] == "read":
             step = ("read", step[1] or self.texts[int(self.rnd.random() * len(self.texts))], step[2])
             self.texts = [*self.texts, step[1]]
+        if step[0] == "chain":
+            self.chains = [*self.chains, step[1]]
         with_index = self.run(self.paths[0], step)
         with without_index():
             return with_index, self.run(self.paths[1], step)
@@ -421,25 +448,45 @@ class SameWithAndWithout(unittest.TestCase):
                 self.fail("A command with forty writes")
         self.assertGreater(stops, 20)
 
-    def test_a_record_that_cannot_be_filed_makes_its_scope_slow_and_not_wrong(self):
-        for payload, schema in (({"head": "Ann", "relation": "son", "tail": 7}, "invented/1"), ({"n": 2}, "invented/2")):
-            history = self.small()
-            path, _ = history.paths
+    def test_odd_records_come_along_and_only_too_many_of_them_make_a_scope_slow(self):
+        history = self.small()
+        path, _ = history.paths
+        question = {"v": 1, "op": "ask", "question": ["Ann", "Cem"]}
+
+        def store(numbers, payload):
             for name, patch in zip(history.paths, (mock.patch.object(index_module, "SMALL", 0), without_index())):
                 with patch, World(name) as w:
-                    w.admit(Key(v3.OWNER, "peer", "invented/1", "one", 1), "decision", SCOPE, {"n": 1}, {"provider": "peer"})
-                    w.admit(Key(v3.OWNER, "peer", schema, "one" if schema[-1] == "2" else "two", 1), "decision", SCOPE,
-                            payload, {"provider": "peer"})
-            with World(path) as w:
-                with w.near(v3.OWNER, SCOPE, about_question("Ann", "Cem")) as sliced:
-                    self.assertFalse(sliced)
-                with w.near(v3.OWNER, "elsewhere", about_question("Ann", "Cem")) as sliced:
-                    self.assertTrue(sliced)
-            history.compare(self, payload)
-            old, new, _ = built_again(path)
-            self.assertEqual(old, new)
-            for name in history.paths:
-                Path(name).unlink()
+                    for number in numbers:
+                        w.admit(Key(v3.OWNER, "peer", "invented/1", f"odd {number}", 1), "decision", SCOPE, payload,
+                                {"provider": "peer"})
+
+        def slices(scope=SCOPE):
+            with World(path) as w, w.near(v3.OWNER, scope, about_question("Ann", "Cem")) as sliced:
+                return sliced
+
+        def asked():
+            out = v3.handle({**question, "world": path}, {})
+            with without_index():
+                plain = v3.handle({**question, "world": path}, {})
+            slow = out.pop("read_everything", None)
+            if slow is None:
+                history.compare(self)
+            self.assertEqual(out, plain)
+            self.assertEqual(out["status"], "answered")
+            return slow
+        with mock.patch.object(index_module, "MAX_ODD", 3):
+            store(range(3), {"head": "Ann", "relation": "son", "tail": 7})
+            self.assertEqual((slices(), asked()), (True, None))
+            store([3], {"head": "Ann", "relation": "son", "tail": 7})
+            self.assertEqual((slices(), slices("elsewhere"), asked()["records"]), (False, True, 4))
+            for name, patch in zip(history.paths, (mock.patch.object(index_module, "SMALL", 0), without_index())):
+                with patch, World(name) as w:                 # The owner can end it.
+                    w.withdraw(v3.OWNER, "peer", "peer/odd 3", 1)
+            self.assertEqual((slices(), asked()), (True, None))
+        store([4], {"said": ["word"] * index_module.MAX_WORDS, "confirmed": 5})
+        self.assertFalse(slices())
+        old, new, _ = built_again(path)
+        self.assertEqual(old, new)
 
     def test_a_teaching_that_arrived_during_the_hold_counts_after_the_release(self):
         """No rule is stored for it while it waits, so only the teaching itself names its origin."""
@@ -500,26 +547,108 @@ class SameWithAndWithout(unittest.TestCase):
         with without("made", "same"), self.assertRaises(AssertionError):
             asked()
 
-    def test_a_longer_path_is_told_although_it_is_far_away(self):
-        """Two paths of six links. The slice holds one of them, and when it does not count, the other one is found."""
-        path = str(Path(self.folder) / "long")
-        ways = [["Ann", *(f"{name}{i}" for i in range(5)), "Zoe"] for name in ("P", "Q")]
+    def lines(self, name, *lengths):
+        """A journal with ways of these lengths from Ann to Zoe. Each way is a story of its own."""
+        path = str(Path(self.folder) / name)
         with World(path) as w:
-            for i, way in enumerate(ways):
-                edges = [(a, "son", b) for a, b in zip(way, way[1:])]
-                store_reading(w, v3.OWNER, SCOPE, Region(f"way {i}", told_as_text(edges), "kinship_text"), ReadResult(
-                    "ergt", "proposed", "invented", "ergt-nt3/invented", "sha256:" + "0" * 64,
-                    Reading(f"way {i}", tuple(Binding(a, b, r, (0, 5), None) for a, r, b in edges))))
-                for edge in edges:
-                    self.assertTrue(v3._confirm(w, SCOPE, {"relation": list(edge), "source": f"way {i}", "by": "Mina"})["ok"])
-        request = {"v": 1, "op": "ask", "world": path, "question": ["Ann", "Zoe"]}
-        for gone, told in ((None, True), ("way 0", True), ("way 1", False)):
-            if gone:
-                self.assertTrue(v3.handle({"v": 1, "op": "withdraw", "world": path, "story": gone, "by": "Mina"}, {})["ok"])
-            one = v3.handle(request, {})
+            for i, length in enumerate(lengths):
+                people = ["Ann", *(f"W{i}.{at}" for at in range(1, length)), "Zoe"]
+                key, _ = admit_story(w, v3.OWNER, SCOPE, f"way {i}", f"Way {i}.", root=f"peer:{i}", supplier="peer")
+                for at, (a, b) in enumerate(zip(people, people[1:])):
+                    w.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"{i}-{at}", 1), "observation", SCOPE,
+                                     {"head": a, "relation": "son", "tail": b, "source": f"way {i}"},
+                                     {"provider": "peer", "supplier": "peer"}, "supported", upstream=[key])
+        return path
+
+    def both(self, path):
+        out = v3.handle({"v": 1, "op": "ask", "world": path, "question": ["Ann", "Zoe"]}, {})
+        with without_index():
+            return out, v3.handle({"v": 1, "op": "ask", "world": path, "question": ["Ann", "Zoe"]}, {})
+
+    def test_a_longer_path_is_told_although_it_is_far_away(self):
+        for length in (4, 5, 8, 16, 32):
+            for short in ((), (1,), (4,)):                    # With an answer beside it, and with an open question.
+                with self.subTest(length=length, short=short):
+                    one, other = self.both(self.lines(f"{length} {short}", length, *short))
+                    self.assertEqual(one, other)
+                    self.assertEqual("search_limit" in one, length > 4)
+                    self.assertEqual(one["status"], "answered" if short == (1,) else "missing")
+
+    def test_when_the_longer_path_in_the_slice_does_not_count_another_one_is_found(self):
+        path = self.lines("two", 6, 9)
+        for gone, told in ((None, True), (0, True), (1, False)):
+            if gone is not None:
+                with World(path) as w:
+                    w.revoke_root(v3.OWNER, SCOPE, f"peer:{gone}")
+            one, other = self.both(path)
+            self.assertEqual(one, other)
             self.assertEqual("search_limit" in one, told, gone)
-            with without_index():
-                self.assertEqual(one, v3.handle(request, {}))
+
+    def test_a_notice_is_never_left_out_when_the_limit_is_reached(self):
+        far, near, none = self.lines("far", 32), self.lines("near", 12, 32), self.lines("none", 3)
+        with World(none) as w:                                # A long way that leads elsewhere.
+            for at in range(40):
+                w.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"other {at}", 1), "observation", SCOPE,
+                                 {"head": "Ann" if at == 0 else f"X{at}", "relation": "son", "tail": f"X{at + 1}", "source": "x"},
+                                 {"provider": "peer", "supplier": "peer"}, "supported", root="peer:x", content="x")
+        with mock.patch("applications.cli.near.MAX_FAR", 20):
+            for path, determined in ((far, False), (near, True), (none, False)):
+                one, _ = self.both(path)
+                self.assertEqual(one["search_limit"].get("determined", True), determined, path)
+        self.assertNotIn("search_limit", self.both(none)[0])
+
+    def test_a_notice_that_is_left_out_is_noticed(self):
+        """Three deliberate faults. Each one makes an answer differ from the one without the index."""
+        path, two = self.lines("faults", 8), self.lines("two ways", 6, 9)
+        with World(two) as w:                                 # The one that the slice takes first.
+            w.revoke_root(v3.OWNER, SCOPE, "peer:1")
+        near = "applications.cli.near."
+        for at, name, fault in ((path, "longer_path", lambda *_: False), (path, "_one_longer_way", lambda *_: set()),
+                                (two, "_every_link", lambda *_: set())):
+            one, other = self.both(at)
+            self.assertEqual(one, other)
+            with self.subTest(name), mock.patch(near + name, fault):
+                if name == "_one_longer_way":                 # The second look repairs this one. Without it:
+                    with mock.patch(near + "_every_link", fault):
+                        one, other = self.both(at)
+                else:
+                    one, other = self.both(at)
+                self.assertNotEqual(one, other)
+
+    def test_long_chains_of_records_made_from_each_other(self):
+        for length in (2, 3, 8, 32):
+            with self.subTest(length):
+                paths, results = [str(Path(self.folder) / f"made {length} {way}") for way in ("indexed", "plain")], []
+                for path, patch in zip(paths, (mock.patch.object(index_module, "SMALL", 0), without_index())):
+                    with patch:
+                        results.append(self.chain_of_records(path, length))
+                self.assertEqual(*results)
+                self.assertIn("on_hold", results[0][-1])
+
+    def chain_of_records(self, path, length):
+        """Each one from the one before. Every third says the same as the first. Then some are taken back."""
+        out = []
+        with World(path) as w:
+            last, _ = admit_story(w, v3.OWNER, SCOPE, "sent", "A story.", root="peer:1", supplier="peer")
+            keys = []
+            for at in range(length):
+                key = Key(v3.OWNER, "from peer", "invented/1", f"link {at}", 1)
+                a, b = ("Ann", "Ben") if at % 3 == 0 else (f"C{at}", "Dan")
+                out.append(w.admit_evidence(key, "observation", SCOPE, {"head": a, "relation": "son", "tail": b, "source": "sent"},
+                                            {"provider": "peer", "supplier": "peer"}, "supported", upstream=[last]).outcome)
+                keys.append(key)
+                last = key
+        for at in (length // 2, 0, length - 2):
+            with World(path) as w:
+                out.append(w.withdraw(v3.OWNER, keys[at].store, f"{keys[at].store}/link {at}", 1, by="peer"))
+            with World(path) as w:
+                new = Key(v3.OWNER, "from peer", "invented/1", f"after {at}", 1)
+                out.append(w.admit_evidence(new, "observation", SCOPE, {"said": at}, {"provider": "peer", "supplier": "peer"},
+                                            "supported", upstream=[keys[-1]]).outcome)
+                out.append((w.project(v3.OWNER), w._schema()))
+            for person in ("Ann", f"C{length - 1}"):
+                out.append(v3.handle({"v": 1, "op": "ask", "world": path, "question": [person, "Ben" if person == "Ann" else "Dan"]}, {}))
+        return [*out, [r["state"] for r in out[-3][0]["records"]]]
 
     def test_deliberate_faults_are_caught(self):
         """Each fault leaves out one thing that the index must know. The fixed steps below then show a difference."""

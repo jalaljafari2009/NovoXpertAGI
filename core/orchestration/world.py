@@ -51,7 +51,7 @@ import json
 from math import prod
 import sqlite3
 
-from .index import Index, line_of, links
+from .index import Index, NoIndex, line_of, links
 
 SCHEMA = "novoxpert.world.v1"
 ROOTED_SCHEMA = "novoxpert.world.v2"
@@ -226,10 +226,33 @@ class World:
         self.close()
 
     def copy(self) -> World:
-        """The same content in memory, to see what a change would do. The file stays as it is."""
+        """The same content in memory, to see what a change would do. The file stays as it is.
+
+        While a slice is open, only the slice is copied, with all withdrawals and releases.
+        """
         out = _Trial(":memory:")
-        self._db.backup(out._db)
+        if self._index.sliced or isinstance(self._index, NoIndex):
+            out._index = NoIndex()
+        if not self._index.sliced:
+            self._db.backup(out._db)
+            return out
+        out._db.execute("BEGIN")
+        for name, statement in self._db.execute(
+                "SELECT name, sql FROM main.sqlite_master WHERE type='table' AND sql IS NOT NULL").fetchall():
+            if name.startswith(("ix_", "sqlite_")):
+                continue
+            out._db.execute(f"DROP TABLE IF EXISTS {name}")
+            out._db.execute(statement)
+            found = self._db.execute(f"SELECT * FROM {name}" + (
+                " WHERE key IN (SELECT key FROM temp.ix_near)" if name == "made_from" else ""))
+            out._db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(found.description))})", found)
+        out._db.execute("COMMIT")
         return out
+
+    @property
+    def crowded(self):
+        """How many records of an unknown form made the last request read the whole journal, or None."""
+        return self._index.crowded
 
     @contextmanager
     def _transaction(self, hook=True):
@@ -553,35 +576,43 @@ class World:
                 for root, found in sorted(out.items())}
 
     def _mark_holds(self, owner):
-        """Older code would count what is on hold, so the first hold of each kind changes the format of the file."""
+        """Older code would count what is on hold, so the first hold of each kind changes the format of the file.
+
+        For what was made from a taken-back record the format changes also when it still counts because another
+        record says the same. That one can fall later, and older code could not know what depends on it.
+        """
         if self.rooted and not self._at_least(HELD_SCHEMA) and any(self._held(owner, scope) for scope, in self._db.execute(
                 "SELECT DISTINCT scope FROM records WHERE owner=?", (owner,)).fetchall()):
             self._enable(HELD_SCHEMA)
-        if self.rooted and not self._at_least(TRACED_SCHEMA) and self._sources_taken_back(owner) and any(
-                "reason" in r for r in self.project(owner)["records"]):
+        if self.rooted and not self._at_least(TRACED_SCHEMA) and self._sources_taken_back(owner):
             self._enable(TRACED_SCHEMA)
 
     # What was made from a record that was taken back --------------------------------------
-    def _sources_taken_back(self, owner) -> dict:
+    def _sources_taken_back(self, owner, key=None) -> dict:
         """{record: who took it back} of the derivatives that something was made from. None is the local owner.
 
+        key: only of those that this one record was made from, directly or further on.
         An original is left out. What was made from it stands and falls with its origin, for which
         somebody else can still stand. ``remove_alias`` takes only a name and is left out as well.
         """
-        if not self._has("made_from"):
-            return {}
         own = {(o, l): r for o, l, r in (self._db.execute(
             "SELECT origin, lineage, revision FROM source_floors WHERE owner=?", (owner,)) if self._has("source_floors") else ())}
-        named, out = self._withdrawn_by_suppliers(owner, False)[2], {}
-        if not own and not named:
+        theirs = {(who, target): r for who, target, r in (self._db.execute(
+            "SELECT supplier, target, revision FROM supplier_floors WHERE owner=?", (owner,))
+            if self._at_least(SUPPLIED_SCHEMA) else ())}
+        if not own and not theirs or not self._has("made_from"):
             return {}
-        for key, origin, lineage, revision, p in self._db.execute(
-                "SELECT DISTINCT r.key, r.origin, r.lineage, r.revision, r.provenance FROM made_from m JOIN records r "
-                "ON r.key=m.source JOIN bindings b ON b.key=r.key WHERE r.owner=? AND b.original=0", (owner,)):
-            who = {None} if revision <= own.get((origin, lineage), -1) else set()
-            who |= {_supplier(p)} if key in named else set()
+        out, sources = {}, "SELECT source FROM made_from" if key is None else (
+            "WITH RECURSIVE up(source) AS (SELECT source FROM made_from WHERE key=?2 "
+            "UNION SELECT m.source FROM made_from m JOIN up ON m.key=up.source) SELECT source FROM up")
+        for source, origin, lineage, revision, p in self._db.execute(
+                "SELECT r.key, r.origin, r.lineage, r.revision, r.provenance FROM records r JOIN bindings b ON b.key=r.key "
+                f"WHERE r.owner=?1 AND b.original=0 AND r.key IN ({sources})", (owner, *([key] if key else []))):
+            supplier = _supplier(p)
+            who = [supplier] if theirs.get((supplier, canonical(["source", origin, lineage])), -1) >= revision else []
+            who += [None] if own.get((origin, lineage), -1) >= revision else []
             if who:
-                out[key] = sorted(who, key=lambda w: (w is None, w or ""))
+                out[source] = who
         return out
 
     def _set_aside(self, owner, best):
@@ -625,15 +656,17 @@ class World:
             doubtful -= new - set(gone)                      # What was taken back itself stays so.
             progress = bool(new)
 
-        def causes(key, seen):
-            """The records at the beginning: those that were taken back."""
-            for source in sources.get(key, ()):
-                if not rests(source) and source not in seen:
-                    seen.add(source)
-                    yield from [source] if source in gone else causes(source, seen)
+        causes = {key: [] for key in waiting}                # Which records at the beginning, sorted.
+        for first in sorted(source for source in gone if not rests(source)):
+            reached, todo = set(), [first]
+            while todo:
+                new = {key for key in made.get(todo.pop(), ()) if key in waiting} - reached
+                reached |= new
+                todo.extend(key for key in new if key in made and key not in gone and not rests(key))
+            for key in reached:
+                causes[key].append({"record": first, "taken_back_by": gone[first]})
         for key in waiting & set(live):
-            live[key].update(state="on_hold", reason=MADE_FROM_TAKEN_BACK, made_from=[
-                {"record": source, "taken_back_by": gone[source]} for source in sorted(causes(key, set()))])
+            live[key].update(state="on_hold", reason=MADE_FROM_TAKEN_BACK, made_from=causes[key])
 
     # Suppliers -----------------------------------------------------------------
     def _take_back(self, owner, by, target, revision) -> TakenBack:
@@ -697,10 +730,10 @@ class World:
         """
         return self._withdrawn_by_suppliers(owner, replaced)[0]
 
-    def _withdrawn_by_suppliers(self, owner, replaced=True) -> tuple[set, set, set]:
-        """The keys of ``_taken_back``. Of those, the originals taken back as a source, and all that were called by name as one."""
+    def _withdrawn_by_suppliers(self, owner, replaced=True) -> tuple[set, set]:
+        """The keys of ``_taken_back``, and those of them that are originals taken back as a source, not only by name."""
         if not self._at_least(SUPPLIED_SCHEMA):
-            return set(), set(), set()
+            return set(), set()
         floors = {(who, target): revision for who, target, revision in self._db.execute(
             "SELECT supplier, target, revision FROM supplier_floors WHERE owner=?", (owner,))}
         out, named, newest = set(), set(), {}
@@ -719,13 +752,13 @@ class World:
         sources = {key for key, who, scope, root in originals if (who, scope, root) in roots}
         out |= sources
         if not replaced:
-            return out, sources, named
+            return out, sources
         for key, origin, lineage, revision, who in rows:
             if key in out:
                 newest[origin, lineage, who] = max(revision, newest.get((origin, lineage, who), -1))
         # A revision that the same participant had already replaced does not return.
         return out | {key for key, origin, lineage, revision, who in rows
-                      if revision < newest.get((origin, lineage, who), -1)}, sources, named
+                      if revision < newest.get((origin, lineage, who), -1)}, sources
 
     def _clauses(self, owner, scope, kind, root, upstream, clauses, quorum):
         """Resolve the support sets of one record, or None when its origin is unknown."""
@@ -794,6 +827,8 @@ class World:
         if upstream:
             self._db.execute(_MADE_TABLE)
             self._db.executemany("INSERT INTO made_from VALUES (?, ?)", [(key, source) for source in sorted(set(upstream))])
+            if self._sources_taken_back(owner, key):
+                self._enable(TRACED_SCHEMA)
         return "bound"
 
     def admit_evidence(self, key: Key, kind, scope, payload, provenance, state="proposed", *,
@@ -829,10 +864,9 @@ class World:
                     return Admitted("on_hold", key.text)
             if admitted.outcome == "withdrawn":
                 self._mark_holds(key.owner)               # Its content is known only now.
-            elif admitted.outcome == "imported" and self._sources_taken_back(key.owner):
-                self._mark_holds(key.owner)
-                if any(r["key"] == key.text and "reason" in r for r in self.project(key.owner, scope)["records"]):
-                    return Admitted("on_hold", key.text)
+            elif admitted.outcome == "imported" and upstream and self._sources_taken_back(key.owner, key.text) and any(
+                    r["key"] == key.text and "reason" in r for r in self.project(key.owner, scope)["records"]):
+                return Admitted("on_hold", key.text)
             return admitted
 
     def _admit_bound(self, key, kind, scope, payload, provenance, state, origins, generation):
@@ -920,11 +954,12 @@ class World:
         """
         floors = {(o, l): r for o, l, r in self._db.execute(
             "SELECT origin, lineage, revision FROM floors WHERE owner=?", (owner,))}
-        newest, last, (gone, sources, _) = {}, {}, self._withdrawn_by_suppliers(owner)
+        newest, last, (gone, sources) = {}, {}, self._withdrawn_by_suppliers(owner)
         rows = [(key, origin, lineage, revision, json.loads(clauses), content, original)
                 for key, origin, lineage, revision, clauses, content, original in self._db.execute(
                 "SELECT r.key, r.origin, r.lineage, r.revision, b.clauses, b.content, b.original FROM records r JOIN bindings b "
-                "ON b.key=r.key WHERE r.owner=? AND r.scope=? AND r.kind='observation'", (owner, scope))]
+                "ON b.key=r.key WHERE r.owner=? AND r.scope=? AND r.kind='observation' "
+                "ORDER BY r.generation, r.key", (owner, scope))]
         for key, origin, lineage, revision, clauses, content, original in rows:
             if key not in gone and revision > floors.get((origin, lineage), -1) and revision >= newest.get(lineage, (-1,))[0]:
                 newest[lineage] = revision, clauses, content, original

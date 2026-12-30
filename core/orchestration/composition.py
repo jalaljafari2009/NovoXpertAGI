@@ -154,15 +154,16 @@ def _own_first(table, received):
     return {**table, **_without(table, received)}
 
 
-def _walks(edges, start, goal):
-    """Every way from start of at most MAX_HOPS links that meets nobody twice and stops at the goal, or at the limit."""
+def paths(edges, start, goal):
+    """The paths that ``answer`` composes, as tuples of edges: at most MAX_HOPS links, and nobody is met twice."""
     out = {}
     for edge in edges:
         out.setdefault(edge[0], []).append(edge)
 
     def walk(node, seen, path):
-        if path and (node == goal or len(path) == MAX_HOPS):
+        if path and node == goal:
             yield path
+        if node == goal or len(path) == MAX_HOPS:
             return
         for edge in sorted(out.get(node, ()), key=lambda e: e[1:]):
             if edge[2] not in seen:
@@ -170,29 +171,70 @@ def _walks(edges, start, goal):
     return walk(start, {start}, ())
 
 
-def paths(edges, start, goal):
-    """The paths that ``answer`` composes, as tuples of edges."""
-    return (path for path in _walks(edges, start, goal) if path[-1][2] == goal)
+def _between(near, start, goal):
+    """Everybody on a path between two people, if the direction of the links does not count.
+
+    With one more link from start to goal, these are the people of the block that holds this link. Who is
+    cut off by a single person is in another block: a way there would have to come back through that person.
+    """
+    order, low, block, place = {start: 0, goal: 1}, {start: 0, goal: 1}, [goal], {goal: 0}
+    todo = [(goal, start, iter(near.get(goal, ())))]
+    while todo:
+        node, parent, others = todo[-1]
+        for other in others:
+            if other not in order:
+                order[other] = low[other] = len(order)
+                place[other] = len(block)
+                block.append(other)
+                todo.append((other, node, iter(near[other])))
+                break
+            low[node] = min(low[node], order[other])
+        else:
+            todo.pop()
+            low[parent] = min(low[parent], low[node])
+            if parent != start and low[node] >= order[parent]:
+                del block[place[node]:]                   # Only parent joins these people to the others.
+    return {start, *block}
 
 
 def longer_path(edges, start, goal) -> bool:
-    """Does a path of more than MAX_HOPS links lead there too? ``answer`` does not look at it."""
-    into = {}
+    """Does a path of more than MAX_HOPS links lead there too? ``answer`` does not look at it.
+
+    Such a path has MAX_HOPS - 2 links, then one to somebody, a way from there to somebody else, and the last
+    link to the goal. So one look back from the goal is enough for each way of MAX_HOPS - 2 links.
+    """
+    if start == goal:                                     # Nobody is met twice, so no path leads back to the start.
+        return False
+    near, out, into = {}, {}, {}
     for head, _, tail, _ in edges:
-        into.setdefault(tail, set()).add(head)
+        near.setdefault(head, set()).add(tail)
+        near.setdefault(tail, set()).add(head)
+    people = _between(near, start, goal)
+    for head, _, tail, _ in edges:
+        if head in people and tail in people:
+            out.setdefault(head, set()).add(tail)
+            into.setdefault(tail, set()).add(head)
 
-    def leads_there(avoid=frozenset()):
-        """Everybody from whom the goal can be reached without the people in avoid."""
-        found, todo = {goal}, [goal]
+    def goes_on(way):
+        """Can the next person reach the goal through yet another one, without the people on the way?"""
+        met = {goal, *way}
+        first = {p for p in out.get(way[-1], set()) - met if out.get(p, set()) - met}
+        lasts = into.get(goal, set()) - met
+        ends = {last: {last} for last in lasts}           # Whom somebody can reach of the last ones. Two are enough.
+        todo = [(last, last) for last in lasts] if first else []
         while todo:
-            new = into.get(todo.pop(), set()) - found - avoid
-            found |= new
-            todo.extend(new)
-        return found
+            node, last = todo.pop()
+            for person in into.get(node, set()) - met:
+                known = ends.setdefault(person, set())
+                if last not in known and len(known) < 2:
+                    known.add(last)
+                    todo.append((person, last))
+        return any(ends.get(person, set()) - {person} for person in first)
 
-    near = leads_there() if start != goal else ()          # Nobody is met twice, so no path leads back to the start.
-    return any(path[-1][2] in near and path[-1][2] in leads_there({start, *(edge[2] for edge in path[:-1])})
-               for path in _walks(edges, start, goal) if path[-1][2] != goal)
+    ways = [(start,)]
+    for _ in range(MAX_HOPS - 2):
+        ways = [(*way, person) for way in ways for person in out.get(way[-1], set()) - {goal, *way}]
+    return any(map(goes_on, ways))
 
 
 def search_limit(edges, start, goal) -> dict:
@@ -201,6 +243,13 @@ def search_limit(edges, start, goal) -> dict:
         f"Only paths of up to {MAX_HOPS} links are followed. A longer path also joins these two people. "
         "It was not looked at, and it may lead to an answer or to a different one.")}
     } if longer_path(edges, start, goal) else {}
+
+
+def search_limit_unknown(count) -> dict:
+    """The same field when nobody looked far enough to say it."""
+    return {"search_limit": {"links": MAX_HOPS, "determined": False, "hint": (
+        f"Only paths of up to {MAX_HOPS} links are followed. Whether a longer path also joins these two people is not "
+        f"determined, because more than {count} relations would have to be read. It may lead to an answer or to a different one.")}}
 
 
 def _reduce(seq, keys, table, met):

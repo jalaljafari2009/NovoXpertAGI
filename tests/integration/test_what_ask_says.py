@@ -34,6 +34,37 @@ def chain(links, first="Kim", last="Mona", word="neighbour"):
     return [(a, word, b) for a, b in zip(people, people[1:])]
 
 
+def both_ways(links):
+    """Every link in both directions, as a journal can hold them."""
+    return [edge for a, b in links for edge in ((a, "friend", b, f"{a}-{b}"), (b, "friend", a, f"{b}-{a}"))]
+
+
+def family(name, children, generations=4):
+    """Links from one person to children, grandchildren and so on."""
+    out, now = [], [name]
+    for _ in range(generations):
+        new = [(parent, f"{parent}.{i}") for parent in now for i in range(children)]
+        out, now = out + new, [child for _, child in new]
+    return out
+
+
+def steps(work, *args):
+    """How many lines of composition.py run. Unlike seconds, that is the same on every computer."""
+    from core.orchestration import composition
+    count, before = 0, sys.gettrace()
+
+    def line(frame, event, _):
+        nonlocal count
+        count += event == "line"
+        return line
+    sys.settrace(lambda frame, *_: line if frame.f_code.co_filename == composition.__file__ else None)
+    try:
+        result = work(*args)
+    finally:
+        sys.settrace(before)
+    return result, count
+
+
 class WhatAskSays(unittest.TestCase):
     setUp, brain, lesson = (getattr(base.SharedRule, name) for name in ("setUp", "brain", "lesson"))
 
@@ -441,6 +472,99 @@ class WhatAskSays(unittest.TestCase):
             self.assertFalse(longer_path(edges, "0", "0"), edges)            # Round and back to the start is no path.
             seen[expected] += 1
         self.assertGreater(min(seen.values()), 50)
+
+    def test_the_quick_search_finds_the_same_as_the_plain_one(self):
+        """The plain one searches back from the goal for every way that is cut. Random graphs, and many circles."""
+        from core.orchestration.composition import longer_path
+
+        def plain(edges, start, goal):
+            def leads_there(avoid):
+                found, todo = {goal}, [goal]
+                while todo:
+                    node = todo.pop()
+                    new = {h for h, _, t, _ in edges if t == node} - found - avoid
+                    found |= new
+                    todo.extend(new)
+                return found
+
+            def cut(way):
+                if len(way) == 5:                                            # Four links, and not at the goal.
+                    return way[-1] in leads_there(set(way[:-1]))
+                return any(cut((*way, t)) for h, _, t, _ in edges if h == way[-1] and t not in (goal, *way))
+            return cut((start,))
+        rng, seen = random.Random(1), {}
+        for i in range(3000):
+            people = range(rng.randint(5, 10))
+            if i % 3 == 0:                                                   # Anything.
+                chance = rng.choice((0.1, 0.2, 0.3))
+                edges = [(str(a), "friend", str(b), f"{a}-{b}") for a in people for b in people if rng.random() < chance]
+            elif i % 3 == 1:                                                 # A tree with a few more links, both ways.
+                links = [(rng.randrange(a), a) for a in people if a] + [rng.sample(people, 2) for _ in range(rng.randint(0, 2))]
+                edges = both_ways([(str(a), str(b)) for a, b in links])
+            else:                                                            # Circles that share people, some one way.
+                edges = []
+                for _ in range(rng.randint(1, 4)):
+                    circle = rng.sample(people, rng.randint(2, min(4, len(people))))
+                    links = [(str(a), str(b)) for a, b in zip(circle, circle[1:] + circle[:1])]
+                    edges += both_ways(links) if rng.random() < 0.5 else [(a, "friend", b, a + b) for a, b in links]
+            expected = plain(edges, "0", "1")
+            self.assertEqual(longer_path(edges, "0", "1"), expected, edges)
+            seen[i % 3, expected] = seen.get((i % 3, expected), 0) + 1
+        self.assertEqual(len(seen), 6)
+        self.assertGreater(min(seen.values()), 50, seen)
+
+    def test_the_search_keeps_exactly_the_people_who_can_be_on_a_path(self):
+        """The direction of the links does not count here."""
+        from core.orchestration.composition import _between
+
+        def on_a_path(near, way):
+            if way[-1] == 1:
+                return set(way)
+            return set().union(*(on_a_path(near, (*way, p)) for p in near.get(way[-1], ()) if p not in way))
+        rng, sizes = random.Random(2), set()
+        for _ in range(1000):
+            people, near = range(rng.randint(2, 9)), {}
+            for _ in range(rng.randint(1, 12)):
+                a, b = rng.choice(people), rng.choice(people)
+                near.setdefault(a, set()).add(b)
+                near.setdefault(b, set()).add(a)
+            self.assertEqual(_between(near, 0, 1), on_a_path(near, (0,)) | {0, 1}, near)
+            sizes.add(len(_between(near, 0, 1)))
+        self.assertGreater(len(sizes), 6)
+
+    def test_the_work_for_the_notice_stays_small_when_many_paths_have_four_links(self):
+        """Everybody of one row is linked to everybody of the next one. No path is longer, and none is cut."""
+        from core.orchestration.composition import answer, longer_path
+        rows = [["S"], *([f"{row}{i}" for i in range(12)] for row in "abc"), ["G"]]
+        links = [(a, b) for now, then in zip(rows, rows[1:]) for a in now for b in then]
+        # Ways that lead only back: each of the last row has a partner, and one person of the first row knows them all.
+        partners = [link for c in rows[3] for link in ((c, c + "+"), (c + "+", c), ("a0", c + "+"))]
+        for more, share in (([], 0.05), (partners, 1)):                     # Of the work for the answer.
+            edges = [(a, "friend", b, a + b) for a, b in links + more]
+            found, count = steps(longer_path, edges, "S", "G")
+            self.assertFalse(found)
+            self.assertLess(count, share * steps(answer, edges, {}, "S", "G")[1])
+
+    def test_the_work_for_the_notice_grows_with_the_relations_only(self):
+        """Large families beside the path. Nobody in them can be on a way from S to G."""
+        from core.orchestration.composition import longer_path
+        for middle in ([("S", "G")], [("S", "M"), ("M", "G")], [("S", "M"), ("M", "G"), ("S", "N"), ("N", "G")]):
+            for children in (4, 6):
+                people = sorted({person for link in middle for person in link})
+                edges = both_ways([*middle, *(link for person in people for link in family(person, children))])
+                found, count = steps(longer_path, edges, "S", "G")
+                self.assertFalse(found)
+                self.assertLess(count / len(edges), 25, (middle, children))
+                self.assertTrue(longer_path([*edges, *both_ways([("S.0.0.0", "G.0")])], "S", "G"))
+
+    def test_the_notice_is_not_worked_out_for_the_trials_of_the_hint(self):
+        from core.orchestration import composition
+        ben = self.stories(("m1", NIECE), ("m2", NIECE), ("m6", base.FAMILY), ("m7", COUSIN))
+        ben.tell("row", chain(5))
+        with mock.patch.object(composition, "longer_path", side_effect=composition.longer_path) as search:
+            found, out = self.suggested(ben)
+        self.assertGreater(self.tried, 1)
+        self.assertEqual((search.call_count, self.limit(out)), (1, True))
 
     # 3. The doubt beside the answer ---------------------------------------------------------------
     def doubted(self):

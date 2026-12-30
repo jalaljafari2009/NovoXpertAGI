@@ -9,8 +9,12 @@ one would change an answer, so ``test_world_index.py`` compares every command wi
 from __future__ import annotations
 
 from adapters.readers.origins import reference_root, root_of
-from core.orchestration.composition import MAX_HOPS, answer, paths
+from core.orchestration.composition import MAX_HOPS, answer, longer_path, paths
 from core.orchestration.index import TAUGHT, line_of
+
+
+MAX_FAR = 5000             # So many relations are read to say whether a longer path exists.
+MAX_STEPS = 100000
 
 
 class _Rules(dict):
@@ -24,7 +28,8 @@ class _Rules(dict):
         if not super().__contains__(pair):
             self[pair] = {
                 p["result"] if "compose" in p else p["rule"][2]: key
-                for key, p in self._near.records("pair", list(pair)) if "compose" in p or p.get("schema") == TAUGHT}
+                for key, p in self._near.records("pair", list(pair))
+                if (isinstance(p.get("result"), str) if "compose" in p else p.get("schema") == TAUGHT and "rule" in p)}
         return self[pair]
 
     def __contains__(self, pair):
@@ -40,72 +45,75 @@ class about_question:
     More relations and rules only ever make ``answer`` look for more pairs. So the pairs found
     here include those that it looks for later, when it sees only what counts.
 
-    longer: is there a path of more than MAX_HOPS links? The slice then holds one of them.
-    every_path: take in every relation that can be reached from the first person.
+    Whether a path of more than MAX_HOPS links joins them too is looked up among all relations that
+    are stored, at most MAX_FAR of them beyond the first MAX_HOPS links. If there is one, the
+    slice holds one such path. ``every_path`` takes in all of them, for the case that it does not count.
+
+    longer: is such a path stored? complete: was everything read that can be reached from the first person?
     """
     def __init__(self, start, goal, source=None, keys=(), every_path=False):
         self._start, self._goal, self._source, self._keys, self._every = start, goal, source, keys, every_path
-        self.longer = False
+        self.longer, self.complete = False, True
 
     def __call__(self, near):
-        told, start, goal = {}, self._start, self._goal
-
-        def after(person):
-            """{(next person): {relation: record keys}} of one person, read once."""
-            if person not in told:
-                told[person] = {}
+        start, goal, edges, met, now, far = self._start, self._goal, {}, {self._start}, [self._start], 0
+        self.complete, hops = True, 0
+        while now and self.complete:
+            found = []
+            for person in now:
                 for key, p in near.records("head", person):
                     if self._source in (None, p.get("source")):
-                        told[person].setdefault(p["tail"], {}).setdefault(p["relation"], []).append(key)
-            return told[person]
-
-        def reachable(first, avoid=()):
-            """{person: the one before} of everybody who can be reached, the nearest first."""
-            before, todo = {first: None}, [first]
-            for person in todo:
-                for other in after(person):
-                    if other not in before and other not in avoid:
-                        before[other] = person
-                        todo.append(other)
-            return before
-        people, far = {start}, {start}
-        for _ in range(MAX_HOPS):
-            far = {other for person in far for other in after(person)} - people
-            people |= far
-        edges = {(a, relation, b): keys for a in people for b, words in told.get(a, {}).items() for relation, keys in words.items()}
-        path = {e[:3] for way in paths([(*e, "") for e in edges], start, goal) for e in way}
+                        edges.setdefault((p["head"], p["relation"], p["tail"]), []).append(key)
+                        far += hops >= MAX_HOPS
+                        if p["tail"] not in met:
+                            met.add(p["tail"])
+                            found.append(p["tail"])
+                if far > MAX_FAR:
+                    self.complete = False
+                    break
+            now, hops = found, hops + 1
+        all_edges = [(*e, "") for e in sorted(edges)]
+        path = {e[:3] for way in paths(all_edges, start, goal) for e in way}
         table = _Rules(near)
         answer([(*e, edges[e][0]) for e in sorted(path)], table, start, goal)
-        wanted = [key for e in path for key in edges[e]]
-        longer = self._longer(after, reachable)
-        self.longer = longer is not None
-        if self._every:
-            longer = [(a, b) for a in reachable(start) for b in after(a)]
-        wanted += [key for a, b in longer or () for keys in after(a)[b].values() for key in keys]
-        near.reach([("line", line_of(key)) for key in (*wanted, *self._keys)] + [("pair", list(pair)) for pair in table])
+        self.longer = goal in met and longer_path(all_edges, start, goal)
+        links = (_every_link if self._every else _one_longer_way)(all_edges, start, goal) if self.longer else set()
+        near.reach([("line", line_of(key)) for e in path | {e for e in edges if (e[0], e[2]) in links} for key in edges[e]]
+                   + [("line", line_of(key)) for key in self._keys] + [("pair", list(pair)) for pair in table])
 
-    def _longer(self, after, reachable):
-        """The links (person, next person) of one path of more than MAX_HOPS links, or None."""
-        start, goal = self._start, self._goal
-        if goal not in reachable(start):
-            return None
 
-        def walks(way):
-            if len(way) > MAX_HOPS:
-                yield way
-                return
-            for other in after(way[-1]):
-                if other not in way and other != goal:
-                    yield from walks((*way, other))
-        for way in walks((start,)):
-            before = reachable(way[-1], way[:-1])
+def _every_link(edges, start, goal):
+    return {(a, b) for a, _, b, _ in edges}
+
+
+def _one_longer_way(edges, start, goal):
+    """The links of one path of more than MAX_HOPS links. All links, if none is found within MAX_STEPS steps."""
+    out, steps = {}, 0
+    for a, _, b, _ in edges:
+        out.setdefault(a, []).append(b)
+    ways = [(start,)]
+    while ways:
+        way = ways.pop()
+        if len(way) <= MAX_HOPS:
+            steps += 1
+            ways += [(*way, b) for b in dict.fromkeys(out.get(way[-1], ())) if b != goal and b not in way]
+            continue
+        before, todo = {way[-1]: None}, [way[-1]]
+        for person in todo:
+            for b in out.get(person, ()):
+                steps += 1
+                if b not in before and b not in way:
+                    before[b] = person
+                    todo.append(b)
             if goal in before:
                 rest = [goal]
                 while before[rest[-1]] is not None:
                     rest.append(before[rest[-1]])
                 people = [*way, *rest[-2::-1]]
-                return list(zip(people, people[1:]))
-        return None
+                return set(zip(people, people[1:]))
+        if steps > MAX_STEPS:
+            break
+    return _every_link(edges, start, goal)
 
 
 def about_command(world, op, request):

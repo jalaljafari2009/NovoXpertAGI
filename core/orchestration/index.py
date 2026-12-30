@@ -20,8 +20,11 @@ The index is derived data in the same file, in the tables ``ix_*``:
   differ. A reader then reads everything, and the next write builds the index again.
 * Deleting the tables loses nothing.
 
-A record that the index cannot file makes its scope ``odd``: requests there read everything, as
-before. This does not notice a row that was changed by hand without a new generation.
+A record in a form that the index does not know is ``odd``. Every slice of its scope takes it in,
+with everything that one of its words could name. That is limited by MAX_ODD and MAX_WORDS, and
+beyond it requests read everything, as before. ``Index.crowded`` then says why. A record that the
+owner has withdrawn does not count, so the owner can end this. A row that was changed by hand
+without a new generation is not noticed.
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ from hashlib import sha256
 import json
 
 VERSION = "novoxpert.world-index/1"
+MAX_ODD, MAX_WORDS = 100, 2000            # Odd records of one scope that a slice takes in, and all words in them.
 SMALL = 64                                 # Up to so many records, reading all is faster than choosing.
 # Labels from adapters/readers: an opened origin, a teaching, and what was shared in a file.
 ORIGIN, TAUGHT, SHARED = "novoxpert.origin/1", "novoxpert.taught-rule/1", "novoxpert.share/1"
@@ -83,30 +87,55 @@ def _odd(p):
             or not (_words(p.get("depends_on") or []) and all(map(line_of, p.get("depends_on") or []))))
 
 
-def _filed(lineage, revision, kind, p):
+def _filed(lineage, p):
     """(sort, value) of everything a record is found by, without the origins that it is bound to."""
     yield "line", lineage
-    yield "revision", [lineage, revision]
     if _odd(p):
-        yield "odd", None
+        yield "odd", None                  # What is well formed in it is filed as well.
+    if type(p) is not dict:
         return
-    if _LINK <= set(p):
+    if _LINK <= set(p) and all(isinstance(p[f], str) for f in _LINK):
         yield "head", p["head"]
-    if p.get("source") is not None:
+    if isinstance(p.get("source"), str):
         yield "source", p["source"]
     if _pair(p):
         yield "pair", _pair(p)
-    if p.get("confirmed") is not None:
+    if isinstance(p.get("confirmed"), str):
         yield "confirmed", p["confirmed"]
     for field in ("withdrawn", "withdrawn_origin"):
-        if p.get(field) is not None:
+        if isinstance(p.get(field), str):
             yield "note", p[field]
-    for root in sorted(set(p.get("origin_roots", ()))):       # A teaching may wait for its origin without a rule.
-        yield "use", root
-    if p.get("schema") == ORIGIN:
+    if _words(p.get("origin_roots")):                         # A teaching may wait for its origin without a rule.
+        for root in sorted(set(p["origin_roots"])):
+            yield "use", root
+    if p.get("schema") == ORIGIN and isinstance(p.get("kind"), str) and isinstance(p.get("name"), (str, type(None))):
         yield "name", [p["kind"], p["name"]]
     if p.get("schema") == SHARED:
         yield "shared", None
+
+
+def _all_words(value):
+    """Every text in a payload of any form, in its order."""
+    out, todo = [], [value]
+    while todo:
+        value = todo.pop()
+        if isinstance(value, str):
+            out.append(value)
+        elif isinstance(value, (list, dict)):
+            todo += reversed(list(value) if isinstance(value, list) else [x for item in value.items() for x in item])
+    return out
+
+
+def _guessed(p):
+    """What the words of an odd record could name. Too much only makes the slice larger."""
+    words = _all_words(p)
+    for word in words:
+        yield from (("source", word), ("name", ["story", word]), ("name", ["reference", word]), ("line", word))
+        if line_of(word):
+            yield "line", line_of(word)
+        yield from _about_root(word)
+    for pair in zip(words, words[1:]):
+        yield "pair", list(pair)
 
 
 def _bindable(p):
@@ -141,7 +170,9 @@ def links(key, p, content=None, clauses=(), value=None, sources=()):
     roots = {r for c in clauses for r in c}
     if content is not None:
         out.append(("content", content))
-    if not _odd(p):
+    if _odd(p):
+        out += _guessed(p)
+    else:
         roots |= {*p.get("origin_roots", ()), *([p["root"]] if p.get("schema") == ORIGIN else ())}
         out += [("line", line_of(k)) for k in (*(p.get("depends_on") or ()), p.get("confirmed")) if k and line_of(k)]
         if p.get("admission") is not None:
@@ -165,6 +196,8 @@ class Index:
         self._writing = False
         self._fill = None                  # Set while a slice is open: [(owner, scope, function)].
         self._keys, self._seen, self._roots, self._at = set(), set(), set(), None
+        self._strange = []                 # The names of the odd records that every slice takes in.
+        self.crowded = None                # How many odd records made a request read everything.
 
     # The tables ------------------------------------------------------------------
     def _exists(self, name):
@@ -191,22 +224,18 @@ class Index:
         for statement in _TABLES:
             self._db.execute(statement)
         self._db.executemany("INSERT INTO ix_meta VALUES (?, ?)", [("version", VERSION), ("generation", "")])
-        rooted, seen, rows = self._exists("bindings"), set(), []
+        rooted, rows = self._exists("bindings"), []
         found = self._db.execute(
             "SELECT r.key, r.owner, r.scope, r.lineage, r.revision, r.kind, r.payload, r.digest, "
             + ("b.original, b.content, b.clauses FROM main.records r LEFT JOIN main.bindings b ON b.key=r.key "
                if rooted else "NULL, NULL, NULL FROM main.records r ") + "ORDER BY r.rowid")
         for n, (key, owner, scope, lineage, revision, kind, payload, value, original, content, clauses) in enumerate(found, 1):
             p = json.loads(payload)
-            filed = list(_filed(lineage, revision, kind, p))
+            filed = list(_filed(lineage, p))
             if clauses is not None:
                 filed += _filed_origins(kind, original, content, json.loads(clauses), value, self.sources(key))
             elif _bindable(p):
                 filed.append(("open", None))
-            twin = _token(owner, scope, "revision", [lineage, revision])
-            if twin in seen:
-                filed.append(("odd", None))
-            seen.add(twin)
             self._db.execute("INSERT INTO ix_key VALUES (?, ?)", (n, key))
             rows += [(token, n) for token in {_token(owner, scope, *f) for f in filed}]
             if any(sort == "odd" for sort, _ in filed):
@@ -256,9 +285,7 @@ class Index:
     def file(self, key, owner, scope, lineage, revision, kind, payload):
         """One new record."""
         payload = json.loads(_canonical(payload))         # As it is read again, for example without tuples.
-        filed = list(_filed(lineage, revision, kind, payload))
-        if self._find(owner, scope, "revision", [lineage, revision]):
-            filed.append(("odd", None))    # Two schemas under one name and revision.
+        filed = list(_filed(lineage, payload))
         if _bindable(payload):
             filed.append(("open", None))
         n = self._db.execute("INSERT INTO ix_key (key) VALUES (?)", (key,)).lastrowid
@@ -293,14 +320,13 @@ class Index:
     def open(self, owner, scope, fill):
         """Open a slice, or widen the open one. ``fill(near)`` says what belongs to it.
 
-        It is closed again when ``fill`` comes upon something odd. That must happen before a
+        It is closed again when there are too many odd records. That must happen before a
         savepoint, because a rollback to it would bring the views back.
 
         Return True when this call opened it. Without a usable index nothing happens, and every
         query reads the whole journal. scope: None for all scopes of the owner.
         """
-        if (not (self._writing or self.current()) or self._find(owner, scope, "odd", None)
-                or self._fill is None and self._size() <= SMALL):
+        if not (self._writing or self.current()) or self._fill is None and self._size() <= SMALL or self._crowd(owner, scope):
             self.close()
             return False
         opened = self._fill is None
@@ -315,8 +341,26 @@ class Index:
         if self._fill is None:             # Another writer has just passed the index by.
             return False
         self._fill.append((owner, scope, fill))
-        fill(Near(self, owner, scope))
+        self._choose(owner, scope, fill)
         return opened and self._fill is not None
+
+    def _choose(self, owner, scope, fill):
+        near = Near(self, owner, scope)
+        near.reach([("line", lineage) for lineage in self._strange])
+        fill(near)
+
+    def _crowd(self, owner, scope, more=()):
+        """Are there too many odd records for a slice? more: payloads that are about to be stored."""
+        found = self._db.execute(
+            "SELECT r.lineage, r.payload FROM ix_look l CROSS JOIN ix_key k ON k.n=l.n CROSS JOIN main.records r ON r.key=k.key "
+            "LEFT JOIN floors f ON f.owner=r.owner AND f.origin=r.origin AND f.lineage=r.lineage "
+            "WHERE l.token=? AND r.revision > COALESCE(f.revision, -1) LIMIT ?",
+            (_token(owner, scope, "odd", None), MAX_ODD + 1)).fetchall()
+        payloads = [json.loads(p) for _, p in found] + list(more)
+        self._strange = sorted({lineage for lineage, _ in found})
+        crowded = len(payloads) > MAX_ODD or sum(len(_all_words(p)) for p in payloads) > MAX_WORDS
+        self.crowded = len(payloads) if crowded else None
+        return crowded
 
     def _clear(self):
         self._db.execute("DELETE FROM temp.ix_near")
@@ -331,9 +375,9 @@ class Index:
         self._clear()
         self._at = self._generation()
         for owner, scope, fill in list(self._fill):
-            if self._find(owner, scope, "odd", None):
+            if self._crowd(owner, scope):
                 return self.close()
-            fill(Near(self, owner, scope))
+            self._choose(owner, scope, fill)
             if self._fill is None:
                 return
 
@@ -345,6 +389,24 @@ class Index:
     def _drop_views(self):
         for name in ("records", "bindings"):
             self._db.execute("DROP VIEW IF EXISTS temp." + name)
+
+
+class NoIndex:
+    """For a small copy, and to compare with: no tables and no slice. Every request reads everything."""
+    sliced, crowded = False, None
+
+    def __init__(self, db=None):
+        pass
+
+    def begin(self):
+        return False
+
+    def open(self, *_):
+        return False
+
+    def nothing(self, *_):
+        pass
+    finish = ended = fresh = file = file_origins = close = nothing
 
 
 class Near:
@@ -360,10 +422,8 @@ class Near:
             for key in self._index._find(self._owner, self._scope, sort, value)]
 
     def expect(self, key, payload):
-        """A record is about to be stored. If the index cannot file it, everything is read from now on."""
-        _, store, _, record, revision = json.loads(key)
-        twins = self._index._find(self._owner, self._scope, "revision", [store + "/" + record, revision])
-        if _odd(payload) or set(twins) - {key}:
+        """A record is about to be stored. If it is one odd record too many, everything is read from now on."""
+        if _odd(payload) and self._index._crowd(self._owner, self._scope, [payload]):
             self._index.close()
 
     def reach(self, wanted):

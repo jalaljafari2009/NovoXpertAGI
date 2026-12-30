@@ -26,28 +26,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import journals  # noqa: E402
 from journals import SCOPE, World, v3  # noqa: E402
 from core.orchestration import world as world_module  # noqa: E402
+from core.orchestration.index import NoIndex as Plain  # noqa: E402
 from core.orchestration.world import Key  # noqa: E402
 
 SEED, SIZES = "index-1", (1000, 10000, 100000)
 SAMPLES, SECONDS, LEAST = 20, 60, 3
-
-
-class Plain:
-    """What the store did before T45: no lookup tables and no slice."""
-    sliced = False
-
-    def __init__(self, db):
-        pass
-
-    def begin(self):
-        return False
-
-    def open(self, *_):
-        return False
-
-    def nothing(self, *_):
-        pass
-    finish = ended = fresh = file = file_origins = close = nothing
 
 
 def timed(step, jobs):

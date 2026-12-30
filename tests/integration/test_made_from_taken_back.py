@@ -6,14 +6,16 @@ reading. If Dana takes her reading back, because she misread the story, Ben's re
 count. It is not deleted: it is on hold with a reason. ``every_order`` opens the journal again for
 every step. People and stories are invented. Nothing here runs or measures ERGT.
 """
+from itertools import permutations
 import json
 from pathlib import Path
 import sqlite3
 import sys
 import unittest
+from unittest import mock
 
 from applications.cli import v3
-from core.orchestration.world import (HELD_SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA, Key, UnsupportedWorld, World)
+from core.orchestration.world import HELD_SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA, TRACED_SCHEMA, Key, World
 sys.path.insert(0, str(Path(__file__).parent))
 import test_copies_on_hold as base  # noqa: E402
 import test_shared_rule as people  # noqa: E402
@@ -92,6 +94,22 @@ class MadeFromTakenBack(unittest.TestCase):
         self.assertEqual({tuple(who) for _, ((_, who),) in why.values()}, {("dana",)})     # Each names the first cause.
         self.assertEqual(self.every_order(tell, read, turn, second, back, look=look)[0]["reader:eve/second"], "on_hold")
 
+    def test_a_chain_of_any_length_can_be_taken_back_and_comes_back(self):
+        """Longer than Python lets a function call itself. The withdrawal must not fail there and leave all of it standing."""
+        with World(":memory:") as w:
+            tell(w), read(w)
+            before = DANA
+            for i in range(1200):
+                made("ben", {"step": i}, before, name=f"r{i}")(w)
+                before = ("reader:ben", f"r{i}")
+            self.assertEqual(back(w).status, "withdrawn")
+            self.assertEqual(made("ben", {"step": 1200}, before, name="r1200")(w), "on_hold")       # It arrives afterwards.
+            found, why = look(w)
+            self.assertEqual((found.pop("peer:alice/story"), set(found.values()), len(why)), ("supported", {"on_hold"}, 1201))
+            self.assertEqual({str(reason) for reason in why.values()}, {str((REASON, [("reader:dana/relation", ["dana"])]))})
+            made("eve", READ, STORY)(w)
+            self.assertEqual(look(w)[1], {})
+
     def test_a_record_that_was_taken_back_stays_so_when_its_own_source_is_replaced(self):
         """Eve takes hers back, and Cleo says the same. Dana took back what she had made from Eve's, so Ben's waits."""
         steps = (tell, made("eve", READ, STORY), made("dana", TURNED, ("reader:eve", "relation")),
@@ -130,31 +148,73 @@ class MadeFromTakenBack(unittest.TestCase):
         found = self.every_order(tell, read, turn, take_back("dana", by=False), look=look)
         self.assertEqual(found[1], {"reader:ben/relation": (REASON, [("reader:dana/relation", [None])])})
 
+    def test_a_record_of_the_owner_waits_too_and_the_owner_has_a_way_out(self):
+        """A participant's withdrawal reaches what the owner built on it, and nothing else of the owner."""
+        mine, own = made("me", TURNED, DANA), ("reader:me/relation", "reader:me/own reading")
+        found = self.every_order(tell, read, mine, made("me", TURNED, STORY, name="own reading"), back, look=look)
+        self.assertEqual(([found[0][name] for name in own], list(found[1])), (["on_hold", "supported"], [own[0]]))
+        found = self.every_order(tell, read, mine, made("me", READ, STORY, name="own reading"), back, look=look)
+        self.assertEqual(([found[0][name] for name in own], found[1]), (["supported", "supported"], {}))
+
     def test_a_disputed_record_stays_disputed(self):
         """It did not count before either, and the dispute is what a person has to settle first."""
         self.assertEqual(self.every_order(tell, read, made("ben", TURNED, DANA, state="disputed"), back, look=look),
                          ({"peer:alice/story": "supported", "reader:ben/relation": "disputed"}, {}))
 
     def test_a_later_revision_is_taken_back_only_when_it_is_meant(self):
-        """The owner's withdrawal goes up to one revision. A second one that names less does not undo it."""
+        """A withdrawal goes up to one revision. A second one that names less does not undo it."""
         second = made("dana", {**READ, "relation": "aunt"}, STORY, revision=2)
 
         def from_second(w):
             return w.admit_evidence(Key(ME, "reader:ben", "invented/1", "relation", 1), "observation", SCOPE, TURNED,
                                     {"provider": "reader", "supplier": "ben"}, "supported",
                                     upstream=[Key(ME, "reader:dana", "invented/1", "relation", 2)])
-        first, both = (take_back("dana", by=False, revision=n) for n in (1, 2))
-        for steps, state in (((first,), "supported"), ((both,), "on_hold"), ((both, first), "on_hold"), ((first, both), "on_hold")):
-            found = self.run_steps(tell, second, from_second, *steps, look=look)
-            self.assertEqual(found[0]["reader:ben/relation"], state)
+        for by in (True, False):                                             # Dana, and the owner.
+            first, both = (take_back("dana", by=by, revision=n) for n in (1, 2))
+            for steps, state in (((first,), "supported"), ((both,), "on_hold"), ((both, first), "on_hold"), ((first, both), "on_hold")):
+                found = self.run_steps(tell, second, from_second, *steps, look=look)
+                self.assertEqual(found[0]["reader:ben/relation"], state)
 
     # Files ----------------------------------------------------------------------------------------
-    def test_only_the_first_such_hold_changes_the_file_format(self):
-        from core.orchestration.world import TRACED_SCHEMA
+    def test_only_a_record_made_from_a_taken_back_one_changes_the_file_format(self):
         for steps, expected in (((tell, read, turn), ROOTED_SCHEMA), ((tell, read, back), SUPPLIED_SCHEMA),
+                                ((tell, read, back, made("ben", READ, STORY)), SUPPLIED_SCHEMA),
                                 ((tell, read, turn, back), TRACED_SCHEMA), ((tell, read, back, turn), TRACED_SCHEMA),
                                 ((back, turn, read, tell), TRACED_SCHEMA), ((tell, supply("eve", "B"), revoke("A")), HELD_SCHEMA)):
             self.assertEqual(self.run_steps(*steps, look=self.schema), expected)
+
+    def test_no_way_to_a_hold_leaves_the_old_file_format(self):
+        """Eve says the same as Dana, so Ben's record never waits. Then hers falls, in one of many ways. An older
+        program knows nothing about Ben's sources and would count his record. So the format changes before that."""
+        eve, aunt = made("eve", READ, STORY), {**READ, "relation": "aunt"}
+
+        def admit(w):
+            return w.admit(Key(ME, "reader:eve", "invented/1", "relation", 2), "observation", SCOPE, aunt,
+                           {"provider": "reader", "supplier": "eve"}, "supported")
+        steps = (tell, read, eve, turn, back)
+        self.assertEqual(self.run_steps(*steps, look=lambda w: (self.schema(w), look(w)[1])), (TRACED_SCHEMA, {}))
+        for falls in (take_back("eve"), take_back("eve", by=False), made("eve", aunt, STORY), made("eve", aunt, STORY, revision=2),
+                      admit, lambda w: w.remove_alias(ME, "reader:eve", "reader:eve/relation", 1)):
+            self.assertEqual(self.run_steps(*steps, falls, look=lambda w: (self.schema(w), states(w)["reader:ben/relation"])),
+                             (TRACED_SCHEMA, "on_hold"))
+        for order in permutations((read, eve, turn, back)):                       # The same format in every order.
+            self.assertEqual(self.run_steps(tell, *order, look=self.schema), TRACED_SCHEMA)
+
+    def test_a_record_that_has_nothing_to_do_with_it_costs_no_look_at_the_whole_journal(self):
+        """Counted and not timed. Only a record that was made from one in doubt needs that look."""
+        with World(":memory:") as w:
+            for step in (tell, read, turn, back):
+                step(w)
+            with mock.patch.object(World, "project", autospec=True, side_effect=World.project) as whole:
+                for i in range(5):
+                    supply("bob", f"B{i}", f"Story {i}", name=f"s{i}")(w)
+                    self.assertEqual(made("eve", {"n": i}, ("peer:bob", f"s{i}"), name=f"r{i}")(w), "imported")
+                self.assertEqual(made("eve", READ, STORY)(w), "imported")          # Even if Ben's counts again.
+                self.assertEqual(whole.call_count, 0)
+                take_back("eve")(w)
+                before = whole.call_count
+                self.assertEqual(made("cleo", {"said": "more"}, BEN)(w), "on_hold")
+                self.assertEqual(whole.call_count - before, 1)
 
     def test_copies_on_hold_and_releases_work_in_a_file_of_the_new_format(self):
         steps = (tell, read, turn, back, supply("mallory", "B"), by_name("alice", by="alice"))

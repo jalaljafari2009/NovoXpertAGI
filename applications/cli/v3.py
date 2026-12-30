@@ -154,7 +154,7 @@ def _profile_view(result):
     return p, f"{p['used']} was requested and used."
 
 
-def _composed(edges, world, scope, ask, basis):
+def _composed(edges, world, scope, ask, basis, notice=True):
     from core.orchestration.composition import held_rules, received_only, rules, search_limit, settled_answer
     table, held, received = (find(world, OWNER, scope) for find in (rules, held_rules, received_only))
     a = settled_answer(edges, table, *ask, held, received)
@@ -162,7 +162,8 @@ def _composed(edges, world, scope, ask, basis):
            "missing": [list(pair) for pair in a.missing]}
     if received and a.status == "answered" and settled_answer(edges, table, *ask, held).status == "conflict":
         out["received_disagrees"] = True      # A rule from a file leads elsewhere, over another path.
-    out.update(search_limit(edges, *ask))
+    if notice:
+        out.update(search_limit(edges, *ask))
     return dict(out, held=[list(rule) for rule in a.held]) if a.held else out
 
 
@@ -255,12 +256,9 @@ def read(request, environ=None):
                              **{k: stored.outcomes.count(k)
                                 for k in ("imported", "already_seen", "conflict", "withdrawn")}}
             if task == "kinship_text" and context.get("question"):
-                question = context["question"]
-
-                def answers():
-                    found = _answers(world, scope, stored, question)
-                    return dict(found["answer"], found=found)
-                out.update(_near_question(world, scope, question, answers, keys=[k.text for k in stored.keys])[0]["found"])
+                out.update(_near_question(
+                    world, scope, context["question"], lambda: _answers(world, scope, stored, context["question"]),
+                    keys=[k.text for k in stored.keys], told=lambda found: found["answer"])[0])
     except sqlite3.Error:
         return dict(out, stored={"status": "failed", "reason": "world_unusable"})
     if out["stored"]["conflict"]:
@@ -473,7 +471,7 @@ def _ask_and_suggest(world, scope, request):
     journal stays as it is, and a person decides. Two sets that lead to different answers suggest nothing.
     A withdrawn origin is never on hold itself, so it cannot be among the sources that are tried.
     """
-    from applications.cli.near import about_command, about_question
+    from applications.cli.near import about_command
     from core.orchestration.composition import leads_to, stored_rules
     out, question = _ask(world, scope, request), request["question"]
     if out["status"] != "missing" or "on_hold" not in out:
@@ -484,12 +482,13 @@ def _ask_and_suggest(world, scope, request):
     waiting, stored = _to_try(gives), stored_rules(world, OWNER, scope)
 
     def answer(origins):
-        with world.copy() as trial:
-            with trial.near(OWNER, scope, about_command(trial, "release", {"origins": origins})):
-                _let_count(trial, scope, origins, "trial", "trial")
-            with trial.near(OWNER, scope, about_question(*question, request.get("source"))):
-                _, edges = _supported(trial, scope, request.get("source"))
-                found = _composed(edges, trial, scope, question, out["basis"])
+        if not copies:                            # It holds only what this question and every release here need.
+            with world.near(OWNER, scope, about_command(world, "release", {"origins": waiting})):
+                copies.append(world.copy())
+        with copies[0].copy() as trial:
+            _let_count(trial, scope, origins, "trial", "trial")
+            _, edges = _supported(trial, scope, request.get("source"))
+            found = _composed(edges, trial, scope, question, out["basis"], notice=False)
             return found["relation"] if found["status"] == "answered" else None
 
     def possible(origins):
@@ -500,14 +499,18 @@ def _ask_and_suggest(world, scope, request):
                 table.setdefault((first, second), {})[third] = "waits"
         return leads_to(edges + [(*what, "waits") for kind, what, _ in things if kind == "relation"], table, *question)
 
-    found = {}
-    for some in (some for size in range(len(waiting)) for some in combinations(waiting, size + 1)):
-        if possible(some) - set(found):           # Otherwise this set cannot lead to another answer.
-            relation = answer(some)
-            if relation is not None:
-                found.setdefault(relation, sorted(some))
-        if len(found) > 1:
-            break
+    found, copies = {}, []
+    try:
+        for some in (some for size in range(len(waiting)) for some in combinations(waiting, size + 1)):
+            if possible(some) - set(found):       # Otherwise this set cannot lead to another answer.
+                relation = answer(some)
+                if relation is not None:
+                    found.setdefault(relation, sorted(some))
+            if len(found) > 1:
+                break
+    finally:
+        for copy in copies:
+            copy.close()
     hint = []
     if len(found) == 1:
         (needed,) = found.values()
@@ -658,19 +661,23 @@ def _take_out(world, scope, request):
     return {"ok": True, "status": "withdrawn", "withdrawn_by": by, "target": view}
 
 
-def _near_question(world, scope, question, decide, source=None, keys=()):
+def _near_question(world, scope, question, decide, source=None, keys=(), told=lambda out: out):
     """(``decide()`` on the records that one question needs, whether that was a slice).
 
     ``search_limit`` tells of a path that may be far away. The slice holds one such path, if
     any is stored. When it does not count, another one may, and only then all paths are read.
+    told: the part of the result that carries the notice.
     """
-    from applications.cli.near import about_question
+    from applications.cli.near import MAX_FAR, about_question
+    from core.orchestration.composition import search_limit_unknown
     about = about_question(*question, source, keys)
     with world.near(OWNER, scope, about) as sliced:
         out = decide()
-    if sliced and about.longer and "search_limit" not in out:
+    if sliced and about.longer and "search_limit" not in told(out):
         with world.near(OWNER, scope, about_question(*question, source, keys, every_path=True)):
             out = decide()
+    if sliced and not about.complete and "search_limit" not in told(out):
+        told(out).update(search_limit_unknown(MAX_FAR))
     return out, sliced
 
 
@@ -712,6 +719,13 @@ def _share(world, scope, request):
 def _receive(world, scope, request):
     from applications.cli.share import receive
     return receive(world, OWNER, scope, TAUGHT, request)
+
+
+def _crowded(world):
+    """Say why a command was slow, when that can be changed."""
+    return {} if world.crowded is None else {"read_everything": {"records": world.crowded, "hint": (
+        "The answer is right, but the whole journal was read. This scope holds too many records of a form that the "
+        "index does not know. Once the owner has withdrawn them, they no longer count.")}}
 
 
 def stored_graph(request):
@@ -772,7 +786,7 @@ def stored_graph(request):
                         "release": _release, "share": _share}
             run = _change(op, commands[op]) if op in commands else {
                 "ask": lambda *of: _near_ask(*of, _ask_and_suggest), "draft": _draft, "pursue": _pursue, "install": _install, "receive": _receive}[op]
-            return dict(out, **run(world, scope, request))
+            return dict(out, **run(world, scope, request), **_crowded(world))
     except (WorldError, sqlite3.Error):
         return dict(out, **_refused("world_unusable"))
 
