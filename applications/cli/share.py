@@ -20,7 +20,7 @@ from adapters.readers.teachings import teachings
 
 
 _PLAIN = re.compile(r"\w[\w -]*")               # A word that every shell leaves as it is.
-_PATH = re.compile(r"[\w:/\\.~ -]+")
+_PATH = re.compile(r"(?!.*\\(\\|$))[\w:/\\.~ -]+")     # Two backslashes, or one at the end, change inside of quotes.
 
 
 def _refused(reason, **more):
@@ -34,7 +34,7 @@ def _command(request, *words):
     out = []
     for word, *value in parts:
         if value and value[1].fullmatch(value[0]):
-            word = f'"{value[0]}"' if " " in value[0] else value[0]
+            word = f'"{value[0]}"' if " " in value[0] or "\\" in value[0] else value[0]
         out.append(word)
     return " ".join(out)
 

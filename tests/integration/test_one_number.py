@@ -16,6 +16,7 @@ import unittest
 from unittest import mock
 
 from adapters.readers import sharing
+from applications.cli.share import _command
 from applications.cli.v3 import GRAPH_SCOPE, OWNER
 from core.orchestration.world import Key, World, digest
 sys.path.insert(0, str(Path(__file__).parent))
@@ -57,7 +58,7 @@ class OneNumber(unittest.TestCase):
         return brain.answer()[:2], brain.ask(*HAS_AUNT)["relation"]
 
     def run_as_printed(self, command):
-        words = shlex.split(command.replace("\\", "/"))
+        words = shlex.split(command)                                          # As a POSIX shell reads it, Git Bash too.
         self.assertEqual(words[:2], ["python", "-B"])
         done = subprocess.run([sys.executable, "-B", str(people.ROOT / words[2]), *words[3:]], capture_output=True, text=True, timeout=60)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
@@ -297,6 +298,16 @@ class OneNumber(unittest.TestCase):
             self.assertNotIn(word, entry["command"].replace("--by ben", ""))
             self.assertIn("--rule FIRST SECOND", entry["command"])
             self.assertIn("brother daughter", next(u for u in used if u["rule"] == NIECE)["command"])
+
+    def test_a_printed_path_arrives_in_every_shell_as_it_was(self):
+        """Git Bash drops a backslash outside of quotes, and it makes one out of two inside of them."""
+        for path in ("ben.sqlite3", "data/ben.sqlite3", r"C:\data\ben.sqlite3", r"C:\my data\ben.sqlite3", "my data/ben.sqlite3"):
+            with self.subTest(path=path):
+                words = shlex.split(_command({"world": path}, "share"))
+                self.assertEqual(words[-2:], ["--world", path])
+        for path in (r"\\server\data\ben.sqlite3", "C:\\data\\", 'a"b', "$HOME/ben.sqlite3", "a;b"):
+            with self.subTest(path=path):                                                 # No quotes are right in every shell.
+                self.assertTrue(_command({"world": path}, "share").endswith(" --world W"))
 
     # A journal from before ----------------------------------------------------------------------------------
     def note(self, brain, name, rule, check, identity=None):

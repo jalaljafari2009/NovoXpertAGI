@@ -108,7 +108,7 @@ With `--from`, `withdraw --rule` takes only what came in files from this person.
 
 **The price:** somebody who knows the number of Alice's teaching can keep Ben from passing it on, by sending him something else under the same number. Ben sees this and can end it alone with one command. His own answers do not change.
 
-**Numbers from before.** An earlier version could give out one number for two teachings, and it noted only the first rule. For such a number a takeback ends every rule that may have gone out under it, and `also_taken_back` lists the others. In `takeback_to_send`, `only_if_shared` marks a rule for which it is not known whether it went out. Send that takeback only if you shared the rule. Whoever should keep one of the others gets it again under another name. If this person had that rule before, it is on hold there until `release --origin`.
+**Numbers from before.** Before this change, a person who had received two rules under one number lost both answers, also when the sender had only corrected a rule. An earlier version could give out one number for two teachings, and it noted only the first rule. For such a number a takeback ends every rule that may have gone out under it, and `also_taken_back` lists the others. In `takeback_to_send`, `only_if_shared` marks a rule for which it is not known whether it went out. Send that takeback only if you shared the rule. Whoever should keep one of the others gets it again under another name. If this person had that rule before, it is on hold there until `release --origin`.
 
 ## Passing on and taking back
 
