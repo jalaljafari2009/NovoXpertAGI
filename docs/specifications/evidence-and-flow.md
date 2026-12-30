@@ -50,8 +50,8 @@ A plain record is withdrawn by its name. If the same receipt was stored a second
 
 - `admit_evidence` stores a record with its origins. `bind` adds them to an older record once. A binding never changes.
 - `withdraw` on an original observation revokes its root for good in that scope. A bound copy that arrives later gets the outcome `revoked` and supports nothing. `remove_alias` deletes one name and leaves the source. If that was its last name, an observation made from this source alone goes on counting, and what was made from it and others counts only beside such a record. `withdraw` and `revoke_root` also work before anything has arrived. What arrives after its withdrawal is stored, gets the outcome `withdrawn` and never counts. `evidence` lists active, disputed, revoked and unbound records, and what is [on hold](#copies-on-hold).
-- A record that names an unknown source waits in quarantine and is admitted when the source arrives. Two different payloads of one root are disputed and support nothing.
-- **Two contents under one record name** and revision are a conflict, whether they came before or after their source. The record is `disputed` until a new revision replaces it, and `project` lists it in `conflicts`. Which content is shown depends on the order, and of the others the journal keeps only the digest. What was made from such a record goes on counting. **Known limit:** if the contents were made from different sources, only those of the one that came first are kept. What happens when one of these sources falls then depends on the order.
+- A record that names an unknown source waits in quarantine and is admitted when the source arrives.
+- **Contents that contradict each other** support nothing: two texts of one origin, or two contents under one record name. What was made from them [waits](#contents-that-contradict-each-other).
 
 **File format.** A journal without bindings keeps schema `novoxpert.world.v1` and projects as before. The first binding or root revocation makes it `novoxpert.world.v2`. Older code refuses that file, because it would ignore the revocations.
 
@@ -87,7 +87,7 @@ Alice sends a story. Dana reads a relation in it, and Ben makes a record of his 
  "made_from": [{"record": "[\"local-owner\",\"reader:dana\",...]", "taken_back_by": ["dana"]}]}
 ```
 
-- **It counts again** while another record that stands says the same about the same origins, for example because Ben reads the story himself or Eve reads it as Dana did. "The same" means an equal payload and equal origins. Only a record that `project` shows as `supported` can do this: no proposal, no disputed record, and none whose name was removed. If [two contents](#withdrawal-by-origin) came under the name of the record that was taken back, nothing says the same as it, because nobody knows which one was used. Records that support each other in a circle do not count for this.
+- **It counts again** while another record that stands says the same about the same origins, for example because Ben reads the story himself or Eve reads it as Dana did. "The same" means an equal payload and equal origins. Only a record that `project` shows as `supported` can do this: no proposal, no disputed record, and none whose name was removed. If [several contents](#contents-that-contradict-each-other) came under the name of the record that was taken back, each of them must be said. Records that support each other in a circle do not count for this.
 - **Everything further on waits too:** what was made from Ben's record, and from that. Each names the record at the beginning.
 - **Who took it back** does not matter. `null` stands for the local owner. `remove_alias` takes only a name and has no such effect.
 - **Your own records too.** Otherwise a participant's withdrawal never puts on hold what the owner of the journal supplied. Here it can, if the owner's record was made from the participant's reading: the owner chose to build on it. The way out: the owner reads the source and stores the same statement as a record of their own. If it says what the participant's reading said, the record that waits counts again.
@@ -99,6 +99,51 @@ Alice sends a story. Dana reads a relation in it, and Ben makes a record of his 
 ```sh
 python -B -m unittest discover -s tests/integration -p test_made_from_taken_back.py
 ```
+
+### Contents that contradict each other
+
+**What is disputed supports nothing, and nothing made from it counts.** It is put on hold with a reason. It is never deleted.
+
+A **content** is what a record says together with what it was made from: its `root` with the text, its `upstream` or its `clauses`. The same content twice is no contradiction. There are two kinds:
+
+| Contradiction | Example | `disputed` | On hold |
+|---|---|---|---|
+| **One name, several contents:** the same record name and revision came with different contents | Dana sends two readings under one name. Or Alice sends one story name with two texts, also through `admit_story` | This record. As soon as one of the contents is stored, `project` lists the record in `conflicts`, for good | What was made from this record, and everything further on |
+| **One origin, several texts:** the records for one `root` give it different texts. Every content counts here that has not fallen, also one of a disputed record | Alice and Mallory give two texts for one root | The originals of this root | Everything that rests on this root |
+
+An origin for which only disputed records stand supports nothing either. A rule with another complete support set still counts.
+
+`project` shows the reason and where it begins:
+
+```json
+{"state": "on_hold", "reason": "made from contents that contradict each other",
+ "made_from": [{"record": "[\"local-owner\",\"reader:dana\",...]", "contents_by": ["dana"]},
+               {"origin": "story-17", "texts": [{"records": ["..."], "supplied_by": ["alice"]},
+                                                {"records": ["..."], "supplied_by": ["mallory"]}]}]}
+```
+
+- **`record`** is a record with several contents. `contents_by` names everybody who supplied one of them. It also stands here if the origin rests on this record.
+- **`origin`** stands here if several records give its texts. For each text it names the records and their suppliers.
+- **A record that was [taken back](#made-from-a-record-that-was-taken-back)** can stand beside them, with `taken_back_by`. A record with several contents has both fields if all of them were taken back. Then the reason is `made from a record that was taken back and from contents that contradict each other`.
+
+**A content can fall alone.** It falls when a record with only this content would not be shown any more: its supplier took it back, or its origins were revoked, taken back by everybody or replaced. If two or more are left, the record stays `disputed`. If one is left, the record says this one and counts again. If none is left, it is not shown. A content whose source has not arrived yet makes the record `disputed` too, but alone it is not shown.
+
+**How it ends:**
+
+| What happens | The record itself | What was made from it before |
+|---|---|---|
+| One name: a new revision comes | The new revision counts | Waits |
+| One name: all contents but one fall | The last one counts | Waits |
+| One name: the origins of all contents are withdrawn | Not shown | Falls with them |
+| One name: the record is taken back, or its name is removed | Not shown | Waits |
+| One origin: only one text is left, because the others were taken back, replaced by a new revision, or lost their name | The originals with this text count | Counts, if it was made from this text. What was made from another text is `disputed`. A rule names origins and not texts, so it counts |
+
+**Why what was made from such a record waits for good:** nobody knows which content was used. It counts again only while **every** content that ever came under this name and revision is also said by a record that stands. As above, that means an equal payload and equal origins, for an original also an equal text, and the state `supported`. The record itself can be the one that says its last content. If the contents have different origins, the origins of what was made from them are not known, and nothing says the same as that. The usual way out is to make it again, from the new revision or directly from the source.
+
+- **A story that `admit_story` stored with two texts.** It writes revision 1 unless you pass `revision`. Alice ends the dispute with the right text and `revision=2`.
+- **One wrong text of an origin.** `withdraw` by the owner takes the whole origin. To remove only the text of Mallory, the owner calls `remove_alias` for her record. [`ask`](reader-port.md#a-copy-of-a-withdrawn-story) names who gave each text.
+- **Order.** The same messages give the same state in every order, and a disputed record shows the same content in every order.
+- **Files.** The file becomes `novoxpert.world.v6` as soon as one name has several contents and something in the file is bound to an origin. Older code refuses it, because it would count what waits. Earlier versions kept only the digest of a second content. In a journal from before, such a content is unknown: the record stays `disputed` until a new revision comes, and what was made from it waits.
 
 ### Copies on hold
 
