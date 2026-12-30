@@ -262,9 +262,16 @@ The list also names a relation or a rule that waits for another cause, with a `r
 - It was [made from a record that was taken back](evidence-and-flow.md#made-from-a-record-that-was-taken-back). `made_from` says who took it back.
 - It rests on [contents that contradict each other](evidence-and-flow.md#contents-that-contradict-each-other). `made_from` says who supplied them, for an origin with several texts who gave each text and in which records. So the owner can find the wrong one and [remove it](evidence-and-flow.md#contents-that-contradict-each-other).
 
+```json
+{"reason": "made from contents that contradict each other",
+ "made_from": [{"origin": "story-17", "texts": [
+    {"names": ["the letter"], "supplied_by": ["alice"], "records": [{"store": "origins:alice", "record": "5f1c...", "revision": 1}]},
+    {"names": ["the letter"], "supplied_by": ["mallory"], "records": [{"store": "origins:mallory", "record": "88ab...", "revision": 1}]}]}]}
+```
+
 An answer that rests on such a record becomes `missing`, or it stays with a second support that is sound.
 
-If the two are really independent, a person can release the source. The note is required, and both are stored:
+If a source on hold is no copy, a person can release it. The note is required, and both are stored:
 
 ```sh
 python -B applications/cli/v3.py release --world world.sqlite3 --story sent --by Mina --note "Both own the book"

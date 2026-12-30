@@ -313,6 +313,13 @@ class OneName(Journal):
         db.close()
         return path
 
+    def test_only_contents_are_left_whose_source_has_not_arrived(self):
+        steps = tell, one, elsewhere, turn, revoke("A")
+        self.assertEqual(self.every_order(*steps)[0], {})
+        found, reasons = self.every_order(*steps, tell_other)
+        self.assertEqual((found, reasons), ({"peer:bob/story": "supported", "reader:dana/relation": "supported", "reader:ben/relation": "on_hold"},
+                                            {"reader:ben/relation": list(said(["dana"]))}))
+
     def test_a_journal_from_before_does_not_know_the_second_content(self):
         eve, cleo = made("eve", SISTER, STORY), made("cleo", AUNT, STORY)
         path = self.old(tell, one, two, turn)
@@ -379,6 +386,15 @@ class OneOrigin(Journal):
         self.assertEqual(found, {"reader:dana/relation": "on_hold", "rules/rule": "on_hold"})
         self.assertEqual(set(map(str, reasons.values())), {str(list(said(["alice"], record="peer:alice/story")))})
 
+    def test_a_corrected_text_does_not_come_back_when_the_name_is_removed(self):
+        """Alice corrects her text and then removes the name. Her present text is left, so nothing contradicts it."""
+        again = lambda w: w.admit_evidence(Key(ME, "reader:ben", "invented/1", "relation", 1), "observation", SCOPE, AUNT, {
+            "provider": "reader", "supplier": "ben"}, "supported", upstream=[Key(ME, *STORY[:1], "invented/1", STORY[1], 2)]).outcome
+        steps = [tale("alice", "wrong"), tale("alice", "right", revision=2), made("dana", SISTER, STORY), again, rule(["A"])]
+        rest = {"reader:dana/relation": "disputed", "reader:ben/relation": "supported", "rules/rule": "supported"}
+        self.assertEqual(self.every_order(*steps), ({**FINE, **rest}, {}))
+        self.assertEqual(self.every_order(*steps, remove("peer:alice", "story", revision=2)), (rest, {}))
+
     def test_an_origin_for_which_only_a_disputed_record_stands(self):
         """The text is the same, but the record says two things about it."""
         def titled(title):
@@ -416,6 +432,25 @@ class OneOrigin(Journal):
         found, _ = self.every_order(*steps, remove("peer:alice", "story"))   # Now Mallory's text is left. Dana read the other one.
         self.assertEqual(found, {"peer:mallory/story": "supported", "reader:dana/relation": "disputed", "reader:ben/relation": "disputed",
                                  "rules/rule": "supported"})
+
+    def test_nobody_knows_which_text_was_right_when_all_names_are_removed(self):
+        steps = tale("alice", "right"), tale("mallory", "wrong"), made("dana", SISTER, STORY), rule(["A"])
+        found, reasons = self.every_order(*steps, remove("peer:alice", "story"), remove("peer:mallory", "story"))
+        self.assertEqual(found, {"reader:dana/relation": "on_hold", "rules/rule": "on_hold"})
+        self.assertEqual({str(r) for r in reasons.values()}, {str([REASON, [{"origin": "A", "texts": self.TEXTS}]])})
+
+    def test_one_participant_who_gave_both_texts_takes_back_both(self):
+        """So the way out is a new revision of the wrong one, or to remove its name."""
+        steps = tale("alice", "right"), tale("alice", "wrong", record="second"), made("dana", SISTER, STORY)
+        fine = {**FINE, "reader:dana/relation": "supported"}
+        self.assertEqual(self.every_order(*steps, lambda w: w.withdraw(ME, "peer:alice", "peer:alice/second", 1, by="alice"))[0], {})
+        self.assertEqual(self.every_order(*steps, remove("peer:alice", "second", by="alice"))[0], fine)
+        self.assertEqual(self.every_order(*steps, tale("alice", "right", record="second", revision=2))[0], {**fine, "peer:alice/second": "supported"})
+
+    def test_an_old_text_stays_disputed_while_two_new_ones_contradict_each_other(self):
+        steps = tale("alice", "old"), made("dana", SISTER, STORY), tale("alice", "new", revision=2), tale("mallory", "wrong"), rule(["A"])
+        self.assertEqual(self.every_order(*steps)[0], {"peer:alice/story": "disputed", "peer:mallory/story": "disputed",
+                                                      "reader:dana/relation": "disputed", "rules/rule": "on_hold"})
 
     def test_the_same_participant_can_begin_it_again(self):
         """``remove_alias`` covers one name up to one revision. Whoever assigns the origins has to stop letting Mallory in."""

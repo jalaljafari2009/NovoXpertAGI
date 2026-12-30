@@ -1397,11 +1397,16 @@ class World:
                     made |= traced[key].alone
                 elif not original and len(clauses) == 1 and len(clauses[0]) == 1:
                     made.add(clauses[0][0])
+            latest = {}
             for row in rows:
                 # Neither taken back as a source nor replaced by a revision with another origin.
                 if row[5] and row[3][0][0] in made and row[0] not in sources and any(
                         row[3] == other[3] for other in last[row[1]][1]):
-                    give(nameless, row)
+                    latest.setdefault((row[1], row[3][0][0]), []).append(row)
+            for found in latest.values():                     # A text that was corrected does not come back.
+                for row in found:
+                    if row[2] == max(other[2] for other in found):
+                        give(nameless, row)
         return {**nameless, **out}
 
     @_one_answer
