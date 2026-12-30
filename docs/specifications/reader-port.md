@@ -133,7 +133,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 - A contested, disputed or unadmitted relation cannot be confirmed.
 - `teach` needs a story that is stored in the same scope, or `--reference TEXT` for a rule that comes from no story. One teaching makes a rule `provisional`, see [provisional and confirmed](#provisional-and-confirmed).
 - `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule.
-- `withdraw` restores the earlier answer. A withdrawn relation does not come back when the text is read again. `withdraw --rule` removes every result, confirmation and teaching of that pair and lists the results in `rules_stopped`. If it is interrupted, run it again. A rule can be taught again by a new command.
+- `withdraw` restores the earlier answer. A withdrawn relation does not come back when the text is read again. `withdraw --rule` removes every result, confirmation and teaching of that pair and lists the results in `rules_stopped`. If it is interrupted, run it again. A rule can be taught again by a new command. With `--from alice` it takes only what [came in a file](shared-rule.md#one-number-one-teaching) from Alice.
 - `--by` is recorded as given. Nobody checks that name. `--scope` is `kinship_text` unless you set it.
 - Exit code 0 means done, 1 refused with a `reason`, 2 malformed. `ask` exits 0 for `answered`, `missing`, `conflict` and `held` alike.
 
@@ -369,7 +369,7 @@ python -B applications/cli/v3.py install --world world.sqlite3 --package family-
 The [package file](../../applications/cli/data/family-rules-1.json) gives the limits, the counts and a counterexample for each rule. [How it was checked](../../research/benchmarks/family-rules-1/README.md) also measures the effect against an empty journal.
 
 - **The package is the teacher.** `origins` shows `"taught_by": "family-rules-1"` and the reference `family-rules-1: always`. The name given with `--by` is kept in the note. The same package never counts twice, whoever installs it.
-- Every rule starts as `provisional`. A person who teaches the same rule on a story confirms it.
+- Every rule starts as `provisional`. A person who teaches the same rule on a story confirms it. **Installing is not a check:** a package and a [received rule](shared-rule.md) do not confirm each other, in either order.
 - A pair with another stored result is left alone and listed in `skipped`. So is a rule under doubt that somebody else taught.
 - **A rule of the package can be [shared](shared-rule.md).** The receiver sees the name of the sender and not the package, because the file does not say who taught a rule. A receiver who has the same package still has one origin. A rule that only came in a file does not keep a rule of the package out.
 - Installing again changes nothing, finishes an interrupted installation and brings back single rules that were withdrawn. It does not lift a doubt. `under_doubt` lists the package rules that are held.
