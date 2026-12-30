@@ -106,7 +106,9 @@ python -B -m unittest discover -s tests/integration -p test_made_from_taken_back
 
 **Who can meet this:** mostly somebody whose program stores what participants send, through `admit_story` or `admit_evidence`. With the commands of `v3.py` alone a text is its own origin. Another text under the same story name is then another origin, so no origin gets two texts.
 
-**One case is left with the commands:** you `read` a corrected text under the old story name. Each relation that is found again is then one name with two contents, and it is `disputed`. Give the corrected text a new story name. Or withdraw the old story: its reading falls, and the new one is left as a proposal that you can confirm.
+**Two cases are left with the commands.** The first: you `read` a corrected text under the old story name. Each relation that is found again is then one name with two contents, and it is `disputed`. Give the corrected text a new story name. Or withdraw the old story: its reading falls, and the new one is left as a proposal that you can confirm.
+
+The second comes with files: one sender gave one number to two teachings, for example with an earlier version of `share`. Then [neither counts](shared-rule.md), and `ask` names only the rule that came first. It ends when the sender takes the rule back and shares it again.
 
 A **content** is what a record says together with what it was made from: its `root` with the text, its `upstream` or its `clauses`. The same content twice is no contradiction. There are two kinds:
 

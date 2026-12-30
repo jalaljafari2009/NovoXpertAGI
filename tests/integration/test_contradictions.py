@@ -655,6 +655,26 @@ class Commands(unittest.TestCase):
         self.ben.direct("withdraw", story="west", by="Ben")
         self.assertEqual((self.ben.ask("Ava", "Cleo")["status"], self.confirm("west")), ("missing", ["not_found"] * 2))
 
+    def test_two_files_from_one_sender_with_one_number_and_the_way_out(self):
+        """An earlier version of ``share`` could give a corrected rule the number of the wrong one."""
+        folder = Path(self.ben.world).parent
+        alice = people.Brain(self, folder, "alice")
+        alice.tell("north")
+        alice.teach("Omid", "north")
+        good = alice.share()
+        for name, order in (("one", 1), ("two", -1)):
+            ben = people.Brain(self, folder, name)
+            for content in [good, people.sealed(good, rule=["mother", "sister", "aunt"])][::order]:
+                ben.receive(content, "alice")
+            out = ben.ask()
+            self.assertEqual(out["status"], "missing")
+            if order == 1:                                             # Only the rule that came first is named.
+                self.assertEqual([(view["names"], view["reason"]) for view in out["on_hold"]], [(["brother daughter niece"], REASON)])
+            ben.receive(alice.take_back(), "alice")
+            self.assertEqual(ben.ask()["status"], "missing")
+            ben.receive(alice.share(), "alice")
+            self.assertEqual(ben.answer()[:2], ("answered", "niece"))
+
     def test_a_corrected_text_under_a_new_name(self):
         """The simple way: nothing is disputed, and the old name can be withdrawn. Also if nobody confirmed it before."""
         for confirmed in (True, False):
