@@ -138,8 +138,9 @@ class History:
         if kind == "strange":                        # In a form that the commands never write.
             a, b = rnd.sample(PEOPLE, 2)
             link = {"head": a, "relation": rnd.choice(WORDS), "tail": b}
+            # A name that is no text stops ``ask`` where another record has the same head and relation, index or not.
             return kind, rnd.choice([
-                {**link, "tail": 7}, {**link, "source": rnd.choice(STORIES), "admission": 5}, {**link, "origin_roots": "peer:1"},
+                {**link, "relation": "odd", "tail": 7}, {**link, "source": rnd.choice(STORIES), "admission": 5}, {**link, "origin_roots": "peer:1"},
                 {**link, "origin_roots": [f"peer:{self.number % 5}", 3]}, {"origin_roots": 5, "rule": rule},
                 {"confirmed": 5, "said": [a, {"b": rule}]}, [a, b], {"n": self.number}]), rnd.choice(["one", "two"]), self.number
         return kind, rnd.choice(["peer", "node"]), rnd.choice(STORIES), rnd.random(), self.number
