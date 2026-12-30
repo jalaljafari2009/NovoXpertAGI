@@ -12,6 +12,7 @@ from itertools import count
 import json
 from pathlib import Path
 import shutil
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -95,7 +96,16 @@ class UnusualPayload(unittest.TestCase):
         few = mock.patch.object(install, "load", lambda name: dict(package, rules=package["rules"][:6]))
         few.start()
         self.addCleanup(few.stop)
-        self.expected = []
+        self.expected, self.name = [], "Fay"
+        reader = mock.patch.object(v3, "ErgtReader", lambda **_: self)
+        reader.start()
+        self.addCleanup(reader.stop)
+
+    def read(self, region, context=None):
+        """Stands in for a reader. It finds the same two relations in every text."""
+        found = (Binding("Ann", self.name, "son", (0, 1)), Binding(self.name, "Gil", "sister", (0, 1)))
+        return ReadResult("fixture", "proposed", "stub", v3.READ_TASKS[region.task] + "/stub", "sha256:" + "0" * 64,
+                          Reading(region.source, found))
 
     def run_on(self, path, op, **fields):
         numbers = count()
@@ -109,7 +119,8 @@ class UnusualPayload(unittest.TestCase):
                 "schema": sharing.FORMAT, "kind": "lesson", "publisher": "Alice", "scope": SCOPE, "rule": ["sister", "son", "nephew"],
                 "teachings": [{"check": "0" * 32, "origins": ["reference:" + "1" * 64]}]}))
         relation = {"relation": ["Ann", "son", "Ben"], "source": "told", "by": "Mina"}
-        return [("ask", {"question": ["Ann", "Cem"]}), ("ask", {"question": ["Ann", "Eli"]}), ("draft", {"question": ["Ann", "Cem"]}),
+        return [("read", {"task": "kinship_text", "text": "Invented.", "source": "new", "context": {"question": ["Ann", "Gil"]}}),
+                ("ask", {"question": ["Ann", "Cem"]}), ("ask", {"question": ["Ann", "Eli"]}), ("draft", {"question": ["Ann", "Cem"]}),
                 ("draft", {"question": ["Ann", "Eli"]}), ("pursue", {"question": ["Ann", "Eli"], "budget": 2}),
                 ("confirm", relation), ("teach", {"rule": RULE, "story": "other", "by": "Sara"}),
                 ("challenge", {"rule": RULE, "reference": "a table", "by": "Nima"}), ("share", {"rule": RULE, "as": "Ben"}),
@@ -218,6 +229,30 @@ class UnusualPayload(unittest.TestCase):
         with mock.patch.object(v3, "_teach", side_effect=shape.WrongShape("rule has a wrong form")):
             out = self.run_on(self.base, "teach", rule=RULE, reference="a book", by="Sara")
         self.assertEqual((out["ok"], out["reason"], out["problem"]), (False, "wrong_shape", "rule has a wrong form"))
+
+    def test_a_reading_with_a_name_that_is_too_long_is_not_stored_in_part(self):
+        self.name = "x" * 501
+        with World(self.base) as w:
+            before = w.project(v3.OWNER)["records"]
+        out = self.run_on(self.base, "read", task="kinship_text", text="Invented.")
+        self.assertEqual((out["ok"], out["stored"]["status"], out["stored"]["reason"]), (False, "failed", "wrong_shape"))
+        with World(self.base) as w:
+            self.assertEqual(w.project(v3.OWNER)["records"], before)
+
+    def test_a_journal_from_before_opens(self):
+        """Its index knew other forms as odd, so it has another version and is built again."""
+        bad = [("", "observation", ["Ann"])]
+        with mock.patch.object(index_module, "SMALL", 0), mock.patch.object(index_module, "VERSION", "novoxpert.world-index/1"):
+            path = self.beside(bad)
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            self.assertEqual(db.execute("SELECT value FROM ix_meta WHERE key='version'").fetchone(), ("novoxpert.world-index/1",))
+        asked = self.run_on(path, "ask", question=["Ann", "Cem"])
+        self.assertEqual([r["record"] for r in asked.pop("unreadable")], ["bad 0"])
+        self.assertEqual(asked, self.run_on(self.base, "ask", question=["Ann", "Cem"]))
+        with mock.patch.object(index_module, "SMALL", 0):
+            self.assertTrue(self.run_on(path, "withdraw", record="bad 0", by="Mina")["ok"])
+        with contextlib.closing(sqlite3.connect(path)) as db:
+            self.assertEqual(db.execute("SELECT value FROM ix_meta WHERE key='version'").fetchone(), (index_module.VERSION,))
 
     def test_planted_faults_are_noticed(self):
         """One lets a wrong shape through when reading, the other leaves it out without a word."""
