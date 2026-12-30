@@ -369,7 +369,7 @@ python -B applications/cli/v3.py install --world world.sqlite3 --package family-
 The [package file](../../applications/cli/data/family-rules-1.json) gives the limits, the counts and a counterexample for each rule. [How it was checked](../../research/benchmarks/family-rules-1/README.md) also measures the effect against an empty journal.
 
 - **The package is the teacher.** `origins` shows `"taught_by": "family-rules-1"` and the reference `family-rules-1: always`. The name given with `--by` is kept in the note. The same package never counts twice, whoever installs it.
-- Every rule starts as `provisional`. A person who teaches the same rule on a story confirms it.
+- Every rule starts as `provisional`. A person who teaches the same rule on a story confirms it. **Installing is not a check:** a package and a [received rule](shared-rule.md) do not confirm each other, in either order.
 - A pair with another stored result is left alone and listed in `skipped`. So is a rule under doubt that somebody else taught.
 - **A rule of the package can be [shared](shared-rule.md).** The receiver sees the name of the sender and not the package, because the file does not say who taught a rule. A receiver who has the same package still has one origin. A rule that only came in a file does not keep a rule of the package out.
 - Installing again changes nothing, finishes an interrupted installation and brings back single rules that were withdrawn. It does not lift a doubt. `under_doubt` lists the package rules that are held.

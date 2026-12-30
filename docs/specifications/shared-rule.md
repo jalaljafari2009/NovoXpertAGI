@@ -70,6 +70,7 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 |---|---|
 | No rule of his own | The received rule answers. It is `provisional`, its `use` is `received`, and `origins` names `alice` |
 | His own teaching of the same rule, from another person and origin | The rule is `confirmed` |
+| A [package](reader-port.md#install-a-package-of-rules) with the same rule, installed before or after | `provisional`. Installing a package checks nothing, so the rule waits until a person teaches it here |
 | His own teaching on the same story | Still one origin, so `provisional` |
 | The same rule from `alice` and from `cleo` | `provisional`. Two names in two files are easy to make up |
 | His own rule with another result | His rule answers and lists hers in `contested_by` |
