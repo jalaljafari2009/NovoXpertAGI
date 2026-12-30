@@ -265,7 +265,8 @@ class World:
 
         A reader lets other readers in, and a writer waits for its end before it commits. With
         ``writes`` other writers wait from the start, so what was read still holds when it is
-        written about. If the block raises, nothing of it is stored.
+        written about. If the block raises, nothing of it is stored. So do not catch an error of the
+        journal inside the block and go on: the half that was done would then be stored.
         """
         if self._whole:
             raise WorldError("A command has one state")

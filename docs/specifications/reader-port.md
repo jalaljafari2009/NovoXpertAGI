@@ -130,6 +130,8 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 
 - `--source` and `--story` take the `source` name that `read` printed. Give each text a name with `read --source`.
 - **Two commands at the same time give the result of one of the two orders.** `ask`, `draft`, `pursue`, `confirm`, `teach`, `challenge`, `withdraw` and `release` see one state of the journal from start to end, and a writer waits until they have finished. Only the search for the hint of `ask` goes on after that. After 30 seconds it answers `world_busy` and has changed nothing.
+- **A writer waits longest beside `pursue` and beside `draft` without an answer,** because both read the whole journal. In [one measurement](../../research/benchmarks/world-index-1/results/waiting-after.json) with 10,000 records and the index, `withdraw` waited about 13 seconds beside `pursue` and 8 beside `draft`. Without the index it took 34 seconds beside `pursue`, and one of three was refused with `world_busy`.
+- **For other programs:** inside `one_state(writes=True)` do not catch an error of the journal and go on. The half that was done would then be stored.
 - `confirm` and `withdraw` act on one record. If several match, the command lists them and changes nothing. Choose with `--source` or `--record`.
 - A contested, disputed or unadmitted relation cannot be confirmed.
 - `teach` needs a story that is stored in the same scope, or `--reference TEXT` for a rule that comes from no story. One teaching makes a rule `provisional`, see [provisional and confirmed](#provisional-and-confirmed).

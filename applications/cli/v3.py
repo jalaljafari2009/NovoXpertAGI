@@ -802,9 +802,17 @@ def stored_graph(request):
         return dict(out, **_refused("world_busy" if _busy(exc) else "world_unusable"))
 
 
+LOCKED = ("database is locked", "database table is locked", "database schema is locked")
+
+
 def _busy(exc):
     """Did another process keep the journal locked for longer than this one waits?"""
-    return any((getattr(e, "sqlite_errorcode", None) or 0) & 0xFF == sqlite3.SQLITE_BUSY for e in (exc, exc.__context__))
+    for error in (exc, exc.__context__):
+        if isinstance(error, sqlite3.Error):
+            code = getattr(error, "sqlite_errorcode", None)          # Python has it from 3.11 on.
+            if code & 0xFF in (5, 6) if code is not None else str(error) in LOCKED:   # SQLITE_BUSY, SQLITE_LOCKED
+                return True
+    return False
 
 
 def handle(request, environ=None):

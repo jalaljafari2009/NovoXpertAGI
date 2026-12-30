@@ -284,6 +284,17 @@ class Pursue(unittest.TestCase):
                     self.assertEqual((out["ok"], out["status"], out["reason"]), (False, "refused", "world_busy"))
                 self.assertEqual(Path(self.world).read_bytes(), before)
 
+    def test_a_locked_journal_is_told_from_a_broken_one_in_python_3_10_too(self):
+        """An error made here has no ``sqlite_errorcode``, like every error before Python 3.11."""
+        self.story("asked", ASKED)
+        for text, reason in (*((text, "world_busy") for text in v3.LOCKED), ("disk I/O error", "world_unusable"),
+                             ("file is not a database", "world_unusable")):
+            error = sqlite3.OperationalError(text)
+            self.assertFalse(hasattr(error, "sqlite_errorcode"))
+            for place in ("_open", "one_state"):                          # Opening the journal wraps the error.
+                with self.subTest(text, place=place), mock.patch.object(World, place, side_effect=error):
+                    self.assertEqual(self.direct("ask", question=["Dan", "Fred"])["reason"], reason)
+
     def test_goals_are_kept_apart(self):
         self.story("asked", ASKED)
         self.story("same", SAME)
