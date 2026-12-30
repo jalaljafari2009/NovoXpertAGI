@@ -119,6 +119,14 @@ class WithdrawalRefused(WorldError):
     """
 
 
+class StoreRefused(WorldError):
+    """A record that a participant supplies goes into a store with the name of this participant after the first colon.
+
+    Otherwise one participant could contradict or replace what another one supplied.
+    """
+    reason = "store_without_supplier_name"
+
+
 class UnsupportedWorld(WorldError):
     """Unknown, foreign or newer schema. No implicit upgrade."""
 
@@ -274,18 +282,20 @@ class World:
 
     def admit(self, key: Key, kind, scope, payload, provenance, state="proposed") -> Admitted:
         """Admit one record. Provenance names the reader, verifier and policy versions."""
-        self._check_provenance(provenance)
+        self._check_provenance(key, provenance)
         with self._transaction():
             generation = self._bump()
             admitted = self._admit(key, kind, scope, payload, provenance, state, generation)
             return self._unless_taken_back(admitted, key.owner)
 
     @staticmethod
-    def _check_provenance(provenance):
+    def _check_provenance(key, provenance):
         if type(provenance) is not dict or "provider" not in provenance:
             raise WorldError("Provenance must name the provider")
         if "supplier" in provenance:
             _text(provenance["supplier"], "supplier")
+            if key.store.partition(":")[2] != provenance["supplier"]:
+                raise StoreRefused(StoreRefused.reason + ": the store of " + key.text)
 
     def _unless_taken_back(self, admitted, owner):
         """Stored in any case, so that the state does not depend on the order of arrival."""
@@ -763,7 +773,7 @@ class World:
         records of one origin are compared. An unknown origin is quarantined. A record that names
         its sources waits there and is admitted when they arrive.
         """
-        self._check_provenance(provenance)
+        self._check_provenance(key, provenance)
         upstream = [k.text if isinstance(k, Key) else k for k in upstream]
         origins = dict(root=root, upstream=upstream, clauses=[sorted(set(c)) for c in clauses], quorum=quorum,
                        content=None if content is None else digest(content))
@@ -878,10 +888,11 @@ class World:
                 "SELECT r.key, r.origin, r.lineage, r.revision, b.clauses, b.content, b.original FROM records r JOIN bindings b "
                 "ON b.key=r.key WHERE r.owner=? AND r.scope=? AND r.kind='observation'", (owner, scope))]
         for key, origin, lineage, revision, clauses, content, original in rows:
-            if key not in gone and revision > floors.get((origin, lineage), -1) and revision >= newest.get(lineage, (-1,))[0]:
-                newest[lineage] = revision, clauses, content, original
-            if revision >= last.get(lineage, (-1,))[0]:
-                last[lineage] = revision, clauses
+            name = origin, lineage
+            if key not in gone and revision > floors.get(name, -1) and revision >= newest.get(name, (-1,))[0]:
+                newest[name] = revision, clauses, content, original
+            if revision >= last.get(name, (-1,))[0]:
+                last[name] = revision, clauses
         out, made, nameless = {}, set(), {}
         for _, clauses, content, original in newest.values():
             if original:
@@ -891,7 +902,7 @@ class World:
         if made - set(out):
             for key, origin, lineage, revision, clauses, content, original in rows:
                 # Neither taken back as a source nor replaced by a revision with another origin.
-                if original and clauses[0][0] in made and key not in sources and last[lineage][1] == clauses:
+                if original and clauses[0][0] in made and key not in sources and last[origin, lineage][1] == clauses:
                     nameless.setdefault(clauses[0][0], set()).add(content)
         return {**nameless, **out}
 
@@ -929,11 +940,12 @@ class World:
                 continue
             if key in gone or revision <= floors.get((origin, lineage), -1):
                 continue
-            if lineage in best and best[lineage]["revision"] >= revision:
+            name = origin, lineage      # "a" with the record "b/c" and "a/b" with the record "c" have the same lineage.
+            if name in best and best[name]["revision"] >= revision:
                 continue
-            best[lineage] = {"key": key, "origin": origin, "revision": revision,
-                             "kind": kind, "scope": sc, "state": state, "digest": value,
-                             "payload": json.loads(payload)}
+            best[name] = {"key": key, "origin": origin, "revision": revision,
+                          "kind": kind, "scope": sc, "state": state, "digest": value,
+                          "payload": json.loads(payload)}
         conflicts = sorted(k for k, in self._db.execute(
             "SELECT DISTINCT q.key FROM quarantine q JOIN records r ON r.key=q.key "
             "WHERE r.owner=? AND q.reason='conflict'", (owner,)))
@@ -943,7 +955,7 @@ class World:
         if self.rooted:
             self._apply_roots(owner, best)
             self._set_aside(owner, best, set(conflicts))
-        return {"records": [best[k] for k in sorted(best)], "conflicts": conflicts}
+        return {"records": [best[k] for k in sorted(best, key=lambda name: name[::-1])], "conflicts": conflicts}
 
     def _apply_roots(self, owner, best):
         """Drop bound records without a live support set. A superseded revision never returns.
@@ -954,7 +966,7 @@ class World:
         bindings = {k: (q, json.loads(c), content) for k, q, c, content in self._db.execute(
             "SELECT key, quorum, clauses, content FROM bindings")}
         states = {}
-        for lineage, item in list(best.items()):
+        for name, item in list(best.items()):
             if item["key"] not in bindings:
                 continue
             scope = item["scope"]
@@ -973,7 +985,7 @@ class World:
             elif item["kind"] == "observation" and any(set(c) <= unrevoked for c in clauses):
                 item["state"] = "disputed"                  # shown, never counted as evidence
             else:
-                del best[lineage]
+                del best[name]
 
     def state_digest(self, owner, scope=None) -> str:
         return digest(self.project(owner, scope))

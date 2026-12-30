@@ -57,7 +57,7 @@ A plain record is withdrawn by its name. If the same receipt was stored a second
 
 ### Who may withdraw
 
-A record can name its `supplier` in its provenance. The local program that admits the record sets it, never the sender. `withdraw`, `remove_alias` and `revoke_root` take the caller as `by`:
+A record can name its `supplier` in its provenance. The local program that admits the record sets it, never the sender. The name of the store then carries the same name after its first colon, for example `reader:dana`. Otherwise `admit` and `admit_evidence` raise `StoreRefused` with the `reason` `store_without_supplier_name`, and nothing is stored. So nobody can contradict or replace the record of somebody else. `withdraw`, `remove_alias` and `revoke_root` take the caller as `by`:
 
 | Caller | May withdraw |
 |---|---|
@@ -72,7 +72,7 @@ A record can name its `supplier` in its provenance. The local program that admit
 
 **What this protects against:** a participant that asks to remove what another one supplied, when the receiving program passes the right name.
 
-**What it does not protect against:** a false name, because a name is not a proof of identity; a program that leaves out `by`; a person who opens the file directly; and somebody who keeps an origin alive with a copy under the same root. That way stays open on purpose: `still_supplied_by` shows it, and the owner can withdraw the whole origin. A copy under a new root is [on hold](#copies-on-hold). Give each participant its own source store name. If two of them use the same record key, the first supplier stays, and the state then depends on who came first. [exchange.py](../../core/orchestration/exchange.py) keeps its own table and compares the publisher itself.
+**What it does not protect against:** a false name, because a name is not a proof of identity; a program that leaves out `by`; a person who opens the file directly; and somebody who keeps an origin alive with a copy under the same root. That way stays open on purpose: `still_supplied_by` shows it, and the owner can withdraw the whole origin. A copy under a new root is [on hold](#copies-on-hold). A program that leaves out the `supplier` speaks for the owner, also in the store of a participant. The name of the store is checked only when something is stored. A journal from before is read as it is, and if two participants shared a store there, the state still depends on who came first. [exchange.py](../../core/orchestration/exchange.py) keeps its own table and compares the publisher itself.
 
 ```sh
 python -B -m unittest discover -s tests/integration -p test_withdrawal_authority.py

@@ -221,7 +221,7 @@ class CopiesInTheJournal(unittest.TestCase):
 
     def test_without_a_content_the_whole_payload_is_compared(self):
         def plain(root, text, store):
-            return lambda w: w.admit_evidence(Key(ME, store, "invented/1", "r", 1), "observation", SCOPE,
+            return lambda w: w.admit_evidence(Key(ME, "peer:" + store, "invented/1", "r", 1), "observation", SCOPE,
                                               {"text": text}, {"provider": "peer", "supplier": store}, "supported", root=root)
         found = self.run_steps(plain("A", TALE, "alice"), plain("B", TALE, "mallory"), plain("C", TALE + " ", "bob"),
                                revoke("A"), look=held)
@@ -601,7 +601,7 @@ class CopiesInTheCommands(unittest.TestCase):
             scope = v3.GRAPH_SCOPE
             (r,) = [r for r in w.project(v3.OWNER, scope)["records"] if r["origin"] == store]
             payload = dict(r["payload"], note="A changed note", story="another name")
-            return lambda: self.put(Key(v3.OWNER, "relay", "invented/1", f"copy-{number}", 1), payload)
+            return lambda: self.put(Key(v3.OWNER, "relay:mallory", "invented/1", f"copy-{number}", 1), payload)
 
     def put(self, key, payload):
         content = (teachings if "rule" in payload else challenges).content_of(payload)
