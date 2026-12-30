@@ -661,7 +661,7 @@ def _take_out(world, scope, request):
         if refusal:
             return refusal
         view = _relation_view(record)
-    # The note goes first. If the process stops in between, the same command finishes the work.
+    # The note goes with it, in the same transaction.
     target = Key(*json.loads(record["key"]))
     world.admit(Key(OWNER, "withdrawal:" + by, "novoxpert.withdrawal/1", digest(target.text)[:32], 1),
                 "objection", scope, {"withdrawn": target.text, "withdrawn_by": by, "note": request.get("note")},

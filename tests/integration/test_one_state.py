@@ -157,6 +157,36 @@ class OneState(unittest.TestCase):
                         self.assertGreater(inside, 0)
                         self.assertEqual(wrong, [])
 
+    def test_a_command_that_stops_at_any_write_leaves_nothing_and_can_be_repeated(self):
+        """After the stop the journal is the one from before, and after the repetition that of an undisturbed run."""
+        relation = {"relation": ["Ann", "son", "Ben"], "source": "told", "by": "Mina"}
+        for name, (op, fields) in {**SECOND, "withdraw --relation": ("withdraw", relation),
+                                   "confirm": ("confirm", relation)}.items():
+            self.start()
+            before = journal(self.path)
+            bump, stops, whole = World._bump, [0], (run(self.path, op, fields), journal(self.path))
+            self.assertTrue(whole[0]["ok"], whole[0])
+            place = 0
+            while True:
+                place, seen = place + 1, [0]
+
+                def stop(world):
+                    seen[0] += 1
+                    if seen[0] == place:
+                        raise KeyboardInterrupt
+                    return bump(world)
+                self.start()
+                try:
+                    with mock.patch.object(World, "_bump", stop):
+                        run(self.path, op, fields)
+                    break
+                except KeyboardInterrupt:
+                    stops[0] += 1
+                with self.subTest(name, place=place):
+                    self.assertEqual(journal(self.path), before)
+                    self.assertEqual((run(self.path, op, fields), journal(self.path)), whole)
+            self.assertGreater(stops[0], 0, name)
+
     def test_ask(self):
         self.check("ask", 64)
 

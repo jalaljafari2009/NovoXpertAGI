@@ -272,8 +272,8 @@ def describe(world: World, owner, scope, schema, pair) -> dict:
 def withdraw_rule(world: World, owner, scope, schema, pair, by, note) -> list | None:
     """Withdraw every result, confirmation and teaching of one pair. Return the results, or None.
 
-    The teachings go first. If the process stops in between, whatever is left is still shown
-    and still found, and the same command finishes the work. What is on hold goes too, so that
+    The teachings go first. If another program calls this outside ``one_state`` and stops in
+    between, whatever is left is still found, and a second call finishes the work. What is on hold goes too, so that
     a release does not bring the rule back.
     """
     records, live = world.project(owner, scope)["records"], teachings(world, owner, scope, schema, pair, on_hold=True)
