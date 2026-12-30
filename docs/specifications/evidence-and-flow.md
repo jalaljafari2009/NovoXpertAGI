@@ -49,7 +49,7 @@ A plain record is withdrawn by its name. If the same receipt was stored a second
 | Lesson | `clauses`, complete sets of roots, each at least as large as `quorum` | No complete set is left |
 
 - `admit_evidence` stores a record with its origins. `bind` adds them to an older record once. A binding never changes.
-- `withdraw` on an original observation revokes its root for good in that scope. A bound copy that arrives later gets the outcome `revoked` and supports nothing. `remove_alias` deletes one name and leaves the source. `withdraw` and `revoke_root` also work before anything has arrived. What arrives after its withdrawal is stored, gets the outcome `withdrawn` and never counts. `evidence` lists active, disputed, revoked and unbound records, and what is [on hold](#copies-on-hold).
+- `withdraw` on an original observation revokes its root for good in that scope. A bound copy that arrives later gets the outcome `revoked` and supports nothing. `remove_alias` deletes one name and leaves the source. If that was its last name, an observation made from this source alone goes on counting, and what was made from it and others counts only beside such a record. `withdraw` and `revoke_root` also work before anything has arrived. What arrives after its withdrawal is stored, gets the outcome `withdrawn` and never counts. `evidence` lists active, disputed, revoked and unbound records, and what is [on hold](#copies-on-hold).
 - A record that names an unknown source waits in quarantine and is admitted when the source arrives. Two different payloads of one root are disputed and support nothing.
 
 **File format.** A journal without bindings keeps schema `novoxpert.world.v1` and projects as before. The first binding or root revocation makes it `novoxpert.world.v2`. Older code refuses that file, because it would ignore the revocations.
@@ -86,13 +86,14 @@ Alice sends a story. Dana reads a relation in it, and Ben makes a record of his 
  "made_from": [{"record": "[\"local-owner\",\"reader:dana\",...]", "taken_back_by": ["dana"]}]}
 ```
 
-- **It counts again** while another record that stands says the same about the same origins, for example because Ben reads the story himself or Eve reads it as Dana did. "The same" means an equal payload and equal origins. Records that support each other in a circle do not count for this.
+- **It counts again** while another record that stands says the same about the same origins, for example because Ben reads the story himself or Eve reads it as Dana did. "The same" means an equal payload and equal origins. Only a record that `project` shows as `supported` can do this: no proposal, no disputed record, and none whose name was removed. Records that support each other in a circle do not count for this.
 - **Everything further on waits too:** what was made from Ben's record, and from that. Each names the record at the beginning.
 - **Who took it back** does not matter. `null` stands for the local owner. `remove_alias` takes only a name and has no such effect.
 - **Your own records too.** Otherwise a participant's withdrawal never puts on hold what the owner of the journal supplied. Here it can, if the owner's record was made from the participant's reading: the owner chose to build on it. The way out: the owner reads the source and stores the same statement as a record of their own. If it says what the participant's reading said, the record that waits counts again.
 - **An original is different.** What was made from it stands while anybody stands behind its origin, see [who may withdraw](#who-may-withdraw).
 - **`release` does not apply.** It is about two sources that are equal, and here a record is wrong. [`ask`](reader-port.md#a-copy-of-a-withdrawn-story) lists such a record in `on_hold` with the reason.
 - **Order and files.** The same messages give the same state in every order. The file becomes `novoxpert.world.v5` as soon as something in it was made from a record that was taken back, also while another record still supports it. That one can fall later, and older code does not know what depends on it. So older code refuses the file. A record stored by an older program does not say what it was made from, so it stays as it was.
+- **Known limit.** The search for the records at the beginning starts once for each record that was taken back. So many of them above one long chain cost their product: 100 above a chain of 1,000 records took 0.16 s for one reading, and one took 0.04 s.
 
 ```sh
 python -B -m unittest discover -s tests/integration -p test_made_from_taken_back.py

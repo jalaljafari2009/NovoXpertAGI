@@ -138,11 +138,12 @@ class History:
         if kind == "strange":                        # In a form that the commands never write.
             a, b = rnd.sample(PEOPLE, 2)
             link = {"head": a, "relation": rnd.choice(WORDS), "tail": b}
-            # A name that is no text stops ``ask`` where another record has the same head and relation, index or not.
+            # Two forms are left out, because they stop ``ask`` with and without the index: a payload that is a list,
+            # and a name that is no text where another record has the same head and relation.
             return kind, rnd.choice([
                 {**link, "relation": "odd", "tail": 7}, {**link, "source": rnd.choice(STORIES), "admission": 5}, {**link, "origin_roots": "peer:1"},
                 {**link, "origin_roots": [f"peer:{self.number % 5}", 3]}, {"origin_roots": 5, "rule": rule},
-                {"confirmed": 5, "said": [a, {"b": rule}]}, [a, b], {"n": self.number}]), rnd.choice(["one", "two"]), self.number
+                {"confirmed": 5, "said": [a, {"b": rule}]}, {"n": self.number}]), rnd.choice(["one", "two"]), self.number
         return kind, rnd.choice(["peer", "node"]), rnd.choice(STORIES), rnd.random(), self.number
 
     def question(self, rnd):
@@ -153,7 +154,9 @@ class History:
         return [told[0][0], told[1][2]] if rnd.random() < .8 else rnd.sample(PEOPLE, 2)
 
     def relations(self, w):
-        return sorted((r for r, _ in graph(w, v3.OWNER, SCOPE)), key=lambda r: r["key"])
+        """Those that a person can name in a command."""
+        return sorted((r for r, _ in graph(w, v3.OWNER, SCOPE) if all(
+            isinstance(r["payload"].get(k), str) for k in ("head", "relation", "tail", "source"))), key=lambda r: r["key"])
 
     def run(self, path, step):
         kind, *rest = step

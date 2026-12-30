@@ -1,0 +1,72 @@
+[
+ {
+  "odd": 0,
+  "question": {
+   "median_ms": 97.2,
+   "max_ms": 146.6,
+   "runs": 10
+  },
+  "confirm": {
+   "median_ms": 60.5,
+   "max_ms": 70.5,
+   "runs": 10
+  },
+  "reads_everything": false
+ },
+ {
+  "odd": 1,
+  "question": {
+   "median_ms": 107.4,
+   "max_ms": 127.1,
+   "runs": 10
+  },
+  "confirm": {
+   "median_ms": 76.65,
+   "max_ms": 88.8,
+   "runs": 10
+  },
+  "reads_everything": false
+ },
+ {
+  "odd": 10,
+  "question": {
+   "median_ms": 138.0,
+   "max_ms": 311.3,
+   "runs": 10
+  },
+  "confirm": {
+   "median_ms": 84.30000000000001,
+   "max_ms": 101.7,
+   "runs": 10
+  },
+  "reads_everything": false
+ },
+ {
+  "odd": 100,
+  "question": {
+   "median_ms": 329.5,
+   "max_ms": 348.5,
+   "runs": 10
+  },
+  "confirm": {
+   "median_ms": 293.25,
+   "max_ms": 393.8,
+   "runs": 10
+  },
+  "reads_everything": false
+ },
+ {
+  "odd": 101,
+  "question": {
+   "median_ms": 20170.4,
+   "max_ms": 20480.0,
+   "runs": 3
+  },
+  "confirm": {
+   "median_ms": 3998.1,
+   "max_ms": 4076.5,
+   "runs": 3
+  },
+  "reads_everything": true
+ }
+]

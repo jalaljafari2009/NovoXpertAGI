@@ -124,6 +124,17 @@ class RootTests(unittest.TestCase):
         w.remove_alias(OWNER, "verifier:x", "verifier:x/a-renamed", 1)         # no record shows it any more
         self.assertEqual((lessons(w), active(w)), (set(), {"B"}))
 
+    def test_what_was_made_from_a_source_that_lost_its_last_name(self):
+        """Made from it alone it goes on counting. Made from it and another one it needs such a record beside it."""
+        shown = lambda w: {r["payload"]["name"] for r in w.project(OWNER, SCOPE)["records"]}
+        for i, (alone, expected) in enumerate(((True, {"b", "both", "alone"}), (False, {"b"}))):
+            w = self.open(f"{i}.sqlite3")
+            observe(w, "a", "A"), observe(w, "b", "B"), copy(w, "both", "a", "b")
+            if alone:
+                copy(w, "alone", "a")
+            w.remove_alias(OWNER, "verifier:x", "verifier:x/a", 1)
+            self.assertEqual(shown(w), expected)
+
     def test_a_late_third_origin_a_corrected_receipt_and_a_dependent_decision(self):
         w = self.open()
         observe(w, "a", "A"), observe(w, "b", "B"), teach(w, "r", ["A", "B"])

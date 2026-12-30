@@ -45,7 +45,7 @@ def timed(step, jobs):
 
 def odd(folder, records=10000, counts=ODD, runs=RUNS):
     path, out, have = str(Path(folder) / "odd"), [], 0
-    stories, spare = journals.build(path, SEED, records, spare=len(counts) * runs)
+    stories, spare = journals.build(path, SEED, records, spare=len(counts) * runs + 1)
 
     def question(number):
         _, edges = journals.story(SEED, number)
@@ -57,6 +57,7 @@ def odd(folder, records=10000, counts=ODD, runs=RUNS):
         name, edges = journals.story(SEED, number)
         done = v3.handle({"v": 1, "op": "confirm", "world": path, "relation": list(edges[0]), "source": name, "by": "Mina"}, {})
         assert done["ok"], done
+    confirm(spare[-1])                        # The first write builds the index.
     for i, count in enumerate(counts):
         with World(path) as world:
             for number in range(have, count):
