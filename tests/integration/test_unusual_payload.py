@@ -198,7 +198,7 @@ class UnusualPayload(unittest.TestCase):
 
         def reading(head):
             return ReadResult("fixture", "proposed", "stub", "stub/1", "0" * 64, Reading(
-                (Binding("Ann", "son", "Ben", (0, 1), 1.0), Binding(head, "son", "Ben", (0, 1), 1.0)), (), ()), None)
+                "told", (Binding("Ann", "Ben", "son", (0, 1)), Binding(head, "Ben", "son", (0, 1)))))
         with World(self.base) as w:
             before = stored(w)
             for number, refused in enumerate((

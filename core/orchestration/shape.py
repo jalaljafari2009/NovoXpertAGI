@@ -106,6 +106,10 @@ COMMON = {"origin_roots": _any_words, "depends_on": _maybe(_named), "source": _m
           "reference": _maybe(_word), "admission": _maybe(_word)}
 
 
+_SHOWN = {field: form for form in FORMS for field in form[0]}
+_NOTHING = {}
+
+
 def is_rule(value) -> bool:
     """Three words. Another program may use a field ``rule`` for something else."""
     return _words(3)(value)
@@ -115,7 +119,7 @@ def fault(payload) -> str | None:
     """What is wrong with the shape of one payload, in a few words, or None."""
     if type(payload) is not dict:
         return "the payload is not an object"
-    schema, wanted = payload.get("schema"), [({}, COMMON)]
+    schema, wanted = payload.get("schema"), [(_NOTHING, COMMON)]
     if "schema" in payload and not _word(schema):
         return "the name of the schema has a wrong form"
     if schema in SCHEMAS:
@@ -123,15 +127,15 @@ def fault(payload) -> str | None:
     elif schema is not None and schema.startswith("novoxpert.") and schema not in OTHERS:
         return "the schema is not known"
     if schema not in OTHERS:
-        wanted += [(needed, may) for shown, needed, may in FORMS if any(f in payload for f in shown)]
+        wanted += {form[0]: form[1:] for f in payload if (form := _SHOWN.get(f))}.values()
     for needed, may in wanted:
         for field, good in needed.items():
             if field not in payload:
                 return f"{field} is missing"
             if not good(payload[field]):
                 return f"{field} has a wrong form"
-        for field, good in may.items():
-            if field in payload and not good(payload[field]):
+        for field in payload.keys() & may.keys():
+            if not may[field](payload[field]):
                 return f"{field} has a wrong form"
     return None
 
@@ -151,7 +155,10 @@ def checked(payload):
 
 def records(world, owner, scope) -> list[dict]:
     """The live records of one scope that the commands can read."""
-    return [r for r in world.project(owner, scope)["records"] if fault(r["payload"]) is None]
+    view = world.project(owner, scope)
+    if "readable" not in view:                                # ``install`` keeps one view for many readers.
+        view["readable"] = [r for r in view["records"] if fault(r["payload"]) is None]
+    return view["readable"]
 
 
 def misshapen(world, owner, scope) -> list[dict]:
