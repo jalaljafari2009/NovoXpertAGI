@@ -129,7 +129,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 ```
 
 - `--source` and `--story` take the `source` name that `read` printed. Give each text a name with `read --source`.
-- **Two commands at the same time give the result of one of the two orders.** `ask`, `draft`, `pursue` and `withdraw` see one state of the journal from start to end, and a writer waits until they have finished. After 30 seconds it answers `world_busy` and has changed nothing.
+- **Two commands at the same time give the result of one of the two orders.** `ask`, `draft`, `pursue`, `confirm`, `teach`, `challenge`, `withdraw` and `release` see one state of the journal from start to end, and a writer waits until they have finished. Only the search for the hint of `ask` goes on after that. After 30 seconds it answers `world_busy` and has changed nothing.
 - `confirm` and `withdraw` act on one record. If several match, the command lists them and changes nothing. Choose with `--source` or `--record`.
 - A contested, disputed or unadmitted relation cannot be confirmed.
 - `teach` needs a story that is stored in the same scope, or `--reference TEXT` for a rule that comes from no story. One teaching makes a rule `provisional`, see [provisional and confirmed](#provisional-and-confirmed).
@@ -230,7 +230,7 @@ The same command, four times, for the family of the example above. Main fields o
 - A rule [under doubt](#challenge-a-rule) counts as missing. `pursue` asks for that pair once, and `held` shows the rule and who challenged it. Teaching the same rule again on the same origin does not close the question.
 - A question is closed when a rule for its pair is stored. If that rule is withdrawn later, asking again costs one more unit.
 - `pursue` never answers its question and never confirms or teaches. It writes only its own record, and only when the outcome changes. The record is stored before the output is printed, so a stop in between never charges an open question twice.
-- If the graph or the goal changes while a call is running, it may be refused with `goal_changed_meanwhile`. Nothing is charged. Run it again.
+- If somebody else writes while a call is running, that writer waits, so the question is never charged twice.
 - The choice and the budget use the [existing planner](../../core/orchestration/README.md), with one skill: asking a person.
 
 **Limits.** A goal is one question in one direction, with or without `--source`. Two goals that need the same rule each ask once. `--budget` counts questions, not time or tokens. Nobody is contacted: a person has to read the output.

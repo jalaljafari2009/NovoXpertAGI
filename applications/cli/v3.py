@@ -717,8 +717,9 @@ def _pursue(world, scope, request):
 def _change(op, command):
     def run(world, scope, request):
         from applications.cli.near import about_command
-        # A withdrawal is all or nothing. It has several parts, and what it says must be what it did.
-        whole = world.one_state(writes=True) if op == "withdraw" else nullcontext()
+        # All or nothing: a command has several parts, and what it says must be what it did.
+        # ``share`` tries the takeback on a copy, which cannot be made while this one writes.
+        whole = nullcontext() if op == "share" else world.one_state(writes=True)
         with whole, world.near(OWNER, scope, about_command(world, op, request)):
             return command(world, scope, request)
     return run
