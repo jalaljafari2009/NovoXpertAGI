@@ -1,23 +1,21 @@
 # SPDX-License-Identifier: MIT
 """Two commands at once: the outcome is that of one of the two orders.
 
-One command is halted at a place where it reads or writes the journal, and the other one runs
-there. It finishes, or it waits because the journal is locked. Afterwards both outputs and the
-whole journal must equal those of one order. A second test starts two real processes together.
+One command is halted at a place where it reads or writes the journal, and another process runs
+the other one there. It finishes, or it waits because the journal is locked. Afterwards both
+outputs and the whole journal must equal those of one order.
 
 NOVOX_PLACES=all halts at every place. By default it is a sample. Everything here is invented.
 """
 from __future__ import annotations
 
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import shutil
 import sqlite3
-import subprocess
-import sys
 import tempfile
-import threading
 import unittest
 from unittest import mock
 
@@ -26,7 +24,7 @@ from applications.cli import v3
 from core.orchestration import index as index_module
 from core.orchestration.world import Key, World
 
-ROOT, SCOPE = Path(__file__).resolve().parents[2], v3.GRAPH_SCOPE
+SCOPE = v3.GRAPH_SCOPE
 PEOPLE, RULE = ["Ann", "Cem"], ["son", "sister", "niece"]
 FIRST = {"ask": {}, "draft": {}, "pursue": {"budget": 3}}
 SECOND = {
@@ -58,8 +56,30 @@ def journal(path):
     return out
 
 
+def worker(pipe):
+    """The other process: one command after another, until None comes."""
+    for small, path, command in iter(pipe.recv, None):
+        with mock.patch.object(index_module, "SMALL", small):
+            pipe.send(run(path, *command))
+
+
 class OneState(unittest.TestCase):
     maxDiff = 2000
+
+    @classmethod
+    def setUpClass(cls):
+        # A thread of this process will not do: while it waits for the lock, the first command may stand still too.
+        spawn = multiprocessing.get_context("spawn")
+        cls.pipe, end = spawn.Pipe()
+        cls.other = spawn.Process(target=worker, args=(end,), daemon=True)
+        cls.other.start()
+        end.close()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.pipe.send(None)
+        cls.other.join(60)
+        cls.pipe.close()
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -92,34 +112,28 @@ class OneState(unittest.TestCase):
     def halted(self, first, second, place):
         """(result, did the first reach the place, did the second finish while the first was halted)."""
         self.start()
-        seen, result, done, other = [0], {}, [False], None
-
-        def act():
-            result["second"] = run(self.path, *second)
+        seen, done, connect = 0, False, sqlite3.connect
 
         def look(statement):
-            nonlocal other
-            if threading.current_thread() is not main or statement.startswith("--"):
+            nonlocal seen, done
+            if statement.startswith("--"):
                 return
-            seen[0] += 1
-            if seen[0] == place:
-                other = threading.Thread(target=act)
-                other.start()
-                other.join(WAIT)
-                done[0] = not other.is_alive()
-        main, connect = threading.current_thread(), sqlite3.connect
+            seen += 1
+            if seen == place:
+                self.pipe.send((index_module.SMALL, self.path, second))
+                done = self.pipe.poll(WAIT)
 
         def watched(*args, **kwargs):
             db = connect(*args, **kwargs)
-            if threading.current_thread() is main and args[0] == self.path:
+            if args[0] == self.path:
                 db.set_trace_callback(look)
             return db
         with mock.patch.object(sqlite3, "connect", watched):
-            result["first"] = run(self.path, *first)
-        if other is None:
+            mine = run(self.path, *first)
+        if seen < place:
             return None, False, False
-        other.join()
-        return ([result["first"], result["second"]], journal(self.path)), True, done[0]
+        other = self.pipe.recv()
+        return ([mine, other], journal(self.path)), True, done
 
     def places(self, first, second):
         """Halt the first command at its places, and return (halted, overlapping, wrong results)."""
