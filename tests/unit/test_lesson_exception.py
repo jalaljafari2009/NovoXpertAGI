@@ -520,6 +520,86 @@ class Contested(unittest.TestCase):
         self.assertEqual((says(got)[1], len(named(got))), ("exception_unknown", 4003))
 
 
+class Settled(unittest.TestCase):
+    """What the page says about doubt beside a sound no, several accused fields and the two walks. f is accused, w is the other key field."""
+    WHOLE = ASKS[:2] + ('fact:belongs_to_one:["f","w"]:g',)
+
+    def check_rows(self, rows):
+        for key, more, want, known in rows:
+            with self.subTest(key=key, more=more):
+                got = look(key, setting(key, more))
+                self.assertEqual((says(got), got.get("exception")), (want, known))
+                if want == DEFECT:
+                    self.assertEqual(named(got), {"e", "nf", "pg", *more.split()})
+
+    def test_a_doubt_that_no_reply_could_use_does_not_stop_a_sound_no(self):
+        self.check_rows((
+            ("fw", "w:no kw:maybe", DEFECT, "whole_key_open"),              # wider than the key: says nothing about the key
+            ("fw", "w:no kw:yes kw:no", DEFECT, "whole_key_open"),
+            ("fxy", "xy:no kxy:maybe", DEFECT, "whole_key_open"),
+            ("fw", "kw:no w:maybe", DEFECT, "whole_key_open"),              # narrower than the no: answered by it
+            ("fw", "fw:no fkw:maybe", DEFECT, "none_applies"),              # the whole key is answered
+            ("fw", "fw:no w:maybe fw>k:yes kw:maybe", DEFECT, "none_applies")))
+
+    def test_a_doubt_about_the_whole_key_asks_about_the_whole_key(self):
+        whole = ASKS[:2] + ('fact:belongs_to_one:["f","x","y"]:g',)
+        self.check_rows((
+            ("fw", "w:no fw:maybe", self.WHOLE, None), ("fw", "w:no fw:yes fw:no", self.WHOLE, None),
+            ("fxy", "xy:no fxy:maybe", whole, None),
+            ("fw", "w:no fw>k:yes kw:maybe", self.WHOLE, None),             # k follows from the key, so the doubt is about the key
+            ("fw", "w:maybe", ASKS[:2] + ("fact:belongs_to_one:w:g",), None)))
+        self.assertEqual(says(look("fw", setting("fw", "w:no f>k:yes kw:maybe"))), DEFECT)      # Limit 6: f>k is not followed.
+        # Either reply settles it, so the question is worth asking.
+        for start in ("w:no", "w:no fw>k:yes kw:maybe"):
+            self.check_rows((("fw", start + " fw:yes", EXCEPTED, None),))
+            self.assertEqual(says(look("fw", setting("fw", start + " fw:no"))), DEFECT)
+
+    def test_a_no_does_not_walk_through_its_target_or_back_into_its_fields(self):
+        doubt = {("fields:" + spelled("mn"), "belongs_to_one:a")}
+        through = setting("fa", "a:yes m>a:yes gm>a:yes mn>a:no")
+        self.assertEqual(says(look("fa", through, doubt=doubt)), EXCEPTED)
+        self.check_rows((("fw", "w:yes g>m:yes gkw>m:no", EXCEPTED, None),))
+
+    def test_the_no_with_the_fewest_fields_is_named(self):
+        self.check_rows((("fw", "w>m:yes m:yes w:no mp:no", answer("CON w>g", "fw"), None),
+                         ("fw", "w>a:yes a:yes w:no ap:no", answer("CON w>g", "fw"), None)))
+
+    def test_a_no_with_its_target_among_its_fields_accuses_nobody(self):
+        self.check_rows((("fw", "gw:no", ASKS[:2] + ("fact:belongs_to_one:w:g",), None),))
+
+    def test_two_accused_fields(self):
+        """Both are unique inside g only."""
+        both = dict(setting("fe"), ne=fact("e", "namespace", "local_to:g"))
+        ask = {k: ASKS[:2] + (f"fact:belongs_to_one:{k}:g",) for k in "fe"}
+        self.assertEqual(says(look("fe", both)), ask["e"])                  # f comes first, and e is asked about
+        self.assertEqual(says(look("ef", both)), ask["f"])
+        # e alone fixes g, so f is excepted. Whether f fixes g is not known, and that keeps the lesson silent about e.
+        for key in ("fe", "ef"):
+            got = look(key, dict(both, x=step("e", "g")))
+            self.assertEqual((says(got), got["bindings"]), (ask["f"], {"$f": "e", "$g": "g"}))
+            self.assertEqual(says(look(key, dict(both, x=step("e", "g"), y=step("f", "g", "no")))), DEFECT)
+            self.assertEqual(says(look(key, dict(both, x=step("e", "g"), y=step("f", "g")))), EXCEPTED)
+
+    def test_a_missing_namespace_goes_before_an_exception_and_after_a_question(self):
+        facts = {k: f for k, f in setting("fwz", "w:yes").items() if k != "nz"}
+        self.assertEqual(says(look("fwz", facts)), ("abstain", "unknown_fact", "fact:namespace:z"))
+        self.assertEqual(says(look("fwz", dict(facts, z1=fact("z", "namespace", "global"), z2=fact("z", "namespace", "local_to:h")))),
+                         ("abstain", "unknown_fact", "conflict:namespace:z"))
+        del facts["w:yes"]
+        self.assertEqual(says(look("fwz", facts)), answer("ASK", "fwz"))
+
+    def test_an_exception_on_hold_shows_in_the_field_exception(self):
+        for record in ("held", "older"):
+            for key, more, known in (("f", "", "none_applies"), ("fw", "w:no", "whole_key_open"), ("fw", "fw:no", "none_applies")):
+                got = look(key, setting(key, more), record)
+                self.assertEqual((says(got), got["exception"], "e" in named(got)), (DEFECT, known, True))
+
+    def test_a_contest_over_a_yes_in_doubt_is_named(self):
+        more = "w:yes abw:no a>c:yes c:yes"
+        got = look("fw", setting("fw", more), doubt={("field:a", "belongs_to_one:c")})
+        self.assertEqual((says(got), named(got)), (answer("CON abw>g", "fw"), {"e", "nf", "pg", *more.split()}))
+
+
 class Journal(unittest.TestCase):
     def setUp(self):
         self.world = World(":memory:")

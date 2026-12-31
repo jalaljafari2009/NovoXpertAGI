@@ -248,11 +248,25 @@ def _contested(matters, denied, touch):
             {m for m in order if cone[m] & meets})
 
 
+def _key_in_doubt(steps, key, field, denied, doubted):
+    """Is one of the ``doubted`` sets of fields about the key itself, and not answered by a ``denied`` one?
+
+    It is about the key when the key reaches all its fields. As in a path, what ``field`` alone
+    belongs to is not followed.
+    """
+    reached, before = set(key), 0
+    while len(reached) > before:
+        before = len(reached)
+        reached |= {m[1] for name in reached for m in steps.get(name, ()) if m[0] <= reached and m[0] != {field}}
+    return any(fields <= reached and not any(fields <= no for no in denied) for fields in doubted)
+
+
 def _excepted(said, key, field, group):
-    """(true, unknown or false, keys of the facts that decide it, is a no stated about the whole key,
+    """(true, unknown, whole or false, keys of the facts that decide it, is a no stated about the whole key,
     the first no that contests the path)
 
-    Does the key already fix the group? ``field`` is the key field that the lesson accuses.
+    Does the key already fix the group? ``field`` is the key field that the lesson accuses. ``whole``:
+    not known, and only an answer about the whole key can help, because the other fields are answered.
     """
     others = [name for name in key if name != field]
     near = _near(_by_field(said), others)
@@ -267,8 +281,12 @@ def _excepted(said, key, field, group):
     whole, yes = "no" in about(key), [m for m in said if said[m][0] == "yes"]
     path = _first_path(_by_field(yes), key, field, group)
     if path is None:
-        refuted = "no" in about(others) and "open" not in about(others)
-        return "false" if not others or refuted else "unknown", named(near), whole, None
+        value = "false" if not others or whole else "unknown"
+        if value == "unknown" and "no" in about(others):
+            denied, doubted = ([m[0] for m in near if m[1] == group and said[m][0] == v and m[0].issuperset(others)]
+                               for v in ("no", "open"))
+            value = "whole" if _key_in_doubt(_by_field(yes), key, field, denied, doubted) else "false"
+        return value, named(near), whole, None
     # A no contests also when it is in doubt itself. ``may``: a yes that would stand without the other voices.
     denied = sorted((m for m in said if "no" in said[m][2]), key=lambda m: (len(m[0]), sorted(m[0]), m[1]))
     may = [m for m in said if said[m][0] == "open" and "yes" in said[m][2]]
@@ -421,7 +439,7 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
                 excepted = True
                 continue
             if value != "false":
-                fields, target = against or (key if len(key) > 2 else [f for f in key if f != name], group)
+                fields, target = against or (key if len(key) > 2 or value == "whole" else [f for f in key if f != name], group)
                 kind = "fact" if not against else "conflict" if said[against][0] == "no" else "conflict_in_doubt"
                 asked = _spelled(fields) if len(fields) > 1 else next(iter(fields))
                 needs = f"{kind}:{BELONGS}{asked}:{target}"
