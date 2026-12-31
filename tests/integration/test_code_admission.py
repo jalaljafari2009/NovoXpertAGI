@@ -96,16 +96,22 @@ class CodeAdmission(unittest.TestCase):
         reg, read = region(text), reading(spans)
         event = admit(reg, FixtureReader({reg.digest: read}).read(reg), "fixture", syntax_checker)
         prior, run = {"id": 1}, [{"id": 1}, {"id": 2}]
-        # The memory already held {"id": 1}, so the run kept only its second row.
+        # A caller handed in a memory that already held {"id": 1}, so the run kept only its second row.
         wrapped = [([prior, *run], [0, 2]), ([prior, {"id": 1}], [0]),
                    ([prior, {"id": 2}, {"id": 2}], [0, 1])]
         supported = self.store(reg, read, evidence=evidence(event, cases=wrapped))
         self.assertEqual((supported.admission["status"], supported.admission["usable"]), ("unresolved", True))
         # Reported on its own, the same run looks like a contradiction and is disputed for good.
-        alone = evidence(event, cases=[(run, [1])])
-        disputed = self.store(reg, read, evidence=alone)
-        self.assertEqual((disputed.admission["reason"], disputed.admission["usable"]), ("behaviour_conflict", False))
-        self.assertEqual(self.store(reg, read).admission["status"], "disputed")
+        # In each report only one part is wrong, so each of the two checks has to notice it alone.
+        # `repeat` is no way out: its first call starts with an empty memory too.
+        good, alone = evidence(event), {"rows": run, "kept": [1]}
+        for bad in (dict(good, cases=[*good["cases"], alone]),
+                    dict(good, repeat={"rows": run, "kept": [[1], [1]]})):
+            with self.subTest(bad=bad), World(":memory:") as self.world:
+                self.assertTrue(self.store(reg, read, evidence=good).admission["usable"])
+                disputed = self.store(reg, read, evidence=bad).admission
+                self.assertEqual((disputed["reason"], disputed["usable"]), ("behaviour_conflict", False))
+                self.assertEqual(self.store(reg, read).admission["status"], "disputed")
 
     def test_withdrawn_admission_is_not_restored_by_reading_again(self):
         reg = region()

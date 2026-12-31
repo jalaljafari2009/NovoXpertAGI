@@ -1,4 +1,4 @@
-# The same suites as `python -B scripts/check.py`, side by side and on two systems.
+# The same suites as `python -B scripts/check.py` and the editor tests, side by side and on two systems.
 # Offline, standard library only, no secrets.
 name: checks
 on:
@@ -12,14 +12,18 @@ concurrency:
   cancel-in-progress: true
 jobs:
   suite:
-    name: ${{ matrix.suite }} (${{ matrix.os }})
+    name: ${{ matrix.suite }} (${{ matrix.os }}${{ matrix.python != '3.13' && format(', Python {0}', matrix.python) || '' }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        suite: [unit, integration, distributed, privacy, reproducibility, skill-transfer, skill-transfer-lab, links, data]
+        suite: [unit, integration, distributed, privacy, reproducibility, skill-transfer, skill-transfer-lab, links, data, editor]
+        python: ["3.13"]
+        include:
+          # The oldest version that we promise. Everything in one run.
+          - {os: ubuntu-latest, suite: all, python: "3.10"}
     defaults:
       run:
         shell: bash
@@ -30,12 +34,18 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        if: matrix.suite == 'editor'
+        with:
+          node-version: "22"
       - run: |
           case "${{ matrix.suite }}" in
             skill-transfer) cd research/experiments/skill-transfer && python -B -m unittest discover -s tests ;;
             skill-transfer-lab) cd research/experiments/skill-transfer/lab && python -B -m unittest discover -s . ;;
             links) python -B -c "import sys; sys.path.insert(0, 'scripts'); import check; check.check_links()" ;;
             data) python -B research/data/check_data.py ;;
+            editor) node --test tests/editor/actions.test.cjs ;;
+            all) python -B scripts/check.py ;;
             *) python -B -m unittest discover -s "tests/${{ matrix.suite }}" ;;
           esac
