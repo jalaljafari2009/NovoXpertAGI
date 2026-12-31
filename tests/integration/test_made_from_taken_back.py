@@ -15,14 +15,14 @@ import unittest
 from unittest import mock
 
 from applications.cli import v3
-from core.orchestration.world import HELD_SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA, TRACED_SCHEMA, Key, World
+from core.orchestration.world import CONTRADICTED_SCHEMA, HELD_SCHEMA, ROOTED_SCHEMA, SUPPLIED_SCHEMA, TRACED_SCHEMA, Key, World
 sys.path.insert(0, str(Path(__file__).parent))
 import test_copies_on_hold as base  # noqa: E402
 import test_shared_rule as people  # noqa: E402
 
 ME, SCOPE = base.ME, base.SCOPE
-by_name, held, release, revoke, states, supply = (getattr(base, n) for n in (
-    "by_name", "held", "release", "revoke", "states", "supply"))
+by_name, held, release, revoke, states, supply, then = (getattr(base, n) for n in (
+    "by_name", "held", "release", "revoke", "states", "supply", "then"))
 REASON = "made from a record that was taken back"
 READ = {"head": "Ava", "relation": "sister", "tail": "Ben"}
 TURNED = {"head": "Ben", "relation": "brother", "tail": "Ava"}
@@ -145,7 +145,7 @@ class MadeFromTakenBack(unittest.TestCase):
         self.assertEqual(self.run_steps(*steps, by_name("alice", by="alice"), look=look), ({}, {}))
 
     def test_the_owner_takes_a_reading_back(self):
-        found = self.every_order(tell, read, turn, take_back("dana", by=False), look=look)
+        found = self.every_order(tell, read, turn, look=then(take_back("dana", by=False), look))
         self.assertEqual(found[1], {"reader:ben/relation": (REASON, [("reader:dana/relation", [None])])})
 
     def test_a_record_of_the_owner_waits_too_and_the_owner_has_a_way_out(self):
@@ -193,10 +193,11 @@ class MadeFromTakenBack(unittest.TestCase):
                            {"provider": "reader", "supplier": "eve"}, "supported")
         steps = (tell, read, eve, turn, back)
         self.assertEqual(self.run_steps(*steps, look=lambda w: (self.schema(w), look(w)[1])), (TRACED_SCHEMA, {}))
-        for falls in (take_back("eve"), take_back("eve", by=False), made("eve", aunt, STORY), made("eve", aunt, STORY, revision=2),
+        second = made("eve", aunt, STORY)                                          # Two contents need a newer format.
+        for falls in (take_back("eve"), take_back("eve", by=False), second, made("eve", aunt, STORY, revision=2),
                       admit, lambda w: w.remove_alias(ME, "reader:eve", "reader:eve/relation", 1)):
             self.assertEqual(self.run_steps(*steps, falls, look=lambda w: (self.schema(w), states(w)["reader:ben/relation"])),
-                             (TRACED_SCHEMA, "on_hold"))
+                             (CONTRADICTED_SCHEMA if falls is second else TRACED_SCHEMA, "on_hold"))
         for order in permutations((read, eve, turn, back)):                       # The same format in every order.
             self.assertEqual(self.run_steps(tell, *order, look=self.schema), TRACED_SCHEMA)
 
@@ -294,24 +295,37 @@ class MadeFromTakenBack(unittest.TestCase):
 
 
 class EarlyWithdrawal(unittest.TestCase):
-    """The owner withdraws a record by its name before it arrives."""
+    """The owner withdraws a record by its name. What was there goes with its source. What comes afterwards goes alone."""
     setUp, run_steps, every_order, schema = (getattr(base.CopiesInTheJournal, name) for name in (
         "setUp", "run_steps", "every_order", "schema"))
 
-    def test_a_copy_waits_although_the_source_arrived_after_its_withdrawal(self):
-        found = self.every_order(tell, by_name("alice"), supply("mallory", "B"), look=lambda w: (states(w), held(w)))
-        self.assertEqual(found, ({"peer:mallory/story": "on_hold"}, {"B": {"A": [None]}}))
+    def before_and_after(self, *others, look):
+        """What ``look`` says if Alice's story was there when the owner withdrew it, and if it came later. Each in every order."""
+        withdrawn, out = by_name("alice"), []
+        for was_there in (True, False):
+            seen = [self.run_steps(*order, look=look) for order in permutations((tell, withdrawn, *others))
+                    if (order.index(tell) < order.index(withdrawn)) == was_there]
+            self.assertTrue(all(found == seen[0] for found in seen), seen)
+            out.append(seen[0])
+        return out
 
-    def test_another_record_of_the_same_origin_falls_in_every_order(self):
-        found = self.every_order(tell, by_name("alice"), supply("bob", "A"), made("eve", READ, ("peer:bob", "story")), look=states)
-        self.assertEqual(found, {})
+    def test_a_copy_waits_only_for_a_source_that_was_there(self):
+        found = self.before_and_after(supply("mallory", "B"), look=lambda w: (states(w), held(w)))
+        self.assertEqual(found, [({"peer:mallory/story": "on_hold"}, {"B": {"A": [None]}}), ({"peer:mallory/story": "supported"}, {})])
 
-    def test_what_waits_for_the_withdrawn_source_does_not_wait_for_ever(self):
-        """The source is known now, although it does not count. Before, the rule stayed in quarantine."""
-        rule = base.rule(["A"], ["C"])
-        found = self.every_order(tell, by_name("alice"), supply("bob", "C", "Another story."), rule,
-                                 look=lambda w: (states(w), w.counts()["quarantine"]))
-        self.assertEqual(found, ({"peer:bob/story": "supported", "rules/rule": "supported"}, 0))
+    def test_another_record_of_the_same_origin_falls_only_with_a_source_that_was_there(self):
+        found = self.before_and_after(supply("bob", "A"), made("eve", READ, ("peer:bob", "story")), look=states)
+        self.assertEqual(found, [{}, {"peer:bob/story": "supported", "reader:eve/relation": "supported"}])
+
+    def test_what_was_made_from_a_record_that_comes_too_late_is_not_shown(self):
+        found = self.before_and_after(made("eve", READ, STORY), look=lambda w: (states(w), w.counts()["quarantine"]))
+        self.assertEqual(found, [({}, 0), ({}, 1)])                            # It waits for a source that nobody else brings.
+
+    def test_a_rule_on_two_sources_waits_until_somebody_else_brings_the_one_that_came_too_late(self):
+        steps = supply("bob", "C", "Another story."), base.rule(["A"], ["C"])
+        fine = {"peer:bob/story": "supported", "rules/rule": "supported"}
+        self.assertEqual(self.before_and_after(*steps, look=states), [fine, {"peer:bob/story": "supported"}])
+        self.assertEqual(self.run_steps(by_name("alice"), tell, *steps, supply("eve", "A"), look=states), {**fine, "peer:eve/story": "supported"})
 
     def test_a_name_that_is_only_removed_takes_no_source_with_it(self):
         def remove(w):
@@ -323,7 +337,7 @@ class EarlyWithdrawal(unittest.TestCase):
         with World(":memory:") as w:
             by_name("alice")(w)
             self.assertEqual([tell(w), tell(w)], ["withdrawn", "withdrawn"])
-            self.assertEqual((states(w), w.evidence(ME, SCOPE)["revoked"]), ({}, ["A"]))
+            self.assertEqual((states(w), w.evidence(ME, SCOPE)["revoked"]), ({}, []))
             plain = Key(ME, "notes", "invented/1", "n", 1)
             w.withdraw(ME, "notes", "notes/n", 1)
             self.assertEqual(w.admit(plain, "prediction", SCOPE, {"about": "Ava"}, {"provider": "local"}).outcome, "withdrawn")
@@ -349,14 +363,13 @@ class EarlyWithdrawal(unittest.TestCase):
         def stop():
             raise RuntimeError("stopped")
         with World(":memory:") as w:
-            supply("mallory", "B")(w)
-            by_name("alice")(w)
+            supply("mallory", "B")(w), tell(w)
             before = base.state(w), self.schema(w)
             w._before_commit = stop
-            self.assertRaises(RuntimeError, tell, w)
+            self.assertRaises(RuntimeError, by_name("alice"), w)
             w._before_commit = None
             self.assertEqual((base.state(w), self.schema(w)), before)
-            tell(w)
+            by_name("alice")(w)
             self.assertEqual((states(w), self.schema(w)), ({"peer:mallory/story": "on_hold"}, HELD_SCHEMA))
 
 

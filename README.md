@@ -26,11 +26,11 @@ A large language model stores what it knows inside billions of weights. To make 
 | How does it grow? | Mostly through another training run or a new generation. Notes and search can be added around it | One checked lesson at a time, during use |
 | Where is the knowledge? | Spread over weights that nobody can read one by one | In explicit rules, each with its source, conditions and evidence |
 | What if it is wrong? | The error is hard to locate and to remove | The rule is challenged, repaired or withdrawn, with everything that rests on it |
-| What if it does not know? | It often answers anyway | It abstains, and its trace shows what to ask next |
+| What if it does not know? | It often answers anyway | It abstains. If a rule is missing, it names the pair to ask about |
 | Who holds it? | Usually the operator of the model | The person who earned the lesson. Sharing is a choice |
 | What does growth cost? | GPU time for training, on large clusters | A check and an entry in a graph, on the user's own computer |
 
-> **Our claim.** General intelligence does not have to be one ever larger set of weights that nobody can inspect. It can be grown. A fixed reader turns each input into an explicit graph. An exact solver decides over that graph and abstains when the graph does not carry the answer. Every decision leaves a trace, and the trace says which question is worth asking next. Every reply becomes a rule with a named origin, and the rule can be challenged, repaired and withdrawn. Such rules can move between machines without the data that produced them. *From the [article](research/papers/distributed-collective-intelligence.pdf)*
+> **Our claim.** General intelligence does not have to be one ever larger set of weights that nobody can inspect. It can be grown. A fixed reader turns each input into an explicit graph. An exact solver decides over that graph and abstains when the graph does not carry the answer. Every decision can be traced to the facts and rules it used. If a rule is missing, the trace shows which one to ask about. Every reply becomes a rule with a named origin, and the rule can be challenged, repaired and withdrawn. Such rules can move between machines without the data that produced them. *From the [article](research/papers/distributed-collective-intelligence.pdf)*
 
 ## What the brain can already do
 
@@ -42,7 +42,7 @@ These results come from our own controlled tests on synthetic tasks. Each link l
 | **It remembers** | The same 36 correct answers needed **8 questions instead of 53**. [LEARN02-B](research/records/learn02b/README.md) |
 | **It doubts** | When a link was cut out of a chain, it abstained in **2,372 of 2,400** decisions instead of inventing the link. [ERGT-R1](https://github.com/jalaljafari2009/ERGT-R1) |
 | **It follows evidence** | In 485 cases one edited fact had to change the answer. **It changed all 485**, and left the other 1,688 answers alone. [ERGT-R1](https://github.com/jalaljafari2009/ERGT-R1) |
-| **It explains itself** | A second solver reproduced the decision and both costs in **all 2,304 replays**. [ERGT-R1](https://github.com/jalaljafari2009/ERGT-R1) |
+| **Its decisions can be recomputed** | A second solver reproduced the decision and both costs in **all 2,304 replays**. [ERGT-R1](https://github.com/jalaljafari2009/ERGT-R1) |
 | **It corrects itself** | With truthful replies, repair cut wrong answers after half-wrong lessons from **116 to 20**. [Brain 01.9](research/records/brain-01.9/README.md) |
 | **It gives knowledge back** | After a source was withdrawn, **none of 16** rules resting on it survived, even under another name. [Brain 01.5](research/records/brain-01.5/README.md) |
 | **It travels** | A lesson moved between two test workspaces without any source code, and could be recalled. [Transfer 01](research/records/code-readers/transfer-01/README.md) |
@@ -57,15 +57,15 @@ These results come from our own controlled tests on synthetic tasks. Each link l
 
 ## How the brain works
 
-A fixed reader turns tokens into a directed graph. An exact solver decides over that graph or abstains. The costs and rivals of the decision say which question is worth asking. The reply becomes a rule with a named origin. The rule is stored, challenged, repaired or withdrawn, and the next decision reads the store. **Geometry dies with the input. Records persist.**
+A fixed reader turns tokens into a directed graph. An exact solver decides over that graph or abstains. The costs and rivals of the decision can suggest a question. The reply becomes a rule with a named origin. The rule is stored, challenged, repaired or withdrawn, and the next decision reads the store. **Geometry dies with the input. Records persist.**
 
-<p align="center"><img src="docs/assets/brain-master.png" width="80%" alt="The chain of the brain in ten stations. Recomputed for every input: token, field, geometry with eight views, events. Kept with the decision: answer or abstain, and the trace that says what would have changed it. Persists across restarts: question, rule with two origins, memory with challenge, repair and withdrawal. Then the next decision, where rules enter the solver. Each station names its formulas and its code file."></p>
+<p align="center"><img src="docs/assets/brain-master.png" width="80%" alt="The chain of the brain in ten stations. Recomputed for every input: token, field, geometry with eight views, events. Kept with the decision: answer or abstain, and the trace with its question, what would have changed it. Persists across restarts: question, rule with two origins, memory with challenge, repair and withdrawal. Then the next decision, where rules enter the solver. Each station names its formulas and its code file."></p>
 
 *The whole chain with its formulas and code files. **D** means demonstrated in our tests, **E** means experimental. The dashed arrow would let memory change a later reading. It was tried and has shown no repair yet. Master figure of the [article](research/papers/distributed-collective-intelligence.pdf), which explains every formula.*
 
 **The engine is new.** [ERGT](https://github.com/jalaljafari2009/ERGT), Executable Relational Geometry and Transport, builds a geometry for every input: directed distances between the words, measured under eight laws at once. Once built, this geometry changes how the input tokens combine and which laws govern them. It decides which tokens may be joined, under which law, and which facts may enter the reasoning. A proposed relation reshapes the distances it was read from. The [formula handbook](https://github.com/jalaljafari2009/ERGT/blob/main/docs/handbook/README.md) gives every formula with its place in the code.
 
-**The memory is a graph of claims, not a pile of text.** Every rule keeps its origin, scope and opposing evidence. Copies of one source count once. Withdrawing a source reaches every rule that rests on it.
+**The memory is a graph of claims, not a pile of text.** Every rule keeps its origin, scope and opposing evidence. Copies of one source count once. Withdrawing a source reaches every rule that is recorded as resting on it.
 
 **The graph decides what to ask.** Where two explanations predict different answers, one question can settle which of them survives.
 
@@ -156,7 +156,7 @@ These commands work on the relations that `read` stored. None of them starts a r
 | Command | What it does |
 |---|---|
 | `confirm`, `teach` | A person confirms a relation or teaches a rule, on one named story |
-| `ask` | Answers from the graph and names every relation and rule it used, or says what is missing |
+| `ask` | Answers from the graph and names the relations and rules of the derivation it shows, or the rules that are missing. It does not name a missing relation |
 | `draft`, `pursue` | Prepares the one missing question, or follows a goal within a budget of questions |
 | `challenge` | Puts a rule under doubt. It is held, and nothing is deleted |
 | `withdraw`, `release` | Takes back a rule, or a story with everything that rests on it. `release` lets a held copy count again |
@@ -235,7 +235,7 @@ Why share at all? Suppose ten people solve the same recurring problem with the s
 
 ## Start with an ordinary computer
 
-Use Python 3.10+ with SQLite support. The examples require only the standard library, with no account, network, model or GPU.
+Use Python 3.10+ with SQLite support. The examples require only the standard library, with no account, network, model or GPU. [A test](tests/privacy/test_no_network.py) runs the main examples and commands with every network call refused.
 
 ```sh
 python -B core/world-model/trial.py
@@ -262,7 +262,7 @@ To try a deliberate exchange, [follow the two-peer exercise](research/experiment
 
 | Collaborator | What they brought |
 |---|---|
-| **Fatemeh** ([@Fateme-shhmhmdi](https://github.com/Fateme-shhmhmdi)) | Rules that need a [second origin](https://github.com/jalaljafari2009/NovoXpertAGI/pull/45), can be [challenged](https://github.com/jalaljafari2009/NovoXpertAGI/pull/51) and are [taken back only by those who gave them](https://github.com/jalaljafari2009/NovoXpertAGI/pull/53). A withdrawn source [cannot return as a copy](https://github.com/jalaljafari2009/NovoXpertAGI/pull/60) unnoticed. Also the [equal-budget comparison](https://github.com/jalaljafari2009/NovoXpertAGI/pull/29) and parts of Design 3.0 |
+| **Fateme** ([@Fateme-shhmhmdi](https://github.com/Fateme-shhmhmdi)) | Rules that need a [second origin](https://github.com/jalaljafari2009/NovoXpertAGI/pull/45), can be [challenged](https://github.com/jalaljafari2009/NovoXpertAGI/pull/51) and are [taken back only by those who gave them](https://github.com/jalaljafari2009/NovoXpertAGI/pull/53). A withdrawn source [cannot return as a copy](https://github.com/jalaljafari2009/NovoXpertAGI/pull/60) unnoticed. Also the [equal-budget comparison](https://github.com/jalaljafari2009/NovoXpertAGI/pull/29) and parts of Design 3.0 |
 | **Farhad** ([@Farhad-Valipour](https://github.com/Farhad-Valipour)) | The brain [asks the one question it is missing](https://github.com/jalaljafari2009/NovoXpertAGI/pull/44) and [follows a goal](https://github.com/jalaljafari2009/NovoXpertAGI/pull/52) until it can answer or has to stop |
 | **Nasibeh** ([@NasibehAramideh](https://github.com/NasibehAramideh)) | The [first reader trained on open data](https://github.com/jalaljafari2009/NovoXpertAGI/issues/43), and the discovery of a [counting error](https://github.com/jalaljafari2009/ERGT/pull/2) in our reports |
 

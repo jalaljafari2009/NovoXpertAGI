@@ -47,7 +47,7 @@ def store(path, records):
                                    root=f"peer:{number}", supplier="peer")
         middle = time.perf_counter()
         done = world.admit_evidence(
-            Key(v3.OWNER, "from peer", "invented/1", str(number), 1), "observation", SCOPE,
+            Key(v3.OWNER, "from:peer", "invented/1", str(number), 1), "observation", SCOPE,
             {"head": f"A{number}", "relation": "son", "tail": f"B{number}", "source": f"sent {number}"},
             {"provider": "peer", "supplier": "peer"}, "supported", upstream=[key])
         assert outcome == done.outcome == "imported", (outcome, done)

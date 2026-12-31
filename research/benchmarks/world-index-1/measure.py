@@ -72,7 +72,7 @@ class Steps:
     def admit(self, number, supplier="peer"):
         """One original record of a participant, straight into the store."""
         with World(self.path) as world:
-            done = world.admit_evidence(Key(v3.OWNER, "peer", "invented/1", str(number), 1), "observation", SCOPE,
+            done = world.admit_evidence(Key(v3.OWNER, "from:" + supplier, "invented/1", str(number), 1), "observation", SCOPE,
                                         {"said": number}, {"provider": "peer", "supplier": supplier}, "supported",
                                         root=f"peer:{number}", content=f"said {number}")
             assert done.outcome == "imported", done

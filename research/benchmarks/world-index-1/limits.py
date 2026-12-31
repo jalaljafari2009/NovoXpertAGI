@@ -61,7 +61,7 @@ def odd(folder, records=10000, counts=ODD, runs=RUNS):
     for i, count in enumerate(counts):
         with World(path) as world:
             for number in range(have, count):
-                world.admit(Key(v3.OWNER, "from peer", "invented/1", f"odd {number}", 1), "decision", SCOPE,
+                world.admit(Key(v3.OWNER, "from:peer", "invented/1", f"odd {number}", 1), "decision", SCOPE,
                             {"head": f"S{number:06}-0", "relation": "son", "tail": number, "said": ["a", "few", "words"]}, PEER)
             have = count
         slow, times = set(), SLOW if count > 100 else runs
@@ -75,7 +75,7 @@ def chain(folder, length=CHAIN, taken=TAKEN):
     base = str(Path(folder) / "chain")
 
     def link(world, number, source):
-        key = Key(v3.OWNER, "from peer", "invented/1", f"link {number}", 1)
+        key = Key(v3.OWNER, "from:peer", "invented/1", f"link {number}", 1)
         done = world.admit_evidence(key, "observation", SCOPE, {
             "head": f"C{number}", "relation": "son", "tail": f"D{number}", "source": "sent"}, PEER, "supported", upstream=[source])
         assert done.outcome in ("imported", "on_hold"), done
@@ -97,7 +97,7 @@ def chain(folder, length=CHAIN, taken=TAKEN):
             for count in taken:
                 every = length // count
                 row[f"take back {count}"] = timed(lambda n: world.withdraw(
-                    v3.OWNER, "from peer", f"from peer/link {n}", 1, by="peer"), [every // 2 + n * every for n in range(count)])
+                    v3.OWNER, "from:peer", f"from:peer/link {n}", 1, by="peer"), [every // 2 + n * every for n in range(count)])
                 row[f"one more after {count}"] = timed(lambda n: link(world, n, last), range(2 * length + gone, 2 * length + gone + 5))
                 gone += 5
                 state.append(world.state_digest(v3.OWNER))
@@ -118,7 +118,7 @@ def hint(folder, records, ways=("with",)):
         for i, who in enumerate(["alice", *["mallory"] * 8]):
             key, _ = admit_story(world, v3.OWNER, SCOPE, f"sent {i}", "One text.", root=f"{who}:{i}", supplier=who)
             for at, (a, r, b) in enumerate((("Kim", first, "Lee"), ("Lee", second, "Mona"))):
-                world.admit_evidence(Key(v3.OWNER, "from " + who, "invented/1", f"{i}-{at}", 1), "observation", SCOPE,
+                world.admit_evidence(Key(v3.OWNER, "from:" + who, "invented/1", f"{i}-{at}", 1), "observation", SCOPE,
                                      {"head": a, "relation": r, "tail": b, "source": f"sent {i}"},
                                      {"provider": "peer", "supplier": who}, "supported", upstream=[key])
         done = v3._challenge(world, SCOPE, {"rule": [first, second, result], "by": "Sara", "reference": "book 1"})

@@ -30,7 +30,7 @@ Eleven commands work on the relations that "read" stored. They start no reader:
   v3.py draft    --world W --question Ava Cleo [--source S]
   v3.py install  --world W --package family-rules-1 --by NAME [--also usual]
   v3.py pursue   --world W --question Ava Cleo --budget 2 [--source S]
-  v3.py withdraw --world W --rule brother daughter --by NAME
+  v3.py withdraw --world W --rule brother daughter [--from SENDER] --by NAME
   v3.py release  --world W --story S --by NAME --note WHY
   v3.py share    --world W --rule brother daughter niece --as NAME [--withdraw] [--out FILE]
   v3.py receive  --world W --file FILE --from NAME [--accept]
@@ -76,7 +76,7 @@ GRAPH_SCOPE = "kinship_text"                 # The scope that "read kinship_text
 TAUGHT = "novoxpert.taught-rule/1"
 _GRAPH = {"v", "op", "world", "scope"}
 _TARGET = {"by", "note", "relation", "source", "record"}
-GRAPH_FIELDS = {"confirm": _GRAPH | _TARGET, "withdraw": _GRAPH | _TARGET | {"rule", "story", "reference", "challenge"},
+GRAPH_FIELDS = {"confirm": _GRAPH | _TARGET, "withdraw": _GRAPH | _TARGET | {"rule", "from", "story", "reference", "challenge"},
                 "teach": _GRAPH | {"by", "note", "rule", "story", "reference"},
                 "challenge": _GRAPH | {"by", "note", "rule", "story", "reference"},
                 "release": _GRAPH | {"by", "note", "story", "reference", "origin"},
@@ -324,11 +324,12 @@ def _rule_views(world, scope, pair):
 
 def _supplied(world, scope, request):
     """(roots, None) of the story or reference that a person names, or (None, refusal)."""
-    from adapters.readers.origins import reference_root, story_roots
+    from adapters.readers.origins import reference_root, story_roots, story_withdrawn
     from adapters.readers.world_bridge import graph
     story = request.get("story")
     if story is not None and story not in {r["payload"].get("source") for r, _ in graph(world, OWNER, scope)}:
-        return None, _refused("unknown_story")    # A misspelled story would look like a reused rule.
+        # A misspelled story would look like a reused rule. The relations of a withdrawn one are gone too.
+        return None, _refused("source_withdrawn" if story_withdrawn(world, OWNER, scope, story) else "unknown_story")
     roots = story_roots(world, OWNER, scope, story) if story is not None else {reference_root(request["reference"])}
     reason = _out_of_use(world, scope, roots)
     return (None, _refused(reason)) if reason else (roots, None)
@@ -345,11 +346,12 @@ def _out_of_use(world, scope, roots):
 
 
 def _confirm(world, scope, request):
-    from adapters.readers.origins import bind_origins, root_of
-    by = request["by"]
+    from adapters.readers.origins import bind_origins, root_of, story_withdrawn
+    by, source = request["by"], request.get("source")
     record, blocked, refusal = _find_relation(world, scope, request)
     if refusal:
-        return refusal
+        gone = refusal["reason"] == "not_found" and source and story_withdrawn(world, OWNER, scope, source)
+        return _refused("source_withdrawn") if gone else refusal
     reason = _out_of_use(world, scope, {root_of(world, record)})
     if reason:
         return _refused(reason, target=_relation_view(record))
@@ -443,6 +445,8 @@ def _supported(world, scope, source):
 
 def _ask(world, scope, request):
     from adapters.readers.world_bridge import graph
+    from applications.cli.install import _reading_once
+    from core.orchestration import composition
     source = request.get("source")
     records, edges = _supported(world, scope, source)
     out = _composed(edges, world, scope, request["question"], "supported records")
@@ -470,6 +474,12 @@ def _ask(world, scope, request):
     out["rules"] = [dict(v, use=use(v["origins"])) for v in views]
     if "held" in out:
         out["held"] = [dict(_rule_views(world, scope, h[:2])[h[2]]) for h in out["held"]]
+    with _reading_once(world):                    # Every view of a rule reads the journal about ten times.
+        doubts = [(_rule_views(world, scope, rule[:2])[rule[2]], others) for rule, others in composition.doubts_against(
+            world, OWNER, scope, edges, *request["question"])]
+    if doubts:                                    # The answer does not use them. Without their challenges it is a conflict.
+        out["held_disagrees"] = [dict(rule, **({"only_with": [list(other) for other in others]} if others else {}))
+                                 for rule, others in doubts]
     waiting = _on_hold(world, scope, request["question"], source, edges, records)
     if waiting:
         out["on_hold"] = [view for view, _ in waiting]
@@ -659,10 +669,15 @@ def _take_out(world, scope, request):
                 "ok": True, "status": "withdrawn", "withdrawn_by": by, "target": view}
     if request.get("rule") is not None:
         from adapters.readers.teachings import withdraw_rule
-        views = _rule_views(world, scope, request["rule"])
-        stopped = withdraw_rule(world, OWNER, scope, TAUGHT, request["rule"], by, request.get("note"))
+        views, sender = _rule_views(world, scope, request["rule"]), request.get("from")
+        stopped = withdraw_rule(world, OWNER, scope, TAUGHT, request["rule"], by, request.get("note"), sender)
         if stopped is None:
             return _refused("not_found")
+        if sender is not None:
+            left = _rule_views(world, scope, request["rule"])
+            return {"ok": True, "status": "withdrawn", "withdrawn_by": by, "target": {
+                "from": sender, "rules": [list(r) for r in stopped],
+                "rules_stopped": [list(r) for r in stopped if r[2] in views and r[2] not in left]}}
         view = next((v for v in views.values() if v["state"] == "confirmed"), None) or next(
             iter(views.values()), {"rule": list(stopped[0])})
         return {"ok": True, "status": "withdrawn", "withdrawn_by": by,
@@ -780,6 +795,8 @@ def stored_graph(request):
             _word(request[name].strip() if loose else request[name], name, limit)
     if op not in QUESTIONS:
         _word(request.get(NAMED.get(op, "by")), "name of the person")
+        if "from" in request:
+            _word(request["from"], "name of the sender")
     if op in QUESTIONS:
         if len(set(_words(request.get("question"), 2, "question"))) != 2:
             raise ValueError("A question names two different people")
@@ -790,6 +807,8 @@ def stored_graph(request):
     elif op == "withdraw" and len(named := {"rule", "relation", "story", "reference", "challenge"} & set(request)) != 1 and (
             named or "record" not in request):
         raise ValueError("Withdraw one rule, one relation, one story, one reference, one challenge or one unreadable record")
+    elif op == "withdraw" and "from" in request and "rule" not in request:
+        raise ValueError("Only a rule can be withdrawn by its sender")
     elif op == "release" and (len({"story", "reference", "origin"} & set(request)) != 1 or "note" not in request):
         raise ValueError("Release one story, one reference or one origin, and say why in the note")
     if op == "install":
@@ -991,6 +1010,7 @@ def graph_main(op, argv):
         target.add_argument("--relation", nargs=3, metavar=("HEAD", "RELATION", "TAIL"))
         if op == "withdraw":
             target.add_argument("--rule", nargs=2, metavar=("FIRST", "SECOND"))
+            parser.add_argument("--from", metavar="NAME", help="With --rule: only what came in a file from this person")
             target.add_argument("--challenge", nargs=3, metavar=("FIRST", "SECOND", "RESULT"),
                                 help="One challenge against this rule")
             target.add_argument("--story", help="A story, with its renamed copies and the rules taught on it")
@@ -1009,6 +1029,8 @@ def graph_main(op, argv):
         print(result["file"])
         print(f"share: {result['status']} as {result['as']}, " + ("written" if result["written"] else "not written to a file")
               + (f", {result['left_out']} teachings left out" if result["left_out"] else ""), file=sys.stderr)
+        if "hint" in result:                      # For this person only, so it is not in the file.
+            print("share: " + result["hint"], file=sys.stderr)
         return 0
     print(json.dumps(result, indent=2, sort_keys=True))
     if not result["ok"]:

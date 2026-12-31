@@ -30,7 +30,7 @@ from core.orchestration.world import Key, World, digest
 from core.orchestration import world as world_module
 
 SCOPE, RULE = v3.GRAPH_SCOPE, ["son", "sister", "niece"]
-KEY = Key(v3.OWNER, "from peer", "invented/1", "told 0", 1).text
+KEY = Key(v3.OWNER, "from:peer", "invented/1", "told 0", 1).text
 SOUND = {                                                      # One right payload of every form.
     "relation": {"head": "Ann", "relation": "son", "tail": "Ben", "source": "told"},
     "origin": {"schema": "novoxpert.origin/1", "kind": "story", "name": "told", "root": "peer:x"},
@@ -86,7 +86,7 @@ class UnusualPayload(unittest.TestCase):
                                 ("other", [("Ann", "sister", "Dora"), ("Dora", "son", "Eli")])):
                 source, _ = admit_story(w, v3.OWNER, SCOPE, name, f"Text of {name}.", root=f"peer:{name}", supplier="peer")
                 for i, (a, r, b) in enumerate(edges):
-                    w.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"{name} {i}", 1), "observation", SCOPE,
+                    w.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", f"{name} {i}", 1), "observation", SCOPE,
                                      {"head": a, "relation": r, "tail": b, "source": name},
                                      {"provider": "peer", "supplier": "peer"}, "supported", upstream=[source])
             self.source, _ = admit_story(w, v3.OWNER, SCOPE, "far", "Text of far.", root="peer:far", supplier="peer")
@@ -134,7 +134,7 @@ class UnusualPayload(unittest.TestCase):
         shutil.copy(self.base, path)
         with World(path) as w:
             for number, (_, kind, payload) in enumerate(bad):
-                done = w.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"bad {number}", 1), kind, SCOPE, payload,
+                done = w.admit_evidence(Key(v3.OWNER, "from:Zoe", "invented/1", f"bad {number}", 1), kind, SCOPE, payload,
                                         {"provider": "peer", "supplier": "Zoe"}, "supported", upstream=[self.source])
                 self.assertEqual(done.outcome, "imported")
         return path
@@ -178,11 +178,11 @@ class UnusualPayload(unittest.TestCase):
     def test_the_owner_can_withdraw_one_by_its_name(self):
         path = self.beside([("", "observation", ["Ann"]), ("", "decision", {"head": "Ann", "tail": 5})])
         with World(path) as w:                                 # Another store uses the same name.
-            w.admit(Key(v3.OWNER, "from other", "invented/1", "bad 1", 1), "decision", SCOPE, [7], {"provider": "peer"})
+            w.admit(Key(v3.OWNER, "from:other", "invented/1", "bad 1", 1), "decision", SCOPE, [7], {"provider": "peer"})
         ask = {"question": ["Ann", "Cem"]}
-        first, second, other = sorted(self.run_on(path, "ask", **ask)["unreadable"], key=lambda r: (r["record"], r["store"] != "from peer"))
+        first, second, other = sorted(self.run_on(path, "ask", **ask)["unreadable"], key=lambda r: (r["record"], r["store"] != "from:Zoe"))
         self.assertEqual((first["record"], first["store"], first["supplied_by"], first["problem"]),
-                         ("bad 0", "from peer", "Zoe", "the payload is not an object"))
+                         ("bad 0", "from:Zoe", "Zoe", "the payload is not an object"))
         self.assertEqual(second["problem"], "relation is missing")
         out = self.run_on(path, "withdraw", record="bad 0", by="Mina")
         self.assertTrue(out["ok"], out)
@@ -190,7 +190,7 @@ class UnusualPayload(unittest.TestCase):
         self.assertEqual(self.run_on(path, "withdraw", record="bad 0", by="Mina")["reason"], "not_found")
         self.assertEqual(self.run_on(path, "withdraw", record="told 0", by="Mina")["reason"], "not_found")   # A sound one.
         self.assertEqual(self.run_on(path, "withdraw", record="bad 1", by="Mina")["reason"], "several_records")
-        for store in ("from peer", "from other"):
+        for store in ("from:Zoe", "from:other"):
             self.assertTrue(self.run_on(path, "withdraw", record="bad 1", source=store, by="Mina")["ok"])
         self.assertEqual(self.run_on(path, "ask", **ask), self.run_on(self.base, "ask", **ask))
         with self.assertRaises(ValueError):

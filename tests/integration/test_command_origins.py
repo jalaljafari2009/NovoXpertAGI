@@ -10,10 +10,10 @@ import sys
 import unittest
 from unittest import mock
 
-from adapters.readers.origins import bind_origins
+from adapters.readers.origins import admit_story, bind_origins
 from applications.cli import v3
 from core.orchestration.composition import learn_rule
-from core.orchestration.world import World
+from core.orchestration.world import Key, World
 sys.path.insert(0, str(Path(__file__).parent))
 import test_graph_commands as base  # noqa: E402
 from test_real_read import reply  # noqa: E402
@@ -26,9 +26,9 @@ class CommandOrigins(unittest.TestCase):
     setUp, cli, confirm, ask, direct = (getattr(base.GraphCommands, name) for name in (
         "setUp", "cli", "confirm", "ask", "direct"))
 
-    def read(self, name, edges, text):
+    def read(self, name, edges, text, code=0):
         (self.home / "reply.json").write_text(json.dumps(reply(edges=edges)), encoding="utf-8")
-        return self.cli("read", "kinship_text", "--text", text, "--source", name, reader=True)
+        return self.cli("read", "kinship_text", "--text", text, "--source", name, reader=True, code=code)
 
     def story(self, name, edges, text):
         self.read(name, edges, text)
@@ -136,6 +136,73 @@ class CommandOrigins(unittest.TestCase):
             self.direct("withdraw", story="one", by="Sara")
         self.assertEqual(self.direct("withdraw", story="one", by="Sara")["status"], "withdrawn")
         self.assertEqual(self.ask("Ava", "Cleo")["status"], "missing")
+
+    # The name of a story that was withdrawn ------------------------------------------------------------
+    def answers(self, name, edge=ONE[0], **more):
+        """What confirm, teach and challenge say about one story name."""
+        return [self.direct(op, by="Reza", **what, **more).get("reason", "done") for op, what in (
+            ("confirm", {"source": name, "relation": list(edge)}), ("teach", {"story": name, "rule": NIECE_ROW}),
+            ("challenge", {"story": name, "rule": NIECE_ROW}))]
+
+    def test_a_withdrawn_story_is_called_withdrawn_and_not_unknown(self):
+        self.story("one", ONE, "The first story.")
+        self.cli("teach", *NIECE, "--story", "one", "--by", "Omid")
+        self.assertEqual(self.answers("none"), ["not_found", "unknown_story", "unknown_story"])
+        self.cli("withdraw", "--story", "one", "--by", "Sara")
+        for op, what in (("teach", (*NIECE, "--story", "one")), ("confirm", ("--source", "one", "--relation", *ONE[0]))):
+            self.assertEqual(self.cli(op, *what, "--by", "Mina", code=1)["reason"], "source_withdrawn")
+        self.assertEqual(self.answers("one"), ["source_withdrawn"] * 3)
+        self.assertEqual(self.answers("none"), ["not_found", "unknown_story", "unknown_story"])     # It never existed.
+        self.assertEqual(self.answers("one", ("Zoe", "mother", "Kim"))[0], "source_withdrawn")     # It never said this.
+        self.assertEqual(self.answers("one", scope="elsewhere"), ["not_found", "unknown_story", "unknown_story"])
+        self.assertEqual(self.direct("withdraw", relation=list(ONE[0]), source="one", by="Sara")["reason"], "not_found")
+
+    def test_the_same_text_read_again_under_the_old_name_stays_withdrawn(self):
+        self.story("one", ONE, "The first story.")
+        self.read("renamed", ONE, "The first story.")                # Nobody confirmed anything in it.
+        self.cli("withdraw", "--story", "one", "--by", "Sara")
+        for name in ("one", "renamed"):
+            self.assertEqual(self.read(name, ONE, "The first story.")["stored"]["already_seen"], 2)
+            self.assertEqual(self.answers(name), ["source_withdrawn"] * 3)
+        self.read("one", [*ONE, OTHER[0]], "The first story.")      # A relation that was not found before.
+        for edge in (ONE[0], OTHER[0]):
+            self.assertEqual(self.answers("one", edge), ["source_withdrawn"] * 3)
+
+    def test_a_corrected_text_under_the_name_of_a_withdrawn_story_counts(self):
+        self.story("one", ONE, "The first story.")
+        self.cli("withdraw", "--story", "one", "--by", "Sara")
+        self.read("one", ONE[:1], "The corrected story.", code=1)    # Another text under one name is a conflict for ``read``.
+        self.assertEqual(self.answers("one", ONE[1]), ["not_found", "done", "not_independent"])     # Only the old text said this.
+        self.assertEqual(self.answers("one")[0], "done")
+        self.cli("withdraw", "--story", "one", "--by", "Sara")
+        self.assertEqual(self.answers("one"), ["source_withdrawn"] * 3)
+
+    def test_a_story_that_only_lost_its_relations_is_not_called_withdrawn(self):
+        self.story("one", ONE, "The first story.")
+        for edge in ONE:
+            self.cli("withdraw", "--source", "one", "--relation", *edge, "--by", "Sara")
+        self.assertEqual(self.answers("one"), ["not_found", "unknown_story", "unknown_story"])
+
+    def test_what_a_participant_took_back_is_not_told_and_what_waits_is_on_hold(self):
+        def receive(name, root, who):
+            with World(self.world) as w:
+                story, _ = admit_story(w, v3.OWNER, v3.GRAPH_SCOPE, name, "Text of " + name, root=root, supplier=who)
+                w.admit_evidence(Key(v3.OWNER, "peer:" + who, "invented/1", name, 1), "observation", v3.GRAPH_SCOPE,
+                                 dict(zip(("head", "relation", "tail"), ONE[0]), source=name),
+                                 {"provider": "peer", "supplier": who}, "supported", upstream=[story])
+        receive("letter", "dana:1", "dana")
+        receive("sent", "dana:2", "dana")
+        with World(self.world) as w:
+            w.revoke_root(v3.OWNER, v3.GRAPH_SCOPE, "dana:1", by="dana")
+        self.assertEqual(self.answers("letter"), ["not_found", "unknown_story", "unknown_story"])   # As if it had never come.
+        self.assertEqual(self.direct("withdraw", story="sent", by="Sara")["status"], "withdrawn")
+        self.assertEqual(self.answers("sent"), ["source_withdrawn"] * 3)                            # Here Sara did it.
+        self.read("sent", ONE, "Text of sent")                      # The same text from another source under the same name.
+        self.assertEqual(self.answers("sent"), ["source_on_hold"] * 3)
+        self.story("one", ONE, "The first story.")
+        self.direct("withdraw", story="one", by="Sara")
+        receive("one", "dana:3", "dana")                            # Another text of somebody else under this name.
+        self.assertEqual(self.answers("one"), ["done", "done", "not_independent"])
 
     def test_an_unknown_story_or_two_targets_are_refused(self):
         self.story("one", ONE, "The first story.")

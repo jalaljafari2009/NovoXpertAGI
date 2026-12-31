@@ -91,7 +91,7 @@ class OneState(unittest.TestCase):
                                 ("other", [("Ann", "sister", "Dora"), ("Dora", "son", "Eli")])):
                 source, _ = admit_story(world, v3.OWNER, SCOPE, name, f"Text of {name}.", root=f"peer:{name}", supplier="peer")
                 for i, (a, r, b) in enumerate(edges):
-                    world.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"{name} {i}", 1), "observation", SCOPE,
+                    world.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", f"{name} {i}", 1), "observation", SCOPE,
                                          {"head": a, "relation": r, "tail": b, "source": name},
                                          {"provider": "peer", "supplier": "peer"}, "supported", upstream=[source])
         for by in ("Omid", "Sara"):

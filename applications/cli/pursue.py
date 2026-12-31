@@ -111,7 +111,7 @@ def pursue(world, owner, scope, request, answered):
     out.update(status=status, spent=kept["spent"], **_told(kept))
     if status == "done":
         return dict(out, relation=answered["relation"], facts=answered["facts"], rules=answered["rules"],
-                    **{k: answered[k] for k in ("held", "search_limit") if k in answered})
+                    **{k: answered[k] for k in ("held", "held_disagrees", "search_limit") if k in answered})
     if status in ("asked", "waiting"):
         return {**drafted, **out}
     out["reason"] = reason

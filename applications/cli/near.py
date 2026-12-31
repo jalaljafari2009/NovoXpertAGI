@@ -133,6 +133,8 @@ def about_command(world, op, request):
             told((key, p) for key, p in near.records("head", request["relation"][0])
                  if [p[k] for k in ("head", "relation", "tail")] == request["relation"]
                  and request.get("source") in (None, p.get("source")))
+            if request.get("source") is not None:         # The name may be that of a withdrawn story.
+                near.reach([("name", ["story", request["source"]])])
         for rule in (request.get("rule"), request.get("challenge")):
             if rule is not None:
                 near.reach([("pair", rule[:2])])

@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
 """Admission, support and lessons on one invented function. Fixture readings are declared fixtures."""
+from collections import Counter
 from dataclasses import replace
 import json
 from pathlib import Path
+from random import Random
 import sys
 import unittest
 
@@ -154,6 +156,27 @@ class Admission(unittest.TestCase):
             self.assertFalse(support(event, evidence(event, rival)).usable)
         conflict = support(event, evidence(event, [([{"id": 1}, {"id": 1}], [0, 1])]))
         self.assertEqual(conflict.status, "disputed")
+
+    def test_only_keep_unseen_can_show_what_came_before_a_call(self):
+        """As the page says: the code runs again with the earlier rows at the front, and that run is the case."""
+        def verdict(event, rows, kept):               # One case alone, without a second call.
+            found = support(event, {k: v for k, v in evidence(event, [(rows, kept)]).items() if k != "repeat"})
+            return found.status, found.reason
+        a, b, disputed = {"id": "a"}, {"id": "b"}, ("disputed", "behaviour_conflict")
+        unseen, (text, spans) = fixture(*helper()), helper("k in seen")
+        self.assertEqual(dedup(unseen.attrs, [a, b], {("a",)}), [1])                  # The memory holds a, so only b is kept.
+        self.assertTrue(support(unseen, evidence(unseen, [([a, a, b], [0, 2])])).usable)
+        self.assertEqual(verdict(unseen, [a, a, b], [2]), disputed)                   # The front row is not marked.
+        twice = evidence(unseen, [([a, a, b], [0, 2])], state_scope="process", repeat={"rows": [a, b], "kept": [[0, 1], []]})
+        self.assertTrue(support(unseen, twice).usable)
+
+        seen = fixture(text, spans, [(h, r.replace("unseen", "seen"), t) for h, r, t in EDGES])
+        self.assertEqual((seen.attrs["effect"], {v for _, v in seen.assertions}), ("keep_seen", {"confirmed"}))
+        self.assertEqual(dedup(seen.attrs, [a], {("a",)}), [0])                       # The memory holds a, so a is kept.
+        self.assertEqual(verdict(seen, [a, a], [1]), disputed)                        # Although the reading is right.
+        self.assertFalse(support(seen, evidence(seen, [([a, a], [])])).usable)        # As one call would keep them. It shows nothing.
+        twice = evidence(seen, [([a, a], [])], state_scope="process", repeat={"rows": [a], "kept": [[0], [0]]})
+        self.assertEqual(support(seen, twice).status, "disputed")
 
     def test_same_condition_text_opposite_branch(self):
         text = W1.replace("        if k not in seen:\n            seen.add(k)\n            out.append(row)\n",
@@ -536,6 +559,42 @@ class Lessons(unittest.TestCase):
                     {k: v for k, v in good.items() if k != "value"}, dict(good, schema="x")):
             self.assertEqual(self.go(n=bad)["reason"], "unknown_fact", bad)
 
+    def test_a_result_names_the_facts_that_blocked_it(self):
+        good = fact("order_no", "namespace", "local_to:shop")
+        split = self.go(n=good, q=fact("shop", "partitioned_upstream", "maybe"))
+        self.assertEqual(split["needs"], "conflict:partitioned_upstream:shop")
+        self.assertTrue({"n", "p", "q"} <= set(split["consumed"]))
+        name = self.go(n=good, m=dict(good, value="banana"))
+        self.assertEqual(name["needs"], "conflict:namespace:order_no")
+        self.assertTrue({"n", "m"} <= set(name["consumed"]))
+        # The first key field is in conflict, the finding comes from the second one.
+        for value in ("banana", "local_to:shop"):
+            later = self.go(n=good, m=fact("region", "namespace", value))
+            self.assertEqual((later["verdict"], later["bindings"]["$f"]), ("predicted_defect", "order_no"))
+            self.assertTrue({"r", "m"} <= set(later["consumed"]), value)
+
+    def test_taking_away_facts_that_are_not_named_changes_nothing(self):
+        draw = Random(20261231)
+        values = {"namespace": ["global", "local_to:shop", "local_to:region", "local_to:depot", "banana", None],
+                  "partitioned_upstream": ["no", "no", "yes", "maybe", None]}
+        reasons, removed = Counter(), 0
+        for _ in range(600):
+            facts = {}
+            for key in "abcdefg"[:draw.randint(1, 7)]:
+                predicate = draw.choice(["namespace", "namespace", "partitioned_upstream"])
+                subject = draw.choice(["region", "order_no"] if predicate == "namespace" else ["shop", "shop", "depot", "region"])
+                facts[key] = fact(subject, predicate, draw.choice(values[predicate]), draw.choice(["shop-b"] * 5 + ["other"]))
+            whole = apply(lesson(), self.event, facts, "shop-b")
+            reasons[whole["reason"]] += 1
+            unnamed = sorted(set(facts) - set(whole["consumed"]))
+            for gone in [{k} for k in unnamed] + [set(unnamed)]:
+                removed += 1
+                self.assertEqual(apply(lesson(), self.event, {k: f for k, f in facts.items() if k not in gone}, "shop-b"),
+                                 whole, (facts, gone))
+        self.assertGreater(removed, 600)
+        for reason in ("guard_holds", "guard_false", "unknown_fact", "unknown_partition", "infeasible_probe"):
+            self.assertGreater(reasons[reason], 5, reason)
+
     def test_a_check_that_separates_nothing_is_no_finding(self):
         facts = dict(self.whole, n=fact("order_no", "namespace", "local_to:shop"))
         for change in ({"expected_kept": [0]}, {"probe": [{"$g": "g1", "$f": "v"}, {"$g": "g1", "$f": "w"}]}):
@@ -552,6 +611,20 @@ class Lessons(unittest.TestCase):
         frame = replace(self.event, attrs=dict(self.event.attrs, state_scope="unknown"))
         self.assertEqual(apply(lesson(), frame, facts, "shop-b")["reason"], "unknown_frame")
         self.assertEqual(apply(lesson(), self.event, facts, "shop-b", ("other/1",))["reason"], "incompatible_version")
+
+    def test_a_known_frame_that_does_not_fit_is_inapplicable_and_an_unknown_one_is_asked_for(self):
+        facts = dict(self.whole, n=fact("order_no", "namespace", "local_to:shop"))
+        known, unknown = ("inapplicable", "frame", None), ("abstain", "unknown_frame", "frame")
+        for change, expected in (({"state_scope": "process"}, known), ({"order": "other"}, known),
+                                 ({"state_scope": "process", "order": "unknown"}, known),    # No answer about the order helps.
+                                 ({"state_scope": "unknown"}, unknown), ({"order": "unknown"}, unknown)):
+            out = apply(lesson(), replace(self.event, attrs=dict(self.event.attrs, **change)), facts, "shop-b")
+            self.assertEqual((out["verdict"], out["reason"], out["needs"]), expected, change)
+        event = fixture(*helper())                    # The same from evidence: two calls in a row show the longer life.
+        rows = [{"id": 1}, {"id": 2}]
+        event = support(event, evidence(event, state_scope="process", repeat={"rows": rows, "kept": [[0, 1], []]}))
+        self.assertEqual((event.usable, event.attrs["state_scope"]), (True, "process"))
+        self.assertEqual(apply(lesson(), event, facts, "shop-b")["verdict"], "inapplicable")
 
     def test_the_form_is_closed(self):
         validate(lesson())

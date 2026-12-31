@@ -270,16 +270,19 @@ def describe(world: World, owner, scope, schema, pair) -> dict:
     return out
 
 
-def withdraw_rule(world: World, owner, scope, schema, pair, by, note) -> list | None:
+def withdraw_rule(world: World, owner, scope, schema, pair, by, note, sender=None) -> list | None:
     """Withdraw every result, confirmation and teaching of one pair. Return the results, or None.
 
     The teachings go first. If another program calls this outside ``one_state`` and stops in
     between, whatever is left is still found, and a second call finishes the work. What is on hold goes too, so that
-    a release does not bring the rule back.
+    a release does not bring the rule back. sender: only the teachings that came in a file from
+    this person. What rests on others stays.
     """
     records, live = records_of(world, owner, scope), teachings(world, owner, scope, schema, pair, on_hold=True)
     lessons = _rule_records(records, pair)
-    if not lessons and not live:
+    if sender is not None:
+        live, lessons, records = [t for t in live if t["received"] and t["by"] == sender], [], []
+    if not lessons and not live and sender is None:
         return None
     sure = [r for r in records if r["payload"].get("schema") == CONFIRMATION
             and r["payload"]["confirms"][:2] == list(pair)]
@@ -289,4 +292,6 @@ def withdraw_rule(world: World, owner, scope, schema, pair, by, note) -> list | 
                     scope, {"withdrawn": text, "withdrawn_by": by, "note": note},
                     {"provider": "person", "verifier": by}, "supported")
         world.withdraw(owner, target.store, target.store + "/" + target.record, target.revision)
-    return sorted({(*pair, r["payload"]["result"]) for r in lessons} | {tuple(t["rule"]) for t in live})
+    if sender is not None:                            # As after a takeback from this person. Also when nothing is left to withdraw.
+        settle_all(world, owner, scope, schema)
+    return sorted({(*pair, r["payload"]["result"]) for r in lessons} | {tuple(t["rule"]) for t in live}) or None

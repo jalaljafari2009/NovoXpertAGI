@@ -23,9 +23,10 @@ import json
 import re
 from secrets import token_hex
 
+from core.orchestration.composition import RECEIVED
 from core.orchestration.exchange import preview
 from core.orchestration.shape import checked, records as records_of
-from core.orchestration.world import Key, World, canonical, digest
+from core.orchestration.world import Key, World, WorldError, canonical, digest
 from .challenges import rule_views
 from .origins import ORIGIN, STORE as ORIGINS, bind_origins
 from .teachings import CHECK, MAX_SETS, observe_received, received_root, settle, teachings
@@ -101,22 +102,77 @@ def unpack(raw: bytes, sender, scope):
 
 
 # Sharing -------------------------------------------------------------------------
+def _notes(world: World, owner, scope):
+    """(key, note) for every number that went out from here."""
+    return [(Key(*json.loads(r["key"])), r["payload"]) for r in records_of(world, owner, scope)
+            if r["payload"].get("schema") == SHARE]
+
+
 def _shared(world: World, owner, scope):
-    return [r["payload"] for r in records_of(world, owner, scope) if r["payload"].get("schema") == SHARE]
+    return [note for _, note in _notes(world, owner, scope)]
+
+
+def names(world: World, owner, scope) -> set:
+    """The names under which something went out from here."""
+    return {p["as"] for p in _shared(world, owner, scope)}
 
 
 def _identity(teaching):
-    """What a check stands for: a teaching of this brain, or the check of a teaching that was received."""
+    """Whose number it is: that of a teaching of this brain, or the check of a teaching that was received."""
     return ["check", teaching["payload"]["check"]] if teaching["received"] else [
         "teaching", *json.loads(teaching["key"])[1:4:2]]
 
 
-def _remember(world, owner, scope, name, identity, rule, count, check):
+def _fits(note, teaching):
+    """Whether the number went out for exactly this teaching. Before T56 a note did not hold the origins."""
+    origins = sorted(teaching["roots"])
+    return note["rule"] == teaching["rule"] and note.get("origins", origins) == origins
+
+
+def _remember(world, owner, scope, name, identity, teaching, count):
     """Store the number before anybody sees it, so that a takeback can always name it."""
-    key = Key(owner, STORE, SHARE, digest([name, identity, count])[:32], 1)
+    key = Key(owner, STORE, SHARE, digest([name, identity, count, scope])[:32], 1)
+    check = teaching["payload"]["check"] if teaching["received"] else token_hex(16)
     world.admit(key, "decision", scope, checked({
-        "schema": SHARE, "as": name, "identity": identity, "rule": list(rule), "check": check, "count": count,
-        "taken_back": False}), {"provider": "local-share"}, "proposed")
+        "schema": SHARE, "as": name, "identity": identity, "rule": teaching["rule"], "origins": sorted(teaching["roots"]),
+        "check": check, "count": count, "taken_back": False}), {"provider": "local-share"}, "proposed")
+
+
+def _number(world, owner, scope, name, teaching, notes):
+    """The number of one teaching under one name, or None. A teaching that was changed here gets a new one."""
+    identity, before = _identity(teaching), -1
+    while True:
+        same = [p for p in notes if p["as"] == name and p["identity"] == identity]
+        if len(same) == before:
+            raise WorldError("The number was not stored")        # Never give out one that no takeback can name.
+        for p in same:
+            if _fits(p, teaching) and not p["taken_back"]:
+                return p["check"]
+        if same and teaching["received"]:
+            return None                  # It belongs to somebody else, so there is no new one for it.
+        _remember(world, owner, scope, name, identity, teaching, len(same))
+        before = len(same)
+        notes = _shared(world, owner, scope)     # Another process may have been faster, and then its number counts.
+
+
+def used_for(world: World, owner, scope, schema, rule, name) -> list[dict]:
+    """What a number behind this rule stands for, if that is more than one teaching. Otherwise nothing.
+
+    Whoever receives two teachings under one number from one name counts neither. So this looks at
+    the teachings that were received, from anybody, and at what already went out under the name.
+    """
+    received = [t for t in teachings(world, owner, scope, schema) if t["received"]]
+    out, notes = [], [p for p in _shared(world, owner, scope) if p["as"] == name]
+    for check in sorted({t["payload"]["check"] for t in received if t["rule"] == list(rule)}):
+        here, gone = {}, [p for p in notes if p["identity"] == ["check", check]]
+        for t in received:
+            if t["payload"]["check"] == check:
+                here.setdefault(canonical([t["rule"], sorted(t["roots"])]), []).append(t)
+        if len(here) > 1 or not all(_fits(p, same[0]) for p in gone for same in here.values()):
+            out += [{"check": check, "rule": same[0]["rule"], "from": sorted(t["by"] for t in same)}
+                    for _, same in sorted(here.items())]
+            out += [{"check": check, "rule": p["rule"], "passed_on_as": name} for p in gone]
+    return out
 
 
 def share(world: World, owner, scope, schema, rule, name):
@@ -128,48 +184,82 @@ def share(world: World, owner, scope, schema, rule, name):
         return None, "rule_under_doubt"
     if view["state"] in ("conflict", "contested"):
         return None, "rule_in_conflict"
+    if used_for(world, owner, scope, schema, rule, name):
+        return None, "number_used_twice"
     found = [t for t in teachings(world, owner, scope, schema, rule[:2]) if t["rule"] == list(rule)]
-    earlier, chosen = [p for p in _shared(world, owner, scope) if p["as"] == name], []
+    notes, chosen = _shared(world, owner, scope), {}
     for t in sorted(found, key=lambda t: t["received"]):
         # Without all its origins a teaching would look more independent than it is.
-        identity, usable = _identity(t), _names(sorted(t["roots"]), _ORIGIN, MAX_ORIGINS)
-        same = [p for p in earlier if p["identity"] == identity]
-        if not usable or t["received"] and any(p["taken_back"] for p in same):
-            continue                 # A received number belongs to somebody else, so there is no new one for it.
-        if identity not in [i for i, _ in chosen] and len(chosen) < MAX_SETS:
-            chosen.append((identity, sorted(t["roots"])))
-            if all(p["taken_back"] for p in same):
-                _remember(world, owner, scope, name, identity, rule, len(same),
-                          t["payload"]["check"] if t["received"] else token_hex(16))
+        if len(chosen) < MAX_SETS and _names(sorted(t["roots"]), _ORIGIN, MAX_ORIGINS):
+            check = _number(world, owner, scope, name, t, notes)
+            if check is not None:
+                chosen.setdefault(check, sorted(t["roots"]))
     if not chosen:
         return None, "nothing_to_share"
-    # Read again: another process may have been faster, and then its numbers count.
-    checks = {canonical(p["identity"]): p["check"] for p in _shared(world, owner, scope)
-              if p["as"] == name and not p["taken_back"]}
     return {"schema": FORMAT, "kind": "lesson", "publisher": name, "scope": scope, "rule": list(rule),
-            "teachings": sorted(({"check": checks[canonical(i)], "origins": roots} for i, roots in chosen),
-                                key=lambda t: t["check"])}, None
+            "teachings": [{"check": check, "origins": roots} for check, roots in sorted(chosen.items())]}, None
+
+
+def _perhaps(world, owner, scope, notes):
+    """{number: the other rules that may have gone out under it}, for the notes from before T56.
+
+    Such a note holds only the rule that went out first. The others are those that the same
+    teaching stood for later, and those that came from anybody under the same number.
+    """
+    old, stood_for = [p for p in notes if "origins" not in p], {}
+    for r in world.originals(owner, scope) if old else ():
+        if "rule" in r["payload"] and "taught_by" in r["payload"]:
+            *_, store, _, _, revision = json.loads(r["key"])
+            received = store.startswith(RECEIVED)
+            identity = canonical(_identity(dict(r, received=received)))
+            stood_for.setdefault(identity, []).append((0 if received else revision, r["payload"]["rule"]))
+    out = {}
+    for p in old:
+        rules = stood_for.get(canonical(p["identity"]), ())
+        first = min((revision for revision, rule in rules if rule == p["rule"]), default=0)
+        out[p["check"]] = sorted({tuple(rule) for revision, rule in rules if revision >= first} - {tuple(p["rule"])})
+    return {check: [list(rule) for rule in rules] for check, rules in out.items()}
 
 
 def take_back(world: World, owner, scope, rule, name):
-    """(content of a withdrawal file, None), or (None, reason). It names everything ever shared of this rule."""
-    mine = [p for p in _shared(world, owner, scope) if p["as"] == name and p["rule"] == list(rule)]
+    """(content of a withdrawal file, None, the other rules that end with it), or (None, reason, []).
+
+    It names every number that ever went out for this rule. Only a number from before T56 can end another rule too.
+    """
+    notes, rule = [(key, p) for key, p in _notes(world, owner, scope) if p["as"] == name], list(rule)
+    perhaps = _perhaps(world, owner, scope, [p for _, p in notes])
+    mine = [(key, p) for key, p in notes if rule in [p["rule"], *perhaps.get(p["check"], ())]]
     if not mine:
-        return None, "never_shared"
-    for p in mine:
+        return None, "never_shared", []
+    for key, p in mine:
         if not p["taken_back"]:
-            world.admit(Key(owner, STORE, SHARE, digest([name, p["identity"], p["count"]])[:32], 2), "decision", scope,
+            world.admit(Key(owner, key.store, key.schema, key.record, 2), "decision", scope,
                         dict(p, taken_back=True), {"provider": "local-share"}, "proposed")
-    return {"schema": FORMAT, "kind": "withdrawal", "publisher": name, "scope": scope, "rule": list(rule),
-            "checks": sorted({p["check"] for p in mine})}, None
+    also = {tuple(r) for _, p in mine for r in (p["rule"], *perhaps.get(p["check"], ()))} - {tuple(rule)}
+    return {"schema": FORMAT, "kind": "withdrawal", "publisher": name, "scope": scope, "rule": rule,
+            "checks": sorted({p["check"] for _, p in mine})}, None, [list(r) for r in sorted(also)]
 
 
 def to_take_back(world: World, owner, scope, schema) -> list[dict]:
-    """The rules that were shared from here and rest on a teaching that no longer counts here."""
-    mine = [p for p in _shared(world, owner, scope) if not p["taken_back"]]
-    live = [_identity(t) for t in teachings(world, owner, scope, schema)] if mine else []
-    return [{"rule": list(rule), "as": name} for *rule, name in sorted(
-        {(*p["rule"], p["as"]) for p in mine if p["identity"] not in live})]
+    """The rules that went out from here and rest on a teaching that no longer counts here.
+
+    only_if_shared: a version from before T56 did not note whether this one went out. also_taken_back:
+    the other rules under the same number, which end with it.
+    """
+    notes, out = [p for p in _shared(world, owner, scope) if not p["taken_back"]], {}
+    live = teachings(world, owner, scope, schema) if notes else []
+    perhaps = _perhaps(world, owner, scope, notes)
+    for p in notes:
+        here, others = [t for t in live if _identity(t) == p["identity"]], perhaps.get(p["check"], [])
+        for rule in (p["rule"], *others):
+            noted = rule == p["rule"]
+            if not any(_fits(p, t) if noted else t["rule"] == rule for t in here):
+                view = out.setdefault((*rule, p["as"]), {"certain": False, "also": set()})
+                view["certain"] |= noted
+                view["also"] |= {tuple(r) for r in (p["rule"], *others)} - {tuple(rule)}
+    return [{"rule": list(rule), "as": name, **({} if view["certain"] else {"only_if_shared": True}),
+             **({"also_taken_back": [list(r) for r in sorted(view["also"])]} if view["also"] else {})}
+            for (*rule, name), view in sorted(out.items(), key=lambda item: item[0])]
 
 
 # Receiving -----------------------------------------------------------------------

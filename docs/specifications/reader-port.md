@@ -135,7 +135,8 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 - `confirm` and `withdraw` act on one record. If several match, the command lists them and changes nothing. Choose with `--source` or `--record`.
 - A contested, disputed or unadmitted relation cannot be confirmed.
 - `teach` needs a story that is stored in the same scope, or `--reference TEXT` for a rule that comes from no story. One teaching makes a rule `provisional`, see [provisional and confirmed](#provisional-and-confirmed).
-- `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule. If several paths give the same answer, `facts` and `rules` are those of one of them.
+- `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule. If several paths give the same answer, `facts` and `rules` are those of one of them. It does not show what stands on other paths, except [rules under doubt](#which-status-wins) that would turn the answer into a conflict. Withdrawing a teaching there can turn the answer into a conflict.
+- `missing` lists pairs of relations without a rule, never a missing relation. If the list is empty, no chain of at most four relations that this `ask` may use joins the two people. With `--source`, only relations of that source count.
 - **`ask` follows paths of at most four links.** If a longer path joins the two people too, `ask` says so in the field `search_limit`, whatever the status is:
 
   ```json
@@ -147,7 +148,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
   With an [index](../../research/benchmarks/world-index-1/README.md), `ask` looks for one longer path among at most 5,000 relations. If that does not settle it, the field contains `"determined": false`, and its hint says that a longer path is neither found nor excluded. Without `determined`, a longer path was found.
 - **One record with a wrong shape stops nothing, and it is named.** Another program can store a relation without a name, or a list where an object belongs. Such a record supports nothing, and every answer is the one without it. The field `unreadable` names it: its `record` name, its `store`, who supplied it, and the `problem`. `withdraw --record NAME` alone takes it back, with `--source STORE` if two stores use the name. [One module](../../core/orchestration/shape.py) decides what a right shape is, when reading and when storing. The program refuses to store a wrong one with `wrong_shape`. The journal itself takes any payload.
 - **`read_everything` says why a command was slow.** Every request in the scope also reads its unreadable records, to name them. Above 100 of them a request reads the whole journal instead. The answer is the same. The field gives the number at which it stopped counting, and the records that the owner has withdrawn do not count.
-- `withdraw` restores the earlier answer. A withdrawn relation does not come back when the text is read again. `withdraw --rule` removes every result, confirmation and teaching of that pair and lists the results in `rules_stopped`. If it is interrupted, run it again. A rule can be taught again by a new command.
+- `withdraw` restores the earlier answer. A withdrawn relation does not come back when the text is read again. `withdraw --rule` removes every result, confirmation and teaching of that pair and lists the results in `rules_stopped`. If it is interrupted, run it again. A rule can be taught again by a new command. With `--from alice` it takes only what [came in a file](shared-rule.md#one-number-one-teaching) from Alice.
 - `--by` is recorded as given. Nobody checks that name. `--scope` is `kinship_text` unless you set it.
 - Exit code 0 means done, 1 refused with a `reason`, 2 malformed. `ask` exits 0 for `answered`, `missing`, `conflict` and `held` alike.
 
@@ -223,7 +224,7 @@ The same command, four times, for the family of the example above. Main fields o
 
 | `status` | Meaning |
 |---|---|
-| `done` | The graph has an answer. `facts` and `rules` are those of `ask`, with the state of each rule, and so are `held` and `search_limit` if they are there. An answer on a `provisional` rule counts |
+| `done` | The graph has an answer. `facts` and `rules` are those of `ask`, with the state of each rule, and so are `held`, `held_disagrees` and `search_limit` if they are there. An answer on a `provisional` rule counts |
 | `asked` | One question for a person, with the fields of `draft`. It costs one unit |
 | `waiting` | The question is still open. It is shown again and costs nothing, also when something unrelated was taught |
 | `stopped` | With a `reason`: `budget_spent`, `no_path`, `several_rules_needed`, `conflicting_rules` or `conflict`. A later call goes on when the graph has changed |
@@ -248,7 +249,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --story story-1 
 
 - stops its confirmed relations, those of every renamed copy, and every rule taught on that text;
 - lists the other names in `same_origin` and counts what stopped;
-- is permanent in that scope. A copy that arrives later can be read, but `confirm` and `teach` refuse it with `source_withdrawn`.
+- is permanent in that scope. A copy that arrives later can be read, but `confirm`, `teach` and `challenge` refuse it with `source_withdrawn`. They say the same for the old name, whether the text was read again or not. `confirm` needs `--source` for that, otherwise it says `not_found`. For a name that never stood for a story, `teach` says `unknown_story`.
 
 `withdraw --reference TEXT` does the same for rules taught from a general reference. A rule stays while another teaching supports it, and it is gone with the last one. Afterwards it can be taught again on another story.
 
@@ -264,9 +265,21 @@ A renamed copy that `read` stores has the same origin and falls with the story. 
               "same_content_as": [{"origin": "text:5f1c...", "kind": "story", "names": ["story-1"], "withdrawn_by": ["Mina"]}]}]}
 ```
 
-The list also names a relation or a rule that was [made from a record that was taken back](evidence-and-flow.md#made-from-a-record-that-was-taken-back), with a `reason` in place of `same_content_as`. No release makes it count.
+The list also names a relation or a rule that waits for another cause, with a `reason` in place of `same_content_as`. No release makes it count:
 
-If the two are really independent, a person can release the source. The note is required, and both are stored:
+- It was [made from a record that was taken back](evidence-and-flow.md#made-from-a-record-that-was-taken-back). `made_from` says who took it back.
+- It rests on [contents that contradict each other](evidence-and-flow.md#contents-that-contradict-each-other). `made_from` says who supplied them, for an origin with several texts who gave each text and in which records. So the owner can find the wrong one and [remove it](evidence-and-flow.md#contents-that-contradict-each-other).
+
+```json
+{"reason": "made from contents that contradict each other",
+ "made_from": [{"origin": "story-17", "texts": [
+    {"names": ["the letter"], "supplied_by": ["alice"], "records": [{"store": "origins:alice", "record": "5f1c...", "revision": 1}]},
+    {"names": ["the letter"], "supplied_by": ["mallory"], "records": [{"store": "origins:mallory", "record": "88ab...", "revision": 1}]}]}]}
+```
+
+An answer that rests on such a record becomes `missing`, or it stays with a second support that is sound.
+
+If a source on hold is no copy, a person can release it. The note is required, and both are stored:
 
 ```sh
 python -B applications/cli/v3.py release --world world.sqlite3 --story sent --by Mina --note "Both own the book"
@@ -351,11 +364,25 @@ Two challenges are independent under the same conditions as two teachings. No an
 
 The entry also has the fields `taught_by`, `story` and `reference` of the first teaching.
 
-**Which status wins**
+#### Which status wins
 
-1. An answer that needs no held rule is given, for example over another path. It comes without a word about the doubt, unless it rests on a rule [from a file](shared-rule.md#what-a-received-rule-may-do) while a rule of the owner is under doubt. Then `held` names that rule beside the answer.
+1. An answer that needs no held rule is given, for example over another path. If the held rule leads to another result and the answer would become a `conflict`, `held_disagrees` names it. If the answer rests on a rule [from a file](shared-rule.md#what-a-received-rule-may-do) while a rule of the owner is under doubt, `held` names that rule beside the answer. Without the challenge, the answer can then become another one.
 2. Two results against each other are a `conflict`, also when one of them is held. Doubt about one result does not make its rival right. Only a confirmed result that is not held answers beside a rival. In a conflict, a held rule that has a rival stands in `rules`, marked with `"held": true` and `challenged_by`. One without a rival stands in the field `held`.
 3. Otherwise the status is `held`. The field `held` then names the rules under doubt, and `rules` lists the other rules on the way, which are not under doubt. If another rule is missing on the same path too, it is `missing`, and `held` names the rule under doubt.
+
+The output need not show everything that stands in the way. Rules on another path or grouping can matter too.
+
+**A doubt beside an answer.** `held_disagrees` lists only the rules under doubt that would turn the answer into a `conflict` if their challenges were withdrawn. The answer does not use them.
+
+```json
+{"status": "answered", "relation": "stranger",
+ "held_disagrees": [{"rule": ["brother", "daughter", "niece"], "state": "provisional", "held": true,
+                     "challenged_by": [{"story": "story-3", "reference": null, "by": "Reza", "note": null}]}]}
+```
+
+- It stands only beside `answered`, and it changes neither the answer nor the exit code. Each entry has the form of `held`, shortened here.
+- **`only_with`:** some rules do this only together. Then each of them names the others that it needs, and all their challenges have to be withdrawn. Of these rules `ask` tries only the first six in alphabetical order, so at most 57 sets. With 343 different ways from one person to the other and 12 rules under doubt, that took 0.6 seconds more.
+- A rule under doubt that leads to the same result is not listed. Neither is one that a confirmed rule outweighs. If both rules of one pair were confirmed and one of them was refuted, that one is listed, because without its challenges neither outweighs the other.
 
 **What lifts a hold**
 

@@ -9,9 +9,13 @@ runs on a **slice**: the records that the request names and everything that deci
 A slice is closed. With a record come all revisions of its name, every record that shows one of
 its origins, every origin with the same content, the notes about them, what it was made from and
 what was made from it, records that say the same on the same origins, and all teachings,
-confirmations and challenges of its pair. While a slice is open, two temporary views named
-``records`` and ``bindings`` stand before the tables, so an unchanged query reads the slice.
-Code that has to see the whole table says ``main.records``.
+confirmations and challenges of its pair. While a slice is open, temporary views named
+``records``, ``bindings`` and ``contents`` stand before the tables, so an unchanged query reads
+the slice. Code that has to see the whole table says ``main.records``.
+
+A record name can have several contents (world.py, schema v6). Each one is filed under its own
+key, with its own origins and sources. All contents of a name have one lineage, so a slice with
+one of them has all.
 
 The index is derived data in the same file, in the tables ``ix_*``:
 
@@ -33,7 +37,7 @@ import json
 
 from .shape import fault
 
-VERSION = "novoxpert.world-index/2"        # 2: a record is odd when shape.py says so.
+VERSION = "novoxpert.world-index/3"        # 2: a record is odd when shape.py says so. 3: every content of a record.
 MAX_ODD = 100                              # So many odd records of one scope a slice takes in.
 SMALL = 64                                 # Up to so many records, reading all is faster than choosing.
 # Labels from adapters/readers: an opened origin, a teaching, and what was shared in a file.
@@ -44,6 +48,7 @@ _TABLES = (
     "CREATE TABLE ix_look (token BLOB NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (token, n)) WITHOUT ROWID",
 )
 _VIEW = "CREATE TEMP VIEW {0} AS SELECT t.* FROM temp.ix_near n CROSS JOIN main.{0} t ON t.key=n.key"
+_VIEWS = ("records", "bindings", "contents")
 _PAIRS = {"compose": 2, "rule": 3, "confirms": 3, "refutes": 3}     # field: its number of words
 _LINK = {"head", "relation", "tail"}
 
@@ -63,10 +68,16 @@ def _words(value, count=None):
 def line_of(key):
     """The lineage in the text of a key, or None."""
     try:
-        _, store, _, record, _ = json.loads(key)
+        _, store, _, record, *_ = json.loads(key)
         return store + "/" + record
     except (TypeError, ValueError):
         return None
+
+
+def name_of(key):
+    """The key of the record that this content came under. The first content has the key of its record."""
+    parts = json.loads(key)
+    return _canonical(parts[:5]) if len(parts) > 5 else key
 
 
 def _pair(p):
@@ -102,6 +113,8 @@ def _filed(lineage, p):
         yield "name", [p["kind"], p["name"]]
     if p.get("schema") == SHARED:
         yield "shared", None
+    if p.get("schema") in (SHARED, TAUGHT) and isinstance(p.get("check"), str):
+        yield "check", p["check"]
 
 
 def _bindable(p):
@@ -129,7 +142,8 @@ def _about_root(root):
 
 def links(key, p, content=None, clauses=(), value=None, sources=()):
     """(sort, value) of everything that decides about one record or is shown with it."""
-    out = [("line", line_of(key)), ("confirmed", key), ("note", key), ("made", key)]
+    name = name_of(key)
+    out = [("line", line_of(key)), ("confirmed", name), ("note", name), ("made", name)]
     out += [("line", line_of(source)) for source in sources]
     if clauses:                            # Another record that says the same can stand in for a source.
         out.append(("same", [value, [list(c) for c in clauses]]))
@@ -139,6 +153,10 @@ def links(key, p, content=None, clauses=(), value=None, sources=()):
     if not _odd(p):
         roots |= {*p.get("origin_roots", ()), *([p["root"]] if p.get("schema") == ORIGIN else ())}
         out += [("line", line_of(k)) for k in (*(p.get("depends_on") or ()), p.get("confirmed")) if k and line_of(k)]
+        if p.get("schema") in (SHARED, TAUGHT) and isinstance(p.get("check"), str):
+            out.append(("check", p["check"]))          # One number can stand for teachings of different rules.
+        if p.get("schema") == SHARED:                  # The teaching behind it may have had another rule before.
+            out.append(("line", "/".join(map(str, p["identity"][1:]))))
         if p.get("admission") is not None:
             out.append(("line", p["admission"]))
         if _pair(p):
@@ -161,6 +179,7 @@ class Index:
         self._fill = None                  # Set while a slice is open: [(owner, scope, function)].
         self._keys, self._seen, self._roots, self._at = set(), set(), set(), None
         self._strange = []                 # The names of the odd records that every slice takes in.
+        self.stamp = 0                     # Another number whenever the slice shows something else.
         self.crowded = None                # How many odd records made a request read everything.
 
     # The tables ------------------------------------------------------------------
@@ -175,6 +194,19 @@ class Index:
         return self._exists("ix_meta") and dict(self._db.execute("SELECT key, value FROM ix_meta")) == {
             "version": VERSION, "generation": self._generation()}
 
+    def _stored(self):
+        """The tables that hold contents."""
+        return ("records", "contents") if self._exists("contents") else ("records",)
+
+    def _stored_as(self, key, columns):
+        """These columns of one content, from the whole journal."""
+        return next(row for table in self._stored() if (row := self._db.execute(
+            f"SELECT {columns} FROM main.{table} WHERE key=?", (key,)).fetchone()))
+
+    def has(self, key):
+        """Is this record in the open slice?"""
+        return self._fill is not None and key in self._keys
+
     def _size(self):
         return self._db.execute("SELECT MAX(n) FROM ix_key").fetchone()[0] or 0
 
@@ -188,25 +220,25 @@ class Index:
         for statement in _TABLES:
             self._db.execute(statement)
         self._db.executemany("INSERT INTO ix_meta VALUES (?, ?)", [("version", VERSION), ("generation", "")])
-        rooted, rows = self._exists("bindings"), []
-        found = self._db.execute(
-            "SELECT r.key, r.owner, r.scope, r.lineage, r.revision, r.kind, r.payload, r.digest, "
-            + ("b.original, b.content, b.clauses FROM main.records r LEFT JOIN main.bindings b ON b.key=r.key "
-               if rooted else "NULL, NULL, NULL FROM main.records r ") + "ORDER BY r.rowid")
-        for n, (key, owner, scope, lineage, revision, kind, payload, value, original, content, clauses) in enumerate(found, 1):
-            p = json.loads(payload)
-            filed = list(_filed(lineage, p))
-            if clauses is not None:
-                filed += _filed_origins(kind, original, content, json.loads(clauses), value, self.sources(key))
-            elif _bindable(p):
-                filed.append(("open", None))
-            self._db.execute("INSERT INTO ix_key VALUES (?, ?)", (n, key))
-            rows += [(token, n) for token in {_token(owner, scope, *f) for f in filed}]
-            if any(sort == "odd" for sort, _ in filed):
-                rows.append((_token(owner, None, "odd", None), n))
-            if len(rows) > 500000:
-                self._db.executemany("INSERT OR IGNORE INTO ix_look VALUES (?, ?)", sorted(rows))
-                rows = []
+        rooted, rows, n = self._exists("bindings"), [], 0
+        for table in self._stored():
+            for key, owner, scope, lineage, kind, payload, value, original, content, clauses in self._db.execute(
+                    "SELECT r.key, r.owner, r.scope, r.lineage, r.kind, r.payload, r.digest, "
+                    + (f"b.original, b.content, b.clauses FROM main.{table} r LEFT JOIN main.bindings b ON b.key=r.key "
+                       if rooted else f"NULL, NULL, NULL FROM main.{table} r ") + "ORDER BY r.rowid"):
+                n, p = n + 1, json.loads(payload)
+                filed = list(_filed(lineage, p))
+                if clauses is not None:
+                    filed += _filed_origins(kind, original, content, json.loads(clauses), value, self.sources(key))
+                elif _bindable(p):
+                    filed.append(("open", None))
+                self._db.execute("INSERT INTO ix_key VALUES (?, ?)", (n, key))
+                rows += [(token, n) for token in {_token(owner, scope, *f) for f in filed}]
+                if any(sort == "odd" for sort, _ in filed):
+                    rows.append((_token(owner, None, "odd", None), n))
+                if len(rows) > 500000:
+                    self._db.executemany("INSERT OR IGNORE INTO ix_look VALUES (?, ?)", sorted(rows))
+                    rows = []
         self._db.executemany("INSERT OR IGNORE INTO ix_look VALUES (?, ?)", sorted(rows))
 
     def contents(self):
@@ -246,8 +278,8 @@ class Index:
         self._db.executemany("INSERT OR IGNORE INTO ix_look VALUES (?, ?)",
                              [(_token(owner, scope, *f), n) for f in filed])
 
-    def file(self, key, owner, scope, lineage, revision, kind, payload):
-        """One new record."""
+    def file(self, key, owner, scope, lineage, kind, payload):
+        """One new record, or one more content of it."""
         payload = json.loads(_canonical(payload))         # As it is read again, for example without tuples.
         filed = list(_filed(lineage, payload))
         if _bindable(payload):
@@ -279,6 +311,7 @@ class Index:
 
     def _take(self, key):
         self._keys.add(key)
+        self.stamp += 1
         self._db.execute("INSERT OR IGNORE INTO temp.ix_near VALUES (?)", (key,))
 
     def open(self, owner, scope, fill):
@@ -297,7 +330,7 @@ class Index:
         if opened:
             self._db.execute("CREATE TEMP TABLE IF NOT EXISTS ix_near (key TEXT PRIMARY KEY) WITHOUT ROWID")
             self._clear()
-            for name in ("records", "bindings"):
+            for name in _VIEWS:
                 self._db.execute(_VIEW.format(name))
             self._fill, self._at = [], self._generation()
         else:
@@ -315,11 +348,11 @@ class Index:
 
     def _crowd(self, owner, scope, more=0):
         """Are there too many odd records for a slice? more: how many are about to be stored."""
-        found = self._db.execute(
-            "SELECT r.lineage FROM ix_look l CROSS JOIN ix_key k ON k.n=l.n CROSS JOIN main.records r ON r.key=k.key "
+        found = [row for table in self._stored() for row in self._db.execute(
+            f"SELECT r.lineage FROM ix_look l CROSS JOIN ix_key k ON k.n=l.n CROSS JOIN main.{table} r ON r.key=k.key "
             "LEFT JOIN floors f ON f.owner=r.owner AND f.origin=r.origin AND f.lineage=r.lineage "
             "WHERE l.token=? AND r.revision > COALESCE(f.revision, -1) LIMIT ?",
-            (_token(owner, scope, "odd", None), MAX_ODD + 1)).fetchall()
+            (_token(owner, scope, "odd", None), MAX_ODD + 1))]
         self._strange = sorted({lineage for lineage, in found})
         count = len(found) + more
         crowded = count > MAX_ODD
@@ -327,6 +360,7 @@ class Index:
         return crowded
 
     def _clear(self):
+        self.stamp += 1
         self._db.execute("DELETE FROM temp.ix_near")
         self._keys, self._seen, self._roots = set(), set(), set()
 
@@ -351,13 +385,14 @@ class Index:
             self._drop_views()
 
     def _drop_views(self):
-        for name in ("records", "bindings"):
+        self.stamp += 1
+        for name in _VIEWS:
             self._db.execute("DROP VIEW IF EXISTS temp." + name)
 
 
 class NoIndex:
     """For a small copy, and to compare with: no tables and no slice. Every request reads everything."""
-    sliced, crowded = False, None
+    sliced, crowded, stamp = False, None, 0
 
     def __init__(self, db=None):
         pass
@@ -366,6 +401,9 @@ class NoIndex:
         return False
 
     def open(self, *_):
+        return False
+
+    def has(self, key):
         return False
 
     def nothing(self, *_):
@@ -381,8 +419,7 @@ class Near:
 
     def records(self, sort, value):
         """[(key, payload)] of the records filed under one value, whatever their state is."""
-        return [(key, json.loads(self._index._db.execute(
-            "SELECT payload FROM main.records WHERE key=?", (key,)).fetchone()[0]))
+        return [(name_of(key), json.loads(self._index._stored_as(key, "payload")[0]))
             for key in self._index._find(self._owner, self._scope, sort, value)]
 
     def expect(self, key, payload):
@@ -412,8 +449,7 @@ class Near:
                 if key in ix._keys:
                     continue
                 ix._take(key)
-                own, payload, value = db.execute(
-                    "SELECT scope, payload, digest FROM main.records WHERE key=?", (key,)).fetchone()
+                own, payload, value = ix._stored_as(key, "scope, payload, digest")
                 bound = rooted and db.execute("SELECT content, clauses FROM main.bindings WHERE key=?", (key,)).fetchone()
                 todo += [(own, *link) for link in links(
                     key, json.loads(payload), *((bound[0], json.loads(bound[1]), value, ix.sources(key)) if bound else ()))]

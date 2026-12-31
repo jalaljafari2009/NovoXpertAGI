@@ -103,8 +103,8 @@ class History:
         ask = {"question": self.question(rnd), **rnd.choice([{}, {}, {"source": rnd.choice(STORIES[:3])}])}
         kind = rnd.choices(["read", "again", "confirm", "teach", "challenge", "withdraw", "release", "pursue", "send",
                             "take back", "revoke", "note", "correct", "share", "receive", "make", "withdraw by name",
-                            "chain", "strange"],
-                           [2, 2, 9, 9, 4, 3, 3, 3, 3, 2, 1, 1, 2, 2, 4, 6, 4, 3, 2])[0]
+                            "chain", "strange", "several"],
+                           [2, 2, 9, 9, 4, 3, 3, 3, 3, 2, 1, 1, 2, 2, 4, 6, 4, 3, 2, 8])[0]
         if kind == "read":
             return "read", self.text(), rnd.choice(STORIES)
         if kind == "again":                          # The same text under another name.
@@ -135,6 +135,11 @@ class History:
             return kind, rnd.choice(["peer", "node", None]), rnd.random(), self.number
         if kind == "chain":                          # Mostly too long for an answer, which must still be said.
             return kind, rnd.sample(PEOPLE, 2), rnd.choice([3, 5, 8, 16, 32]), rnd.choice(["peer", "node"]), self.number
+        if kind == "several":                        # Few names, so that most of them get more than one content.
+            a, b = rnd.choice([rnd.choice(told)[::2], rnd.sample(PEOPLE, 2)])
+            return (kind, rnd.choice(["one", "two", "three"]), rnd.choice(["peer", "node"]), rnd.choice([1, 1, 2]),
+                    {"head": a, "relation": rnd.choice(WORDS), "tail": b, "source": rnd.choice(STORIES)},
+                    rnd.choice(["root", "root", "made", "made", "bare", "clash"]), rnd.random(), self.number)
         if kind == "strange":                        # In a form that the commands never write.
             a, b = rnd.sample(PEOPLE, 2)
             link = {"head": a, "relation": rnd.choice(WORDS), "tail": b}
@@ -192,19 +197,32 @@ class History:
             if kind == "correct":                    # A participant corrects one relation again and again.
                 who, person, number = rest
                 return w.admit_evidence(
-                    Key(v3.OWNER, "from " + who, "invented/1", "corrected", number), "observation", SCOPE,
+                    Key(v3.OWNER, "from:" + who, "invented/1", "corrected", number), "observation", SCOPE,
                     {"head": person, "relation": "son", "tail": "Hal", "source": "corrected"},
                     {"provider": "peer", "supplier": who}, "supported", root=f"{who}:corrected {number}").outcome
+            if kind == "several":                    # Several contents under one name and revision.
+                name, who, revision, payload, how, pick, number = rest
+                key = Key(v3.OWNER, "from:" + who, "invented/1", "several " + name, revision)
+                said = {"provider": "peer", "supplier": who}
+                if how == "bare":
+                    return w.admit(key, "observation", SCOPE, payload, said, "supported").outcome
+                bound = [r["key"] for r in sorted(w.project(v3.OWNER, SCOPE)["records"], key=lambda r: r["key"])
+                         if r["kind"] == "observation" and json.loads(r["key"])[3] != "several " + name and w.bound_to(r["key"])]
+                if how == "made" and bound:
+                    return w.admit_evidence(key, "observation", SCOPE, payload, said, "supported",
+                                            upstream=[bound[int(pick * len(bound))]]).outcome
+                return w.admit_evidence(key, "observation", SCOPE, payload, said, "supported", root=f"{who}:{number % 4}",
+                                        content=f"text {pick:.1f}" if how == "clash" else None).outcome
             if kind == "strange":                    # Two forms under one name and revision, too.
                 payload, name, number = rest
                 return w.admit_evidence(
-                    Key(v3.OWNER, "from peer", f"invented/{number % 2}", "strange " + name, 1 + number % 3), "observation", SCOPE,
+                    Key(v3.OWNER, "from:peer", f"invented/{number % 2}", "strange " + name, 1 + number % 3), "observation", SCOPE,
                     payload, {"provider": "peer", "supplier": "peer"}, "supported", root=f"peer:{number % 5}").outcome
             if kind == "chain":
                 (start, goal), length, who, number = rest
                 people = [start, *(f"{number}.{i}" for i in range(1, length)), goal]
                 return [w.admit_evidence(
-                    Key(v3.OWNER, "from " + who, "invented/1", f"{number}-{i}", 1), "observation", SCOPE,
+                    Key(v3.OWNER, "from:" + who, "invented/1", f"{number}-{i}", 1), "observation", SCOPE,
                     {"head": a, "relation": "son", "tail": b, "source": f"chain {number}"}, {"provider": "peer", "supplier": who},
                     "supported", root=f"{who}:chain {number}{'' if i else ' start'}", content=f"chain {number}").outcome
                     for i, (a, b) in enumerate(zip(people, people[1:]))]
@@ -218,14 +236,14 @@ class History:
                 p = sources[0]["payload"]
                 said = {k: p.get(k) for k in ("head", "relation", "tail", "source")}
                 return w.admit_evidence(
-                    Key(v3.OWNER, "from " + who, "invented/1", f"made {number % 7}", number), "observation", SCOPE,
+                    Key(v3.OWNER, "from:" + who, "invented/1", f"made {number % 7}", number), "observation", SCOPE,
                     said if same else {**said, "head": p["tail"], "tail": p["head"], "source": "made"},
                     {"provider": "peer", "supplier": who}, "supported", upstream=[r["key"] for r in sources]).outcome
             if kind == "withdraw by name":           # Also a record that has not arrived yet.
                 who, pick, number = rest
                 names = sorted({tuple(json.loads(r["key"])[1:4:2]) for r in w.project(v3.OWNER, SCOPE)["records"]
-                                if json.loads(r["key"])[1].startswith("from ")})
-                store, record = [*names, ("from peer", f"{number + 2}-0")][int(pick * (len(names) + 1))]
+                                if json.loads(r["key"])[1].startswith("from:")})
+                store, record = [*names, ("from:peer", f"{number + 2}-0")][int(pick * (len(names) + 1))]
                 try:
                     return w.withdraw(v3.OWNER, store, store + "/" + record, number, by=who)
                 except WithdrawalRefused as refused:
@@ -236,7 +254,7 @@ class History:
                 text = told_as_text(edges)
                 key, outcome = admit_story(w, v3.OWNER, SCOPE, name, text, root=f"{who}:{number % 5}", supplier=who)
                 return [outcome] + [w.admit_evidence(
-                    Key(v3.OWNER, "from " + who, "invented/1", f"{number}-{i}", 1), "observation", SCOPE,
+                    Key(v3.OWNER, "from:" + who, "invented/1", f"{number}-{i}", 1), "observation", SCOPE,
                     {"head": a, "relation": r, "tail": b, "source": name}, {"provider": "peer", "supplier": who},
                     "supported", upstream=[key]).outcome for i, (a, r, b) in enumerate(edges)]
             roots = sorted({o["root"] for o in w.originals(v3.OWNER, SCOPE)}) or ["nothing"]
@@ -248,7 +266,7 @@ class History:
                     return str(refused)
             if kind == "revoke":
                 return w.revoke_root(v3.OWNER, SCOPE, root)
-            return w.admit(Key(v3.OWNER, who, "invented/1", str(number), 1), "decision", SCOPE, {"n": number},
+            return w.admit(Key(v3.OWNER, "notes:" + who, "invented/1", str(number), 1), "decision", SCOPE, {"n": number},
                            {"provider": "peer", "supplier": who}).outcome
 
     texts = chains = ()
@@ -515,7 +533,7 @@ class SameWithAndWithout(unittest.TestCase):
         path = str(Path(self.folder) / "made")
 
         def admit(who, words, source, *upstream):
-            key = Key(v3.OWNER, "from " + who, "invented/1", "relation", 1)
+            key = Key(v3.OWNER, "from:" + who, "invented/1", "relation", 1)
             with World(path) as w:
                 w.admit_evidence(key, "observation", SCOPE, dict(zip(("head", "relation", "tail"), words), source=source),
                                  {"provider": "peer", "supplier": who}, "supported", upstream=upstream)
@@ -556,7 +574,7 @@ class SameWithAndWithout(unittest.TestCase):
                 people = ["Ann", *(f"W{i}.{at}" for at in range(1, length)), "Zoe"]
                 key, _ = admit_story(w, v3.OWNER, SCOPE, f"way {i}", f"Way {i}.", root=f"peer:{i}", supplier="peer")
                 for at, (a, b) in enumerate(zip(people, people[1:])):
-                    w.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"{i}-{at}", 1), "observation", SCOPE,
+                    w.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", f"{i}-{at}", 1), "observation", SCOPE,
                                      {"head": a, "relation": "son", "tail": b, "source": f"way {i}"},
                                      {"provider": "peer", "supplier": "peer"}, "supported", upstream=[key])
         return path
@@ -589,7 +607,7 @@ class SameWithAndWithout(unittest.TestCase):
         far, near, none = self.lines("far", 32), self.lines("near", 12, 32), self.lines("none", 3)
         with World(none) as w:                                # A long way that leads elsewhere.
             for at in range(40):
-                w.admit_evidence(Key(v3.OWNER, "from peer", "invented/1", f"other {at}", 1), "observation", SCOPE,
+                w.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", f"other {at}", 1), "observation", SCOPE,
                                  {"head": "Ann" if at == 0 else f"X{at}", "relation": "son", "tail": f"X{at + 1}", "source": "x"},
                                  {"provider": "peer", "supplier": "peer"}, "supported", root="peer:x", content="x")
         with mock.patch("applications.cli.near.MAX_FAR", 20):
@@ -633,7 +651,7 @@ class SameWithAndWithout(unittest.TestCase):
             last, _ = admit_story(w, v3.OWNER, SCOPE, "sent", "A story.", root="peer:1", supplier="peer")
             keys = []
             for at in range(length):
-                key = Key(v3.OWNER, "from peer", "invented/1", f"link {at}", 1)
+                key = Key(v3.OWNER, "from:peer", "invented/1", f"link {at}", 1)
                 a, b = ("Ann", "Ben") if at % 3 == 0 else (f"C{at}", "Dan")
                 out.append(w.admit_evidence(key, "observation", SCOPE, {"head": a, "relation": "son", "tail": b, "source": "sent"},
                                             {"provider": "peer", "supplier": "peer"}, "supported", upstream=[last]).outcome)
@@ -643,7 +661,7 @@ class SameWithAndWithout(unittest.TestCase):
             with World(path) as w:
                 out.append(w.withdraw(v3.OWNER, keys[at].store, f"{keys[at].store}/link {at}", 1, by="peer"))
             with World(path) as w:
-                new = Key(v3.OWNER, "from peer", "invented/1", f"after {at}", 1)
+                new = Key(v3.OWNER, "from:peer", "invented/1", f"after {at}", 1)
                 out.append(w.admit_evidence(new, "observation", SCOPE, {"said": at}, {"provider": "peer", "supplier": "peer"},
                                             "supported", upstream=[keys[-1]]).outcome)
                 out.append((w.project(v3.OWNER), w._schema()))

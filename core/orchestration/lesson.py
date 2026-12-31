@@ -37,12 +37,12 @@ def _namespace(value):
 
 
 def _facts(facts, scope):
-    """Facts of one scope with the closed form, and the (subject, predicate) pairs in doubt.
+    """Facts of one scope with the closed form, and the keys of malformed ones by (subject, predicate).
 
     A malformed fact establishes nothing. It also stops a valid one about the same matter
     from being used, because the two may disagree.
     """
-    out, doubt = {}, set()
+    out, doubt = {}, {}
     for key, f in facts.items():
         if (type(f) is not dict or f.get("scope") != scope or not isinstance(f.get("subject"), str)
                 or not isinstance(f.get("predicate"), str)):
@@ -52,7 +52,7 @@ def _facts(facts, scope):
                      or (f.get("predicate") == "partitioned_upstream" and f.get("value") in ("yes", "no")))):
             out[key] = f
         else:
-            doubt.add((f["subject"], f["predicate"]))
+            doubt.setdefault((f["subject"], f["predicate"]), []).append(key)
     return out, doubt
 
 
@@ -119,18 +119,23 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
     attrs = event.attrs
     if attrs["effect"] != "keep_unseen":
         return finding(lesson, event, "inapplicable", "effect", base)
-    if attrs["state_scope"] != "call" or attrs["order"] != "input":
+    if attrs["state_scope"] not in ("call", "unknown") or attrs["order"] not in ("input", "unknown"):
+        return finding(lesson, event, "inapplicable", "frame", base)       # Known, so there is nothing to ask.
+    if "unknown" in (attrs["state_scope"], attrs["order"]):
         return finding(lesson, event, "abstain", "unknown_frame", base, needs="frame")
     if attrs["uses_position"]:
         return finding(lesson, event, "inapplicable", "key_is_position", base)
     local, doubt = _facts(facts, scope)
-    unknown, seen = [], []
+    # ``blocked``: facts that keep a key field from being used. Later results rest on them too.
+    unknown, seen, blocked = [], [], []
     for name in attrs["key_fields"]:
         found = [(k, f["value"]) for k, f in sorted(local.items())
                  if f["subject"] == "field:" + name and f["predicate"] == "namespace"]
-        used = base + [k for k, _ in found]
+        malformed = doubt.get(("field:" + name, "namespace"), [])
+        used = base + blocked + [k for k, _ in found]
         seen += [k for k, _ in found]
-        if len({v for _, v in found}) != 1 or ("field:" + name, "namespace") in doubt:
+        if len({v for _, v in found}) != 1 or malformed:
+            blocked += [k for k, _ in found] + malformed if found else []
             unknown.append("fact:namespace:" + name if not found else "conflict:namespace:" + name)
             continue
         value = found[0][1]
@@ -158,7 +163,8 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
                            needs="fact:partitioned_upstream:" + group)
         used += [k for k, f in local.items() if f in split]
         if ("field:" + group, "partitioned_upstream") in doubt:
-            return finding(lesson, event, "abstain", "unknown_partition", used,
+            return finding(lesson, event, "abstain", "unknown_partition",
+                           used + doubt["field:" + group, "partitioned_upstream"],
                            needs="conflict:partitioned_upstream:" + group)
         if {f["value"] for f in split} != {"no"}:
             return finding(lesson, event, "abstain", "infeasible_probe", used)
@@ -173,6 +179,6 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
                        check={"rows": rows, "observed": observed, "intended": intended,
                               "about": "intent", "source": found[0][0]})
     if unknown:
-        return finding(lesson, event, "abstain", "unknown_fact", base + seen, needs=unknown[0])
+        return finding(lesson, event, "abstain", "unknown_fact", base + seen + blocked, needs=unknown[0])
     return finding(lesson, event, "inapplicable", "guard_false", base + sorted(
         k for k, f in local.items() if f["subject"][6:] in attrs["key_fields"]))
