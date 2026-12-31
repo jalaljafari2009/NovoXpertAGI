@@ -19,6 +19,7 @@ from unittest import mock
 from adapters.readers.challenges import challenges, record_view
 from adapters.readers.origins import admit_story
 from applications.cli import v3
+from core.orchestration import composition
 from core.orchestration.composition import held_rules
 from core.orchestration.world import Key, World
 sys.path.insert(0, str(Path(__file__).parent))
@@ -129,6 +130,9 @@ class DoubtBesideAnswer(unittest.TestCase):
             self.assertEqual(self.named(ask(self.w)), [])
         with mock.patch("core.orchestration.composition.MAX_TOGETHER", 3):                # Only rules on a path count for it.
             self.assertEqual(self.named(ask(self.w)), both)
+            supply(self.w, "nowhere", [("Kim", "a", "D"), ("D", "b", "E"), ("E", "c", "Mona")])
+            self.under_doubt(["a", "b", "ab"])                                            # Here no rule leads on to Mona.
+            self.assertEqual(self.named(ask(self.w)), both)
 
     def test_three_rules_together(self):
         supply(self.w, "more", FRIENDS)
@@ -210,6 +214,39 @@ class DoubtBesideAnswer(unittest.TestCase):
             self.assertEqual([d["rule"] for d in out.pop("held_disagrees")], [NIECE])
             self.assertEqual((code, out), before)
 
+    def test_pursue_shows_it_when_the_goal_is_reached(self):
+        self.both_paths()
+        self.challenge(NIECE, "Reza")
+        request = {"question": list(ASKED), "budget": 3}
+        out = v3._pursue(self.w, SCOPE, request)
+        self.assertEqual((out["status"], out["relation"], self.named(out)), ("done", "stranger", [(NIECE, [])]))
+        self.assertEqual(out["held_disagrees"], ask(self.w)["held_disagrees"])
+        with self.w.copy() as other:                          # What is stored is the same with and without the field.
+            with mock.patch("core.orchestration.composition.doubts_against", return_value=[]):
+                self.assertEqual(v3._pursue(other, SCOPE, request), {k: v for k, v in out.items() if k != "held_disagrees"})
+            self.assertEqual(other.project(v3.OWNER, SCOPE), self.w.project(v3.OWNER, SCOPE))
+
+    # What it costs. Counted and not timed ----------------------------------------------------------
+    def test_more_rules_do_not_read_the_journal_more_often(self):
+        supply(self.w, "more", FRIENDS)
+        self.teach(STRANGER, "Omid")
+        reads = []
+        for i in range(4):
+            supply(self.w, f"way-{i}", [("Kim", f"r{i}", f"P{i}"), (f"P{i}", "guest", "Mona")])
+            self.under_doubt([f"r{i}", "guest", "visitor"])
+            with mock.patch.object(World, "project", autospec=True, side_effect=World.project) as read:
+                self.assertEqual(len(ask(self.w)["held_disagrees"]), i + 1)
+            reads.append(read.call_count)
+        self.assertEqual(reads, reads[:1] * 4)
+
+    def test_many_paths_with_the_same_relations_are_decided_as_one(self):
+        self.both_paths()
+        supply(self.w, "many", [edge for i in range(20) for edge in (("Kim", "brother", f"P{i}"), (f"P{i}", "daughter", "Mona"))])
+        self.challenge(NIECE, "Reza")
+        with mock.patch.object(composition, "settled_answer", side_effect=composition.settled_answer) as decided:
+            self.assertEqual(self.named(ask(self.w)), [(NIECE, [])])
+        self.assertEqual([len(call.args[0]) for call in decided.call_args_list][1:], [4, 4])    # After the answer itself.
+
     def random_graph(self, rng):
         """Two or three paths from Kim to Mona, the rules that they need, some rivals and some challenges."""
         rules, edges = [], []
@@ -226,8 +263,9 @@ class DoubtBesideAnswer(unittest.TestCase):
         rules += [[*rng.choice(rules)[:2], rng.choice("xym")] for _ in range(rng.choice((0, 0, 1)))]
         for i, rule in enumerate(map(list, sorted({tuple(rule) for rule in rules}))):
             for what, people in ((v3._teach, ("Nima", "Sara")[:rng.choice((1, 1, 2))]), (v3._challenge, ("Reza", "Vera")[:rng.choice((0, 1, 1, 2))])):
-                for by in people:
-                    what(self.w, SCOPE, {"rule": rule, "by": by, "reference": f"{by} on {i}"})
+                for by in people:                    # Another result for a pair is stored only if it comes from somebody else.
+                    out = what(self.w, SCOPE, {"rule": rule, "by": f"{by} {rule[2]}", "reference": f"{by} on {i}"})
+                    self.assertTrue(out["ok"], out)
 
     def test_random_small_graphs(self):
         """For every set of rules under doubt, all their challenges are really withdrawn, and ``ask`` is asked again."""

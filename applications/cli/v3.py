@@ -431,6 +431,7 @@ def _supported(world, scope, source):
 
 def _ask(world, scope, request):
     from adapters.readers.world_bridge import graph
+    from applications.cli.install import _reading_once
     from core.orchestration import composition
     source = request.get("source")
     records, edges = _supported(world, scope, source)
@@ -459,10 +460,12 @@ def _ask(world, scope, request):
     out["rules"] = [dict(v, use=use(v["origins"])) for v in views]
     if "held" in out:
         out["held"] = [dict(_rule_views(world, scope, h[:2])[h[2]]) for h in out["held"]]
-    doubts = composition.doubts_against(world, OWNER, scope, edges, *request["question"])
+    with _reading_once(world):                    # Every view of a rule reads the journal about ten times.
+        doubts = [(_rule_views(world, scope, rule[:2])[rule[2]], others) for rule, others in composition.doubts_against(
+            world, OWNER, scope, edges, *request["question"])]
     if doubts:                                    # The answer does not use them. Without their challenges it is a conflict.
-        out["held_disagrees"] = [dict(_rule_views(world, scope, rule[:2])[rule[2]], **(
-            {"only_with": [list(other) for other in others]} if others else {})) for rule, others in doubts]
+        out["held_disagrees"] = [dict(rule, **({"only_with": [list(other) for other in others]} if others else {}))
+                                 for rule, others in doubts]
     waiting = _on_hold(world, scope, request["question"], source, edges, records)
     if waiting:
         out["on_hold"] = [view for view, _ in waiting]

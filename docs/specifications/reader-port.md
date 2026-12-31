@@ -217,7 +217,7 @@ The same command, four times, for the family of the example above. Main fields o
 
 | `status` | Meaning |
 |---|---|
-| `done` | The graph has an answer. `facts` and `rules` are those of `ask`, with the state of each rule, and so are `held` and `search_limit` if they are there. An answer on a `provisional` rule counts |
+| `done` | The graph has an answer. `facts` and `rules` are those of `ask`, with the state of each rule, and so are `held`, `held_disagrees` and `search_limit` if they are there. An answer on a `provisional` rule counts |
 | `asked` | One question for a person, with the fields of `draft`. It costs one unit |
 | `waiting` | The question is still open. It is shown again and costs nothing, also when something unrelated was taught |
 | `stopped` | With a `reason`: `budget_spent`, `no_path`, `several_rules_needed`, `conflicting_rules` or `conflict`. A later call goes on when the graph has changed |
@@ -374,7 +374,7 @@ The output need not show everything that stands in the way. Rules on another pat
 ```
 
 - It stands only beside `answered`, and it changes neither the answer nor the exit code. Each entry has the form of `held`, shortened here.
-- **`only_with`:** some rules lead to another result only together. Then each of them names the others that it needs, and all their challenges have to be withdrawn. Of these rules `ask` tries at most eight together.
+- **`only_with`:** some rules lead to another result only together. Then each of them names the others that it needs, and all their challenges have to be withdrawn. Of these rules `ask` tries only the first six in alphabetical order, so at most 57 sets. With 343 different ways from one person to the other and 12 rules under doubt, that took 0.6 seconds more.
 - A rule under doubt that leads to the same result is not listed. Neither is one that a confirmed rule outweighs. If both rules of one pair were confirmed and one of them was refuted, that one is listed, because without its challenges neither outweighs the other.
 
 **What lifts a hold**

@@ -20,7 +20,7 @@ REFUTATION = "novoxpert.rule-refutation/1"
 CONFIRMATION = "novoxpert.rule-confirmation/1"   # It has no field "compose", so it is never read as a rule.
 RECEIVED = "received:"                           # Begins the root of a teaching that somebody else sent.
 MAX_HOPS = 4
-MAX_TOGETHER = 8                                 # So many rules under doubt are also tried together.
+MAX_TOGETHER = 6                                 # So many rules under doubt are also tried together: 57 sets at most.
 
 
 @dataclass(frozen=True)
@@ -335,6 +335,22 @@ def settled_answer(edges, table, start, goal, held=None, received=frozenset()) -
                   tuple(k for k in then.used if k not in names), (), tuple(sorted(names[k] for k in then.used if k in names)))
 
 
+def _one_of_each(edges, table, start, goal) -> list:
+    """One path for each series of relations that this table composes to something, with people of its own.
+
+    Only the relations on a path decide where it leads. So these paths give the same status and relation.
+    """
+    out, seen = [], set()
+    for path in paths(edges, start, goal):
+        series = tuple(edge[1] for edge in path)
+        if series not in seen:
+            seen.add(series)
+            if _reduce(series, tuple(edge[3] for edge in path), table, set()):
+                people = [start, *(f"{len(seen)}/{i}/{start}/{goal}" for i in range(1, len(path))), goal]
+                out += [(head, edge[1], tail, edge[3]) for head, edge, tail in zip(people, path, people[1:])]
+    return out
+
+
 def doubts_against(world: World, owner, scope, edges, start, goal) -> list[tuple]:
     """The rules under doubt that would turn an answer into a conflict: [(rule, the others that have to count too)].
 
@@ -342,14 +358,17 @@ def doubts_against(world: World, owner, scope, edges, start, goal) -> list[tuple
     smallest set. Of these, the first MAX_TOGETHER are tried. Nothing here changes the answer.
     """
     stored, sure, held, received = (find(world, owner, scope) for find in (stored_rules, firm_rules, held_rules, received_only))
+    if not held:
+        return []
+    edges = _one_of_each(edges, stored, start, goal)
 
     def decided(again):
         """The decision if these rules were not under doubt."""
         left = {pair: {r: k for r, k in results.items() if (*pair, r) not in again} for pair, results in held.items()}
         left = {pair: results for pair, results in left.items() if results}
         return settled_answer(edges, _counting(stored, sure, left, received), start, goal, left, received)
-    now = decided(()) if held else None
-    if now is None or now.status != "answered":
+    now = decided(())
+    if now.status != "answered":
         return []
     found, met = _compose(edges, stored, start, goal)
     if set(found) == {now.relation} and all(len(stored.get(pair, ())) < 2 for pair in met):
