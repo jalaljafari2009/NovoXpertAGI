@@ -241,7 +241,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --story story-1 
 
 - stops its confirmed relations, those of every renamed copy, and every rule taught on that text;
 - lists the other names in `same_origin` and counts what stopped;
-- is permanent in that scope. A copy that arrives later can be read, but `confirm` and `teach` refuse it with `source_withdrawn`.
+- is permanent in that scope. A copy that arrives later can be read, but `confirm`, `teach` and `challenge` refuse it with `source_withdrawn`. They say the same for the old name, whether the text was read again or not. `confirm` needs `--source` for that, otherwise it says `not_found`. For a name that never stood for a story, `teach` says `unknown_story`.
 
 `withdraw --reference TEXT` does the same for rules taught from a general reference. A rule stays while another teaching supports it, and it is gone with the last one. Afterwards it can be taught again on another story.
 

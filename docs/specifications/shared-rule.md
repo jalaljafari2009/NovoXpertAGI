@@ -11,7 +11,8 @@ python -B applications/cli/v3.py receive --world ben.sqlite3 --file lesson.json 
 python -B applications/cli/v3.py share --world alice.sqlite3 --rule brother daughter niece --as alice --withdraw --out takeback.json
 ```
 
-- **`share`** prints exactly what is in the file. `--out` also writes it and never overwrites a file. It refuses a rule that is under doubt (`rule_under_doubt`), has a rival here (`rule_in_conflict`), or came with a number that stands for something else too ([`number_used_twice`](#one-number-one-teaching)).
+- **`share`** prints exactly what is in the file. `--out` also writes it and never overwrites a file. It refuses a rule that is under doubt (`rule_under_doubt`), is in conflict here (`rule_in_conflict`), or came with a number that stands for something else too ([`number_used_twice`](#one-number-one-teaching)).
+- **Another result beside the rule** does not stop `share`, as long as `ask` answers with this rule. `share` then tells you which result that is and who gave it, below the content of the file (on standard error). It is not in the file, so the receiver does not learn of it from you. If a result that nobody confirmed could stop `share`, anybody could block you by sending one. The receiver decides on their own evidence anyway.
 - **`receive`** shows the rule `before` and `after` and writes nothing. It stores the file only with `--accept`, because a person decides what comes in.
 - **`--from`** is the name that Ben knows Alice by. The file must carry the same name, and only the name from the command is stored.
 - **`--withdraw`** takes back everything that was ever shared of this rule under this name. It also works after the rule is gone from Alice's own brain. `withdraw` reminds her with `takeback_to_send`.

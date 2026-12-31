@@ -310,11 +310,12 @@ def _rule_views(world, scope, pair):
 
 def _supplied(world, scope, request):
     """(roots, None) of the story or reference that a person names, or (None, refusal)."""
-    from adapters.readers.origins import reference_root, story_roots
+    from adapters.readers.origins import reference_root, story_roots, story_withdrawn
     from adapters.readers.world_bridge import graph
     story = request.get("story")
     if story is not None and story not in {r["payload"].get("source") for r, _ in graph(world, OWNER, scope)}:
-        return None, _refused("unknown_story")    # A misspelled story would look like a reused rule.
+        # A misspelled story would look like a reused rule. The relations of a withdrawn one are gone too.
+        return None, _refused("source_withdrawn" if story_withdrawn(world, OWNER, scope, story) else "unknown_story")
     roots = story_roots(world, OWNER, scope, story) if story is not None else {reference_root(request["reference"])}
     reason = _out_of_use(world, scope, roots)
     return (None, _refused(reason)) if reason else (roots, None)
@@ -331,11 +332,12 @@ def _out_of_use(world, scope, roots):
 
 
 def _confirm(world, scope, request):
-    from adapters.readers.origins import bind_origins, root_of
-    by = request["by"]
+    from adapters.readers.origins import bind_origins, root_of, story_withdrawn
+    by, source = request["by"], request.get("source")
     record, blocked, refusal = _find_relation(world, scope, request)
     if refusal:
-        return refusal
+        gone = refusal["reason"] == "not_found" and source and story_withdrawn(world, OWNER, scope, source)
+        return _refused("source_withdrawn") if gone else refusal
     reason = _out_of_use(world, scope, {root_of(world, record)})
     if reason:
         return _refused(reason, target=_relation_view(record))
@@ -914,6 +916,8 @@ def graph_main(op, argv):
         print(result["file"])
         print(f"share: {result['status']} as {result['as']}, " + ("written" if result["written"] else "not written to a file")
               + (f", {result['left_out']} teachings left out" if result["left_out"] else ""), file=sys.stderr)
+        if "hint" in result:                      # For this person only, so it is not in the file.
+            print("share: " + result["hint"], file=sys.stderr)
         return 0
     print(json.dumps(result, indent=2, sort_keys=True))
     if not result["ok"]:

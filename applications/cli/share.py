@@ -6,16 +6,20 @@
   python -B applications/cli/v3.py receive --world W --file lesson.json --from alice [--accept]
 
 A person carries the file. Nothing here opens a connection. ``share`` prints the exact content
-of the file and never overwrites one. ``receive`` tries the file on a copy of the journal in
-memory and shows the rule before and after. It writes only with ``--accept``.
+of the file and never overwrites one. What only the person who shares should know goes to
+standard error, for example another result that is stored beside the rule. ``receive`` tries the
+file on a copy of the journal in memory and shows the rule before and after. It writes only with
+``--accept``.
 """
 from __future__ import annotations
 
 from itertools import count
+import json
 from pathlib import Path
 import re
 
 from adapters.readers import sharing
+from adapters.readers.challenges import rule_views
 from adapters.readers.teachings import teachings
 
 
@@ -66,6 +70,14 @@ def _number_used_twice(world, owner, scope, schema, request):
         "one under another name with the command. Whoever receives it has to give that name with --from."))
 
 
+def _beside(others):
+    """The other results stored here, named as in ``ask``. They do not stop ``share``: anybody can send one."""
+    # In quotes, because a word that came in a file could look like a line of this program.
+    named = [json.dumps(o["result"]) + "".join(f", by {json.dumps(t['taught_by'])}" for t in o["origins"]) for o in others]
+    return {"contested_by": others, "hint": f"{'Other results are' if len(others) > 1 else 'Another result is'} stored here "
+                                            f"beside this rule: {'; '.join(named)}. This is not in the file."}
+
+
 def _write(path, data):
     with open(path, "xb") as file:                  # Refuses a file that exists.
         file.write(data)
@@ -80,13 +92,14 @@ def share(world, owner, scope, schema, request):
             return _refused("file_unusable")
     if request.get("withdraw"):
         body, reason, also = sharing.take_back(world, owner, scope, rule, name)
-        left_out = 0
+        left_out, beside = 0, None
     else:
         (body, reason), also = sharing.share(world, owner, scope, schema, rule, name), []
         if reason == "number_used_twice":
             return _number_used_twice(world, owner, scope, schema, request)
         left_out = sum(t["rule"] == rule for t in teachings(world, owner, scope, schema, rule[:2])) - len(
             body["teachings"] if body else ())
+        beside = rule_views(world, owner, scope, schema, rule[:2]).get(rule[2], {}).get("contested_by")
     if body is None:
         return _refused(reason)
     data = sharing.pack(body)
@@ -101,7 +114,7 @@ def share(world, owner, scope, schema, request):
             return _refused("file_unusable")
     return {"ok": True, "status": "taken_back" if request.get("withdraw") else "shared", "as": name, "rule": rule,
             "file": data.decode("ascii"), "written": out is not None, "left_out": left_out,
-            **({"also_taken_back": also} if also else {})}
+            **({"also_taken_back": also} if also else {}), **(_beside(beside) if beside else {})}
 
 
 def receive(world, owner, scope, schema, request):

@@ -112,6 +112,16 @@ def named_roots(world: World, owner, scope, kind, name) -> set:
     return {o["root"] for o in world.originals(owner, scope) if _called(o) == (kind, name)}
 
 
+def story_withdrawn(world: World, owner, scope, name) -> bool:
+    """Whether a person withdrew a story under this name, and nothing that came under it later counts.
+
+    What a participant took back is not told. For that no person gave the command, so no note is stored.
+    """
+    noted = {r["payload"].get("withdrawn_origin") for r in world.project(owner, scope)["records"]}
+    return (not noted.isdisjoint(named_roots(world, owner, scope, "story", name))
+            and story_roots(world, owner, scope, name) <= revoked(world, owner, scope))
+
+
 def set_aside(world: World, owner, scope) -> dict:
     """{key: what a person should see} of the relations and rules that wait for another cause than a copy.
 
