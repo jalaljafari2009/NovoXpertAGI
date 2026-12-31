@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
 
-from adapters.readers import sharing
+from adapters.readers import origins, sharing
 from adapters.readers.origins import admit_story
 from adapters.readers.world_bridge import graph, store_reading, text_digest
 from applications.cli import v3
@@ -420,6 +420,13 @@ class SameWithAndWithout(unittest.TestCase):
                 self.assertTrue(current and one)
                 self.assertEqual(one, other)
                 self.assertEqual(self.ask(path), answer)
+
+    def test_the_origin_is_asked_only_of_a_relation_that_has_none_yet(self):
+        """Each question reads much of the journal. With one for every relation, 10,000 records took 72 s instead of 6."""
+        _, path = self.small().paths
+        with World(path) as w, mock.patch.object(origins, "root_of", side_effect=AssertionError("asked")):
+            self.assertFalse(w.evidence(v3.OWNER, SCOPE)["unbound"])
+            origins.bind_origins(w, v3.OWNER, SCOPE, index_module.TAUGHT)
 
     def test_another_writer_while_a_slice_is_open(self):
         for writer in (mock.patch.object(index_module, "SMALL", 0), without_index()):

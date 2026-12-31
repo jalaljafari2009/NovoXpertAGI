@@ -1132,8 +1132,8 @@ class World:
             if source in first or source in waiting:
                 for key in several[source].contents if source in several else (source,):
                     scope, value, original = self._db.execute(
-                        f"SELECT r.scope, r.digest, b.original FROM {self._all()} r LEFT JOIN bindings b ON b.key=r.key "
-                        "WHERE r.key=?", (key,)).fetchone()
+                        f"SELECT r.scope, r.digest, b.original FROM {self._all(True)} r LEFT JOIN main.bindings b "
+                        "ON b.key=r.key WHERE r.key=?", (key,)).fetchone()
                     rests_on = origins(key, original)
                     says[key] = [other for other in same.get((scope, value), ())
                                  if rests_on and origins(other, original) == rests_on]

@@ -211,9 +211,10 @@ def bind_origins(world: World, owner, scope, taught_schema):
             unbound.discard(record["key"])
 
     for r, _ in graph(world, owner, scope):
-        source, root = r["payload"].get("source"), root_of(world, r)
+        source = r["payload"].get("source")
+        root = root_of(world, r) if source and r["key"] in unbound else None       # Asking about every relation is slow.
         # An unconfirmed copy of a withdrawn text stays visible as a proposal. ``confirm`` refuses it.
-        if r["key"] in unbound and source and root and not (root in dead and r["state"] == "proposed"):
+        if root and not (root in dead and r["state"] == "proposed"):
             bind(r, [origin(root, source, "story")])
     live = {r["key"] for r in records}
     for r in records:
