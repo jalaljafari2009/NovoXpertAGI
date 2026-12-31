@@ -901,18 +901,19 @@ class World:
                 there[scope] = roots, roots, roots, texts
             return there[scope]
         traced, out = self._trace(owner, several, standing) if self.rooted else {}, {}
+        mine, rows, newest = {key for found in several.values() for key in found.contents}, {}, {}
+        for key, *line, revision, scope, kind in self._db.execute(        # Read once for all names, and not again for each.
+                f"SELECT key, origin, lineage, revision, scope, kind FROM {self._all()} WHERE owner=?", (owner,)):
+            line = tuple(line)
+            if key in mine:
+                rows[key] = line, revision, scope, kind
+            if key not in gone:
+                newest[line, scope] = max(revision, newest.get((line, scope), -1))
         for name, found in several.items():
             left = 0
-            origin, lineage, revision = self._db.execute(
-                "SELECT origin, lineage, revision FROM records WHERE key=?", (name,)).fetchone()
-            if revision <= floors.get((origin, lineage), -1):
-                continue
-            rows = self._db.execute(
-                f"SELECT key, scope, revision, kind FROM {self._all()} WHERE owner=? AND origin=? AND lineage=? AND revision>=?",
-                (owner, origin, lineage, revision)).fetchall()
-            later = {scope for key, scope, other, _ in rows if other > revision and key not in gone}
-            for key, scope, _, kind in rows:
-                if key in found.contents and key not in gone and scope not in later:
+            for key in found.contents:
+                line, revision, scope, kind = rows[key]
+                if key not in gone and floors.get(line, -1) < revision == newest[line, scope]:
                     bound = self._bound_as(key)
                     left += self._shown(key, kind, bound, traced.get(key), bound and standing(scope)) > _GONE
             if left:
@@ -1564,7 +1565,7 @@ class World:
                     self._hold(item, self._contested(owner, roots, several, disputed, there, item["scope"]))
                 left.append((item, key))
             if left:
-                place = several[record].contents.index if record in several else None
+                place = {key: i for i, key in enumerate(several[record].contents)}.get if record in several else None
                 out[record] = min(left, key=lambda x: place(x[1])) if place else left[0]
                 if disputed.get(record):
                     out[record][0].update(state="disputed")
