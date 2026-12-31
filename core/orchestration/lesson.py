@@ -209,12 +209,11 @@ def _in_order(matters):
     return sorted(matters, key=lambda m: rank[m[1]])
 
 
-def _contested(matters, denied, touch):
-    """(the statements in the cone of a no, the no whose cone meets ``touch``, all statements of these cones)
+def _forwards(matters, denied):
+    """Where each no gets from its fields: never by way of its target and never back into its fields.
 
-    The cone of a no: what can be used on a way from its fields to its target. Forwards from the
-    fields, never by way of the target and never back into the fields. Then backwards from the
-    target over what was followed. All no walk together: each is one bit of a number.
+    All no walk together: each is one bit of a number. Returns the statements in order and, as bits,
+    the fields and the target of each no, the names it reaches and the statements it follows.
     """
     start, goal = {}, {}
     for i, (fields, target) in enumerate(denied):
@@ -232,6 +231,16 @@ def _contested(matters, denied, touch):
             follow[matter], before = bits, reached.get(target, 0)
             if bits & ~before:
                 reached[target], moved = before | bits, True
+    return order, start, goal, reached, follow
+
+
+def _contested(matters, denied, touch):
+    """(the statements in the cone of a no, the no whose cone meets ``touch``, all statements of these cones)
+
+    The cone of a no: what can be used on a way from its fields to its target. Backwards from the
+    target over what was followed forwards.
+    """
+    order, _, goal, _, follow = _forwards(matters, denied)
     needed, cone, moved = dict(goal), {}, True
     while moved:
         moved = False
@@ -248,17 +257,34 @@ def _contested(matters, denied, touch):
             {m for m in order if cone[m] & meets})
 
 
-def _key_in_doubt(steps, key, field, denied, doubted):
-    """Is one of the ``doubted`` sets of fields about the key itself, and not answered by a ``denied`` one?
+def _unanswered(yes, denied, doubts):
+    """The ``doubts`` that no ``denied`` contests when this doubt alone is added to the statements ``yes``."""
+    _, start, goal, reached, _ = _forwards(yes, denied)
+    steps = _by_field(yes)
 
-    It is about the key when the key reaches all its fields, by ``steps`` that are not denied. As in a path, what ``field`` alone
-    belongs to is not followed.
-    """
-    reached, before = set(key), 0
-    while len(reached) > before:
-        before = len(reached)
-        reached |= {m[1] for name in reached for m in steps.get(name, ()) if m[0] <= reached and m[0] != {field}}
-    return any(fields <= reached and not any(fields <= no for no in denied) for fields in doubted)
+    def follow(matter, new):
+        """The no that follow the statement. ``new``: {name: the no that get there with the doubt}"""
+        bits = ~start.get(matter[1], 0)
+        for name in matter[0]:
+            bits &= (reached.get(name, 0) | new.get(name, 0)) & ~goal.get(name, 0)
+        return bits
+
+    def contested(doubt):
+        """Does a no get by way of the doubt to its target?"""
+        new, todo = {doubt[1]: follow(doubt, {})}, [doubt[1]]
+        for name in todo:
+            if new[name] & goal.get(name, 0):
+                return True
+            for matter in steps.get(name, ()) if new[name] else ():
+                bits, by_doubt = follow(matter, new), 0
+                for field in matter[0]:
+                    by_doubt |= new.get(field, 0)
+                before = new.get(matter[1], 0)
+                if bits & by_doubt & ~before:
+                    new[matter[1]] = before | bits & by_doubt
+                    todo.append(matter[1])
+        return False
+    return [doubt for doubt in doubts if not contested(doubt)]
 
 
 def _excepted(said, key, field, group):
@@ -281,12 +307,15 @@ def _excepted(said, key, field, group):
     whole, yes = "no" in about(key), [m for m in said if said[m][0] == "yes"]
     path = _first_path(_by_field(yes), key, field, group)
     if path is None:
-        value = "false" if not others or whole else "unknown"
+        value, near = "false" if not others or whole else "unknown", dict.fromkeys(near)
         if value == "unknown" and "no" in about(others):
-            denied, doubted = ([m[0] for m in near if m[1] == group and said[m][0] == v and m[0].issuperset(others)]
-                               for v in ("no", "open"))
-            may = _by_field(m for m in said if said[m][0] != "no")     # Two doubts can give a path together.
-            value = "whole" if _key_in_doubt(may, key, field, denied, doubted) else "false"
+            # The other fields are answered. Is a way left open, by doubts that no sound no answers?
+            sound, doubts = [m for m in said if said[m][0] == "no"], [m for m in said if said[m][0] == "open" and m[1] not in m[0]]
+            contested = _contested(yes, sound, ())[0]
+            left = _by_field([m for m in yes if m not in contested] + _unanswered(yes, sound, doubts))
+            value = "whole" if _first_path(left, key, field, group) else "false"
+            _, meets, cones = _contested(yes + doubts, [m for m in said if "no" in said[m][2]], near)
+            near.update(dict.fromkeys([*meets, *cones]))
         return value, named(near), whole, None
     # A no contests also when it is in doubt itself. ``may``: a yes that would stand without the other voices.
     denied = sorted((m for m in said if "no" in said[m][2]), key=lambda m: (len(m[0]), sorted(m[0]), m[1]))
@@ -391,8 +420,8 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
         used = base + blocked + [k for k, _ in found]
         seen += [k for k, _ in found]
         if len({v for _, v in found}) != 1 or matter in doubt:
-            blocked += [k for k, _ in found] + doubt.get(matter, []) if found else []
-            unknown.append("fact:namespace:" + name if not found else "conflict:namespace:" + name)
+            blocked += [k for k, _ in found] + doubt.get(matter, [])
+            unknown.append("conflict:namespace:" + name if found or matter in doubt else "fact:namespace:" + name)
             continue
         value = found[0][1]
         bound, ok = {}, True

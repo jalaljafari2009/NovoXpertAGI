@@ -261,23 +261,35 @@ A relation may run over several facts, in one direction only. It may pass throug
 
 "It does not" needs that no path of `yes` leads from the key to the group, and a `no` that is not in doubt about all other key fields together, or about more fields than these. Single `no`s are not enough, because several fields can fix the group that no single one fixes. Fields outside the key count there too. A missing, malformed or disputed fact is not known. With one key field nothing else is left that could fix the group: it does not, and the exception is named all the same. If a supported exception stands beside one on hold, only the supported one counts and is named.
 
-**A doubt beside such a `no`.** A malformed or disputed fact, or one on hold, can stand beside it. It stops the `no` only where replies to the doubts could still change the answer, that is when all of this holds:
+**A doubt beside such a `no`.** The `no` about the other key fields does not say what the accused field and the others do together. A statement in doubt can open a way there. So the lesson looks whether the doubts leave a way open. It does this only where no path of `yes` leads from the key to the group, a `no` that is not in doubt is stated about all other key fields or more, and none about the whole key or more.
 
-- No `no` that is not in doubt is stated about the whole key, or about more fields.
-- The doubt is about the group and all other key fields, or more fields.
-- It is about the key itself: each of its fields is a key field, or statements that are `yes` or in doubt themselves lead to it from the key. Two doubts can give a path together, although neither does alone. What the accused field alone belongs to is not followed here.
-- It goes further than every `no` about all other key fields: no such `no` has all its fields.
+*In doubt* is a matter that is stated and is neither a sound `yes` nor a sound `no`: malformed, disputed, on hold, or with different voices beside each other. A `no` in doubt belongs here too, because a person may answer `yes`. A statement with its target among its fields does not belong here, because no reply can make it a `yes`. *Sound* means not in doubt.
 
-Then the answer is "not known", and `needs` asks about the whole key, with two key fields too. A reply `no` settles it, and the lesson accuses. A reply `yes` gives a path, and the lesson excepts unless a `no` contests that path. If the doubt is about exactly the whole key, it has to be withdrawn too, or it stays beside the reply. Any other doubt changes nothing. Examples for the key `day` and `warehouse`, where `warehouse` does not fix the shop: a doubt about both asks about both. A doubt about `warehouse` and `clerk` does not stop the prediction, because `clerk` is not in the key and nothing leads to it from the key. No reply about it says anything about the key. If it is in doubt whether `warehouse` fixes `clerk`, the doubt about both does stop it.
+1. Leave out every sound `yes` that a sound `no` contests. What a `no` contests is described below. Only sound `yes` are followed for this.
+2. Leave out every doubt that a sound `no` would contest if this one doubt were a `yes` and all others were absent. The `no` answers it already.
+3. If what is left gives a path from the key to the group, with the doubts read as `yes`, the answer is "not known", and `needs` asks about the whole key, with two key fields too. Otherwise the lesson accuses.
+
+So the lesson does not accuse while replies to the stated doubts, each about one matter, could still give the exception. It sometimes asks although no reply can: two doubts on one way may only together contradict a `no`.
+
+Examples. `f` is the accused field and `g` the group:
+
+| Key | Stated | Answer | Why |
+|---|---|---|---|
+| `f`, `x`, `y` | `["x","y"]→g no`, `["f","y"]→g` in doubt | asks | `["f","y"]→g yes` would be a path |
+| `f`, `w` | `w→g no`, `["f","k"]→g yes`, `w→k` in doubt | asks | `w→k yes` would complete the path |
+| `f`, `w` | `["k","w"]→g no`, `w→g` in doubt | accuses | If `k` and `w` together do not fix `g`, `w` alone does not |
+| `f`, `w` | `w→g no`, `["k","w"]→g` in doubt | accuses | Nothing leads from the key to `k` |
+
+**The reply.** A reply `no` about the whole key settles it: the lesson accuses. A reply `yes` is two acts. The `yes` arrives, and a broken or contrary statement about the same matter is withdrawn. Without the second act the matter stays in doubt, and the lesson asks again. After both the key fixes the group, unless a `no` contests that `yes`. Then the lesson names the contradiction.
 
 **Several accused fields.** The lesson can accuse more than one key field. They are looked at in the order of the key.
 
 1. The first field with a predicted defect gives the answer, also when an earlier one is excepted or not known. A group for which `partitioned_upstream` is missing, in conflict or `yes` ends the search in the same way, with its own `abstain`.
 2. Otherwise one field that is not known, or whose exception is on hold, is enough for `abstain`, also when another field is excepted. Reason and `needs` belong to the first such field.
-3. Otherwise a key field without a usable `namespace` gives `abstain` with the reason `unknown_fact`. `needs` names the first: `fact:namespace:day` when nothing is stated, `conflict:namespace:day` when what is stated is malformed, disputed or contradicts itself.
+3. Otherwise a key field without a usable `namespace` gives `abstain` with the reason `unknown_fact`. `needs` names the first: `fact:namespace:day` when nothing is stated, `conflict:namespace:day` when what is stated is malformed, disputed or contradicts itself, also when a malformed fact is all there is.
 4. Only then does an exception give `inapplicable`.
 
-`consumed` names the facts of all fields that were looked at.
+`consumed` names the facts of the accused fields up to the one that gives the answer, and the `namespace` facts of key fields without a usable one. The `namespace` fact of a `global` key field is named only where the answer is `inapplicable`. For the other answers, taking it away changes nothing.
 
 **A contested path does not except.** A path is a chain of `yes` from some key fields to the group. The accused field may be one of the first fields, but not the only one. A `no` contests every `yes` that can be used on a way from its fields to its target, because these statements and the `no` cannot all be true. An exception needs a path without a contested `yes`. Where one path is contested, another one is tried.
 
@@ -301,8 +313,9 @@ What counts as a `no` and as a `yes`:
 | Answer | Facts about what belongs to what |
 |---|---|
 | The key fixes the group | The path, and every fact of a matter with a `yes` that is not known only because of another voice or a doubt, if that `yes` would help a `no` to contest the path |
-| Not known, no path of `yes` at all, and "It does not" | Every fact *near the key*: another key field than the accused one is among its fields, or the target of a fact near the key is |
-| Not known, every path is contested | The same, and every `no` that contests a fact near the key, with all that it contests. A `yes` that is not known only because of another voice or a doubt counts here as if it stood |
+| Not known, no path of `yes` at all, and "It does not", except in the next row | Every fact *near the key*: another key field than the accused one is among its fields, or the target of a fact near the key is |
+| The case of a doubt beside such a `no`, with either answer: no path of `yes`, a sound `no` about all other key fields or more, and none about the whole key or more | The same, and every `no`, also one in doubt, that contests a fact near the key when all doubts are read as `yes`, with all that it contests. Among them are the doubts that leave a way open, and each `no` that answers one |
+| Not known, every path is contested | Every fact near the key, and every `no` that contests a fact near the key, with all that it contests. A `yes` that is not known only because of another voice or a doubt counts here as if it stood |
 
 With two key fields, `needs` asks about the other field, for example `fact:belongs_to_one:warehouse:shop`. With three or more it asks once about the whole key, also when an answer in doubt is there, for example `fact:belongs_to_one:["day","order_no","warehouse"]:shop`. Put to a person: "Can two rows with the same day, order number and warehouse belong to different shops?" Yes means the value `no`. If every path is contested, a new answer would not help. Then `needs` names a `no`, for example `conflict:belongs_to_one:["a","b"]:m`, and somebody has to say which statement is wrong. If that `no` is in doubt, it says so: `conflict_in_doubt:belongs_to_one:["a","b"]:m`. Take the path that would be named if nothing were contested. Of all `no` that contest one of its steps, the one with the fewest fields is named, then the first by the sorted list of its fields, then by its target. For an exception on hold, `needs` is `exception:` and the first of its records by name.
 
@@ -325,6 +338,9 @@ Every `predicted_defect` says in the field `exception` what is known. No other f
 5. If the relations run in a circle, a `no` can contest a `yes` that no shortest contradiction needs. The lesson then asks once too often. It never excepts too often for this reason. Deciding it exactly would take too long in large circles.
 6. What the accused field alone belongs to is not followed when the path begins with that field. A relation that needs such a step is not seen.
 7. One wrong `no` contests everything on its ways, also what is right. The lesson does not know which statement is wrong. A person says it.
+8. A reply is taken to change one matter. Taking back an origin can change several. Example: `w→g no`, `["f","w"]→k yes`, `k→a yes`, `a→b yes`. Two facts were read from one story: `k→b no`, and `b→g no`, against which somebody else says `yes`. The lesson accuses, because `k→b no` contests `k→a` and `a→b`. If the story is taken back, both `no` fall, and the same key is excepted.
+9. An accusation can become a question. If a reply to a doubt gives a path that a `no` contests, the lesson accuses before the reply and asks after it.
+10. Each doubt is checked by itself. Where thousands of doubts all lead into one long way of sound `yes`, the time grows with the product of both: 4,000 doubts into a way of 4,000 steps, beside 4,000 `no`, took 45 seconds. Without such a way 4,000 doubts beside 4,000 `no` took less than one second.
 
 An exception has one form, one level and no exception of its own. Exceptions are supplied, not found. All test cases are invented. A plain list of rules with sources can do the same.
 

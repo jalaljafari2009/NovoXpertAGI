@@ -554,8 +554,8 @@ class Settled(unittest.TestCase):
             self.check_rows((("fw", start + " fw:yes", EXCEPTED, None),))
             self.assertEqual(says(look("fw", setting("fw", start + " fw:no"))), DEFECT)
 
-    def test_two_doubts_that_together_give_a_path_ask_too(self):
-        """Neither reply alone changes the answer, but both together do."""
+    def test_several_doubts_on_one_way_ask_too(self):
+        """With fkw>g both replies together give the exception. With kw>g they only end in a contradiction: a needless question."""
         self.check_rows((
             ("fw", "w:no w>k:maybe fkw:maybe", self.WHOLE, None),
             ("fw", "w:no w>k:maybe kw:maybe", self.WHOLE, None),
@@ -563,6 +563,118 @@ class Settled(unittest.TestCase):
             ("fw", "w:no w>m:maybe m>k:maybe fkw:maybe", self.WHOLE, None),
             ("fw", "w:no w>k:no fkw:maybe", DEFECT, "whole_key_open")))
         self.check_rows((("fw", "w:no w>k:yes fkw:yes", EXCEPTED, None),))
+
+    def test_a_doubt_on_any_way_to_the_group_asks(self):
+        """The doubt need not be about all other key fields, nor about the group."""
+        whole = ASKS[:2] + ('fact:belongs_to_one:["f","x","y"]:g',)
+        self.check_rows((
+            ("fxy", "xy:no fy:maybe", whole, None), ("fxy", "xy:no fy:yes fy:no", whole, None),
+            ("fw", "w:no fk:yes w>k:maybe", self.WHOLE, None), ("fw", "w:no fk:maybe w>k:yes", self.WHOLE, None),
+            ("fw", "w:no fw>a:maybe a>b:yes b:yes", self.WHOLE, None),
+            ("fw", "w:no fk:yes w>k:maybe z>q:maybe z:maybe", self.WHOLE, None),
+            # The no about z and a goes through a>b only by way of a, its target. The no about b and w goes through w>b only back to b.
+            ("fw", "w:no fw>a:yes a>b:maybe b:yes z>q:yes q>a:yes z>a:no b>a:yes", self.WHOLE, None),
+            ("fw", "w:no w>b:maybe fb:yes bw>m:no b>m:yes", self.WHOLE, None),
+            # The no answers b>g only together with w>b. If w>b is withdrawn and b>g is yes, the key fixes g.
+            ("fw", "w:no fw>b:yes b:maybe w>b:maybe", self.WHOLE, None), ("fw", "w:no fw>b:yes b:yes", EXCEPTED, None)))
+
+    def test_what_is_on_no_open_way_accuses(self):
+        for more in ("w:no fk:yes w>k:no", "w:no fb:maybe w>a:maybe",                   # a link denied, a link missing
+                     "w:no fb:yes w>a:maybe a>b:yes w>b:no", "w:no fb:maybe w>a:yes a>b:yes w>b:no",    # a no contests a link
+                     "w:no z>q:maybe", "w:no w>q:maybe", "w:no z:maybe",                 # a doubt beside the way
+                     "kw:no w:maybe", "w:no k:maybe w>k:yes", "w:no w>b:maybe bw:yes",                            # the no answers the doubt already
+                     "w:no kmw:no kw:maybe fw>k:yes", "w:no kw:maybe mw>k:yes",
+                     "w:no gw:maybe", "w:no gw:maybe m:maybe w>m:yes",                   # g among the fields: never a yes
+                     "w:no f:maybe", "w:no f>k:maybe k:yes"):                            # limit 6: the accused field alone
+            got = look("fw", setting("fw", more))
+            self.assertEqual((says(got), got["exception"]), (DEFECT, "whole_key_open"), more)
+        self.check_rows((("fw", "w:no kw:maybe fw:maybe", self.WHOLE, None),))          # one doubt says nothing, the other does
+        self.assertEqual(says(look("fw", setting("fw", "w:no fw:maybe"), "held")), HELD)
+
+    def test_a_doubt_at_every_place_of_a_long_way(self):
+        for length in (1, 2, 4, 8, 16, 32):
+            names = ["w", *(f"n{i}" for i in range(1, length)), "k"]
+            links = {f"c{i:02}": step(a, b) for i, (a, b) in enumerate(zip(names, names[1:]))}
+            way = dict(setting("fw", "w:no fk:yes"), **links)
+            self.assertEqual(says(look("fw", way)), EXCEPTED)
+            broken = {name: dict(f, value="maybe") for name, f in links.items()}
+            asked = look("fw", dict(way, **broken))
+            self.assertEqual((says(asked), named(asked)), (self.WHOLE, {"e", *way} - {"nw"}))
+            for i, name in enumerate(links):
+                asked = look("fw", dict(way, **{name: broken[name]}))
+                self.assertEqual((says(asked), named(asked)), (self.WHOLE, {"e", *way} - {"nw"}))
+                self.assertEqual(says(look("fw", {k: f for k, f in dict(way, **broken).items() if k != name})), DEFECT)
+                self.assertEqual(says(look("fw", dict(way, **dict(broken, **{name: dict(links[name], value="no")})))), DEFECT)
+                # w leads to every place of the way, and this no denies it. All other links are sound. (To n1 it is the link itself.)
+                if i:
+                    self.assertEqual(says(look("fw", dict(way, **{name: broken[name]}, over=step("w", names[i + 1], "no")))), DEFECT)
+
+    def test_the_state_after_each_reply(self):
+        """A yes is two acts: it arrives, and the broken or contrary statement is withdrawn."""
+        for key, start, doubt, whole in (("fxy", "xy:no", "fy", "fxy"), ("fw", "w:no fk:yes", "w>k", "fw"), ("fw", "w:no", "fw", "fw")):
+            ask = ASKS[:2] + (f"fact:belongs_to_one:{spelled(whole)}:g",)
+            for broken in (f"{doubt}:maybe", f"{doubt}:yes {doubt}:no"):
+                for more, want in ((broken, ask), ("", DEFECT), (f"{doubt}:yes", EXCEPTED), (f"{doubt}:no", DEFECT)):
+                    self.assertEqual(says(look(key, setting(key, start + " " + more))), want, (key, more))
+            self.assertEqual(says(look(key, setting(key, f"{start} {doubt}:maybe {doubt}:yes"))), ask)      # the first act only
+            if doubt != whole:                                                          # the question that is asked, answered
+                self.assertEqual(says(look(key, setting(key, f"{start} {doubt}:maybe {whole}:yes"))), EXCEPTED)
+                got = look(key, setting(key, f"{start} {doubt}:maybe {whole}:no"))
+                self.assertEqual((says(got), got["exception"]), (DEFECT, "none_applies"))
+
+    def test_a_no_away_from_the_key_that_answers_a_doubt_is_named(self):
+        more = "w:no fw>k:yes k:maybe z>k:yes z:no"
+        self.check_rows((("fw", more, DEFECT, "whole_key_open"),))                      # names the statements about z too
+        for gone in ("z:no", "z>k:yes"):
+            self.check_rows((("fw", more.replace(gone, ""), self.WHOLE, None),))
+        # Beside a no about the whole key no doubt counts, and nothing about z is named.
+        got = look("fw", setting("fw", more + " fw:no"))
+        self.assertEqual((says(got), got["exception"], named(got)),
+                         (DEFECT, "none_applies", {"e", "nf", "pg", "w:no", "fw>k:yes", "k:maybe", "fw:no"}))
+        # z leads to k over q now. A statement with its target among its fields is of no use to anybody and is not named.
+        more_, idle = "w:no fw>k:yes k:maybe z>q:yes q>k:yes z:no", "qz>q:maybe"
+        got = look("fw", setting("fw", more_ + " " + idle))
+        self.assertEqual((says(got), named(got)), (DEFECT, {"e", "nf", "pg", *more_.split()}))
+        # A disputed no can become a sound one. Then it answers the doubt, so the question rests on both its voices.
+        got = look("fw", setting("fw", more + " z:yes"))
+        self.assertEqual((says(got), named(got)), (self.WHOLE, {"e", "nf", "pg", "z:yes", *more.split()}))
+
+    def test_taking_away_what_is_not_named_beside_a_sound_no(self):
+        draw, seen, removed = Random(7), Counter(), 0
+
+        def core(finding):
+            return {k: v for k, v in finding.items() if k != "consumed"}
+        for _ in range(1500):
+            key = draw.choice(("fw", "fxw"))
+            facts = dict(setting(key), first=step(key[1:] if len(key) == 2 else list(key[1:]), "g", "no"))
+            for i in range(draw.randint(2, 9)):
+                target = draw.choice("gggkkmz")
+                fields = draw.sample([n for n in key + "kmz" if n != target], draw.choice((1, 1, 2)))
+                for j, value in enumerate(draw.choice((["yes"], ["yes"], ["no"], ["maybe"], ["yes", "no"], ["yes", "maybe"], ["no", "maybe"]))):
+                    facts[f"s{i}{j}"] = step(fields if len(fields) > 1 else fields[0], target, value)
+            whole = look(key, facts)
+            seen[whole["reason"]] += 1
+            unnamed = [k for k in facts if k not in whole["consumed"]]
+            for gone in [{k} for k in unnamed] + [set(unnamed)]:
+                removed += 1
+                self.assertEqual(core(look(key, {k: f for k, f in facts.items() if k not in gone})), core(whole), (key, facts, gone))
+        self.assertGreater(removed, 1500)
+        self.assertGreater(min(seen["guard_holds"], seen["exception_unknown"]), 200)
+
+    def test_a_malformed_namespace_alone_is_a_conflict_and_is_named(self):
+        for key in ("f", "fw"):
+            facts = dict(setting(key), nf=fact("f", "namespace", "local_to:"))
+            got = look(key, facts)
+            self.assertEqual((says(got), "nf" in got["consumed"]), (("abstain", "unknown_fact", "conflict:namespace:f"), True))
+
+    def test_a_thousand_doubts_beside_a_thousand_no(self):
+        names = ["warehouse", *(f"n{i}" for i in range(1, 1000)), "k"]
+        facts = {f"d{i}": step(a, b, "maybe") for i, (a, b) in enumerate(zip(names, names[1:]))}
+        facts.update({f"no{i}": step(f"z{i}", names[i + 1], "no") for i in range(1000)})
+        facts.update(end=step(["k", "order_no"], "shop"), first=step("warehouse", "shop", "no"))
+        begin = perf_counter()
+        self.assertEqual(says(go(facts)), ASKS[:2] + ('fact:belongs_to_one:["order_no","warehouse"]:shop',))
+        self.assertLess(perf_counter() - begin, 10)
 
     def test_a_no_does_not_walk_through_its_target_or_back_into_its_fields(self):
         doubt = {("fields:" + spelled("mn"), "belongs_to_one:a")}
@@ -717,6 +829,22 @@ class Journal(unittest.TestCase):
         self.assertLessEqual({"a", "b", "c"}, {json.loads(k)[3] for k in named(got)})
         self.world.revoke_root(ME, SCOPE, "root-c")         # The no is gone, and the exception is back.
         self.assertEqual(self.ask(), free)
+
+    def test_a_withdrawn_origin_can_change_several_matters(self):
+        """Limit 8: b>shop no, which is disputed, and k>b no were read from one story. The no about k>b contests the way to b,
+        so the lesson accuses, although taking back this one story gives the exception."""
+        self.add_exception()
+        story = Key(ME, "story", "o/1", "story", 1)
+        self.world.admit_evidence(story, "observation", SCOPE, {"text": "a story"}, {"provider": "x"}, "supported", root="wrong")
+        for name, payload, root in (("n1", step("warehouse", "shop", "no"), None), ("s1", step(["order_no", "warehouse"], "k"), None),
+                                    ("s2", step("k", "a"), None), ("s3", step("a", "b"), None), ("d", step("b", "shop"), "right")):
+            self.put(name, payload, root=root)
+        for name, payload in (("d", step("b", "shop", "no")), ("n2", step("k", "b", "no"))):
+            self.world.admit_evidence(Key(ME, "f-" + name, payload["schema"], name, 1), "observation", SCOPE, payload, {"provider": "x"},
+                                      "supported", upstream=[story])
+        self.assertEqual(says(self.ask()), DEFECT)
+        self.world.revoke_root(ME, SCOPE, "wrong")
+        self.assertEqual(says(self.ask()), EXCEPTED)
 
     def test_a_withdrawn_content_of_a_disputed_record_is_absent(self):
         """Three contents came under one name. The two that are left are about other lessons."""
