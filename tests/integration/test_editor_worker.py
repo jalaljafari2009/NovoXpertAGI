@@ -62,6 +62,14 @@ class EditorWorker(unittest.TestCase):
         self.assertNotIn(SCOPE, rich["draft"])
         self.assertIn("No tests were run", clean["draft"])
 
+    def test_every_reminder_takes_one_quoted_line_of_the_draft(self):
+        """Also one with an invisible line separator, which only a store that came from elsewhere can hold."""
+        notes = ["one", *("a%sb" % mark for mark in "\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"), "\u0633\u0644\u0627\u0645 \u0645\u06cc\u200c\u0634\u0648\u062f"]
+        text = editor_worker.draft({"status": "complete", "added": 1, "removed": 0, "findings": []}, notes)
+        quoted = text[text.index("Owner expectations"):text.index("Next step")].splitlines()[1:-1]
+        self.assertEqual([json.loads(line.removeprefix("- ")) for line in quoted], notes)
+        self.assertIn(notes[-1], quoted[-1])                             # Readable text stays readable.
+
     def test_reject_invalid_and_oversized_messages(self):
         for op, extra in (("remember", {"note": "x" * 281}), ("remember", {"note":"\n"}),
                           ("review", {**DOC, "after":"Z" * 204801}),

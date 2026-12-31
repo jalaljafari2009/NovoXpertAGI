@@ -122,7 +122,8 @@ def draft(result, notes):
         lines.append("- Ask for a concrete example that should pass and one that should fail.")
     if notes:
         lines.extend(["", "Owner expectations (quoted data, subject to review)"])
-        lines.extend("- " + json.dumps(note, ensure_ascii=False) for note in notes)
+        lines.extend("- " + re.sub("[\\x85\\u2028\\u2029]", lambda found: f"\\u{ord(found[0]):04x}", json.dumps(note, ensure_ascii=False))
+                     for note in notes)                     # These three would begin a new line outside the quotes.
     lines.extend(["", "Next step",
                   "Ask me for the smallest missing detail. Propose a check with invented data.",
                   "Keep predictions separate from observed outcomes."])
