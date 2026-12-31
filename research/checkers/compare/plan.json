@@ -1,0 +1,10 @@
+{
+ "seed": "checkers-1",
+ "families_per_kind": 100,
+ "questions_per_family": 30,
+ "unlinked_questions_per_family": 3,
+ "seconds_per_family": 10,
+ "bytes_per_family": 1000000,
+ "hangs_before_stopping": 4,
+ "agreements_to_check": 200
+}

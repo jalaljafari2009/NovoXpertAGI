@@ -156,7 +156,7 @@ class Admission(unittest.TestCase):
         self.assertEqual(conflict.status, "disputed")
 
     def test_only_keep_unseen_can_show_what_came_before_a_call(self):
-        """As the page says: the earlier rows stand at the front of the case, marked as one call would keep them."""
+        """As the page says: the code runs again with the earlier rows at the front, and that run is the case."""
         def verdict(event, rows, kept):               # One case alone, without a second call.
             found = support(event, {k: v for k, v in evidence(event, [(rows, kept)]).items() if k != "repeat"})
             return found.status, found.reason

@@ -4,8 +4,9 @@ const vscode = require('vscode');
 const path = require('node:path');
 const fs = require('node:fs');
 const { randomBytes } = require('node:crypto');
-const { MAX, Notice, gitClient, relative, scope, storageDir, worker } = require('./local');
+const { LEFT, MAX, Notice, gitClient, relative, scope, storageDir, worker } = require('./local');
 const ids = {check:'review', remember:'remember', handoff:'handoff', forget:'forget'};
+const DONE = {remember:'Saved. ', forget:'Cleared. '};
 
 function activate(context) {
   const {window, workspace, commands} = vscode;
@@ -85,6 +86,7 @@ function activate(context) {
     busy = true;
     controller = new AbortController();
     post();
+    let done = '';  // What a later problem must not hide.
     try {
       const selection = await capture();
       const {doc, file, revision, read, key, current, db} = selection;
@@ -118,6 +120,9 @@ function activate(context) {
       await current();
       const py = workspace.getConfiguration('novoxpert').inspect('pythonPath')?.globalValue;
       const out = await worker(runtime, db, req, py, controller.signal);
+      // First, because a person who edits meanwhile has to hear it too.
+      if (op === 'forget' && out.erased !== true) throw new Notice(LEFT);
+      done = DONE[op] ?? '';
       await current();
       if (op === 'handoff') {
         const draft = await workspace.openTextDocument({language:'plaintext', content:out.draft});
@@ -134,7 +139,7 @@ function activate(context) {
       post();
       return {op, status:out.report?.status, route:out.report?.route, count:out.notes.length};
     } catch (e) {
-      result = {error:e instanceof Notice ? e.message : 'Local action unavailable. Check your trusted workspace, Git and Python settings.'};
+      result = {error:done + (e instanceof Notice ? e.message : 'Local action unavailable. Check your trusted workspace, Git and Python settings.')};
       if (!panel?.visible) void window.showWarningMessage(result.error);
       post();
     } finally {
