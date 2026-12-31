@@ -197,15 +197,19 @@ class FixtureReader:
 
 
 class ErgtReader:
-    """Locate a local ERGT install via NOVOX_ERGT_HOME and ask it for a reading."""
+    """Locate a local ERGT install via NOVOX_ERGT_HOME and ask it for a reading.
+
+    box: off by default. With ``box_for_reader()`` of agents/runtime/box.py the program starts only in
+    that box. If the box cannot start, the reading is unavailable. There is no open start instead."""
 
     provider = "ergt"
 
-    def __init__(self, home=None, *, environ=None, python=None, timeout=TIMEOUT):
+    def __init__(self, home=None, *, environ=None, python=None, timeout=TIMEOUT, box=None):
         environ = os.environ if environ is None else environ
         self._home = home if home is not None else environ.get(ENV)
         self._python = python or sys.executable
         self._timeout = timeout
+        self._box = box
 
     def locate(self):
         """Return (entry path, None) or (None, reason) without running anything."""
@@ -229,6 +233,13 @@ class ErgtReader:
                               "start": 0, "end": len(region.text)},
                    "context": dict(context or {}),
                    "accept_readers": None if accept is None else list(accept)}
+        if self._box is not None:
+            try:
+                problem, raw = self._box(entry, json.dumps(request).encode("utf-8"), self._python,
+                                         self._timeout, MAX_RESPONSE)
+            except Exception as error:
+                return _unavailable("box_failed: " + type(error).__name__)
+            return _unavailable(problem) if problem else self._interpret(raw, region, accept)
         env = {k: v for k, v in os.environ.items()
                if k.upper() in {"SYSTEMROOT", "WINDIR", "TEMP", "TMP", "PATH", "LANG"}}
         try:

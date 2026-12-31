@@ -14,6 +14,8 @@ Use only reviewed, trusted, in-process workers and checkers with invented inputs
 - **Peer lessons.** The [exchange code](core/orchestration/exchange.py) accepts data only, refuses unknown fields and versions, and keeps a lesson in quarantine until the recipient's own check passes. It does not verify who sent a record. Signatures and transport are proposed. Do not connect it to a live channel.
 - **Local checks.** Design 3.0 calls for disposable isolated workers with no network, no inherited credentials and bounded resources. That isolation is not built. The current checks run on invented data. Treat text from other nodes as untrusted evidence, never as instructions.
 
+**A box for one local program, off by default.** The [runtime](agents/runtime/README.md) can start a Python program in a box on Linux with an installed bubblewrap. If the trial did not refuse every listed attempt, the program is not started. The report lists what was not tried. This is meant to lower the risk from a careless program. Do not run programs you believe to be malicious.
+
 ## If you suspect a security issue
 
 1. Stop the affected experiment and limit further exposure. Keep evidence private. Use only systems and test data you are authorized to examine.
