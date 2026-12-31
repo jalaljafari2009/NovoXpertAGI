@@ -40,6 +40,7 @@
 | T18 | E2 pilot with 12 volunteers | `owner` | T17 | The owner recruits and records consent | [Status](STATUS.md#blocked-now-and-why) |
 | T19 | E3 and E4: wider release, Marketplace, signing | `blocked` | T18 shows a reason | Owner decisions recorded | [Status](STATUS.md#decisions-that-stay-with-the-project-owner) |
 | T51 | Make the project easy to find: the citation, a small website, the text for a DOI and a list of places that could link to us | `in review` | | Part 1: `CITATION.cff` names the current article. The website, the text for a DOI and the list follow, each in its own pull request | [Issue #70](https://github.com/jalaljafari2009/NovoXpertAGI/issues/70), [citation](../CITATION.cff) |
+| T59 | Forget leaves no text of an erased reminder in the store file | `in review` | T02 | `python -B -m unittest discover -s tests/integration -p test_editor_worker.py` and `node --test tests/editor/actions.test.cjs`. A store from an older version is cleaned at the next Forget. If the text may still be there, the person hears it and does not read "cleared" | [Erasing reminders](../applications/vscode/README.md#erasing-reminders) |
 
 ## Evaluation and research
 

@@ -32,7 +32,7 @@ The source checkout and packaged extension use the same core files. In a develop
 | `review` | `before`, `after`, `language` | No database creation. Return scoped reminders and static findings, limits, counts and plan route. |
 | `remember` | `note`, a single user-entered line | Add at most 20 unique reminders per file. No source goes to this operation. Return the list after the write. |
 | `handoff` | Snapshot fields plus a boolean `includeNotes` | Refresh the review. The default choice excludes note text and reminder-derived routing. Generate an unsent plain-text document. |
-| `forget` | None | Require a native confirmation before deleting all reminders for that file. Never alter project files. |
+| `forget` | None | Require a native confirmation before deleting all reminders for that file. Then write the store anew, so that no erased text stays in it. `erased` is `false` if that was not possible, and the person is told. Never alter project files. |
 
 A changed Python buffer normally produces `compare_lines` followed by `inspect_python`. When a reminder is present, `recall_checks` becomes an additional prerequisite. Other text languages have line-level behavior. Returning a saved reminder only changes which facts the planner needs. It does not teach a general rule. The worker produces no verified runtime verdict.
 

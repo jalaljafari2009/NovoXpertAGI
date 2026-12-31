@@ -10,6 +10,9 @@ const MAX = 200 * 1024;
 const BIN = process.platform === 'win32';
 
 class Notice extends Error {}
+const LEFT = 'The reminders for this file are off the list, but their text may still be in the store file. ' +
+  'Close other VS Code windows, then run Forget Checks for Active File once more.';
+const STOPPED = 'Forget stopped at the time limit. The text of the reminders may still be in the store file. Run it once more.';
 
 function env() {
   const clean = {};
@@ -88,6 +91,7 @@ function worker(root, db, request, configured, signal) {
     const child = cp.execFile(executable, ['-I', '-S', '-B', script, db],
       {cwd: root, shell: false, env: env(), timeout: 6500, maxBuffer: 256 * 1024,
        windowsHide: true, encoding: 'utf8', signal}, (error, stdout) => {
+        if (error?.killed && request.op === 'forget') return reject(new Notice(STOPPED));
         if (error) return reject(new Notice(error.killed ? 'Review stopped at the worker limit. Try a smaller change.' : bad));
         let response;
         try { response = JSON.parse(stdout); } catch { return reject(new Notice(bad)); }
@@ -100,4 +104,4 @@ function worker(root, db, request, configured, signal) {
     child.stdin.end(JSON.stringify(request), 'utf8');
   });
 }
-module.exports = {MAX, Notice, scope, relative, worker, gitClient, storageDir};
+module.exports = {LEFT, MAX, Notice, scope, relative, worker, gitClient, storageDir};
