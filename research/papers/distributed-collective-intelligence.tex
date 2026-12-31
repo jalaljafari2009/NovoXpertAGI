@@ -161,7 +161,7 @@ A large language model stores what it knows inside billions of weights. To make 
 How does it grow? & Mostly through another training run or a new generation. Notes and search can be added around it. & One checked lesson at a time, during use. The reader stays fixed.\\
 Where is the knowledge? & Spread over weights that nobody can read one by one. & In explicit rules, each with its source, conditions and evidence.\\
 What if it is wrong? & The error is hard to locate and to remove. & The rule is challenged, repaired or withdrawn, with everything that rests on it.\\
-What if it does not know? & It often answers anyway. & It abstains, and its trace shows what to ask next.\\
+What if it does not know? & It often answers anyway. & It abstains. If a rule is missing, it names the pair to ask about.\\
 Who holds it? & Usually the operator of the model. & The person who earned the lesson. Sharing is a choice.\\
 What does growth cost? & GPU time for training, on large clusters. & A check and an entry in a graph, on the user's own computer.\\
 \bottomrule
@@ -176,7 +176,7 @@ It learns without retraining & Eight observations and eight chosen replies raise
 It remembers & The same 36 correct answers needed 8 questions instead of 53. \secn{s2}\\
 It doubts & When a link was cut out of a chain, it abstained in 2,372 of 2,400 decisions instead of inventing the link. \secn{s24}\\
 It follows evidence & In 485 cases one edited fact had to change the answer. It changed all 485, and left the other 1,688 answers alone. \secn{s25}\\
-It explains itself & A second solver reproduced the decision and both costs in all 2,304 replays. \secn{s23}\\
+Its decisions can be recomputed & A second solver reproduced the decision and both costs in all 2,304 replays. \secn{s23}\\
 It corrects itself & With truthful replies, repair cut wrong answers after half-wrong lessons from 116 to 20. \secn{N41}\\
 It gives knowledge back & After a source was withdrawn, none of 16 rules resting on it survived, even under another name. \secn{s29}\\
 It travels & A lesson moved between two test workspaces without any source code, and could be recalled. \secn{s43}\\
@@ -202,7 +202,7 @@ Whoever controls the only copy of a discovery can restrict its use. People shoul
 \minor{\key{Reading guide}\quad \secrange{s2}{s4} introduce the system. \secrange{N5}{N7} give the chain in one figure, the symbols and one story that runs through the whole article. \secrange{s5}{s16} develop the distributed architecture. \secrange{s17}{s28} derive the reader and decision trace. \secrange{N24}{N42} follow a reading into memory and examine learning, repair and withdrawal. \secrange{s41}{s50} cover deployment, cost and collective evaluation. \secrange{s51}{s52} list sources.}
 
 % Claim box for the front, directly after the first section.
-\explain{Our claim.}{General intelligence does not have to be one ever larger set of weights that nobody can inspect. It can be grown. A fixed reader turns each input into an explicit graph. An exact solver decides over that graph and abstains when the graph does not carry the answer. Every decision leaves a trace, and the trace says which question is worth asking next. Every reply becomes a rule with a named origin, and the rule can be challenged, repaired and withdrawn. Such rules can move between machines without the data that produced them.
+\explain{Our claim.}{General intelligence does not have to be one ever larger set of weights that nobody can inspect. It can be grown. A fixed reader turns each input into an explicit graph. An exact solver decides over that graph and abstains when the graph does not carry the answer. Every decision can be traced to the facts and rules it used. If a rule is missing, the trace shows which one to ask about. Every reply becomes a rule with a named origin, and the rule can be challenged, repaired and withdrawn. Such rules can move between machines without the data that produced them.
 \par\vspace{3pt}
 The links of this chain are written here as formulas. Where code exists we give its address and a test that can be rerun, and where it does not we say so. We have demonstrated links one at a time, on controlled tasks. We have not built general intelligence, and for every link we say how far it has been shown. What we claim is a path to it that can be checked step by step, extended by anyone, and owned by the people who use it. \sect{N64}{The claim and what would refute it} lists the results that would prove us wrong.}
 
@@ -325,7 +325,7 @@ Hold a lesson under a false checker & \state{D}{in simulation} & The durable les
 
 % N5 -- new section: thread sentence, master figure, state legend, how to check a formula
 \artsec{N5}{Orientation}{The chain in one figure}
-\key{The thread.} A fixed reader turns tokens into a directed graph. An exact solver decides over that graph or abstains. The costs and rivals of the decision say which question is worth asking. The reply becomes a rule with a named origin. The rule is stored, challenged, repaired or withdrawn, and the next decision reads the store. Geometry dies with the input. Records persist.
+\key{The thread.} A fixed reader turns tokens into a directed graph. An exact solver decides over that graph or abstains. The costs and rivals of the decision can suggest a question. The reply becomes a rule with a named origin. The rule is stored, challenged, repaired or withdrawn, and the next decision reads the store. Geometry dies with the input. Records persist.
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\fontsize{8.6}{10.3}\selectfont,
  st/.style={nodeA,minimum width=62mm,minimum height=12.4mm,inner sep=3pt},
@@ -2074,9 +2074,9 @@ Steps 2 to 8 ran on a temporary store with the public functions. The facts in st
 \sub{Three properties that a cache lacks}
 \key{It answers what was never asked.} The rule settles a question about people who appear in no stored reply.
 
-\key{It can lose an answer for a reason.} When a bound origin falls, every record that has no other complete support falls with it, and the brain can say which source was missing.
+\key{It can lose an answer for a reason.} When a bound origin falls, every record that has no other complete support falls with it.
 
-\key{It knows where it is silent.} Without a rule, or with two rival answers, it reports what is missing or in conflict. It does not guess.
+\key{It knows where it is silent.} Without a rule, or with two rival answers, it reports the missing rule or the conflict. If a relation is missing, it says only that it has no answer. It does not guess.
 
 A plain table with the same admission test accepts the same rules, as \sect{s35}{What survived across families?} reports. The graph does not learn better than that table. What it adds is the record of why a rule is there and the means to take it out again.
 \explain{What is missing for the word “general”.}{Readers for open text and for programs. The invention of rules that nobody listed. A second origin of verification that fails for different reasons. A network of independent installations. Each of these is \state{O}{}, and \sect{N64}{The claim and what would refute it} names the experiment that could decide it.}
@@ -2188,7 +2188,7 @@ A derivation may require several premises together, while any one of several der
  \mathcal U(g)=\min_{\subseteq}\{L(d)\setminus A:\ d\in\mathcal D(g)\}.
 \end{equation}
 \addr{Q1}{\code{NovoXpertAGI}{core/orchestration/composition.py}{answer}}{\checkcmd{python -B -m unittest tests.integration.test_fact_loop}}{\state{D}{for one kind of leaf, a missing composition rule; the general form is proposed}}
-$L(d)$ is the set of required leaves and $\min_{\subseteq}$ retains inclusion-minimal alternatives. An empty missing set means one proof has its prerequisites. If there is no candidate proof at all, the system needs a new hypothesis, a reader or a skill. A rival, equally supported conclusion can still block commitment.
+$L(d)$ is the set of required leaves and $\min_{\subseteq}$ retains inclusion-minimal alternatives. An empty missing set means one proof has its prerequisites. In the code, read the status first: with \texttt{missing}, an empty list means that no path exists. If there is no candidate proof at all, the system needs a new hypothesis, a reader or a skill. A rival, equally supported conclusion can still block commitment.
 \begin{center}
 \begin{tikzpicture}
 \node[nodeA,minimum width=36mm] (g) at (0,0) {Goal\\one durable charge};
@@ -2581,7 +2581,7 @@ B11 Privacy and B12 evaluation & Inspect exactly what leaves the machine. Compar
 \bottomrule
 \end{tabularx}\par\endgroup
 \sub{The editor and the research line}
-The reported Windows migration incorporated Fatemeh's PR 29 and reproduced her replay byte for byte. A second independent review remained pending in that report. It listed 31 shared tasks, 202 Python tests, six editor tests and 879 link checks. The Windows rehearsal used invented data. The clipboard test was intermittent and progress cancellation lacked a real-editor check. The research gate remained open work \ci{18}.
+The reported Windows migration incorporated Fateme's PR 29 and reproduced her replay byte for byte. A second independent review remained pending in that report. It listed 31 shared tasks, 202 Python tests, six editor tests and 879 link checks. The Windows rehearsal used invented data. The clipboard test was intermittent and progress cancellation lacked a real-editor check. The research gate remained open work \ci{18}.
 
 The later private integration reported 17/17 command-line checks, 341 application tests and 18 engine tests. Seventy-three findings were visible in both research views at an earlier audit. A repository synchronizer can help maintain shared work. It is separate from a learning network connecting users. These are dated project reports, without a fresh inspection of live branches. The records of these studies, from LEARN01 to Brain 01.9 and including the program readers, are in the folder \filepath{research/records} of NovoXpertAGI: plans, code, results, mistakes and corrections. The page \filepath{research/FINDINGS.md} tells what was learned. Row-by-row data of the kinship studies are in \filepath{research/data}, and the largest files are attached to a release. Tests of the rules run without a model. A new reading of the stories needs the engine and its weights. A few older figures come from internal notes, and the references say which.
 \explain{A route into the project.}{Start with a synthetic counterexample, a verifier or a reproduction on a second machine. Record the scope, expected failure, intervention and before-and-after result. A useful contribution can disprove a proposed improvement.}
@@ -2650,7 +2650,7 @@ Then remove the coordinating service. Give D an unseen case and a local time bud
 \bn
 \artsec{N64}{Our claim}{The claim and what would refute it}
 A claim that no result could damage is not a scientific claim. We repeat ours here, and then list the results that would break it.
-\explain{Our claim.}{General intelligence does not have to be one ever larger set of weights that nobody can inspect. It can be grown: a fixed reader that turns input into an explicit graph, an exact solver that decides or abstains, a trace that says which question is worth asking, and rules with named origins that can be challenged, repaired, withdrawn and passed on. We have demonstrated links of this chain one at a time, on controlled tasks. We have not built general intelligence. We claim a path to it that can be checked step by step.}
+\explain{Our claim.}{General intelligence does not have to be one ever larger set of weights that nobody can inspect. It can be grown: a fixed reader that turns input into an explicit graph, an exact solver that decides or abstains, a trace that shows which rule is missing, and rules with named origins that can be challenged, repaired, withdrawn and passed on. We have demonstrated links of this chain one at a time, on controlled tasks. We have not built general intelligence. We claim a path to it that can be checked step by step.}
 \sub{Five results that would refute it}
 \par\begingroup\sffamily\fontsize{9.1}{11.4}\selectfont
 \begin{tabularx}{\linewidth}{@{}P{45mm}YP{52mm}@{}}
