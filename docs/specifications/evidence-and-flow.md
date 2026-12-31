@@ -240,7 +240,7 @@ python -B -m unittest discover -s tests/integration -p test_two_contents.py
 
 A frame that is known and does not fit gives `inapplicable`, for example a memory that lives longer than one call. An unknown one gives `abstain` with `needs: frame`.
 
-A missing fact is unknown, never false. A malformed fact also blocks a valid one about the same matter. A lesson contains no code and always arrives as a proposal.
+A missing fact is unknown, never false. A malformed fact also blocks a valid one about the same matter. `consumed` names every fact that the result rests on, also a malformed one that blocks another and those that kept an earlier key field from being used: taking away a fact that is not named changes nothing. A lesson contains no code and always arrives as a proposal.
 
 ## What the flow reader says
 
