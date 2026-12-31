@@ -4,16 +4,24 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {execFileSync} = require('node:child_process');
+const {execFileSync, spawn} = require('node:child_process');
+const {once} = require('node:events');
 const {test} = require('node:test');
 const Module = require('node:module');
 const root = path.resolve(__dirname, '../..');
 const target = process.env.NOVOXPERT_VSIX_DIR || path.join(root,'applications/vscode');
 const {gitClient, scope, relative, worker, storageDir} = require(path.join(target,'local.js'));
 
+// Git writes its objects read-only. On Windows such a file cannot be deleted before the flag is cleared.
+const writable = dir => {
+  for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
+    const full = path.join(dir,entry.name);
+    if (entry.isDirectory()) writable(full); else fs.chmodSync(full,0o666);
+  }
+};
 const fixture = t => {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'novo-review-'));
-  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  t.after(()=>{writable(dir);fs.rmSync(dir,{recursive:true,force:true});});
   const repo = path.join(dir,'project');
   fs.mkdirSync(repo);
   const git = (...args) => execFileSync('git',args,{cwd:repo,encoding:'utf8'});
@@ -56,7 +64,7 @@ function mock(t, storageScheme='file') {
   const vscode = {
     env:{},ViewColumn:{Beside:2},ExtensionMode:{Production:1,Development:2,Test:3},
     extensions:{getExtension:()=>({activate:async()=>({getAPI:()=>api})})},
-    workspace:{isTrusted:true,getWorkspaceFolder:()=>({}),getConfiguration:()=>({inspect:()=>({})}),
+    workspace:{isTrusted:true,getWorkspaceFolder:()=>({}),getConfiguration:()=>{host.duringWork?.();return {inspect:()=>({})};},
       onDidCloseTextDocument:noop,onDidChangeTextDocument(fn){host.edited=fn;return noop();},
       openTextDocument:async options=>options},
     commands:{registerCommand(id,fn){host.commands[id]=fn;return noop();},
@@ -141,6 +149,66 @@ test('trust, remotes, changed document and cancelled saves do not write',async t
   host.beforeSave=()=>doc.version++;
   await go('remember'); assert.match(last().error,/revision changed/);
   assert.equal(fs.existsSync(path.join(dir,'profile')),false);
+});
+
+// T59: "cleared" is only said when the text is out of the store file as well.
+test('Forget says when the text may still be in the file, and then clears it',async t=>{
+  const {host,doc,last,go,dir} = mock(t);
+  const db = path.join(dir,'profile','checks-v1.sqlite3');
+  assert.equal((await go('remember')).count,1);
+  // Another program keeps the store open and still reads the old state.
+  const hold = "import sqlite3,sys\ndb=sqlite3.connect(sys.argv[1])\ndb.execute('PRAGMA journal_mode=WAL')\n" +
+    "db.execute('BEGIN')\ndb.execute('SELECT note FROM checks').fetchall()\nprint('open',flush=True)\nsys.stdin.read()";
+  const other = spawn(process.platform==='win32'?'python':'python3',['-I','-S','-c',hold,db]);
+  const ended = once(other,'close');
+  try {
+    await Promise.race([once(other.stdout,'data'),ended.then(()=>assert.fail('The other program did not start'))]);
+    host.confirm=true;
+    for (const change of [()=>{}, ()=>doc.version++]) {
+      host.duringWork=change;
+      assert.equal(await go('forget'),undefined);
+      assert.match(last().error,/may still be in the store file/);
+      assert.equal(last().op,undefined);
+      host.duringWork=undefined;
+    }
+    assert.ok(fs.readFileSync(db).includes(host.input));
+  } finally { other.stdin.end(); await ended; }
+  assert.equal((await go('forget')).count,0);
+  assert.equal(last().op,'forget');
+  assert.equal(last().error,undefined);
+  assert.equal(fs.readFileSync(db).includes(host.input),false);
+});
+
+test('a Forget that was stopped at the time limit does not advise a smaller change',async t=>{
+  const cp = require('node:child_process'), real = cp.execFile;
+  t.after(()=>{cp.execFile=real;});
+  cp.execFile=(file,args,options,done)=>{setImmediate(done,Object.assign(new Error('stopped'),{killed:true}));
+    return {stdin:{on(){},end(){}}};};
+  const stopped = op => worker(root,path.join(root,'unused'),{op},process.execPath);
+  await assert.rejects(stopped('forget'),/may still be in the store file/);
+  await assert.rejects(stopped('review'),/Try a smaller change/);
+});
+
+test('a change during the write does not hide that it was done',async t=>{
+  const {host,doc,last,go} = mock(t);
+  const change = ()=>doc.version++;
+  host.duringWork=change;
+  assert.equal(await go('remember'),undefined);
+  assert.match(last().error,/^Saved\. The editor or Git revision changed/);
+  assert.equal(await go('check'),undefined);
+  assert.match(last().error,/^The editor or Git revision changed/);
+  host.duringWork=undefined;
+  assert.equal((await go('check')).count,1);
+  host.confirm=true;
+  host.duringWork=change;
+  assert.equal(await go('forget'),undefined);
+  assert.match(last().error,/^Cleared\. The editor or Git revision changed/);
+  host.duringWork=undefined;
+  assert.equal((await go('check')).count,0);
+  // The worker refuses this line: nothing may call it saved.
+  host.input='x'.repeat(281);
+  assert.equal(await go('remember'),undefined);
+  assert.doesNotMatch(last().error,/Saved/);
 });
 
 test('an explicit relative interpreter is refused',async()=>{

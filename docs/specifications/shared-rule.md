@@ -11,7 +11,8 @@ python -B applications/cli/v3.py receive --world ben.sqlite3 --file lesson.json 
 python -B applications/cli/v3.py share --world alice.sqlite3 --rule brother daughter niece --as alice --withdraw --out takeback.json
 ```
 
-- **`share`** prints exactly what is in the file. `--out` also writes it and never overwrites a file. It refuses a rule that is under doubt (`rule_under_doubt`) or has a rival here (`rule_in_conflict`).
+- **`share`** prints exactly what is in the file. `--out` also writes it and never overwrites a file. It refuses a rule that is under doubt (`rule_under_doubt`), is in conflict here (`rule_in_conflict`), or came with a number that stands for something else too ([`number_used_twice`](#one-number-one-teaching)).
+- **Another result beside the rule** does not stop `share`, as long as `ask` answers with this rule. `share` then tells you which result that is and who gave it, below the content of the file (on standard error). It is not in the file, so the receiver does not learn of it from you. If a result that nobody confirmed could stop `share`, anybody could block you by sending one. The receiver decides on their own evidence anyway.
 - **`receive`** shows the rule `before` and `after` and writes nothing. It stores the file only with `--accept`, because a person decides what comes in.
 - **`--from`** is the name that Ben knows Alice by. The file must carry the same name, and only the name from the command is stored.
 - **`--withdraw`** takes back everything that was ever shared of this rule under this name. It also works after the rule is gone from Alice's own brain. `withdraw` reminds her with `takeback_to_send`.
@@ -46,7 +47,7 @@ The first `ask` answers `niece`, marks the rule `provisional` and says "received
 
 | Field | Meaning |
 |---|---|
-| `check` | A random number for one teaching. It is made when the teaching is shared for the first time and stays the same when somebody passes the teaching on |
+| `check` | A random number for one teaching. It is made when the teaching is shared for the first time and stays the same when somebody passes the teaching on. A corrected teaching gets a new one |
 | `origins` | The digests of the story texts or references behind that teaching. Ben's brain calculates the same digest for the same text, so a story that both know is one origin |
 | `digest` | SHA-256 of the rest |
 
@@ -70,6 +71,7 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 |---|---|
 | No rule of his own | The received rule answers. It is `provisional`, its `use` is `received`, and `origins` names `alice` |
 | His own teaching of the same rule, from another person and origin | The rule is `confirmed` |
+| A [package](reader-port.md#install-a-package-of-rules) with the same rule, installed before or after | `provisional`. Installing a package checks nothing, so the rule waits until a person teaches it here |
 | His own teaching on the same story | Still one origin, so `provisional` |
 | The same rule from `alice` and from `cleo` | `provisional`. Two names in two files are easy to make up |
 | His own rule with another result | His rule answers and lists hers in `contested_by` |
@@ -92,6 +94,24 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 | `your_own` | A teaching from this brain came back in a circle. Nothing is stored |
 | `contradicts_another_file` | The same sender used the same `check` for something else. Neither counts |
 
+## One number, one teaching
+
+Whoever receives two teachings under one number from one name counts neither (`contradicts_another_file`). So under one name `share` never gives out a number for two teachings. A teaching is the rule with its origins.
+
+- **Alice corrects a rule.** She withdraws `niece`, teaches `cousin` from the same story and shares that. The new rule has a number of its own. Until her takeback of `niece` arrives, Ben has both rules, and they are a `conflict`.
+- **Two people send Ben different teachings under one number.** Both count in Ben's brain, because there a number belongs to its sender. But he cannot pass on either: `share` refuses with `number_used_twice`. The refusal names the rules, who sent them, and for each one the command that ends it. Ben asks both people, withdraws the wrong one, and can share the other one.
+- **The number already went out under Ben's name for something else.** Then those who received it would not count the second teaching. `share` refuses and prints the command that shares it under another name.
+
+```sh
+python -B applications/cli/v3.py withdraw --world ben.sqlite3 --rule mother sister --from cleo --by ben
+```
+
+With `--from`, `withdraw --rule` takes only what came in files from this person. What Ben taught himself stays, and so does what others sent. **One exception:** if somebody else sent the same teaching, that copy is on hold until `release --origin`. `withdraw` lists it in `on_hold`.
+
+**The price:** somebody who knows the number of Alice's teaching can keep Ben from passing it on, by sending him something else under the same number. Ben sees this and can end it alone with one command. His own answers do not change.
+
+**Numbers from before.** Before this change, a person who had received two rules under one number lost both answers, also when the sender had only corrected a rule. An earlier version could give out one number for two teachings, and it noted only the first rule. For such a number a takeback ends every rule that may have gone out under it, and `also_taken_back` lists the others. In `takeback_to_send`, `only_if_shared` marks a rule for which it is not known whether it went out. Send that takeback only if you shared the rule. Whoever should keep one of the others gets it again under another name. If this person had that rule before, it is on hold there until `release --origin`.
+
 ## Passing on and taking back
 
 - **Passing on.** Ben can share what he received. The file then carries his name and Alice's `check` and origins. In a circle from Alice to Ben to Cleo and back, the rule keeps its one origin.
@@ -99,6 +119,7 @@ What Ben's brain concludes from its own evidence stays as it is, whatever arrive
 - **Cleo takes back what she passed on.** By the same rule Alice's original is then on hold in Ben's brain, until he releases it.
 - **A takeback reaches only the people it is sent to.** If Ben passed the rule on, `receive` reminds him with `takeback_to_send`. Nobody can delete a file that somebody else has kept.
 - **Sharing again.** After a takeback Alice can share her own teaching again, with a new `check`. What she only passed on, she cannot share again under the same name.
+- **A takeback ends exactly one rule** for the people who receive it, except for [numbers from before](#one-number-one-teaching).
 
 If a command is interrupted, run it again.
 

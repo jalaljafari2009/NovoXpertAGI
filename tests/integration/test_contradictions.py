@@ -814,7 +814,7 @@ class Commands(unittest.TestCase):
         with World(self.ben.world) as w:                               # It has an origin of its own, so it can be withdrawn too.
             self.assertFalse([r for r in w.project(v3.OWNER, v3.GRAPH_SCOPE)["records"] if "head" in r["payload"] and not w.bound_to(r["key"])])
         self.ben.direct("withdraw", story="west", by="Ben")
-        self.assertEqual((self.ben.ask("Ava", "Cleo")["status"], self.confirm("west")), ("missing", ["not_found"] * 2))
+        self.assertEqual((self.ben.ask("Ava", "Cleo")["status"], self.confirm("west")), ("missing", ["source_withdrawn"] * 2))
 
     def test_two_files_from_one_sender_with_one_number_and_the_way_out(self):
         """An earlier version of ``share`` could give a corrected rule the number of the wrong one."""

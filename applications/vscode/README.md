@@ -13,7 +13,7 @@ A three-action VS Code desktop preview for one local, Git-tracked text file. The
 ## What the actions mean
 
 - **Check My Fix** compares one active buffer with its regular UTF-8 blob at Git HEAD. It can flag simple Python equality-boundary edits, deleted or skipped tests, weakened assertions and parsing problems. Other languages get line counts and a generic manual check. New or renamed paths without a baseline are unsupported. No tests are executed. A partial or unchanged result does not establish correct behavior.
-- **Remember This** keeps up to 20 one-line reminders of at most 280 characters per repository path and relative file. They are owner statements. They do not become verified facts. Use **NovoXpert: Forget Checks for Active File** to erase that file's reminders. The same path across branches shares reminders. Moving a checkout or renaming a file creates a different scope.
+- **Remember This** keeps up to 20 one-line reminders of at most 280 characters per repository path and relative file. They are owner statements. They do not become verified facts. Use **NovoXpert: Forget Checks for Active File** to [erase that file's reminders](#erasing-reminders). The same path across branches shares reminders. Moving a checkout or renaming a file creates a different scope.
 - **Continue Elsewhere** recomputes an editable summary for the current buffer. The default draft omits paths, source, commit IDs, prompts and private notes. Even an abstract summary may reveal business information. No previous agent conversation is read.
 
 ## Design 3.0 rehearsal (invented data)
@@ -25,6 +25,12 @@ A three-action VS Code desktop preview for one local, Git-tracked text file. The
 Python runs as a short-lived isolated-mode interpreter. The worker is trusted local code with normal OS permissions. This is not a sandbox. There is no workspace scan, background test run, built-in telemetry, network client or model call. Existing Git and VS Code services, other extensions, editor backups, clipboard software and external agents have their own data paths. Only use trusted local folders and tools.
 
 When you explicitly save a reminder, the extension creates `checks-v1.sqlite3` in the VS Code profile's global storage for `novoxpert-lab.novoxpert-local`. The file contains plaintext notes and hashed scope IDs. It is unencrypted. Avoid secrets. To retire the full store, close the editor, back up any reminders you want to keep and remove the dedicated database and any accompanying SQLite files from that extension's profile directory. Uninstalling alone is not a deletion guarantee.
+
+## Erasing reminders
+
+**Forget Checks for Active File** removes the reminders of one file and then writes the store anew, so that their text is not left in the store file. If that is not possible, for example because another window has the store open, a message says that the text may still be there and what to do. If VS Code closes while Forget works, run it once more. Free disk space and backups are not covered.
+
+**Versions before 0.1.1 did not do this.** Their Forget emptied the list, but the text of some erased reminders could stay in the store file, where somebody who can read your VS Code profile could find it. If you have ever used Forget with such a version, install 0.1.1 or newer and run Forget once more. One run cleans the whole store, whichever file is open. It erases the reminders of the open file, so choose one whose reminders you do not need.
 
 ## Troubleshooting
 

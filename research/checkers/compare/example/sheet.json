@@ -1,0 +1,3158 @@
+[
+ {
+  "about": "case-003a68af62",
+  "family": "blended-001",
+  "question": [
+   "P08",
+   "P09"
+  ],
+  "link": "parent > parent > child x2 or partner > parent > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-01d315811b",
+  "family": "blended-032",
+  "question": [
+   "P13",
+   "P05"
+  ],
+  "link": "child > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-026e96482a",
+  "family": "unknown_facts-026",
+  "question": [
+   "P11",
+   "P26"
+  ],
+  "link": "parent > parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-036a001fbf",
+  "family": "blended-002",
+  "question": [
+   "P22",
+   "P45"
+  ],
+  "link": "parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-03b3dc0ab4",
+  "family": "unknown_facts-063",
+  "question": [
+   "P39",
+   "P43"
+  ],
+  "link": "partner > parent > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-05416535c8",
+  "family": "unknown_facts-059",
+  "question": [
+   "P01",
+   "P06"
+  ],
+  "link": "child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-0573d06fe9",
+  "family": "blended-035",
+  "question": [
+   "P11",
+   "P12"
+  ],
+  "link": "child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-064040f664",
+  "family": "unknown_facts-026",
+  "question": [
+   "P26",
+   "P02"
+  ],
+  "link": "parent > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-0678907b5e",
+  "family": "blended-017",
+  "question": [
+   "P27",
+   "P39"
+  ],
+  "link": "child > child > parent > parent > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-070b610ef3",
+  "family": "unknown_facts-045",
+  "question": [
+   "P11",
+   "P40"
+  ],
+  "link": "child > child > partner > parent x2 or child > partner > child > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-07a61d6293",
+  "family": "ordinary-042",
+  "question": [
+   "P05",
+   "P10"
+  ],
+  "link": "child > partner > parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-095b3d0274",
+  "family": "blended-084",
+  "question": [
+   "P12",
+   "P01"
+  ],
+  "link": "parent > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-0a200e7f18",
+  "family": "ordinary-057",
+  "question": [
+   "P07",
+   "P01"
+  ],
+  "link": "child > child > partner > parent > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-0a3e605c4f",
+  "family": "unknown_facts-010",
+  "question": [
+   "P05",
+   "P03"
+  ],
+  "link": "parent > parent > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-0f750fe226",
+  "family": "ordinary-051",
+  "question": [
+   "P23",
+   "P25"
+  ],
+  "link": "child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-0fff52cd2f",
+  "family": "unknown_facts-028",
+  "question": [
+   "P01",
+   "P03"
+  ],
+  "link": "parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-10e8a77444",
+  "family": "unknown_facts-040",
+  "question": [
+   "P07",
+   "P01"
+  ],
+  "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-135e3ecba9",
+  "family": "ordinary-022",
+  "question": [
+   "P13",
+   "P22"
+  ],
+  "link": "child > partner > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-153dda0ee8",
+  "family": "ordinary-088",
+  "question": [
+   "P23",
+   "P31"
+  ],
+  "link": "partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-16c1d97bc4",
+  "family": "blended-071",
+  "question": [
+   "P13",
+   "P22"
+  ],
+  "link": "child > partner > parent > child or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-181607140a",
+  "family": "blended-063",
+  "question": [
+   "P10",
+   "P21"
+  ],
+  "link": "child > parent x3",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1889c1bf60",
+  "family": "blended-091",
+  "question": [
+   "P02",
+   "P40"
+  ],
+  "link": "partner > child > parent > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1950ef7f19",
+  "family": "unknown_facts-096",
+  "question": [
+   "P03",
+   "P07"
+  ],
+  "link": "parent > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-19fddad531",
+  "family": "blended-001",
+  "question": [
+   "P23",
+   "P01"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1ae92f9847",
+  "family": "blended-060",
+  "question": [
+   "P16",
+   "P10"
+  ],
+  "link": "child > child > parent > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1b23f15488",
+  "family": "unknown_facts-018",
+  "question": [
+   "P07",
+   "P09"
+  ],
+  "link": "parent > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1c500e8961",
+  "family": "blended-039",
+  "question": [
+   "P65",
+   "P71"
+  ],
+  "link": "child > parent > parent > child x3",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1d2e3584a2",
+  "family": "ordinary-008",
+  "question": [
+   "P16",
+   "P04"
+  ],
+  "link": "child > partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1d470051ef",
+  "family": "unknown_facts-056",
+  "question": [
+   "P03",
+   "P07"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1da70bffe4",
+  "family": "ordinary-030",
+  "question": [
+   "P12",
+   "P13"
+  ],
+  "link": "partner > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1dcd982495",
+  "family": "unknown_facts-060",
+  "question": [
+   "P07",
+   "P10"
+  ],
+  "link": "child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1dd21fe728",
+  "family": "unknown_facts-042",
+  "question": [
+   "P13",
+   "P06"
+  ],
+  "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-1f45f8e763",
+  "family": "ordinary-013",
+  "question": [
+   "P10",
+   "P13"
+  ],
+  "link": "parent > child > child > partner x2 or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-202e39d9cd",
+  "family": "blended-036",
+  "question": [
+   "P07",
+   "P02"
+  ],
+  "link": "parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-212541dbaa",
+  "family": "ordinary-025",
+  "question": [
+   "P13",
+   "P07"
+  ],
+  "link": "child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-21e8d3a6f1",
+  "family": "blended-081",
+  "question": [
+   "P07",
+   "P03"
+  ],
+  "link": "partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-2200b5436c",
+  "family": "unknown_facts-046",
+  "question": [
+   "P09",
+   "P13"
+  ],
+  "link": "parent > parent > child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-221827dc4b",
+  "family": "ordinary-075",
+  "question": [
+   "P04",
+   "P08"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-229f34ec73",
+  "family": "ordinary-082",
+  "question": [
+   "P03",
+   "P04"
+  ],
+  "link": "partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-2700a90461",
+  "family": "unknown_facts-044",
+  "question": [
+   "P22",
+   "P17"
+  ],
+  "link": "parent > parent > child > partner x2 or partner > parent > parent > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-280fee5259",
+  "family": "ordinary-042",
+  "question": [
+   "P15",
+   "P08"
+  ],
+  "link": "parent > parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-28b40c3b4c",
+  "family": "blended-016",
+  "question": [
+   "P16",
+   "P15"
+  ],
+  "link": "parent > child > child > parent > child x6",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-291e8b2912",
+  "family": "unknown_facts-066",
+  "question": [
+   "P06",
+   "P03"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-2a0590e2ca",
+  "family": "blended-057",
+  "question": [
+   "P72",
+   "P30"
+  ],
+  "link": "parent > parent > child > child > parent x4 or partner > parent > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-2ac18ef6a5",
+  "family": "blended-000",
+  "question": [
+   "P34",
+   "P55"
+  ],
+  "link": "parent > partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-2da37bf09d",
+  "family": "blended-019",
+  "question": [
+   "P24",
+   "P15"
+  ],
+  "link": "parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-2db4034b0e",
+  "family": "ordinary-034",
+  "question": [
+   "P05",
+   "P03"
+  ],
+  "link": "parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-2defd7d66c",
+  "family": "blended-096",
+  "question": [
+   "P14",
+   "P19"
+  ],
+  "link": "partner > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-2f4ed14e55",
+  "family": "blended-083",
+  "question": [
+   "P04",
+   "P08"
+  ],
+  "link": "child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-2f65205201",
+  "family": "ordinary-026",
+  "question": [
+   "P17",
+   "P13"
+  ],
+  "link": "parent > parent > child > partner x2 or partner > parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-3028130637",
+  "family": "ordinary-002",
+  "question": [
+   "P02",
+   "P11"
+  ],
+  "link": "partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-31bd3c3009",
+  "family": "blended-082",
+  "question": [
+   "P09",
+   "P08"
+  ],
+  "link": "parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-324ed61c95",
+  "family": "blended-024",
+  "question": [
+   "P29",
+   "P12"
+  ],
+  "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-3282e70efe",
+  "family": "unknown_facts-052",
+  "question": [
+   "P06",
+   "P08"
+  ],
+  "link": "parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-34fcb353c6",
+  "family": "blended-085",
+  "question": [
+   "P24",
+   "P09"
+  ],
+  "link": "child > partner > child > parent > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-357dec80b7",
+  "family": "unknown_facts-011",
+  "question": [
+   "P18",
+   "P34"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-36f925744d",
+  "family": "ordinary-002",
+  "question": [
+   "P02",
+   "P09"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-3701975360",
+  "family": "blended-080",
+  "question": [
+   "P41",
+   "P04"
+  ],
+  "link": "parent > child > child > parent > child x6",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-37481f066e",
+  "family": "blended-085",
+  "question": [
+   "P04",
+   "P21"
+  ],
+  "link": "parent > child > child > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-3768faab73",
+  "family": "blended-050",
+  "question": [
+   "P04",
+   "P10"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-3932e20d92",
+  "family": "unknown_facts-037",
+  "question": [
+   "P20",
+   "P03"
+  ],
+  "link": "child > parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-395553e96c",
+  "family": "blended-077",
+  "question": [
+   "P04",
+   "P19"
+  ],
+  "link": "child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-39836ae091",
+  "family": "blended-013",
+  "question": [
+   "P04",
+   "P03"
+  ],
+  "link": "partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-3d5a30d473",
+  "family": "unknown_facts-099",
+  "question": [
+   "P09",
+   "P10"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-3d94e21a98",
+  "family": "unknown_facts-022",
+  "question": [
+   "P03",
+   "P01"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-3fee39a01d",
+  "family": "ordinary-008",
+  "question": [
+   "P08",
+   "P17"
+  ],
+  "link": "parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-40c8234e3a",
+  "family": "blended-004",
+  "question": [
+   "P08",
+   "P12"
+  ],
+  "link": "child > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-42ef63e1f6",
+  "family": "ordinary-035",
+  "question": [
+   "P03",
+   "P09"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-4351164e19",
+  "family": "ordinary-095",
+  "question": [
+   "P04",
+   "P05"
+  ],
+  "link": "parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-4477102bdf",
+  "family": "blended-018",
+  "question": [
+   "P42",
+   "P07"
+  ],
+  "link": "parent > child > child > partner x2 or parent > child > partner > child x2 or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-45a976025b",
+  "family": "blended-091",
+  "question": [
+   "P16",
+   "P31"
+  ],
+  "link": "parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-45dc0b5846",
+  "family": "blended-015",
+  "question": [
+   "P05",
+   "P07"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-474e4d9e67",
+  "family": "unknown_facts-074",
+  "question": [
+   "P06",
+   "P09"
+  ],
+  "link": "parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-480e4ec8d5",
+  "family": "ordinary-074",
+  "question": [
+   "P16",
+   "P06"
+  ],
+  "link": "parent > child > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-48f91f6349",
+  "family": "unknown_facts-016",
+  "question": [
+   "P02",
+   "P11"
+  ],
+  "link": "parent > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-4995bb7480",
+  "family": "ordinary-021",
+  "question": [
+   "P10",
+   "P06"
+  ],
+  "link": "parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-49ae465192",
+  "family": "unknown_facts-032",
+  "question": [
+   "P06",
+   "P07"
+  ],
+  "link": "partner > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-49da5d079a",
+  "family": "unknown_facts-076",
+  "question": [
+   "P10",
+   "P05"
+  ],
+  "link": "child > partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-4b17127cce",
+  "family": "unknown_facts-035",
+  "question": [
+   "P13",
+   "P39"
+  ],
+  "link": "parent > child > child x2 or partner > child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-4d230dbc8e",
+  "family": "unknown_facts-079",
+  "question": [
+   "P08",
+   "P06"
+  ],
+  "link": "child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-4e15544b2f",
+  "family": "blended-058",
+  "question": [
+   "P08",
+   "P02"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-4e58f1b302",
+  "family": "blended-028",
+  "question": [
+   "P09",
+   "P06"
+  ],
+  "link": "parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-51daf337c4",
+  "family": "blended-007",
+  "question": [
+   "P11",
+   "P10"
+  ],
+  "link": "parent > parent > child > partner x2 or parent > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-51df23fe71",
+  "family": "blended-058",
+  "question": [
+   "P43",
+   "P07"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-52913ecc22",
+  "family": "blended-061",
+  "question": [
+   "P49",
+   "P13"
+  ],
+  "link": "parent > child > partner > parent > child or parent > parent > child > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-53f39c5e76",
+  "family": "unknown_facts-093",
+  "question": [
+   "P02",
+   "P10"
+  ],
+  "link": "partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-54b03aab68",
+  "family": "blended-064",
+  "question": [
+   "P03",
+   "P10"
+  ],
+  "link": "parent > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-54ef0a15c8",
+  "family": "blended-083",
+  "question": [
+   "P08",
+   "P03"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-550ab599d0",
+  "family": "ordinary-033",
+  "question": [
+   "P17",
+   "P04"
+  ],
+  "link": "child > partner > parent > parent or parent > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-551aefba78",
+  "family": "blended-096",
+  "question": [
+   "P15",
+   "P19"
+  ],
+  "link": "partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-557eeed2e4",
+  "family": "ordinary-063",
+  "question": [
+   "P01",
+   "P03"
+  ],
+  "link": "partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-56306fa254",
+  "family": "unknown_facts-012",
+  "question": [
+   "P28",
+   "P02"
+  ],
+  "link": "partner > parent > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-56ebc282f0",
+  "family": "unknown_facts-037",
+  "question": [
+   "P12",
+   "P05"
+  ],
+  "link": "parent > child > partner > parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-58f7c40630",
+  "family": "ordinary-019",
+  "question": [
+   "P03",
+   "P13"
+  ],
+  "link": "partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-59e9db0dde",
+  "family": "blended-094",
+  "question": [
+   "P07",
+   "P04"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-5a9c647cb5",
+  "family": "unknown_facts-003",
+  "question": [
+   "P10",
+   "P25"
+  ],
+  "link": "partner > parent > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-5bcacc5465",
+  "family": "blended-094",
+  "question": [
+   "P01",
+   "P08"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-5cdb353156",
+  "family": "unknown_facts-010",
+  "question": [
+   "P07",
+   "P09"
+  ],
+  "link": "parent > child > partner > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-5f3e5267df",
+  "family": "unknown_facts-018",
+  "question": [
+   "P09",
+   "P02"
+  ],
+  "link": "parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-5f58b24454",
+  "family": "ordinary-026",
+  "question": [
+   "P11",
+   "P22"
+  ],
+  "link": "parent > child > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-5fb7cbd84a",
+  "family": "blended-071",
+  "question": [
+   "P10",
+   "P35"
+  ],
+  "link": "parent > child > child > partner > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-5fdbf316ae",
+  "family": "unknown_facts-044",
+  "question": [
+   "P13",
+   "P07"
+  ],
+  "link": "child > partner > parent > parent or parent > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6023bbfea0",
+  "family": "unknown_facts-073",
+  "question": [
+   "P01",
+   "P05"
+  ],
+  "link": "partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-60640d86b4",
+  "family": "ordinary-027",
+  "question": [
+   "P06",
+   "P07"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6098d4ebae",
+  "family": "unknown_facts-018",
+  "question": [
+   "P07",
+   "P01"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-62217bc966",
+  "family": "blended-034",
+  "question": [
+   "P04",
+   "P12"
+  ],
+  "link": "child > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6223153e65",
+  "family": "blended-071",
+  "question": [
+   "P02",
+   "P38"
+  ],
+  "link": "parent > parent > child > partner x2 or partner > parent > partner > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6318022307",
+  "family": "blended-053",
+  "question": [
+   "P02",
+   "P18"
+  ],
+  "link": "partner > child > parent > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-63baa84ca7",
+  "family": "blended-016",
+  "question": [
+   "P01",
+   "P05"
+  ],
+  "link": "child > partner > child > parent x3",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-643cf9d2bd",
+  "family": "blended-007",
+  "question": [
+   "P19",
+   "P24"
+  ],
+  "link": "child > parent > child > partner > parent or child > parent > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6791216dc7",
+  "family": "blended-033",
+  "question": [
+   "P06",
+   "P03"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-699821e3b7",
+  "family": "ordinary-033",
+  "question": [
+   "P13",
+   "P10"
+  ],
+  "link": "parent > parent > child > partner x2 or partner > parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6c40c10352",
+  "family": "blended-076",
+  "question": [
+   "P07",
+   "P11"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6d2b4317ad",
+  "family": "unknown_facts-023",
+  "question": [
+   "P12",
+   "P14"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6e2407a268",
+  "family": "blended-078",
+  "question": [
+   "P02",
+   "P01"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6e6ecf90ca",
+  "family": "blended-038",
+  "question": [
+   "P18",
+   "P02"
+  ],
+  "link": "partner > child > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-6fa0eb0a06",
+  "family": "unknown_facts-089",
+  "question": [
+   "P03",
+   "P10"
+  ],
+  "link": "parent > parent > child x2 or partner > parent > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-7037fcb25a",
+  "family": "unknown_facts-088",
+  "question": [
+   "P12",
+   "P07"
+  ],
+  "link": "parent > parent > child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-71b7e3cc76",
+  "family": "ordinary-067",
+  "question": [
+   "P04",
+   "P07"
+  ],
+  "link": "child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-73d6867eb8",
+  "family": "unknown_facts-077",
+  "question": [
+   "P01",
+   "P09"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-74b568a1c5",
+  "family": "blended-095",
+  "question": [
+   "P09",
+   "P04"
+  ],
+  "link": "child > parent > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-75dafb5e07",
+  "family": "unknown_facts-016",
+  "question": [
+   "P07",
+   "P06"
+  ],
+  "link": "parent > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-7729776b32",
+  "family": "unknown_facts-007",
+  "question": [
+   "P08",
+   "P06"
+  ],
+  "link": "parent > child > partner > partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-7881b57921",
+  "family": "unknown_facts-090",
+  "question": [
+   "P01",
+   "P10"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-79ae05ea1e",
+  "family": "blended-064",
+  "question": [
+   "P25",
+   "P16"
+  ],
+  "link": "child > partner > child > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-79ae389f45",
+  "family": "unknown_facts-046",
+  "question": [
+   "P09",
+   "P08"
+  ],
+  "link": "child > partner > parent > child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-7c1d3f26ab",
+  "family": "blended-018",
+  "question": [
+   "P12",
+   "P25"
+  ],
+  "link": "child > partner > parent > child or partner > parent > child > child x2 or partner > partner > child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-7cbf746128",
+  "family": "blended-010",
+  "question": [
+   "P14",
+   "P11"
+  ],
+  "link": "parent > child > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-81b0d93f90",
+  "family": "ordinary-061",
+  "question": [
+   "P05",
+   "P10"
+  ],
+  "link": "parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-826177ccb4",
+  "family": "ordinary-007",
+  "question": [
+   "P04",
+   "P02"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-826bee667d",
+  "family": "blended-046",
+  "question": [
+   "P17",
+   "P33"
+  ],
+  "link": "parent > child > child x2 or partner > child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-84f28f0743",
+  "family": "blended-069",
+  "question": [
+   "P07",
+   "P09"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-88a5c59fe1",
+  "family": "blended-064",
+  "question": [
+   "P08",
+   "P12"
+  ],
+  "link": "child > partner > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-89c8a14a36",
+  "family": "unknown_facts-028",
+  "question": [
+   "P03",
+   "P04"
+  ],
+  "link": "parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-8bc7413b45",
+  "family": "ordinary-030",
+  "question": [
+   "P04",
+   "P20"
+  ],
+  "link": "parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-8cc7eff34c",
+  "family": "ordinary-085",
+  "question": [
+   "P02",
+   "P03"
+  ],
+  "link": "partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-8d66bbefc8",
+  "family": "unknown_facts-067",
+  "question": [
+   "P01",
+   "P13"
+  ],
+  "link": "parent > partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-8dc1cbdbd6",
+  "family": "ordinary-080",
+  "question": [
+   "P10",
+   "P09"
+  ],
+  "link": "child > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-8df9ec02bb",
+  "family": "unknown_facts-041",
+  "question": [
+   "P30",
+   "P63"
+  ],
+  "link": "parent > parent > child > partner or parent > parent > partner > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-900f587441",
+  "family": "unknown_facts-028",
+  "question": [
+   "P04",
+   "P03"
+  ],
+  "link": "parent > parent > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9047e40d91",
+  "family": "ordinary-057",
+  "question": [
+   "P18",
+   "P03"
+  ],
+  "link": "partner > parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9344059f7b",
+  "family": "blended-057",
+  "question": [
+   "P48",
+   "P27"
+  ],
+  "link": "child > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-93a009560b",
+  "family": "unknown_facts-058",
+  "question": [
+   "P01",
+   "P02"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9432e18a48",
+  "family": "unknown_facts-000",
+  "question": [
+   "P09",
+   "P12"
+  ],
+  "link": "parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-95338d1743",
+  "family": "blended-050",
+  "question": [
+   "P20",
+   "P14"
+  ],
+  "link": "parent > child > child > parent > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-97d06db782",
+  "family": "unknown_facts-074",
+  "question": [
+   "P09",
+   "P06"
+  ],
+  "link": "parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-987f319805",
+  "family": "blended-061",
+  "question": [
+   "P03",
+   "P57"
+  ],
+  "link": "parent > child > parent > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-98f2261138",
+  "family": "unknown_facts-086",
+  "question": [
+   "P05",
+   "P06"
+  ],
+  "link": "parent > child > partner > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-990cbdd72d",
+  "family": "ordinary-010",
+  "question": [
+   "P06",
+   "P14"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-996a531e7c",
+  "family": "blended-022",
+  "question": [
+   "P43",
+   "P07"
+  ],
+  "link": "parent > child > partner > parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-99ca2e89d5",
+  "family": "unknown_facts-024",
+  "question": [
+   "P15",
+   "P14"
+  ],
+  "link": "parent > parent > child > partner or parent > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9ab5edd59f",
+  "family": "blended-094",
+  "question": [
+   "P04",
+   "P10"
+  ],
+  "link": "child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9c36621c08",
+  "family": "ordinary-087",
+  "question": [
+   "P02",
+   "P04"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9d3253a587",
+  "family": "unknown_facts-052",
+  "question": [
+   "P11",
+   "P05"
+  ],
+  "link": "child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9de0661e55",
+  "family": "unknown_facts-037",
+  "question": [
+   "P11",
+   "P03"
+  ],
+  "link": "child > parent > parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9de6a3999f",
+  "family": "blended-004",
+  "question": [
+   "P16",
+   "P08"
+  ],
+  "link": "parent > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9dfa48f8bf",
+  "family": "blended-096",
+  "question": [
+   "P05",
+   "P19"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-9e7c05cdab",
+  "family": "ordinary-083",
+  "question": [
+   "P10",
+   "P08"
+  ],
+  "link": "child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a01bc1609a",
+  "family": "ordinary-048",
+  "question": [
+   "P04",
+   "P01"
+  ],
+  "link": "child > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a0fef5df3d",
+  "family": "blended-025",
+  "question": [
+   "P02",
+   "P30"
+  ],
+  "link": "parent > child > child > parent x6",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a2595f4b10",
+  "family": "blended-031",
+  "question": [
+   "P05",
+   "P04"
+  ],
+  "link": "child > partner > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a2f8463728",
+  "family": "unknown_facts-066",
+  "question": [
+   "P07",
+   "P08"
+  ],
+  "link": "parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a3150c52a9",
+  "family": "ordinary-047",
+  "question": [
+   "P13",
+   "P23"
+  ],
+  "link": "parent > child > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a324549b46",
+  "family": "blended-077",
+  "question": [
+   "P17",
+   "P04"
+  ],
+  "link": "parent > parent > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a3c58a0c5a",
+  "family": "blended-049",
+  "question": [
+   "P25",
+   "P18"
+  ],
+  "link": "parent > child > partner > parent or parent > parent > child > partner x2 or partner > parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a4a548c74e",
+  "family": "blended-032",
+  "question": [
+   "P09",
+   "P18"
+  ],
+  "link": "child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a68b95f135",
+  "family": "ordinary-052",
+  "question": [
+   "P10",
+   "P06"
+  ],
+  "link": "parent > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a68d3d561e",
+  "family": "unknown_facts-092",
+  "question": [
+   "P02",
+   "P03"
+  ],
+  "link": "partner > parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a7853c1a00",
+  "family": "blended-061",
+  "question": [
+   "P14",
+   "P20"
+  ],
+  "link": "parent > parent > child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a8590f3ebd",
+  "family": "ordinary-099",
+  "question": [
+   "P02",
+   "P09"
+  ],
+  "link": "child > partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a990187599",
+  "family": "unknown_facts-003",
+  "question": [
+   "P12",
+   "P09"
+  ],
+  "link": "partner > child > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-a9acd9da4e",
+  "family": "unknown_facts-071",
+  "question": [
+   "P32",
+   "P16"
+  ],
+  "link": "parent > child > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-aaf55b0673",
+  "family": "ordinary-078",
+  "question": [
+   "P17",
+   "P05"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ab0042cef9",
+  "family": "blended-018",
+  "question": [
+   "P57",
+   "P23"
+  ],
+  "link": "parent > child > partner > child or partner > parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-abaf920932",
+  "family": "blended-044",
+  "question": [
+   "P20",
+   "P02"
+  ],
+  "link": "parent > child > partner > parent x2 or parent > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ac572294a9",
+  "family": "ordinary-068",
+  "question": [
+   "P09",
+   "P17"
+  ],
+  "link": "parent > child > child > partner > parent x4 or parent > child > partner > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-aced6a3e4e",
+  "family": "ordinary-000",
+  "question": [
+   "P16",
+   "P09"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b067c7f7a3",
+  "family": "ordinary-027",
+  "question": [
+   "P09",
+   "P03"
+  ],
+  "link": "parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b0a542abc1",
+  "family": "ordinary-002",
+  "question": [
+   "P05",
+   "P07"
+  ],
+  "link": "parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b1aaf62e97",
+  "family": "blended-058",
+  "question": [
+   "P11",
+   "P46"
+  ],
+  "link": "parent > child > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b2011cb7cc",
+  "family": "blended-074",
+  "question": [
+   "P04",
+   "P07"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b2ba7e7245",
+  "family": "ordinary-054",
+  "question": [
+   "P03",
+   "P05"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b4c750fcdd",
+  "family": "ordinary-049",
+  "question": [
+   "P03",
+   "P09"
+  ],
+  "link": "parent > child > partner > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b6dbe5a610",
+  "family": "ordinary-009",
+  "question": [
+   "P02",
+   "P01"
+  ],
+  "link": "parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b75cbad735",
+  "family": "unknown_facts-018",
+  "question": [
+   "P09",
+   "P07"
+  ],
+  "link": "parent > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b7681ca110",
+  "family": "blended-001",
+  "question": [
+   "P20",
+   "P15"
+  ],
+  "link": "child > parent > parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b9c04d8f2e",
+  "family": "ordinary-086",
+  "question": [
+   "P01",
+   "P06"
+  ],
+  "link": "parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-b9e7b75531",
+  "family": "blended-022",
+  "question": [
+   "P29",
+   "P30"
+  ],
+  "link": "child > parent > partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-bb5779b19a",
+  "family": "unknown_facts-079",
+  "question": [
+   "P07",
+   "P10"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-bd594b3ee0",
+  "family": "blended-080",
+  "question": [
+   "P40",
+   "P05"
+  ],
+  "link": "child > parent > partner > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-be7be1ef42",
+  "family": "unknown_facts-040",
+  "question": [
+   "P01",
+   "P07"
+  ],
+  "link": "parent > parent > child > partner x2 or parent > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-be7e27745a",
+  "family": "unknown_facts-064",
+  "question": [
+   "P08",
+   "P01"
+  ],
+  "link": "partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-bf4b11665b",
+  "family": "unknown_facts-057",
+  "question": [
+   "P03",
+   "P09"
+  ],
+  "link": "parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c0c2b64efe",
+  "family": "blended-001",
+  "question": [
+   "P31",
+   "P26"
+  ],
+  "link": "child > partner > parent > child x3 or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c13ed0d8ca",
+  "family": "blended-071",
+  "question": [
+   "P40",
+   "P32"
+  ],
+  "link": "parent > partner > child > child or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c1564c1154",
+  "family": "unknown_facts-095",
+  "question": [
+   "P07",
+   "P01"
+  ],
+  "link": "partner > parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c17f6fbded",
+  "family": "unknown_facts-074",
+  "question": [
+   "P01",
+   "P07"
+  ],
+  "link": "partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c1d936fbd3",
+  "family": "ordinary-095",
+  "question": [
+   "P02",
+   "P10"
+  ],
+  "link": "parent > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c28568c17c",
+  "family": "blended-014",
+  "question": [
+   "P08",
+   "P01"
+  ],
+  "link": "parent > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c2ca20f12f",
+  "family": "ordinary-085",
+  "question": [
+   "P03",
+   "P02"
+  ],
+  "link": "parent > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c36873593e",
+  "family": "ordinary-066",
+  "question": [
+   "P03",
+   "P10"
+  ],
+  "link": "child > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c4afc71b50",
+  "family": "unknown_facts-007",
+  "question": [
+   "P08",
+   "P20"
+  ],
+  "link": "partner > partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-c4e937736a",
+  "family": "blended-054",
+  "question": [
+   "P04",
+   "P01"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ca7493136a",
+  "family": "blended-080",
+  "question": [
+   "P36",
+   "P11"
+  ],
+  "link": "child > partner > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ccaa0b7493",
+  "family": "ordinary-014",
+  "question": [
+   "P21",
+   "P15"
+  ],
+  "link": "child > child > partner > parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ccb8ba81e1",
+  "family": "unknown_facts-029",
+  "question": [
+   "P07",
+   "P04"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-cceea5770e",
+  "family": "blended-047",
+  "question": [
+   "P16",
+   "P22"
+  ],
+  "link": "parent > parent > partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ceadfdbec3",
+  "family": "unknown_facts-025",
+  "question": [
+   "P47",
+   "P32"
+  ],
+  "link": "parent > parent > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-d34aacad56",
+  "family": "blended-083",
+  "question": [
+   "P06",
+   "P03"
+  ],
+  "link": "child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-d37160077a",
+  "family": "unknown_facts-070",
+  "question": [
+   "P03",
+   "P09"
+  ],
+  "link": "parent > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-d40836f218",
+  "family": "unknown_facts-094",
+  "question": [
+   "P19",
+   "P03"
+  ],
+  "link": "parent > child > partner > child x2 or partner > parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-d441356732",
+  "family": "blended-084",
+  "question": [
+   "P12",
+   "P10"
+  ],
+  "link": "parent > child > child > parent > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-d4bf1db346",
+  "family": "unknown_facts-073",
+  "question": [
+   "P14",
+   "P08"
+  ],
+  "link": "child > parent > parent > child x6",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-d5228977f1",
+  "family": "ordinary-034",
+  "question": [
+   "P03",
+   "P05"
+  ],
+  "link": "parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-d827f26130",
+  "family": "blended-037",
+  "question": [
+   "P01",
+   "P03"
+  ],
+  "link": "child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-d837c670b1",
+  "family": "ordinary-076",
+  "question": [
+   "P09",
+   "P03"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-d936ec1265",
+  "family": "blended-061",
+  "question": [
+   "P31",
+   "P30"
+  ],
+  "link": "parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-da8f48eb6f",
+  "family": "blended-039",
+  "question": [
+   "P51",
+   "P16"
+  ],
+  "link": "parent > child > partner > parent > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-db37dd0fcd",
+  "family": "unknown_facts-052",
+  "question": [
+   "P05",
+   "P07"
+  ],
+  "link": "parent > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-dc82f1b6ff",
+  "family": "ordinary-033",
+  "question": [
+   "P20",
+   "P06"
+  ],
+  "link": "parent > child > child > partner x2 or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-dd23dca18c",
+  "family": "unknown_facts-025",
+  "question": [
+   "P23",
+   "P16"
+  ],
+  "link": "parent > parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-dd308473cb",
+  "family": "blended-052",
+  "question": [
+   "P07",
+   "P10"
+  ],
+  "link": "parent > child > child > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-de446634b4",
+  "family": "unknown_facts-061",
+  "question": [
+   "P12",
+   "P03"
+  ],
+  "link": "parent > partner > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-de4b157551",
+  "family": "ordinary-098",
+  "question": [
+   "P18",
+   "P12"
+  ],
+  "link": "parent > parent > child > child > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-df07282f84",
+  "family": "ordinary-022",
+  "question": [
+   "P03",
+   "P06"
+  ],
+  "link": "parent > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e10c6738e8",
+  "family": "unknown_facts-029",
+  "question": [
+   "P01",
+   "P04"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e1443a855d",
+  "family": "unknown_facts-000",
+  "question": [
+   "P05",
+   "P10"
+  ],
+  "link": "partner > child > partner > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e277aa67a7",
+  "family": "blended-015",
+  "question": [
+   "P09",
+   "P10"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e327f8d0ac",
+  "family": "ordinary-019",
+  "question": [
+   "P02",
+   "P05"
+  ],
+  "link": "parent > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e392c42369",
+  "family": "ordinary-036",
+  "question": [
+   "P13",
+   "P15"
+  ],
+  "link": "parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e3a93d70fd",
+  "family": "ordinary-098",
+  "question": [
+   "P21",
+   "P05"
+  ],
+  "link": "partner > parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e3b3ccd32c",
+  "family": "blended-020",
+  "question": [
+   "P17",
+   "P14"
+  ],
+  "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e3f7093b7b",
+  "family": "blended-017",
+  "question": [
+   "P27",
+   "P34"
+  ],
+  "link": "parent > parent > child x2 or partner > parent > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e4336da128",
+  "family": "ordinary-048",
+  "question": [
+   "P08",
+   "P03"
+  ],
+  "link": "child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e4cc7b5751",
+  "family": "blended-039",
+  "question": [
+   "P57",
+   "P94"
+  ],
+  "link": "child > child > parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e5f55ceacd",
+  "family": "ordinary-020",
+  "question": [
+   "P06",
+   "P01"
+  ],
+  "link": "parent > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e842b3c938",
+  "family": "blended-057",
+  "question": [
+   "P63",
+   "P23"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e855285bdb",
+  "family": "ordinary-027",
+  "question": [
+   "P03",
+   "P05"
+  ],
+  "link": "parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e9065bef58",
+  "family": "ordinary-031",
+  "question": [
+   "P14",
+   "P13"
+  ],
+  "link": "child > partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-e98b742c1a",
+  "family": "ordinary-002",
+  "question": [
+   "P06",
+   "P04"
+  ],
+  "link": "child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-eb1af8a6bd",
+  "family": "ordinary-044",
+  "question": [
+   "P08",
+   "P06"
+  ],
+  "link": "parent > child > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ec3fdf59ad",
+  "family": "ordinary-096",
+  "question": [
+   "P09",
+   "P21"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ec844cd9c0",
+  "family": "unknown_facts-052",
+  "question": [
+   "P01",
+   "P09"
+  ],
+  "link": "partner > parent",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ed391c358a",
+  "family": "ordinary-079",
+  "question": [
+   "P09",
+   "P21"
+  ],
+  "link": "child > partner > parent > parent > child x4",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ed4648f5d2",
+  "family": "unknown_facts-047",
+  "question": [
+   "P04",
+   "P03"
+  ],
+  "link": "partner > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ee2963dce2",
+  "family": "unknown_facts-037",
+  "question": [
+   "P07",
+   "P15"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ef2a57658f",
+  "family": "blended-028",
+  "question": [
+   "P10",
+   "P04"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f00e10924c",
+  "family": "unknown_facts-073",
+  "question": [
+   "P05",
+   "P10"
+  ],
+  "link": "partner > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f01a09ef0e",
+  "family": "ordinary-042",
+  "question": [
+   "P05",
+   "P07"
+  ],
+  "link": "partner > parent > parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f14592704b",
+  "family": "unknown_facts-030",
+  "question": [
+   "P14",
+   "P10"
+  ],
+  "link": "partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f1d0d836c8",
+  "family": "ordinary-029",
+  "question": [
+   "P01",
+   "P04"
+  ],
+  "link": "partner > parent > child > partner x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f1ddc72004",
+  "family": "blended-041",
+  "question": [
+   "P05",
+   "P34"
+  ],
+  "link": "child > partner > parent > child x2 or partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f3e1ab0886",
+  "family": "unknown_facts-066",
+  "question": [
+   "P09",
+   "P06"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f5d16f257a",
+  "family": "unknown_facts-058",
+  "question": [
+   "P08",
+   "P06"
+  ],
+  "link": "parent > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f6a0a35587",
+  "family": "blended-096",
+  "question": [
+   "P10",
+   "P22"
+  ],
+  "link": "parent > child > partner > parent x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f70b77e210",
+  "family": "unknown_facts-060",
+  "question": [
+   "P08",
+   "P10"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-f882e3e7c0",
+  "family": "blended-019",
+  "question": [
+   "P12",
+   "P32"
+  ],
+  "link": "parent > child > child x2 or partner > child > partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-fa43fcc949",
+  "family": "ordinary-004",
+  "question": [
+   "P15",
+   "P10"
+  ],
+  "link": "child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-fa6a68ffaf",
+  "family": "ordinary-067",
+  "question": [
+   "P07",
+   "P02"
+  ],
+  "link": "partner",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-fbaa91c6d7",
+  "family": "unknown_facts-086",
+  "question": [
+   "P05",
+   "P02"
+  ],
+  "link": "parent > child > partner > child x2 or partner > parent > child > child",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-fcf19b1ad8",
+  "family": "blended-019",
+  "question": [
+   "P09",
+   "P25"
+  ],
+  "link": "child > parent > parent x3",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-fefd1c8b68",
+  "family": "ordinary-019",
+  "question": [
+   "P05",
+   "P07"
+  ],
+  "link": "partner > parent > child > child x2",
+  "right": [],
+  "by": "",
+  "reason": ""
+ },
+ {
+  "about": "case-ffa1d37158",
+  "family": "unknown_facts-019",
+  "question": [
+   "P27",
+   "P02"
+  ],
+  "link": "no short link",
+  "right": [],
+  "by": "",
+  "reason": ""
+ }
+]
