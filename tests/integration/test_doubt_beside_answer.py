@@ -187,6 +187,25 @@ class DoubtBesideAnswer(unittest.TestCase):
         self.challenge(COUSIN, "Reza")
         self.assertEqual((ask(self.w)["relation"], self.named(ask(self.w)), doubted(self.w, COUSIN)["relation"]), ("niece", [], "niece"))
 
+    def test_a_doubt_that_changes_an_answer_from_a_file_without_a_conflict_is_not_named(self):
+        """A rule of the owner comes before one from a file. So ``held`` names it, and no conflict is promised."""
+        with TemporaryDirectory() as folder:
+            alice, ben = base.Brain(self, Path(folder), "alice"), base.Brain(self, Path(folder), "ben")
+            alice.tell("north", FRIENDS)
+            alice.teach("Omid", "north", STRANGER)
+            ben.tell("more", FRIENDS)
+            for story in ("west", "east"):
+                ben.tell(story)
+            ben.teach("Nima", "west")
+            ben.receive(alice.share(STRANGER), "alice")
+            ben.direct("challenge", rule=NIECE, by="Reza", story="east")
+            out = ben.ask()
+            self.assertEqual((out["status"], out["relation"], [rule["rule"] for rule in out["held"]], "held_disagrees" in out),
+                             ("answered", "stranger", [NIECE], False))
+            with World(ben.world) as w:
+                later = doubted(w, NIECE)
+            self.assertEqual((later["status"], later["relation"], "held" in later), ("answered", "niece", False))
+
     def test_it_stands_only_beside_an_answer(self):
         self.both_paths()
         self.challenge(NIECE, "Reza")
