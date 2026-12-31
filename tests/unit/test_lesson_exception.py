@@ -4,9 +4,10 @@ from collections import Counter
 from itertools import permutations
 import json
 from random import Random
+from time import perf_counter
 import unittest
 
-from core.orchestration.lesson import EXCEPTION, UNLESS, apply
+from core.orchestration.lesson import EXCEPTION, UNLESS, _excepted, _statements, apply
 from core.orchestration.lesson_journal import decide
 from core.orchestration.profile import PROFILE, Event
 from core.orchestration.world import Key, World, digest
@@ -109,13 +110,14 @@ class Value(unittest.TestCase):
             got = go(more, in_doubt=doubt)
             self.assertEqual((says(got), named(got)), (ASKS, {"no", "ps", "e", *more}))
 
-    def test_an_open_or_contrary_direct_step_outweighs_a_path(self):
+    def test_a_contrary_direct_step_outweighs_a_path(self):
         a = step("warehouse", "shop")
         self.assertEqual(says(go(chain(2))), EXCEPTED)
-        self.assertEqual(says(go(chain(2), in_doubt={(a["subject"], a["predicate"])})), CLASH)
-        for value in ("no", "maybe"):
-            got = go(dict(chain(2), a=dict(a, value=value)))
-            self.assertEqual((says(got), named(got)), (CLASH, {"no", "ps", "e", "a", "c00", "c01"}))
+        got = go(dict(chain(2), a=dict(a, value="no")))
+        self.assertEqual((says(got), named(got)), (CLASH, {"no", "ps", "e", "a", "c00", "c01"}))
+        # What is malformed, or a doubt about something that nobody denies, contradicts nothing.
+        self.assertEqual(says(go(chain(2), in_doubt={(a["subject"], a["predicate"])})), EXCEPTED)
+        self.assertEqual(says(go(dict(chain(2), a=dict(a, value="maybe")))), EXCEPTED)
 
     def test_direction_counts(self):
         self.assertEqual(says(go({"a": step("shop", "warehouse")})), ASKS)
@@ -203,10 +205,10 @@ ROWS = """
 3  | fx   | x:no                     | supported | DEF  | e nf pg x:no                     | whole_key_open
 4  | fx   | x:yes                    | none      | DEF  | nf pg                            | none_known
 5  | fx   |                          | supported | ASK  | e nf pg                          |
-6  | fx   | x:no fx:yes              | supported | EXC  | e fx:yes nf nx pg x:no           |
+6  | fx   | x:no fx:yes              | supported | EXC  | e fx:yes nf nx pg                |
 7  | fxy  | x:no y:no                | supported | ASK  | e nf pg x:no y:no                |
 8  | fxy  | y:yes                    | supported | EXC  | e nf nx ny pg y:yes              |
-9  | fxy  | x:no y:no xy:yes         | supported | EXC  | e nf nx ny pg x:no xy:yes y:no   |
+9  | fxy  | x:no y:no xy:yes         | supported | EXC  | e nf nx ny pg xy:yes             |
 10 | fxy  | fxy:no                   | supported | DEF  | e fxy:no nf pg                   | none_applies
 11 | fxy  | xy:no                    | supported | DEF  | e nf pg xy:no                    | whole_key_open
 12 | fxy  | x:yes fxy:no             | supported | CON fxy>g | e fxy:no nf pg x:yes        |
@@ -218,7 +220,7 @@ ROWS = """
 18 | fxy  | xy:yes                   | held      | HELD | e nf pg xy:yes                   |
 19 | fxy  | fxy:no                   | older     | DEF  | e fxy:no nf pg                   | none_applies
 20 | fxy  | x:no y:no xy:yes         | none      | DEF  | nf pg                            | none_known
-21 | fxyz | x:no y:no z:no xy:yes    | supported | EXC  | e nf nx ny nz pg x:no xy:yes y:no z:no |
+21 | fxyz | x:no y:no z:no xy:yes    | supported | EXC  | e nf nx ny nz pg xy:yes          |
 22 | fxyz | x:no y:no z:no xy:no     | supported | ASK  | e nf pg x:no xy:no y:no z:no     |
 23 | fxyz | fwxyz:no                 | supported | DEF  | e fwxyz:no nf pg                 | none_applies
 24 | fx   | bad                      | supported | abstain unknown_fact conflict:namespace:f | bad nf nx |
@@ -233,7 +235,7 @@ ROWS = """
 33 | fxy  | twice                    | supported | ASK  | e nf pg                          |
 34 | fxy  | deep                     | supported | ASK  | e nf pg                          |
 35 | fx   | x:yes                    | old_text  | DEF  | nf pg                            | none_known
-36 | fxy  | group_inside xy:yes      | supported | CON gxy>g | group_inside e nf pg xy:yes |
+36 | fxy  | group_inside xy:yes      | supported | EXC  | e nf nx ny pg xy:yes             |
 37 | fxy  | fxy:no xy:yes            | held      | HELD | e fxy:no nf pg xy:yes            |
 38 | fxy  | x>m:yes m:yes xy>m:no    | supported | CON xy>m | e m:yes nf pg x>m:yes xy>m:no |
 39 | fxy  | x>m:yes m:yes mz:no      | supported | CON mz>g | e m:yes mz:no nf pg x>m:yes  |
@@ -243,9 +245,19 @@ ROWS = """
 43 | fxy  | x>m:yes m:yes xy>m:no y:yes | supported | EXC | e nf nx ny pg y:yes |
 44 | fx   | x>m:yes m:yes fx>m:no    | supported | CON fx>m | e fx>m:no m:yes nf pg x>m:yes |
 45 | fxy  | xy>m:yes m:yes xyz>m:no  | supported | CON xyz>m | e m:yes nf pg xy>m:yes xyz>m:no |
-46 | fxy  | x>m:yes m:yes xy>m:maybe | supported | CON xy>m | e m:yes nf pg x>m:yes xy>m:maybe |
+46 | fxy  | x>m:yes m:yes xy>m:maybe | supported | EXC  | e m:yes nf nx ny pg x>m:yes      |
 47 | fxy  | x>m:yes m:yes xy>m:no mz:no | supported | CON mz>g | e m:yes mz:no nf pg x>m:yes xy>m:no |
 48 | fxy  | group_beside x:yes       | supported | EXC  | e nf nx ny pg x:yes              |
+49 | fxy  | x:yes y>x:yes y:no       | supported | CON y>g | e nf pg x:yes y>x:yes y:no    |
+50 | fxy  | x:yes g>k:yes x>k:no     | supported | CON x>k | e g>k:yes nf pg x:yes x>k:no  |
+51 | fxyz | xy:yes z>x:yes yz:no     | supported | CON yz>g | e nf pg xy:yes yz:no z>x:yes |
+52 | fxy  | x:yes y>x:yes y:no y>m:yes m:yes | supported | CON y>g | e m:yes nf pg x:yes y:no y>m:yes y>x:yes |
+53 | fxyz | x:yes y>x:yes y:no z:yes | supported | EXC  | e nf nx ny nz pg z:yes           |
+54 | fxy  | x:yes y>x:yes y:maybe    | supported | EXC  | e nf nx ny pg x:yes              |
+55 | fx   | x:yes w>k:yes k>m:yes w>m:no | supported | EXC | e nf nx pg x:yes              |
+56 | fxy  | x>a:yes a:yes x>b:yes b:yes xw>a:no | supported | EXC | b:yes e nf nx ny pg x>b:yes |
+57 | fxy  | x:yes w>x:yes w>x:no w:no | supported | EXC | e nf nx ny pg w>x:no w>x:yes x:yes |
+58 | fxy  | x:yes w>k:yes w>k:no w:no | supported | EXC | e nf nx ny pg x:yes              |
 """
 RECORDS = {
     "none": [], "supported": [("e", exception(), "supported")], "in_doubt": [("e", exception(), "supported")],
@@ -367,7 +379,7 @@ class Joint(unittest.TestCase):
 
         def core(finding):
             return {k: v for k, v in finding.items() if k != "consumed"}
-        for _ in range(300):
+        for _ in range(900):
             key, likely = draw.sample("fxyz", draw.randint(1, 4)), draw.choice([.05, .1, .5])
             facts = {f"n{k}{i}": fact(k, "namespace", "local_to:g" if k == "f" else draw.choice(["global"] * 6 + ["local_to:g", "local_to:h", "banana"]))
                      for k in key for i in range(draw.choice([1] * 7 + [2]))}
@@ -392,6 +404,120 @@ class Joint(unittest.TestCase):
         for reason in ("exception", "exception_unknown", "exception_held", "unknown_fact", "unknown_partition", "none_known",
                        "none_applies", "whole_key_open"):
             self.assertGreater(reasons[reason], 5, reason)
+
+
+# Two lists of facts by Farhad Valipour, and one with a dispute away from the key. A letter is a field, s is the group, o the accused field.
+LISTS = (("abo", "a>s:yes b>a:yes b>s:no a>m:yes m>s:yes ab>m:no z>a:yes z>s:no s>k:yes a>k:no ab>s:yes bz>s:no ao>s:no m>s:maybe", 4759, 0),
+         ("aobc", "ab>s:yes ab>m:yes cm>s:yes m>s:yes c>a:yes bc>s:no abz>m:no z>m:yes az>s:no abc>s:no a>m:no ao>m:yes m>b:yes cm>b:no", 5852, 36),
+         ("abo", "a>s:yes z>a:yes z>a:no z>s:no b>s:yes b>m:yes m>s:yes b>s:no ab>s:yes w>m:yes w>m:maybe w>s:no", 3295, 0))
+
+
+class Contested(unittest.TestCase):
+    """A no contests every yes on its ways. All cases are invented."""
+
+    def test_every_subset_of_three_lists(self):
+        """Against another method: the smallest sets of yes that lead from the fields of a no to its target, by trying all sets."""
+        def leads(first, goal, steps):
+            reached, before = set(first), 0
+            while len(reached) > before:
+                before = len(reached)
+                reached |= {target for fields, target in steps if reached.issuperset(fields)}
+            return goal in reached
+        for key, text, excepted, too_many in LISTS:
+            names = text.split()
+            parts = [(set(n.split(">")[0]), n[n.index(">") + 1], n.split(":")[1]) for n in names]
+            yes = [i for i, p in enumerate(parts) if p[2] == "yes"]
+            sets = [sum(1 << i for j, i in enumerate(yes) if n >> j & 1) for n in range(1 << len(yes))]
+            smallest = {}
+            for i, (fields, target, value) in enumerate(parts):
+                if value == "no":
+                    lead = {s for s in sets if leads(fields, target, [parts[j][:2] for j in yes if s >> j & 1])}
+                    smallest[i] = [s for s in lead if not any(s >> j & 1 and s & ~(1 << j) in lead for j in yes)]
+            spoiled = {i: sum(1 << j for j, p in enumerate(parts) if p[:2] == parts[i][:2] and p[2] != "yes") for i in yes}
+            facts = {n: step(list(f) if len(f) > 1 else min(f), t, v) for n, (f, t, v) in zip(names, parts)}
+            setup = {"n" + k: fact(k, "namespace", "local_to:s" if k == "o" else "global") for k in key}
+            setup["p"] = fact("s", "partitioned_upstream", "no")
+            fixes, answers, counts, others = {}, [], Counter(), [k for k in key if k != "o"]
+            for chosen in range(1 << len(names)):
+                here = {n: facts[n] for i, n in enumerate(names) if chosen >> i & 1}
+                value, rests, whole, against = _excepted(_statements(here, SCOPE, ()), list(key), "o", "s")
+                answers.append(((value, whole, against), set(rests)))
+                if chosen % 16 == 5:            # The whole finding says the same.
+                    got = go(of=event(*key), facts=dict(setup, **here))
+                    reason = {"true": "exception", "unknown": "exception_unknown", "false": "guard_holds"}[value]
+                    self.assertEqual((got["reason"], named(got) - {*setup, "e"}), (reason, set(rests)))
+                stands = sum(1 << i for i in yes if chosen >> i & 1 and not chosen & spoiled[i])
+                contested = 0
+                for i, ways in smallest.items():
+                    if chosen >> i & 1:
+                        for way in ways:
+                            contested |= way if way & ~stands == 0 else 0
+                left = stands & ~contested
+                if left not in fixes:
+                    steps = [parts[i][:2] for i in yes if left >> i & 1]
+                    fixes[left] = leads(others, "s", steps) or leads(key, "s", [s for s in steps if s[0] != {"o"}])
+                want = fixes[left]
+                counts[want, value == "true"] += 1
+                if want and value != "true":    # Limit 5: only with the circle over m and b.
+                    self.assertIn("m>b:yes", here)
+            self.assertEqual((counts[True, True], counts[True, False], counts[False, True]), (excepted, too_many, 0))
+            for chosen, (answer_, rests) in enumerate(answers):
+                for i, name in enumerate(names):
+                    if chosen >> i & 1 and name not in rests:
+                        self.assertEqual(answers[chosen & ~(1 << i)][0], answer_, (chosen, name))
+
+    def test_a_contradiction_at_every_place_of_a_long_chain(self):
+        for length in (2, 4, 8, 16, 32):
+            names = ["x", *(f"n{i}" for i in range(1, length)), "g"]
+            links = {f"c{i:02}": step(a, b) for i, (a, b) in enumerate(zip(names, names[1:]))}
+            for first in range(length):
+                for last in range(first + 1, length + 1):
+                    if length > 8 and first not in (0, length // 2, length - 1) and last != first + 1:
+                        continue
+                    # z leads into the chain at one place and is said not to lead to a later one.
+                    clash = {"into": step("z", names[first]), "against": step("z", names[last], "no")}
+                    facts, want = dict(setting("fxy"), **links, **clash), f"belongs_to_one:z:{names[last]}"
+                    got = look("fxy", facts)
+                    self.assertEqual((says(got), named(got)), (ASKS[:2] + ("conflict:" + want,), {"e", "nf", "pg", *links, *clash}))
+                    # A second way of z to the same place takes nothing back.
+                    more = dict(facts, w1=step("z", "way"), w2=step("way", names[last]))
+                    self.assertEqual(says(look("fxy", more)), says(got))
+                    # The no in doubt still contests, and the question says that it is in doubt.
+                    doubt = {("field:z", "belongs_to_one:" + names[last])}
+                    self.assertEqual(says(look("fxy", facts, doubt=doubt))[2], "conflict_in_doubt:" + want)
+                    self.assertEqual(says(look("fxy", dict(facts, second=step("z", names[last], "maybe"))))[2], "conflict_in_doubt:" + want)
+                    # Malformed alone, or withdrawn: the path excepts, and only the path is named.
+                    fine = (EXCEPTED, {"e", "nf", "nx", "ny", "pg", *links})
+                    for other in (dict(facts, against=step("z", names[last], "maybe")), {k: f for k, f in facts.items() if k != "against"}):
+                        got = look("fxy", other)
+                        self.assertEqual((says(got), named(got)), fine)
+                    # Another key field has a path of its own.
+                    got = look("fxy", dict(facts, own=step("y", "g")))
+                    self.assertEqual((says(got), named(got)), (EXCEPTED, {"e", "nf", "nx", "ny", "pg", "own"}))
+            far = {f"d{i:02}": step(f"d{i}", f"d{i + 1}") for i in range(length)}
+            got = look("fxy", dict(setting("fxy"), **links, **far, no=step("d0", f"d{length}", "no")))
+            self.assertEqual((says(got), named(got)), (EXCEPTED, {"e", "nf", "nx", "ny", "pg", *links}))
+
+    def test_the_order_of_the_key_does_not_decide(self):
+        more = setting("fxy", "x>m:yes y>k:yes xym:yes xyk:yes x>z:yes z>m:yes xz>m:no")
+        self.assertEqual({says(look(key, more)) for key in permutations("fxy")}, {EXCEPTED})
+
+    def test_a_circle_asks_once_too_often(self):
+        """Limit 5: no shortest way from w to t uses x>u, but the walks go through the circle x, u."""
+        facts = setting("fx", "x>u:yes u:yes w>x:yes x>t:yes u>x:yes w>t:no")
+        self.assertEqual(says(look("fx", facts))[2], "conflict:belongs_to_one:w:t")
+        del facts["u>x:yes"]
+        self.assertEqual(says(look("fx", facts)), EXCEPTED)
+
+    def test_two_thousand_no_among_four_thousand_facts(self):
+        """All no walk together. One after the other they took 30 seconds here, together less than one."""
+        names, draw = ["warehouse", *(f"n{i}" for i in range(1, 2000)), "shop"], Random(1)
+        facts = {f"c{i}": step(a, b) for i, (a, b) in enumerate(zip(names, names[1:]))}
+        facts.update({f"no{i}": step(["warehouse", f"z{i}"], draw.choice(names[1:]), "no") for i in range(2000)})
+        begin = perf_counter()
+        got = go(facts)
+        self.assertLess(perf_counter() - begin, 10)
+        self.assertEqual((says(got)[1], len(named(got))), ("exception_unknown", 4003))
 
 
 class Journal(unittest.TestCase):
@@ -479,6 +605,28 @@ class Journal(unittest.TestCase):
         self.assertTrue(any(k[:1] == "[" and json.loads(k)[3] == "a" for k in named(got)))
         self.world.release_root(ME, SCOPE, "root-a", "seen twice")
         self.assertEqual(says(self.ask()), EXCEPTED)
+
+    def test_a_no_in_doubt_contests_until_it_is_withdrawn(self):
+        """z leads to the warehouse and is said not to lead to the shop. One of the three statements is wrong."""
+        self.add_exception()
+        self.put("a", step("warehouse", "shop"))
+        self.put("b", step("z", "warehouse"))
+        free = self.ask()
+        self.assertEqual(says(free), EXCEPTED)
+        self.put("c", step("z", "shop", "no"))
+        firm, doubt = (ASKS[:2] + (kind + ":belongs_to_one:z:shop",) for kind in ("conflict", "conflict_in_doubt"))
+        self.assertEqual(says(self.ask()), firm)
+        self.put("copy", step("z", "shop", "no"))           # An equal text of another origin falls: c is on hold.
+        self.world.revoke_root(ME, SCOPE, "root-copy")
+        self.assertEqual(says(self.ask()), doubt)
+        self.world.release_root(ME, SCOPE, "root-c", "seen twice")
+        self.assertEqual(says(self.ask()), firm)
+        self.put("c", step("z", "shop"), root="root-d")     # A second content under the same name: c is disputed.
+        got = self.ask()
+        self.assertEqual(says(got), doubt)
+        self.assertLessEqual({"a", "b", "c"}, {json.loads(k)[3] for k in named(got)})
+        self.world.revoke_root(ME, SCOPE, "root-c")         # The no is gone, and the exception is back.
+        self.assertEqual(self.ask(), free)
 
     def test_a_withdrawn_content_of_a_disputed_record_is_absent(self):
         """Three contents came under one name. The two that are left are about other lessons."""

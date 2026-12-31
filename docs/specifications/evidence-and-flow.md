@@ -259,11 +259,34 @@ A relation may run over several facts, in one direction only. It may pass throug
 | In doubt now, or made for an earlier revision of the lesson | `abstain`, reason `exception_held` | `abstain`, reason `exception_held` | `predicted_defect` |
 | Withdrawn, or only proposed | As without it | As without it | As without it |
 
-"It does not" needs a `no` about all other key fields together, or about more fields than these. Single `no`s are not enough, because several fields can fix the group that no single one fixes. Fields outside the key count there too. A missing, malformed or disputed fact is not known. A predicted defect on another key field still wins. `consumed` names the exception and the facts of one path that decides. If a supported exception stands beside one on hold, only the supported one counts and is named.
+"It does not" needs a `no` about all other key fields together, or about more fields than these. Single `no`s are not enough, because several fields can fix the group that no single one fixes. Fields outside the key count there too. A missing, malformed or disputed fact is not known. A predicted defect on another key field still wins. If a supported exception stands beside one on hold, only the supported one counts and is named.
 
-**A contradicted path does not except.** A path may begin with several key fields, the accused one among them, but not with the accused one alone. If the steps of a path lead from some fields to a target, and a fact about the same fields and target, or about more fields, says `no` or is malformed or disputed, the path is not known. This holds for every step and for several steps together. Example: `a` fixes `m`, `m` fixes `shop`, but `a` and `b` together do not fix `m`.
+**A contested path does not except.** A path is a chain of `yes` from some key fields to the group. The accused field may be one of the first fields, but not the only one. A `no` contests every `yes` that can be used on a way from its fields to its target, because these statements and the `no` cannot all be true. An exception needs a path without a contested `yes`. Where one path is contested, another one is tried.
 
-With two key fields, `needs` asks about the other field. With three or more it asks once about the whole key, for example `fact:belongs_to_one:["day","order_no","warehouse"]:shop`. Put to a person: "Can two rows with the same day, order number and warehouse belong to different shops?" Yes means the value `no`. If every path is contradicted, a new answer would not help. Then `needs` names the fact that contradicts, for example `conflict:belongs_to_one:["a","b"]:m`, and somebody has to say which of the two is wrong. For an exception on hold, `needs` is `exception:` and the first of its records by name. If the lesson is silenced on several key fields, reason and question belong to the first.
+Example: `a→shop yes`, `b→a yes`, `b→shop no`. One of the three is wrong, and it may be `a→shop`. So `a` does not except. It still does not if `b→m yes` and `m→shop yes` are added: a second way from `b` to the shop says nothing in favour of `a→shop`. With `c→shop yes` and `c` in the key, the path from `c` excepts.
+
+What a `no` contests is found in two walks:
+
+1. Forwards from its fields. A `yes` is followed when all its fields are reached. It is not followed when the target of the `no` is among its fields, or when it leads to a field of the `no`.
+2. If the target is reached, backwards from it. Every followed `yes` that leads to the target is contested, and so is every followed `yes` that leads to a field of a contested one.
+
+What counts as a `no` and as a `yes`:
+
+- **A `yes`** that is malformed, disputed, on hold, or stands beside a `no` or a malformed fact about the same matter is not known. It is no step of a path, and it helps no `no` to contest.
+- **A malformed fact contests nothing.** This includes a fact with its target among its fields. It says nothing readable, so it contradicts nothing. An earlier version of this page said the opposite.
+- **A `no` in doubt contests until it is withdrawn.** It is in doubt when it is disputed or on hold, or when a `yes` or a malformed fact stands beside it. A needless question costs a person a moment, and a wrong exception hides a defect. This has a price. In 30,000 random worlds with 5 % wrong statements and 5 % statements disputed at random, these doubts alone silenced 183 of 4,587 exceptions, and 92 % of these were right. That was a trial before building, with a form of the rule that tried no second path from the same fields.
+
+**Which path is named.** Fewer first fields come first, then the order of the key. Every name reached gets a number: first the first fields in the order of the key, then the new names round by round. In each round, every `yes` whose fields all had a number before the round can give its target one. If several give the same target, the one with the lowest sorted list of numbers counts. The new names of a round are numbered in the order of these lists. The path consists of the statements that gave the group and, going back, their fields. If the first fields are several and the accused one is among them, a `yes` about the accused field alone is not followed.
+
+**What `consumed` names,** besides the exception:
+
+| Answer | Facts about what belongs to what |
+|---|---|
+| The key fixes the group | The path, and every fact of a matter with a `yes` that is not known only because of another voice or a doubt, if that `yes` would help a `no` to contest the path |
+| Not known, no path of `yes` at all, and "It does not" | Every fact *near the key*: another key field than the accused one is among its fields, or the target of a fact near the key is |
+| Not known, every path is contested | The same, and every `no` that contests a fact near the key, with all that it contests. A `yes` that is not known only because of another voice or a doubt counts here as if it stood |
+
+With two key fields, `needs` asks about the other field. With three or more it asks once about the whole key, for example `fact:belongs_to_one:["day","order_no","warehouse"]:shop`. Put to a person: "Can two rows with the same day, order number and warehouse belong to different shops?" Yes means the value `no`. If every path is contested, a new answer would not help. Then `needs` names a `no`, for example `conflict:belongs_to_one:["a","b"]:m`, and somebody has to say which statement is wrong. If that `no` is in doubt, it says so: `conflict_in_doubt:belongs_to_one:["a","b"]:m`. Take the path that would be named if nothing were contested. Of all `no` that contest one of its steps, the one with the fewest fields is named, then the first by the sorted list of its fields, then by its target. For an exception on hold, `needs` is `exception:` and the first of its records by name. If the lesson is silenced on several key fields, reason and question belong to the first.
 
 Every `predicted_defect` says in the field `exception` what is known. No other finding has the field. A finding without it is older and says nothing about it.
 
@@ -273,7 +296,7 @@ Every `predicted_defect` says in the field `exception` what is known. No other f
 | `none_applies` | The key has one field, or an exception counts and a `no` is stated about the whole key, the accused field included |
 | `whole_key_open` | An exception counts, but nobody has said whether the accused field and the others fix the group together |
 
-[lesson_journal.py](../../core/orchestration/lesson_journal.py) reads the lesson, its facts and its exceptions from one scope of the world journal. It gives no finding unless the lesson is supported, and it leaves proposed records out. Disputed facts and facts on hold count as malformed. There `consumed` names records, so the order of arrival does not show.
+[lesson_journal.py](../../core/orchestration/lesson_journal.py) reads the lesson, its facts and its exceptions from one scope of the world journal. It gives no finding unless the lesson is supported, and it leaves proposed records out. Disputed facts and facts on hold count as malformed, but a `no` among them still contests until it is withdrawn. There `consumed` names records, so the order of arrival does not show.
 
 **Limits**
 
@@ -281,8 +304,9 @@ Every `predicted_defect` says in the field `exception` what is known. No other f
 2. `whole_key_open` can be a false accusation.
 3. It asks in some cases where the stated facts already prove the defect.
 4. Without an exception that counts, joint facts change nothing.
-5. If the shortest path from some key fields is contradicted, no other path from the same fields is tried. It then asks although another path might do.
+5. If the relations run in a circle, a `no` can contest a `yes` that no shortest contradiction needs. The lesson then asks once too often. It never excepts too often for this reason. Deciding it exactly would take too long in large circles.
 6. What the accused field alone belongs to is not followed when the path begins with that field. A relation that needs such a step is not seen.
+7. One wrong `no` contests everything on its ways, also what is right. The lesson does not know which statement is wrong. A person says it.
 
 An exception has one form, one level and no exception of its own. Exceptions are supplied, not found. All test cases are invented. A plain list of rules with sources can do the same.
 

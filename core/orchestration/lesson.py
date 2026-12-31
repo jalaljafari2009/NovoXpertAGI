@@ -113,7 +113,7 @@ def _matter(subject, predicate):
 
 
 def _statements(facts, scope, in_doubt):
-    """{(set of fields, group): (yes, no or open, keys of its facts)}"""
+    """{(set of fields, group): (yes, no or open, keys of its facts, all that is said: yes, no, open)}"""
     said = {}
     for pair in in_doubt:
         matter = _matter(*pair)
@@ -127,7 +127,7 @@ def _statements(facts, scope, in_doubt):
             values, keys = said.setdefault((fields, group), (set(), []))
             values.add(f["value"] if right else "open")
             keys.append(key)
-    return {matter: (min(values) if len(values) == 1 else "open", keys) for matter, (values, keys) in said.items()}
+    return {matter: (min(values) if len(values) == 1 else "open", keys, values) for matter, (values, keys) in said.items()}
 
 
 def _near(by_field, others):
@@ -143,19 +143,19 @@ def _near(by_field, others):
     return list(near)
 
 
-def _path(said, by_field, start, field, group):
-    """The yes statements that lead from the key fields ``start`` to the group, or None.
+def _path(steps, start, field, group):
+    """The statements of ``steps`` that lead from the key fields ``start`` to the group, or None.
 
-    Every name reached takes a place: first the start, then round by round the new ones. The
-    statement with the lowest places gives a new name. What ``field`` alone belongs to is not
-    followed from a start that holds it.
+    steps: {field: statements about it}. Every name reached takes a place: first the start, then
+    round by round the new ones. The statement with the lowest places gives a new name. What
+    ``field`` alone belongs to is not followed from a start that holds it.
     """
     place, through, fresh = {name: i for i, name in enumerate(start)}, {}, start
     while group not in place:
         lowest = {}
-        for matter in (m for name in fresh for m in by_field.get(name, ())):
+        for matter in (m for name in fresh for m in steps.get(name, ())):
             fields, target = matter
-            if (said[matter][0] == "yes" and target not in place and all(n in place for n in fields)
+            if (target not in place and all(n in place for n in fields)
                     and not (field in start and fields == {field})):
                 rank = sorted(place[n] for n in fields)
                 if target not in lowest or rank < lowest[target][0]:
@@ -173,33 +173,89 @@ def _path(said, by_field, start, field, group):
     return path
 
 
-def _contrary(said, path):
-    """The statements that are not yes although the steps of the path alone lead to a yes."""
-    targets, out = {target for _, target in path}, []
-    for matter, (value, _) in said.items():
-        if value == "yes" or matter[1] not in targets:
-            continue
-        reached, before = set(matter[0]) - {matter[1]}, -1
-        while len(reached) > before and matter[1] not in reached:
-            before = len(reached)
-            reached |= {target for fields, target in path if fields <= reached}
-        if matter[1] in reached:
-            out.append(matter)
-    return sorted(out, key=lambda m: (len(m[0]), sorted(m[0]), m[1]))
+def _first_path(steps, key, field, group):
+    """The path from the smallest start that has one, in key order. ``field`` alone is no start."""
+    starts = (start for size in range(1, len(key) + 1) for start in combinations(key, size) if start != (field,))
+    return next((path for path in (_path(steps, start, field, group) for start in starts) if path), None)
+
+
+def _by_field(matters):
+    steps = {}
+    for matter in matters:
+        for name in matter[0]:
+            steps.setdefault(name, []).append(matter)
+    return steps
+
+
+def _in_order(matters):
+    """The statements, each after those that give its fields. In a circle one of them has to come too early."""
+    after, rank = {}, {}
+    for fields, target in matters:
+        for name in fields:
+            after.setdefault(name, []).append(target)
+    seen = set()
+    for root in after:
+        todo = [] if root in seen else [(root, iter(after[root]))]
+        seen.add(root)
+        while todo:
+            name, targets = todo[-1]
+            fresh = next((n for n in targets if n not in seen), None)
+            if fresh is None:
+                rank[name] = -len(rank)
+                todo.pop()
+            else:
+                seen.add(fresh)
+                todo.append((fresh, iter(after.get(fresh, ()))))
+    return sorted(matters, key=lambda m: rank[m[1]])
+
+
+def _contested(matters, denied, touch):
+    """(the statements in the cone of a no, the no whose cone meets ``touch``, all statements of these cones)
+
+    The cone of a no: what can be used on a way from its fields to its target. Forwards from the
+    fields, never by way of the target and never back into the fields. Then backwards from the
+    target over what was followed. All no walk together: each is one bit of a number.
+    """
+    start, goal = {}, {}
+    for i, (fields, target) in enumerate(denied):
+        goal[target] = goal.get(target, 0) | 1 << i
+        for name in fields:
+            start[name] = start.get(name, 0) | 1 << i
+    order, reached, follow, moved = _in_order(matters), dict(start), {}, True
+    while moved:                            # Twice without a circle: the second round finds nothing new.
+        moved = False
+        for matter in order:
+            fields, target = matter
+            bits = ~start.get(target, 0)
+            for name in fields:
+                bits &= reached.get(name, 0) & ~goal.get(name, 0)
+            follow[matter], before = bits, reached.get(target, 0)
+            if bits & ~before:
+                reached[target], moved = before | bits, True
+    needed, cone, moved = dict(goal), {}, True
+    while moved:
+        moved = False
+        for matter in reversed(order):
+            cone[matter] = bits = follow[matter] & needed.get(matter[1], 0)
+            for name in matter[0]:
+                before = needed.get(name, 0)
+                if bits & ~before:
+                    needed[name], moved = before | bits, True
+    meets = 0
+    for matter in touch:
+        meets |= cone.get(matter, 0)
+    return ({m for m in order if cone[m]}, [m for i, m in enumerate(denied) if meets >> i & 1],
+            {m for m in order if cone[m] & meets})
 
 
 def _excepted(said, key, field, group):
     """(true, unknown or false, keys of the facts that decide it, is a no stated about the whole key,
-    the first statement that contradicts a path)
+    the first no that contests the path)
 
     Does the key already fix the group? ``field`` is the key field that the lesson accuses.
     """
-    by_field = {}
-    for matter in said:
-        for name in matter[0]:
-            by_field.setdefault(name, []).append(matter)
     others = [name for name in key if name != field]
-    near = _near(by_field, others)
+    near = _near(_by_field(said), others)
 
     def about(names):
         """What is stated about the group and a set of fields that contains ``names``."""
@@ -208,21 +264,21 @@ def _excepted(said, key, field, group):
     def named(matters):
         return [k for m in matters for k in said[m][1]]
 
-    whole, reached, against = "no" in about(key), [], None
-    for start in (start for size in range(1, len(key) + 1) for start in combinations(key, size)):
-        if start == (field,) or any(before <= set(start) for before in reached):
-            continue
-        path = _path(said, by_field, start, field, group)
-        if path is None:
-            continue
-        reached.append(set(start))
-        contrary = _contrary(said, path)
-        if not contrary:
-            beside = [m for m in near if said[m][0] != "yes"] if len(start) > 1 else []
-            return "true", named(path + beside), whole, None
-        against = against or contrary[0]
-    refuted = not reached and "no" in about(others) and "open" not in about(others)
-    return "false" if not others or refuted else "unknown", named(near), whole, against
+    whole, yes = "no" in about(key), [m for m in said if said[m][0] == "yes"]
+    path = _first_path(_by_field(yes), key, field, group)
+    if path is None:
+        refuted = "no" in about(others) and "open" not in about(others)
+        return "false" if not others or refuted else "unknown", named(near), whole, None
+    # A no contests also when it is in doubt itself. ``may``: a yes that would stand without the other voices.
+    denied = sorted((m for m in said if "no" in said[m][2]), key=lambda m: (len(m[0]), sorted(m[0]), m[1]))
+    may = [m for m in said if said[m][0] == "open" and "yes" in said[m][2]]
+    contested, against, _ = _contested(yes, denied, path)
+    free = _first_path(_by_field(m for m in yes if m not in contested), key, field, group)
+    if free:
+        beside = _contested(yes + may, denied, free)[2].intersection(may) if may else ()
+        return "true", named([*free, *beside]), whole, None
+    _, meets, cones = _contested(yes + may, denied, near)
+    return "unknown", named({*near, *meets, *cones}), whole, against[0]
 
 
 def _validate(lesson):
@@ -283,6 +339,7 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
     exceptions: (world key, payload, state). ``supported``; ``held``, when it was supported and is in
     doubt now; ``earlier``, when it names an older revision of this lesson. A held or earlier one
     never excepts, it asks. in_doubt: (subject, predicate) pairs that are treated like a malformed fact.
+    A ``belongs_to_one`` fact with the value no still contradicts there.
     """
     validate(lesson)
     in_doubt = {tuple(pair) for pair in in_doubt}
@@ -365,8 +422,9 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
                 continue
             if value != "false":
                 fields, target = against or (key if len(key) > 2 else [f for f in key if f != name], group)
+                kind = "fact" if not against else "conflict" if said[against][0] == "no" else "conflict_in_doubt"
                 asked = _spelled(fields) if len(fields) > 1 else next(iter(fields))
-                needs = f"{'conflict' if against else 'fact'}:{BELONGS}{asked}:{target}"
+                needs = f"{kind}:{BELONGS}{asked}:{target}"
                 silenced = silenced or dict(bindings=bound, reason="exception_unknown" if supported else "exception_held",
                                             needs=needs if supported else "exception:" + records[0])
                 continue
