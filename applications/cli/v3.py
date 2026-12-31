@@ -192,6 +192,7 @@ def _open_world(path):
 def read(request, environ=None):
     """One text to the local ERGT reader. It has no other provider and no fallback of its own."""
     # Imported here because the editor package ships the rehearsal without these modules.
+    from adapters.readers.origins import same_text
     from adapters.readers.world_bridge import store_reading
     environ = os.environ if environ is None else environ
     if set(request) - READ_FIELDS:
@@ -255,6 +256,8 @@ def read(request, environ=None):
             out["stored"] = {"status": stored.status, "persisted": path is not None, "state": "proposed",
                              **{k: stored.outcomes.count(k)
                                 for k in ("imported", "already_seen", "conflict", "withdrawn")}}
+            if not out["stored"]["conflict"]:
+                out.update(same_text(world, OWNER, scope, source))
             if task == "kinship_text" and context.get("question"):
                 out.update(_answers(world, scope, stored, context["question"]))
     except sqlite3.Error:
@@ -360,7 +363,7 @@ def _confirm(world, scope, request):
 
 def _teach(world, scope, request):
     from adapters.readers.challenges import challenges, view as against
-    from adapters.readers.origins import bind_origins
+    from adapters.readers.origins import bind_origins, same_text
     from adapters.readers.teachings import add, dependent, settle, teachings
     by, story, rule = request["by"], request.get("story"), request["rule"]
     pair, result = rule[:2], rule[2]
@@ -387,6 +390,7 @@ def _teach(world, scope, request):
     view = _rule_views(world, scope, pair).get(result)
     if view is None:
         return _refused("conflicting_record")
+    view = dict(view, **same_text(world, OWNER, scope, story) if story is not None else {})
     if repeated:
         return {"ok": True, "status": "already_taught", **view}
     return {"ok": True, "status": "taught", **view, "taught_by": by, "story": story,

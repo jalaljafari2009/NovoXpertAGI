@@ -244,6 +244,17 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --story story-1 
 - lists the other names in `same_origin` and counts what stopped;
 - is permanent in that scope. A copy that arrives later can be read, but `confirm`, `teach` and `challenge` refuse it with `source_withdrawn`. They say the same for the old name, whether the text was read again or not. `confirm` needs `--source` for that, otherwise it says `not_found`. For a name that never stood for a story, `teach` says `unknown_story`.
 
+**`read` and `teach` say so beforehand.** If another story in the same scope has the same text, both replies carry `same_text`:
+
+```json
+{"same_text": {"names": ["story-1"],
+               "note": "\"story-2\" is the same text as \"story-1\": both count once, and withdrawing one withdraws both."}}
+```
+
+- The field is missing if there is no other story with this text, or if the text is withdrawn. It is also missing without `--world`, because then nothing is remembered, and in the reply of `read` if the reading was refused as a conflict.
+- It changes nothing else in the reply. The rule that two people teach on the two names stays `provisional`, as before.
+- It compares the texts themselves. A reworded story is not found, and neither is one from before December 28, 2026. A story that another program bound to the text it was made from is not the same text either, so nothing is said about it.
+
 `withdraw --reference TEXT` does the same for rules taught from a general reference. A rule stays while another teaching supports it, and it is gone with the last one. Afterwards it can be taught again on another story.
 
 #### A copy of a withdrawn story
@@ -322,7 +333,7 @@ python -B applications/cli/v3.py teach --world world.sqlite3 --rule brother daug
 | `conflict` | Another result is stored for the same pair, and neither is confirmed or both are. `rivals` lists the other results with their origins. An answer that needs this rule has the status `conflict` |
 | `contested` | Printed by `teach` and `receive` only. The new result stands against one confirmed result, and `ask` does not use it |
 
-- **These do not count as a second origin:** a renamed copy, the same story or reference again, the same person again, a second reference beside a first one, and a story stored before December 28, 2026, which has no text digest.
+- **These do not count as a second origin:** a renamed copy ([`teach` names the other story](#withdraw-a-story-or-a-reference)), the same story or reference again, the same person again, a second reference beside a first one, and a story stored before December 28, 2026, which has no text digest.
 - **One other result does not silence a confirmed rule.** `ask` still answers with it and lists the other result in `contested_by`.
 - **Another result** is stored only when it comes from another person and another origin. Otherwise `teach` refuses it with `another_rule_is_stored`. Withdraw the rule first to correct it.
 - **Withdrawing** a story, a reference or the check behind one teaching removes that teaching. A confirmed rule becomes provisional again, and a rule without a teaching is gone.
