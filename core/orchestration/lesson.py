@@ -3,6 +3,9 @@
 
 ``apply`` reads event attributes and scoped facts. It never sees text, spans or scores,
 runs no code, and predicts only. A missing fact is unknown, never false.
+
+An exception (novoxpert.exception/1) is a record of its own. It names one lesson by digest and
+says: not where the key already belongs to one value of the group.
 """
 from __future__ import annotations
 
@@ -11,6 +14,9 @@ from .world import digest
 
 SCHEMA = "novoxpert.lesson/2"
 FACT = "novoxpert.fact/1"
+EXCEPTION = "novoxpert.exception/1"
+UNLESS = "the_key_already_belongs_to_one_group"
+BELONGS = "belongs_to_one:"
 PRIMITIVES = frozenset({"dedup_first/1"})
 CLASSES = frozenset({"restored_fact", "recovered_rule", "induced_rule", "composed_rule",
                      "teacher_supplied", "authored_rule"})
@@ -54,6 +60,77 @@ def _facts(facts, scope):
         else:
             doubt.setdefault((f["subject"], f["predicate"]), []).append(key)
     return out, doubt
+
+
+def is_exception(payload):
+    """One closed form. Anything else excepts nothing."""
+    return (type(payload) is dict and set(payload) == {"schema", "lesson", "unless"}
+            and payload["schema"] == EXCEPTION and payload["unless"] == UNLESS
+            and isinstance(payload["lesson"], str))
+
+
+def _counting(exceptions, lesson):
+    """(sorted keys of the records that count, are they supported). Held ones count only alone."""
+    supported, held = set(), set()
+    for key, payload, state in exceptions:
+        if state not in ("supported", "held", "earlier"):
+            raise ValueError("Unknown state of an exception")
+        if is_exception(payload) and (state == "earlier" or payload["lesson"] == lesson):
+            (supported if state == "supported" else held).add(key)
+    return sorted(supported or held), bool(supported)
+
+
+def _pair(subject, predicate):
+    """(h, g) of "field:h belongs_to_one:g", or None."""
+    if (isinstance(subject, str) and isinstance(predicate, str) and subject.startswith("field:")
+            and predicate.startswith(BELONGS) and subject[6:] and predicate[len(BELONGS):]):
+        return subject[6:], predicate[len(BELONGS):]
+    return None
+
+
+def _steps(facts, scope, in_doubt):
+    """{h: {g: (yes, no or open, keys of its facts)}}"""
+    said = {pair: ({"open"}, []) for pair in (_pair(*p) for p in in_doubt) if pair}
+    for key, f in facts.items():
+        pair = _pair(f.get("subject"), f.get("predicate")) if type(f) is dict and f.get("scope") == scope else None
+        if pair:
+            good = f.get("schema") == FACT and pair[0] != pair[1] and f.get("value") in ("yes", "no")
+            values, keys = said.setdefault(pair, (set(), []))
+            values.add(f["value"] if good else "open")
+            keys.append(key)
+    out = {}
+    for (h, g), (values, keys) in said.items():
+        out.setdefault(h, {})[g] = next(iter(values)) if len(values) == 1 else "open", keys
+    return out
+
+
+def _path(steps, h, g):
+    """Keys of the facts on the shortest path of yes steps, the first by its names. None: no path."""
+    todo, seen = [(h, [])], {h}
+    for name, used in todo:
+        if name == g:
+            return used
+        for after, (value, keys) in sorted(steps.get(name, {}).items()):
+            if value == "yes" and after not in seen:
+                seen.add(after)
+                todo.append((after, used + keys))
+    return None
+
+
+def _excepted(steps, others, group):
+    """(true, unknown or false, first unknown field, keys of the facts that decide it)"""
+    unknown = None
+    for h in others:
+        direct, path = steps.get(h, {}).get(group, (None, ()))[0], _path(steps, h, group)
+        if path is not None and direct in (None, "yes"):
+            return "true", None, path
+        if unknown is None and (path is not None or direct != "no"):
+            unknown = h
+    reached = list(others)
+    for name in reached:
+        reached += [after for after in steps.get(name, {}) if after not in reached]
+    return ("unknown" if unknown is not None else "false"), unknown, [
+        k for name in reached for _, keys in steps.get(name, {}).values() for k in keys]
 
 
 def _validate(lesson):
@@ -108,10 +185,16 @@ def finding(lesson, event, verdict, reason, consumed=(), **extra):
             "check": extra.get("check"), "consumed": sorted(set(consumed))}
 
 
-def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE)):
-    """Predict on the recipient's own event. facts: {world key: fact payload}."""
+def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE), exceptions=(), in_doubt=()):
+    """Predict on the recipient's own event. facts: {world key: fact payload}.
+
+    exceptions: (world key, payload, state). ``supported``; ``held``, when it was supported and is in
+    doubt now; ``earlier``, when it names an older revision of this lesson. A held or earlier one
+    never excepts, it asks. in_doubt: (subject, predicate) pairs that are treated like a malformed fact.
+    """
     validate(lesson)
     base = [event.digest, digest(lesson)]
+    records, supported = _counting(exceptions, digest(lesson))
     if not {"dedup_first/1", PROFILE} <= set(versions):
         return finding(lesson, event, "abstain", "incompatible_version", base)
     if not event.usable:
@@ -124,16 +207,20 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
     if attrs["uses_position"]:
         return finding(lesson, event, "inapplicable", "key_is_position", base)
     local, doubt = _facts(facts, scope)
+    for pair in in_doubt:
+        doubt.setdefault(pair, [])
     # ``blocked``: facts that keep a key field from being used. Later results rest on them too.
     unknown, seen, blocked = [], [], []
+    steps = _steps(facts, scope, in_doubt) if records else {}
+    silenced, excepted, trace = None, False, []         # trace: of the defects that an exception was asked about
     for name in attrs["key_fields"]:
         found = [(k, f["value"]) for k, f in sorted(local.items())
                  if f["subject"] == "field:" + name and f["predicate"] == "namespace"]
-        malformed = doubt.get(("field:" + name, "namespace"), [])
+        matter = "field:" + name, "namespace"
         used = base + blocked + [k for k, _ in found]
         seen += [k for k, _ in found]
-        if len({v for _, v in found}) != 1 or malformed:
-            blocked += [k for k, _ in found] + malformed if found else []
+        if len({v for _, v in found}) != 1 or matter in doubt:
+            blocked += [k for k, _ in found] + doubt.get(matter, []) if found else []
             unknown.append("fact:namespace:" + name if not found else "conflict:namespace:" + name)
             continue
         value = found[0][1]
@@ -157,26 +244,38 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
         split = [f for f in local.values() if f["subject"] == "field:" + group
                  and f["predicate"] == "partitioned_upstream"]
         if not split:
-            return finding(lesson, event, "abstain", "unknown_partition", used,
+            return finding(lesson, event, "abstain", "unknown_partition", used + trace,
                            needs="fact:partitioned_upstream:" + group)
         used += [k for k, f in local.items() if f in split]
         if ("field:" + group, "partitioned_upstream") in doubt:
             return finding(lesson, event, "abstain", "unknown_partition",
-                           used + doubt["field:" + group, "partitioned_upstream"],
+                           used + trace + doubt["field:" + group, "partitioned_upstream"],
                            needs="conflict:partitioned_upstream:" + group)
         if {f["value"] for f in split} != {"no"}:
-            return finding(lesson, event, "abstain", "infeasible_probe", used)
+            return finding(lesson, event, "abstain", "infeasible_probe", used + trace)
         # Every key field the lesson does not vary stays present and constant.
         rows = [dict({f: "same" for f in attrs["key_fields"]}, **{bound[v]: x for v, x in r.items()})
                 for r in lesson["check"]["probe"]]
         observed = dedup(attrs, rows)
         intended = dedup(dict(attrs, key_fields=[*attrs["key_fields"], group]), rows)
         if intended != lesson["check"]["expected_kept"] or observed == intended:
-            return finding(lesson, event, "abstain", "check_does_not_discriminate", used)
-        return finding(lesson, event, "predicted_defect", "guard_holds", used, bindings=bound,
+            return finding(lesson, event, "abstain", "check_does_not_discriminate", used + trace)
+        if records:
+            value, field, decided = _excepted(steps, [f for f in attrs["key_fields"] if f != name], group)
+            trace += used + records + decided
+            if value == "true" and supported:
+                excepted = True
+                continue
+            if value != "false":
+                silenced = silenced or dict(bindings=bound, reason="exception_unknown" if supported else "exception_held",
+                                            needs=f"fact:{BELONGS}{field}:{group}" if supported else "exception:" + records[0])
+                continue
+        return finding(lesson, event, "predicted_defect", "guard_holds", used + trace, bindings=bound,
                        check={"rows": rows, "observed": observed, "intended": intended,
                               "about": "intent", "source": found[0][0]})
+    if silenced:
+        return finding(lesson, event, "abstain", consumed=base + blocked + trace, **silenced)
     if unknown:
-        return finding(lesson, event, "abstain", "unknown_fact", base + seen + blocked, needs=unknown[0])
-    return finding(lesson, event, "inapplicable", "guard_false", base + sorted(
+        return finding(lesson, event, "abstain", "unknown_fact", base + seen + blocked + trace, needs=unknown[0])
+    return finding(lesson, event, "inapplicable", "exception" if excepted else "guard_false", base + trace + sorted(
         k for k, f in local.items() if f["subject"][6:] in attrs["key_fields"]))

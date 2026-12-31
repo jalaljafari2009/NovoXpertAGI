@@ -240,6 +240,26 @@ python -B -m unittest discover -s tests/integration -p test_two_contents.py
 
 A missing fact is unknown, never false. A malformed fact also blocks a valid one about the same matter. `consumed` names every fact that the result rests on, also a malformed one that blocks another and those that kept an earlier key field from being used: taking away a fact that is not named changes nothing. A lesson contains no code and always arrives as a proposal.
 
+### An exception to a lesson
+
+A lesson says: leave the group out of the key, and rows are lost. That is wrong where another key field already fixes the group, for example when one warehouse belongs to one shop. Such an exception is a record of its own, `novoxpert.exception/1`, with the digest of the lesson and `unless: the_key_already_belongs_to_one_group`. The lesson is not changed. The relation itself is a fact with the predicate `belongs_to_one:<group>` and the value `yes` or `no`. It may run over several facts, in one direction only.
+
+| Exception | Some other key field belongs to one group | Not known | None does |
+|---|---|---|---|
+| Supported | `inapplicable`, reason `exception` | `abstain`, reason `exception_unknown` | `predicted_defect` |
+| In doubt now, or made for an earlier revision of the lesson | `abstain`, reason `exception_held` | `abstain`, reason `exception_held` | `predicted_defect` |
+| Withdrawn, or only proposed | As without it | As without it | As without it |
+
+A missing, malformed or disputed fact is not known. A direct `no` against a path of `yes` is not known either. A predicted defect on another key field still wins. `consumed` names the exception and the facts that decided.
+
+[lesson_journal.py](../../core/orchestration/lesson_journal.py) reads the lesson, its facts and its exceptions from the world journal. It uses supported records only. Disputed facts and facts on hold count as malformed.
+
+**Limits.** An exception makes the lesson ask where it accused before, until the relation is stated. It has one form, one level and no exception of its own. Nobody finds exceptions here: they are supplied. All test cases are invented. A plain list of rules with sources can do the same.
+
+```sh
+python -B -m unittest discover -s tests/unit -p test_lesson_exception.py -v
+```
+
 ## What the flow reader says
 
 | Relation | Meaning |
