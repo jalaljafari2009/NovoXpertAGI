@@ -97,8 +97,9 @@ class Reply(str):
     """What became of a received record, one of the fixed words.
 
     still_stands: after a withdrawal, the records that this journal still holds under its publisher and lineage,
-    up to its revision. Each has its state, the origins it rests on, and the arguments with which
-    ``World.withdraw`` removes it. None: not a withdrawal, or rejected, so nobody looked.
+    up to its revision. Each has its state, the origins it rests on, the arguments with which ``World.withdraw``
+    removes it, and in ``also_removes`` the other records that this call would remove or that would no longer
+    count after it. None: not a withdrawal, or rejected, so nobody looked.
     """
     still_stands = None
 
@@ -143,9 +144,21 @@ class Recipient:
             if (store.partition(":")[2], name) == (record["publisher"], record["lineage"]) and revision <= record["revision"]:
                 sets = self._world.bound_to(item["key"])
                 counts = self._world._standing(self._owner, record["scope"])[0] if sets else ()
+                call = [self._owner, store, store + "/" + name, revision]
                 out.append({"record": item["key"], "state": item["state"], "rests_on": [c for c in sets if set(c) <= counts],
-                            "withdraw": [self._owner, store, store + "/" + name, revision]})
+                            "withdraw": call, "also_removes": self._taken_along(item["key"], call)})
         return out
+
+    def _taken_along(self, record, call):
+        """``withdraw`` knows no scope, and an original takes its origin along. So it is tried on a copy."""
+        def shown(world):
+            scopes = world._db.execute(f"SELECT DISTINCT scope FROM {world._all()} WHERE owner=?", (self._owner,)).fetchall()
+            return {r["key"]: r["state"] not in ("on_hold", "disputed") for scope, in scopes
+                    for r in world.project(self._owner, scope)["records"]}
+        with self._world.copy() as later:
+            later.withdraw(*call)
+            now, then = shown(self._world), shown(later)
+        return sorted(key for key, counts in now.items() if key != record and (key not in then or counts and not then[key]))
 
     def _receive(self, record):
         ident = (record["publisher"], record["lineage"], record["scope"])
