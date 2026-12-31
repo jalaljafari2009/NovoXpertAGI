@@ -132,7 +132,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 - `confirm` and `withdraw` act on one record. If several match, the command lists them and changes nothing. Choose with `--source` or `--record`.
 - A contested, disputed or unadmitted relation cannot be confirmed.
 - `teach` needs a story that is stored in the same scope, or `--reference TEXT` for a rule that comes from no story. One teaching makes a rule `provisional`, see [provisional and confirmed](#provisional-and-confirmed).
-- `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule. If several paths give the same answer, `facts` and `rules` are those of one of them. It does not show what stands on other paths. Withdrawing a challenge or a teaching there can turn the answer into a conflict.
+- `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule. If several paths give the same answer, `facts` and `rules` are those of one of them. It does not show what stands on other paths, except [rules under doubt](#which-status-wins) that would turn the answer into a conflict. Withdrawing a teaching there can turn the answer into a conflict.
 - `missing` lists pairs of relations without a rule, never a missing relation. If the list is empty, no chain of at most four relations that this `ask` may use joins the two people. With `--source`, only relations of that source count.
 - **`ask` follows paths of at most four links.** If a longer path joins the two people too, `ask` says so in the field `search_limit`, whatever the status is:
 
@@ -217,7 +217,7 @@ The same command, four times, for the family of the example above. Main fields o
 
 | `status` | Meaning |
 |---|---|
-| `done` | The graph has an answer. `facts` and `rules` are those of `ask`, with the state of each rule, and so are `held` and `search_limit` if they are there. An answer on a `provisional` rule counts |
+| `done` | The graph has an answer. `facts` and `rules` are those of `ask`, with the state of each rule, and so are `held`, `held_disagrees` and `search_limit` if they are there. An answer on a `provisional` rule counts |
 | `asked` | One question for a person, with the fields of `draft`. It costs one unit |
 | `waiting` | The question is still open. It is shown again and costs nothing, also when something unrelated was taught |
 | `stopped` | With a `reason`: `budget_spent`, `no_path`, `several_rules_needed`, `conflicting_rules` or `conflict`. A later call goes on when the graph has changed |
@@ -357,13 +357,25 @@ Two challenges are independent under the same conditions as two teachings. No an
 
 The entry also has the fields `taught_by`, `story` and `reference` of the first teaching.
 
-**Which status wins**
+#### Which status wins
 
-1. An answer that needs no held rule is given, for example over another path. It comes without a word about the doubt, unless it rests on a rule [from a file](shared-rule.md#what-a-received-rule-may-do) while a rule of the owner is under doubt. Then `held` names that rule beside the answer.
+1. An answer that needs no held rule is given, for example over another path. If the held rule leads to another result and the answer would become a `conflict`, `held_disagrees` names it. If the answer rests on a rule [from a file](shared-rule.md#what-a-received-rule-may-do) while a rule of the owner is under doubt, `held` names that rule beside the answer. Without the challenge, the answer can then become another one.
 2. Two results against each other are a `conflict`, also when one of them is held. Doubt about one result does not make its rival right. Only a confirmed result that is not held answers beside a rival. In a conflict, a held rule that has a rival stands in `rules`, marked with `"held": true` and `challenged_by`. One without a rival stands in the field `held`.
 3. Otherwise the status is `held`. The field `held` then names the rules under doubt, and `rules` lists the other rules on the way, which are not under doubt. If another rule is missing on the same path too, it is `missing`, and `held` names the rule under doubt.
 
 The output need not show everything that stands in the way. Rules on another path or grouping can matter too.
+
+**A doubt beside an answer.** `held_disagrees` lists only the rules under doubt that would turn the answer into a `conflict` if their challenges were withdrawn. The answer does not use them.
+
+```json
+{"status": "answered", "relation": "stranger",
+ "held_disagrees": [{"rule": ["brother", "daughter", "niece"], "state": "provisional", "held": true,
+                     "challenged_by": [{"story": "story-3", "reference": null, "by": "Reza", "note": null}]}]}
+```
+
+- It stands only beside `answered`, and it changes neither the answer nor the exit code. Each entry has the form of `held`, shortened here.
+- **`only_with`:** some rules do this only together. Then each of them names the others that it needs, and all their challenges have to be withdrawn. Of these rules `ask` tries only the first six in alphabetical order, so at most 57 sets. With 343 different ways from one person to the other and 12 rules under doubt, that took 0.6 seconds more.
+- A rule under doubt that leads to the same result is not listed. Neither is one that a confirmed rule outweighs. If both rules of one pair were confirmed and one of them was refuted, that one is listed, because without its challenges neither outweighs the other.
 
 **What lifts a hold**
 
