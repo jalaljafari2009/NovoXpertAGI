@@ -157,6 +157,27 @@ class Admission(unittest.TestCase):
         conflict = support(event, evidence(event, [([{"id": 1}, {"id": 1}], [0, 1])]))
         self.assertEqual(conflict.status, "disputed")
 
+    def test_only_keep_unseen_can_show_what_came_before_a_call(self):
+        """As the page says: the code runs again with the earlier rows at the front, and that run is the case."""
+        def verdict(event, rows, kept):               # One case alone, without a second call.
+            found = support(event, {k: v for k, v in evidence(event, [(rows, kept)]).items() if k != "repeat"})
+            return found.status, found.reason
+        a, b, disputed = {"id": "a"}, {"id": "b"}, ("disputed", "behaviour_conflict")
+        unseen, (text, spans) = fixture(*helper()), helper("k in seen")
+        self.assertEqual(dedup(unseen.attrs, [a, b], {("a",)}), [1])                  # The memory holds a, so only b is kept.
+        self.assertTrue(support(unseen, evidence(unseen, [([a, a, b], [0, 2])])).usable)
+        self.assertEqual(verdict(unseen, [a, a, b], [2]), disputed)                   # The front row is not marked.
+        twice = evidence(unseen, [([a, a, b], [0, 2])], state_scope="process", repeat={"rows": [a, b], "kept": [[0, 1], []]})
+        self.assertTrue(support(unseen, twice).usable)
+
+        seen = fixture(text, spans, [(h, r.replace("unseen", "seen"), t) for h, r, t in EDGES])
+        self.assertEqual((seen.attrs["effect"], {v for _, v in seen.assertions}), ("keep_seen", {"confirmed"}))
+        self.assertEqual(dedup(seen.attrs, [a], {("a",)}), [0])                       # The memory holds a, so a is kept.
+        self.assertEqual(verdict(seen, [a, a], [1]), disputed)                        # Although the reading is right.
+        self.assertFalse(support(seen, evidence(seen, [([a, a], [])])).usable)        # As one call would keep them. It shows nothing.
+        twice = evidence(seen, [([a, a], [])], state_scope="process", repeat={"rows": [a], "kept": [[0], [0]]})
+        self.assertEqual(support(seen, twice).status, "disputed")
+
     def test_same_condition_text_opposite_branch(self):
         text = W1.replace("        if k not in seen:\n            seen.add(k)\n            out.append(row)\n",
                           "        if k not in seen:\n            continue\n        seen.add(k)\n        out.append(row)\n")
@@ -590,6 +611,20 @@ class Lessons(unittest.TestCase):
         frame = replace(self.event, attrs=dict(self.event.attrs, state_scope="unknown"))
         self.assertEqual(apply(lesson(), frame, facts, "shop-b")["reason"], "unknown_frame")
         self.assertEqual(apply(lesson(), self.event, facts, "shop-b", ("other/1",))["reason"], "incompatible_version")
+
+    def test_a_known_frame_that_does_not_fit_is_inapplicable_and_an_unknown_one_is_asked_for(self):
+        facts = dict(self.whole, n=fact("order_no", "namespace", "local_to:shop"))
+        known, unknown = ("inapplicable", "frame", None), ("abstain", "unknown_frame", "frame")
+        for change, expected in (({"state_scope": "process"}, known), ({"order": "other"}, known),
+                                 ({"state_scope": "process", "order": "unknown"}, known),    # No answer about the order helps.
+                                 ({"state_scope": "unknown"}, unknown), ({"order": "unknown"}, unknown)):
+            out = apply(lesson(), replace(self.event, attrs=dict(self.event.attrs, **change)), facts, "shop-b")
+            self.assertEqual((out["verdict"], out["reason"], out["needs"]), expected, change)
+        event = fixture(*helper())                    # The same from evidence: two calls in a row show the longer life.
+        rows = [{"id": 1}, {"id": 2}]
+        event = support(event, evidence(event, state_scope="process", repeat={"rows": rows, "kept": [[0, 1], []]}))
+        self.assertEqual((event.usable, event.attrs["state_scope"]), (True, "process"))
+        self.assertEqual(apply(lesson(), event, facts, "shop-b")["verdict"], "inapplicable")
 
     def test_the_form_is_closed(self):
         validate(lesson())
