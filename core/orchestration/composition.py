@@ -10,6 +10,7 @@ never proposes a rule as true. A tie or two different answers gives ``conflict``
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from itertools import combinations
 
 from .world import Key, World
 
@@ -19,6 +20,7 @@ REFUTATION = "novoxpert.rule-refutation/1"
 CONFIRMATION = "novoxpert.rule-confirmation/1"   # It has no field "compose", so it is never read as a rule.
 RECEIVED = "received:"                           # Begins the root of a teaching that somebody else sent.
 MAX_HOPS = 4
+MAX_TOGETHER = 8                                 # So many rules under doubt are also tried together.
 
 
 @dataclass(frozen=True)
@@ -132,9 +134,12 @@ def rules(world: World, owner, scope) -> dict:
     keeps all its results, held ones too: doubt about one does not make its rival right.
     Use ``settled_answer``, which takes no answer from a pair with several results.
     """
-    table, sure, held = stored_rules(world, owner, scope), firm_rules(world, owner, scope), held_rules(
-        world, owner, scope)
-    table = _own_first(table, received_only(world, owner, scope))
+    return _counting(*(find(world, owner, scope) for find in (stored_rules, firm_rules, held_rules, received_only)))
+
+
+def _counting(stored, sure, held, received) -> dict:
+    """``rules`` from what is stored."""
+    table = _own_first(stored, received)
     for pair, results in list(table.items()):
         firm = {r: k for r, k in results.items() if (*pair, r) in sure and r not in held.get(pair, {})}
         if len(firm) == 1:
@@ -328,6 +333,36 @@ def settled_answer(edges, table, start, goal, held=None, received=frozenset()) -
             name for name in names.values() if name[:2] in now.missing)))
     return Answer("held" if then.status == "answered" else "conflict", None,
                   tuple(k for k in then.used if k not in names), (), tuple(sorted(names[k] for k in then.used if k in names)))
+
+
+def doubts_against(world: World, owner, scope, edges, start, goal) -> list[tuple]:
+    """The rules under doubt that would turn an answer into a conflict: [(rule, the others that have to count too)].
+
+    Without others, the rule does it alone. Rules that do it only together stand with each other, in the
+    smallest set. Of these, the first MAX_TOGETHER are tried. Nothing here changes the answer.
+    """
+    stored, sure, held, received = (find(world, owner, scope) for find in (stored_rules, firm_rules, held_rules, received_only))
+
+    def decided(again):
+        """The decision if these rules were not under doubt."""
+        left = {pair: {r: k for r, k in results.items() if (*pair, r) not in again} for pair, results in held.items()}
+        left = {pair: results for pair, results in left.items() if results}
+        return settled_answer(edges, _counting(stored, sure, left, received), start, goal, left, received)
+    now = decided(()) if held else None
+    if now is None or now.status != "answered":
+        return []
+    found, met = _compose(edges, stored, start, goal)
+    if set(found) == {now.relation} and all(len(stored.get(pair, ())) < 2 for pair in met):
+        return []                                         # Even if everything counted, nothing leads elsewhere.
+    doubtful = sorted((*pair, result) for pair in met & set(held) for result in held[pair])
+    out = {rule: () for rule in doubtful if decided({rule}).status == "conflict"}
+    rest, sets = [rule for rule in doubtful if rule not in out][:MAX_TOGETHER], []
+    for some in (some for size in range(2, len(rest) + 1) for some in combinations(rest, size)):
+        if not any(known <= set(some) for known in sets) and decided(set(some)).status == "conflict":
+            sets.append(set(some))
+            for rule in some:
+                out.setdefault(rule, tuple(other for other in some if other != rule))
+    return sorted(out.items())
 
 
 def question(edges, table, vocabulary, start, goal, checkable, received=frozenset()):
