@@ -261,14 +261,14 @@ A relation may run over several facts, in one direction only. It may pass throug
 
 "It does not" needs that no path of `yes` leads from the key to the group, and a `no` that is not in doubt about all other key fields together, or about more fields than these. Single `no`s are not enough, because several fields can fix the group that no single one fixes. Fields outside the key count there too. A missing, malformed or disputed fact is not known. With one key field nothing else is left that could fix the group: it does not, and the exception is named all the same. If a supported exception stands beside one on hold, only the supported one counts and is named.
 
-**A doubt beside such a `no`.** A malformed or disputed fact, or one on hold, can stand beside it. It stops the `no` only where a reply could still change the answer, that is when all of this holds:
+**A doubt beside such a `no`.** A malformed or disputed fact, or one on hold, can stand beside it. It stops the `no` only where replies to the doubts could still change the answer, that is when all of this holds:
 
 - No `no` that is not in doubt is stated about the whole key, or about more fields.
 - The doubt is about the group and all other key fields, or more fields.
-- It is about the key itself: each of its fields is a key field, or `yes` statements lead to it from the key. What the accused field alone belongs to is not followed here.
+- It is about the key itself: each of its fields is a key field, or statements that are `yes` or in doubt themselves lead to it from the key. Two doubts can give a path together, although neither does alone. What the accused field alone belongs to is not followed here.
 - It goes further than every `no` about all other key fields: no such `no` has all its fields.
 
-Then the answer is "not known", and `needs` asks about the whole key, with two key fields too. A reply `no` settles it, and the lesson accuses. A reply `yes` gives a path, and the lesson excepts unless a `no` contests that path. If the doubt is about exactly the whole key, it has to be withdrawn too, or it stays beside the reply. Any other doubt changes nothing. Examples for the key `day` and `warehouse`, where `warehouse` does not fix the shop: a doubt about both asks about both. A doubt about `warehouse` and `clerk` does not stop the prediction, because `clerk` is not in the key and nothing leads to it from the key. No reply about it says anything about the key.
+Then the answer is "not known", and `needs` asks about the whole key, with two key fields too. A reply `no` settles it, and the lesson accuses. A reply `yes` gives a path, and the lesson excepts unless a `no` contests that path. If the doubt is about exactly the whole key, it has to be withdrawn too, or it stays beside the reply. Any other doubt changes nothing. Examples for the key `day` and `warehouse`, where `warehouse` does not fix the shop: a doubt about both asks about both. A doubt about `warehouse` and `clerk` does not stop the prediction, because `clerk` is not in the key and nothing leads to it from the key. No reply about it says anything about the key. If it is in doubt whether `warehouse` fixes `clerk`, the doubt about both does stop it.
 
 **Several accused fields.** The lesson can accuse more than one key field. They are looked at in the order of the key.
 

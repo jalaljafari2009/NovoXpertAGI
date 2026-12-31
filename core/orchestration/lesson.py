@@ -251,7 +251,7 @@ def _contested(matters, denied, touch):
 def _key_in_doubt(steps, key, field, denied, doubted):
     """Is one of the ``doubted`` sets of fields about the key itself, and not answered by a ``denied`` one?
 
-    It is about the key when the key reaches all its fields. As in a path, what ``field`` alone
+    It is about the key when the key reaches all its fields, by ``steps`` that are not denied. As in a path, what ``field`` alone
     belongs to is not followed.
     """
     reached, before = set(key), 0
@@ -285,7 +285,8 @@ def _excepted(said, key, field, group):
         if value == "unknown" and "no" in about(others):
             denied, doubted = ([m[0] for m in near if m[1] == group and said[m][0] == v and m[0].issuperset(others)]
                                for v in ("no", "open"))
-            value = "whole" if _key_in_doubt(_by_field(yes), key, field, denied, doubted) else "false"
+            may = _by_field(m for m in said if said[m][0] != "no")     # Two doubts can give a path together.
+            value = "whole" if _key_in_doubt(may, key, field, denied, doubted) else "false"
         return value, named(near), whole, None
     # A no contests also when it is in doubt itself. ``may``: a yes that would stand without the other voices.
     denied = sorted((m for m in said if "no" in said[m][2]), key=lambda m: (len(m[0]), sorted(m[0]), m[1]))

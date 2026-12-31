@@ -554,6 +554,16 @@ class Settled(unittest.TestCase):
             self.check_rows((("fw", start + " fw:yes", EXCEPTED, None),))
             self.assertEqual(says(look("fw", setting("fw", start + " fw:no"))), DEFECT)
 
+    def test_two_doubts_that_together_give_a_path_ask_too(self):
+        """Neither reply alone changes the answer, but both together do."""
+        self.check_rows((
+            ("fw", "w:no w>k:maybe fkw:maybe", self.WHOLE, None),
+            ("fw", "w:no w>k:maybe kw:maybe", self.WHOLE, None),
+            ("fw", "w:no w>k:yes w>k:no fkw:maybe", self.WHOLE, None),
+            ("fw", "w:no w>m:maybe m>k:maybe fkw:maybe", self.WHOLE, None),
+            ("fw", "w:no w>k:no fkw:maybe", DEFECT, "whole_key_open")))
+        self.check_rows((("fw", "w:no w>k:yes fkw:yes", EXCEPTED, None),))
+
     def test_a_no_does_not_walk_through_its_target_or_back_into_its_fields(self):
         doubt = {("fields:" + spelled("mn"), "belongs_to_one:a")}
         through = setting("fa", "a:yes m>a:yes gm>a:yes mn>a:no")
