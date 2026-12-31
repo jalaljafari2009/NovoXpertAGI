@@ -5,9 +5,13 @@
 runs no code, and predicts only. A missing fact is unknown, never false.
 
 An exception (novoxpert.exception/1) is a record of its own. It names one lesson by digest and
-says: not where the key already belongs to one value of the group.
+says: not where the key already belongs to one value of the group. One fact can state this for one
+field (``field:h``) or for several together (``fields:["a","b"]``).
 """
 from __future__ import annotations
+
+from itertools import combinations
+import json
 
 from .profile import PROFILE, Event, dedup
 from .world import digest
@@ -80,57 +84,127 @@ def _counting(exceptions, lesson):
     return sorted(supported or held), bool(supported)
 
 
-def _pair(subject, predicate):
-    """(h, g) of "field:h belongs_to_one:g", or None."""
-    if (isinstance(subject, str) and isinstance(predicate, str) and subject.startswith("field:")
-            and predicate.startswith(BELONGS) and subject[6:] and predicate[len(BELONGS):]):
-        return subject[6:], predicate[len(BELONGS):]
+def _names(text):
+    """The fields of a joint statement. None: the text says nothing."""
+    try:
+        names = json.loads(text)
+    except Exception:       # Deep nesting raises RecursionError, which is no ValueError.
+        return None
+    if (type(names) is list and len(names) > 1 and all(isinstance(n, str) and n for n in names)
+            and len(set(names)) == len(names)):
+        return names
     return None
 
 
-def _steps(facts, scope, in_doubt):
-    """{h: {g: (yes, no or open, keys of its facts)}}"""
-    said = {pair: ({"open"}, []) for pair in (_pair(*p) for p in in_doubt) if pair}
+def _spelled(names):
+    return json.dumps(sorted(names), ensure_ascii=False, separators=(",", ":"))
+
+
+def _matter(subject, predicate):
+    """((set of fields, group), is it spelled right) of a ``belongs_to_one`` statement, or None."""
+    if not (isinstance(subject, str) and isinstance(predicate, str) and predicate.startswith(BELONGS)
+            and predicate != BELONGS):
+        return None
+    group = predicate[len(BELONGS):]
+    if subject.startswith("field:") and subject != "field:":
+        return (frozenset([subject[6:]]), group), True
+    names = _names(subject[7:]) if subject.startswith("fields:") else None
+    return names and ((frozenset(names), group), subject[7:] == _spelled(names))
+
+
+def _statements(facts, scope, in_doubt):
+    """{(set of fields, group): (yes, no or open, keys of its facts)}"""
+    said = {}
+    for pair in in_doubt:
+        matter = _matter(*pair)
+        if matter:
+            said[matter[0]] = {"open"}, []
     for key, f in facts.items():
-        pair = _pair(f.get("subject"), f.get("predicate")) if type(f) is dict and f.get("scope") == scope else None
-        if pair:
-            good = f.get("schema") == FACT and pair[0] != pair[1] and f.get("value") in ("yes", "no")
-            values, keys = said.setdefault(pair, (set(), []))
-            values.add(f["value"] if good else "open")
+        matter = _matter(f.get("subject"), f.get("predicate")) if type(f) is dict and f.get("scope") == scope else None
+        if matter:
+            (fields, group), right = matter
+            right = right and f.get("schema") == FACT and group not in fields and f.get("value") in ("yes", "no")
+            values, keys = said.setdefault((fields, group), (set(), []))
+            values.add(f["value"] if right else "open")
             keys.append(key)
-    out = {}
-    for (h, g), (values, keys) in said.items():
-        out.setdefault(h, {})[g] = next(iter(values)) if len(values) == 1 else "open", keys
-    return out
+    return {matter: (min(values) if len(values) == 1 else "open", keys) for matter, (values, keys) in said.items()}
 
 
-def _path(steps, h, g):
-    """Keys of the facts on the shortest path of yes steps, the first by its names. None: no path."""
-    todo, seen = [(h, [])], {h}
-    for name, used in todo:
-        if name == g:
-            return used
-        for after, (value, keys) in sorted(steps.get(name, {}).items()):
-            if value == "yes" and after not in seen:
-                seen.add(after)
-                todo.append((after, used + keys))
-    return None
+def _near(by_field, others):
+    """The statements with a field in ``others`` or in the group of a near statement."""
+    near, names = {}, dict.fromkeys(others)
+    todo = list(names)
+    for name in todo:
+        for matter in by_field.get(name, ()):
+            near[matter] = True
+            if matter[1] not in names:
+                names[matter[1]] = None
+                todo.append(matter[1])
+    return list(near)
 
 
-def _excepted(steps, others, group):
-    """(true, unknown or false, first unknown field, keys of the facts that decide it)"""
-    unknown = None
-    for h in others:
-        direct, path = steps.get(h, {}).get(group, (None, ()))[0], _path(steps, h, group)
-        if path is not None and direct in (None, "yes"):
-            return "true", None, path
-        if unknown is None and (path is not None or direct != "no"):
-            unknown = h
-    reached = list(others)
-    for name in reached:
-        reached += [after for after in steps.get(name, {}) if after not in reached]
-    return ("unknown" if unknown is not None else "false"), unknown, [
-        k for name in reached for _, keys in steps.get(name, {}).values() for k in keys]
+def _path(said, by_field, start, field, group):
+    """The yes statements that lead from the key fields ``start`` to the group, or None.
+
+    Every name reached takes a place: first the start, then round by round the new ones. The
+    statement with the lowest places gives a new name. What ``field`` alone belongs to is not
+    followed from a start that holds it.
+    """
+    place, through, fresh = {name: i for i, name in enumerate(start)}, {}, start
+    while group not in place:
+        lowest = {}
+        for matter in (m for name in fresh for m in by_field.get(name, ())):
+            fields, target = matter
+            if (said[matter][0] == "yes" and target not in place and all(n in place for n in fields)
+                    and not (field in start and fields == {field})):
+                rank = sorted(place[n] for n in fields)
+                if target not in lowest or rank < lowest[target][0]:
+                    lowest[target] = rank, matter
+        if not lowest:
+            return None
+        fresh = sorted(lowest, key=lambda name: (lowest[name][0], name))
+        for name in fresh:
+            place[name], through[name] = len(place), lowest[name][1]
+    path, todo = [], [group]
+    for name in todo:
+        if name in through:
+            path.append(through.pop(name))
+            todo += path[-1][0]
+    return path
+
+
+def _excepted(said, key, field, group):
+    """(true, unknown or false, keys of the facts that decide it, is a no stated about the whole key)
+
+    Does the key already fix the group? ``field`` is the key field that the lesson accuses.
+    """
+    by_field = {}
+    for matter in said:
+        for name in matter[0]:
+            by_field.setdefault(name, []).append(matter)
+    others = [name for name in key if name != field]
+    near = _near(by_field, others)
+
+    def about(names):
+        """What is stated about the group and a set of fields that contains ``names``."""
+        return {said[m][0] for m in near if m[1] == group and m[0].issuperset(names)}
+
+    def named(matters):
+        return [k for m in matters for k in said[m][1]]
+
+    whole, reached = "no" in about(key), []
+    for start in (start for size in range(1, len(key) + 1) for start in combinations(key, size)):
+        if start == (field,) or any(before <= set(start) for before in reached):
+            continue
+        path = _path(said, by_field, start, field, group)
+        if path is None:
+            continue
+        reached.append(set(start))
+        if about(start) <= {"yes"}:
+            contrary = [m for m in near if said[m][0] != "yes"] if len(start) > 1 else []
+            return "true", named(path + contrary), whole
+    refuted = not reached and "no" in about(others) and "open" not in about(others)
+    return "false" if not others or refuted else "unknown", named(near), whole
 
 
 def _validate(lesson):
@@ -193,6 +267,7 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
     never excepts, it asks. in_doubt: (subject, predicate) pairs that are treated like a malformed fact.
     """
     validate(lesson)
+    in_doubt = {tuple(pair) for pair in in_doubt}
     base = [event.digest, digest(lesson)]
     records, supported = _counting(exceptions, digest(lesson))
     if not {"dedup_first/1", PROFILE} <= set(versions):
@@ -211,7 +286,7 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
         doubt.setdefault(pair, [])
     # ``blocked``: facts that keep a key field from being used. Later results rest on them too.
     unknown, seen, blocked = [], [], []
-    steps = _steps(facts, scope, in_doubt) if records else {}
+    said = _statements(facts, scope, in_doubt) if records else {}
     silenced, excepted, trace = None, False, []         # trace: of the defects that an exception was asked about
     for name in attrs["key_fields"]:
         found = [(k, f["value"]) for k, f in sorted(local.items())
@@ -260,19 +335,24 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
         intended = dedup(dict(attrs, key_fields=[*attrs["key_fields"], group]), rows)
         if intended != lesson["check"]["expected_kept"] or observed == intended:
             return finding(lesson, event, "abstain", "check_does_not_discriminate", used + trace)
+        # What the finding says about an exception. ``whole``: somebody said no about the whole key.
+        key, whole = attrs["key_fields"], False
         if records:
-            value, field, decided = _excepted(steps, [f for f in attrs["key_fields"] if f != name], group)
+            value, decided, whole = _excepted(said, key, name, group)
             trace += used + records + decided
             if value == "true" and supported:
                 excepted = True
                 continue
             if value != "false":
+                asked = _spelled(key) if len(key) > 2 else next(f for f in key if f != name)
                 silenced = silenced or dict(bindings=bound, reason="exception_unknown" if supported else "exception_held",
-                                            needs=f"fact:{BELONGS}{field}:{group}" if supported else "exception:" + records[0])
+                                            needs=f"fact:{BELONGS}{asked}:{group}" if supported else "exception:" + records[0])
                 continue
-        return finding(lesson, event, "predicted_defect", "guard_holds", used + trace, bindings=bound,
-                       check={"rows": rows, "observed": observed, "intended": intended,
-                              "about": "intent", "source": found[0][0]})
+        return dict(finding(lesson, event, "predicted_defect", "guard_holds", used + trace, bindings=bound,
+                            check={"rows": rows, "observed": observed, "intended": intended,
+                                   "about": "intent", "source": found[0][0]}),
+                    exception="none_applies" if len(key) == 1 or whole else
+                    "whole_key_open" if records else "none_known")
     if silenced:
         return finding(lesson, event, "abstain", consumed=base + blocked + trace, **silenced)
     if unknown:

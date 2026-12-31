@@ -11,9 +11,15 @@ import json
 from .lesson import apply, is_exception
 
 
-def _stored(world, item):
-    """(key, state it was stored with, payload) of every content under one record name."""
-    keys = [key for key, *_ in world._contents(item["key"])]
+def _stored(world, owner, scope, item):
+    """(key, state it was stored with, payload) of every content under one record name that is not withdrawn."""
+    gone, revoked = world._taken_back(owner), set(world.evidence(owner, scope)["revoked"])
+
+    def there(key):
+        bound = world._bound_as(key)
+        sets = json.loads(bound[0][3]) if bound else []
+        return key not in gone and (not sets or any(revoked.isdisjoint(s) for s in sets))
+    keys = [key for key, *_ in world._contents(item["key"]) if there(key)]
     return [(key, state, json.loads(payload)) for key, state, payload in world._db.execute(
         f"SELECT key, state, payload FROM {world._all()} WHERE key IN ({', '.join('?' * len(keys))}) ORDER BY key", keys)]
 
@@ -33,7 +39,7 @@ def decide(world, owner, scope, store, record, event, **options):
         if item["state"] == "proposed" or item is lesson:
             continue
         stands = item["state"] == "supported"
-        for key, state, payload in [(item["key"], "supported", item["payload"])] if stands else _stored(world, item):
+        for key, state, payload in [(item["key"], "supported", item["payload"])] if stands else _stored(world, owner, scope, item):
             if is_exception(payload):
                 if state == "supported" and payload["lesson"] in older | {lesson["digest"]}:
                     exceptions.append((item["key"], payload, "earlier" if payload["lesson"] in older else

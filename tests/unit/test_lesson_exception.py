@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 """One exception to a lesson: value, trace, and withdrawal in the world journal. All cases are invented."""
+from collections import Counter
 from itertools import permutations
 import json
+from random import Random
 import unittest
 
 from core.orchestration.lesson import EXCEPTION, UNLESS, apply
@@ -31,7 +33,13 @@ def fact(field, predicate, value):
 
 
 def step(h, g, value="yes"):
-    return fact(h, "belongs_to_one:" + g, value)
+    """h is one field, or several that fix g together."""
+    said = fact(str(h), "belongs_to_one:" + g, value)
+    return said if isinstance(h, str) else dict(said, subject="fields:" + spelled(h))
+
+
+def spelled(fields):
+    return json.dumps(sorted(fields), ensure_ascii=False, separators=(",", ":"))
 
 
 def exception(lesson=LESSON):
@@ -118,8 +126,9 @@ class Value(unittest.TestCase):
     def test_every_other_key_field_is_asked(self):
         three, facts = event("a", "b", "order_no"), dict(FACTS, na=fact("a", "namespace", "global"), nb=fact("b", "namespace", "global"))
         self.assertEqual(says(go({"y": step("b", "shop"), "x": step("a", "shop", "no")}, of=three, facts=facts)), EXCEPTED)
-        self.assertEqual(says(go({"x": step("a", "shop", "no")}, of=three, facts=facts))[2], "fact:belongs_to_one:b:shop")
-        self.assertEqual(says(go({"x": step("a", "shop", "no"), "y": step("b", "shop", "no")}, of=three, facts=facts)), DEFECT)
+        # Two single no's are no joint no. One question is left: do all key fields together fix the group?
+        for more in ({"x": step("a", "shop", "no")}, {"x": step("a", "shop", "no"), "y": step("b", "shop", "no")}):
+            self.assertEqual(says(go(more, of=three, facts=facts)), ASKS[:2] + ('fact:belongs_to_one:["a","b","order_no"]:shop',))
         # Both are true: the path of the first one in key order is shown, also if it is longer.
         got = go({"x1": step("a", "m"), "x2": step("m", "shop"), "y": step("b", "shop")}, of=three, facts=facts)
         self.assertEqual(named(got), {"na", "nb", "no", "ps", "e", "x1", "x2"})
@@ -178,6 +187,185 @@ class Chain(unittest.TestCase):
                 got = go({k: v for k, v in dict(links, **others).items() if k != cut})
                 self.assertEqual(says(got), ASKS)
                 self.assertFalse(named(got) & {*others, cut})
+
+
+# f is unique inside g only, g is not partitioned, x, y and z are global. "xy>m:no": x and y together do not fix m.
+# Without ">" the target is g. Facts in another form have a name of their own in ODD.
+ODD = {
+    "swapped": dict(step(["x", "y"], "g"), subject='fields:["y","x"]'), "twice": dict(step(["x", "y"], "g"), subject='fields:["x","x","y"]'),
+    "comma": dict(step(["x", "y"], "g"), subject="fields:x,y"), "deep": dict(step(["x", "y"], "g"), subject="fields:" + "[" * 200000),
+    "group_inside": step(["g", "x", "y"], "g", "no"), "bad": fact("f", "namespace", "banana"), "p2": fact("g", "partitioned_upstream", "maybe"),
+    "x2": fact("x", "namespace", "local_to:h")}
+ROWS = """
+1  | f    |                          | supported | DEF  | e nf pg                          | none_applies
+2  | f    |                          | none      | DEF  | nf pg                            | none_applies
+3  | fx   | x:no                     | supported | DEF  | e nf pg x:no                     | whole_key_open
+4  | fx   | x:yes                    | none      | DEF  | nf pg                            | none_known
+5  | fx   |                          | supported | ASK  | e nf pg                          |
+6  | fx   | x:no fx:yes              | supported | EXC  | e fx:yes nf nx pg x:no           |
+7  | fxy  | x:no y:no                | supported | ASK  | e nf pg x:no y:no                |
+8  | fxy  | y:yes                    | supported | EXC  | e nf nx ny pg y:yes              |
+9  | fxy  | x:no y:no xy:yes         | supported | EXC  | e nf nx ny pg x:no xy:yes y:no   |
+10 | fxy  | fxy:no                   | supported | DEF  | e fxy:no nf pg                   | none_applies
+11 | fxy  | xy:no                    | supported | DEF  | e nf pg xy:no                    | whole_key_open
+12 | fxy  | x:yes fxy:no             | supported | ASK  | e fxy:no nf pg x:yes             |
+13 | fxy  | xy:yes xy:no             | supported | ASK  | e nf pg xy:no xy:yes             |
+14 | fxy  | xy:yes                   | in_doubt  | ASK  | e nf pg xy:yes                   |
+15 | fxy  | xy:yes swapped           | supported | ASK  | swapped e nf pg xy:yes           |
+16 | fxy  | xy:maybe                 | supported | ASK  | e nf pg xy:maybe                 |
+17 | fxy  | comma                    | supported | ASK  | e nf pg                          |
+18 | fxy  | xy:yes                   | held      | HELD | e nf pg xy:yes                   |
+19 | fxy  | fxy:no                   | older     | DEF  | e fxy:no nf pg                   | none_applies
+20 | fxy  | x:no y:no xy:yes         | none      | DEF  | nf pg                            | none_known
+21 | fxyz | x:no y:no z:no xy:yes    | supported | EXC  | e nf nx ny nz pg x:no xy:yes y:no z:no |
+22 | fxyz | x:no y:no z:no xy:no     | supported | ASK  | e nf pg x:no xy:no y:no z:no     |
+23 | fxyz | fwxyz:no                 | supported | DEF  | e fwxyz:no nf pg                 | none_applies
+24 | fx   | bad                      | supported | abstain unknown_fact conflict:namespace:f | bad nf nx |
+25 | f    | p2                       | none      | abstain unknown_partition conflict:partitioned_upstream:g | nf p2 pg |
+26 | xf   | x2 x:no                  | supported | DEF  | e nf nx pg x2 x:no               | whole_key_open
+27 | fxy  | x:no                     | supported | ASK  | e nf pg x:no                     |
+28 | fxy  | fxy:yes                  | older     | HELD | e fxy:yes nf pg                  |
+29 | fx   | fx:no                    | supported | DEF  | e fx:no nf pg                    | none_applies
+30 | fx   | f>k:yes kx:yes x:no      | supported | DEF  | e kx:yes nf pg x:no              | whole_key_open
+31 | fxy  | x:no x>m:yes m:yes y:yes | supported | EXC  | e nf nx ny pg y:yes              |
+32 | fxy  | x:no x>m:yes m:yes       | supported | ASK  | e m:yes nf pg x:no x>m:yes       |
+33 | fxy  | twice                    | supported | ASK  | e nf pg                          |
+34 | fxy  | deep                     | supported | ASK  | e nf pg                          |
+35 | fx   | x:yes                    | old_text  | DEF  | nf pg                            | none_known
+36 | fxy  | group_inside xy:yes      | supported | ASK  | group_inside e nf pg xy:yes      |
+37 | fxy  | fxy:no xy:yes            | held      | HELD | e fxy:no nf pg xy:yes            |
+"""
+RECORDS = {
+    "none": [], "supported": [("e", exception(), "supported")], "in_doubt": [("e", exception(), "supported")],
+    "held": [("e", exception(), "held")], "older": [("e", exception(OLD), "earlier")],
+    "old_text": [("e", dict(exception(), unless="another_key_field_belongs_to_one_group"), "supported")]}
+
+
+def written(name):
+    """The fact that a short name stands for."""
+    if name in ODD:
+        return ODD[name]
+    left, value = name.split(":")
+    fields, _, group = left.partition(">")
+    return step(fields if len(fields) == 1 else list(fields), group or "g", value)
+
+
+def setting(key, more=""):
+    """Facts for the key fields, one letter each, and the ones in ``more``."""
+    return {"nf": fact("f", "namespace", "local_to:g"), "pg": fact("g", "partitioned_upstream", "no"),
+            **{"n" + k: fact(k, "namespace", "global") for k in key if k != "f"}, **{name: written(name) for name in more.split()}}
+
+
+def answer(result, key):
+    """(verdict, reason, needs) of a short result."""
+    asked = spelled(key) if len(key) > 2 else key.replace("f", "")
+    return {"DEF": DEFECT, "EXC": EXCEPTED, "HELD": HELD, "ASK": ASKS[:2] + (f"fact:belongs_to_one:{asked}:g",)}.get(
+        result) or tuple(result.split())
+
+
+def look(key, facts, record="supported", doubt=()):
+    return apply(LESSON, event(*key), facts, SCOPE, exceptions=RECORDS[record], in_doubt=doubt)
+
+
+class Joint(unittest.TestCase):
+    """Facts about several key fields together, and what a finding says about the exception."""
+
+    def test_every_example(self):
+        for row in ROWS.strip().splitlines():
+            number, key, more, record, result, names, known = (cell.strip() for cell in row.split("|"))
+            with self.subTest(number):
+                doubt = {("fields:" + spelled("xy"), "belongs_to_one:g")} if record == "in_doubt" else ()
+                got = look(key, setting(key, more), record, doubt)
+                self.assertEqual((says(got), named(got)), (answer(result, key), set(names.split())))
+                self.assertEqual(got.get("exception", ""), known)
+                binds = result in ("DEF", "ASK", "HELD")
+                self.assertEqual(got["bindings"], {"$f": "f", "$g": "g"} if binds else {})
+                self.assertEqual(got["check"] is not None, result == "DEF")
+
+    def test_long_chains_into_and_out_of_a_joint_fact(self):
+        for length in (2, 4, 8, 16, 32):
+            def run(first, last, mark):
+                names = [first, *(f"{mark}{i}" for i in range(1, length)), last]
+                return {f"{mark}{i:02}>": step(a, b) for i, (a, b) in enumerate(zip(names, names[1:]))}
+            for links in ({**run("x", "m", "a"), **run("y", "k", "b"), "joint": step(["m", "k"], "g")},
+                          {"joint": step(["x", "y"], "c"), **run("c", "g", "c")}):
+                others = {f"d{i:02}": step(f"d{i}", f"d{i + 1}") for i in range(len(links))}
+                facts = {**setting("fxy"), **links, **others}
+                got = look("fxy", facts)
+                self.assertEqual((says(got), named(got)), (EXCEPTED, {"e", "nf", "nx", "ny", "pg", *links}))
+                for cut in links:
+                    got = look("fxy", {k: f for k, f in facts.items() if k != cut})
+                    self.assertEqual(says(got), answer("ASK", "fxy"), (length, cut))
+                    self.assertFalse(named(got) & {cut, *others})
+
+    def test_the_boundary_set(self):
+        """One change at a time: a cut, a deciding fact, a harmless one, a contradiction, no answer, and the smallest flips."""
+        for more, result, known in (
+                ("x:no y:no xy:yes", "EXC", None), ("x:no y:no", "ASK", None),                   # whole, cut
+                ("x:no y:no xy:no", "DEF", "whole_key_open"),                                    # the deciding fact
+                ("x:no y:maybe xy:yes", "EXC", None), ("x:no y:no xy:yes w:no", "EXC", None),    # harmless ones
+                ("x:no y:no xy:yes xy:no", "ASK", None), ("", "ASK", None),                      # contradiction, nothing known
+                ("fxy:no", "DEF", "none_applies"), ("fxy:yes", "EXC", None),                     # one word flips the verdict
+                ("fxy:no y:yes", "ASK", None)):
+            got = look("fxy", setting("fxy", more))
+            self.assertEqual((says(got), got.get("exception")), (answer(result, "fxy"), known), more)
+
+    def test_without_an_exception_joint_facts_change_nothing(self):
+        for key in ("f", "fx", "fxy"):
+            plain = look(key, setting(key), "none")
+            for more in ("xy:yes", "fxy:yes", "fxy:no x:yes", "swapped", "deep"):
+                self.assertEqual(look(key, setting(key, more), "none"), plain)
+                self.assertEqual(look(key, setting(key, more), "old_text"), plain)
+
+    def test_text_that_names_no_fields_says_nothing(self):
+        for text in ("", "[]", '["x"]', '["x",""]', '["x",1]', '["x","x"]', '{"x":1}', '["x","y"', "[" * 200000, "1" * 5000):
+            facts = dict(setting("fxy"), odd=dict(step(["x", "y"], "g"), subject="fields:" + text))
+            self.assertEqual(look("fxy", facts), look("fxy", setting("fxy")), text[:20])
+        # Another spelling of the same fields is a malformed fact about them.
+        for text in ('["y","x"]', '["x", "y"]', '["\\u0078","y"]'):
+            got = look("fxy", dict(setting("fxy", "xy:yes"), odd=dict(step(["x", "y"], "g"), subject="fields:" + text)))
+            self.assertEqual((says(got), named(got)), (answer("ASK", "fxy"), {"e", "nf", "pg", "xy:yes", "odd"}), text)
+        # Names in another script are written as they are.
+        far, facts = "\u0634", {k: f for k, f in setting("fx").items() if k != "nx"}
+        facts.update(n=fact(far, "namespace", "global"), j=step(["f", far], "g"))
+        self.assertIn(far, facts["j"]["subject"])
+        self.assertEqual(says(look(["f", far], facts)), EXCEPTED)
+
+    def test_the_lowest_statement_in_key_order_is_shown(self):
+        got = look("fxy", setting("fxy", "x>b:yes y>a:yes ax:yes by:yes"))
+        # From x and y come first b, then a. The statement with x is lower than the one with b and y.
+        self.assertEqual(named(got), {"e", "nf", "nx", "ny", "pg", "y>a:yes", "ax:yes"})
+
+    def test_taking_away_facts_that_are_not_named_changes_nothing(self):
+        draw, reasons, removed = Random(20261231), Counter(), 0
+
+        def core(finding):
+            return {k: v for k, v in finding.items() if k != "consumed"}
+        for _ in range(300):
+            key, likely = draw.sample("fxyz", draw.randint(1, 4)), draw.choice([.05, .1, .5])
+            facts = {f"n{k}{i}": fact(k, "namespace", "local_to:g" if k == "f" else draw.choice(["global"] * 6 + ["local_to:g", "local_to:h", "banana"]))
+                     for k in key for i in range(draw.choice([1] * 7 + [2]))}
+            facts.update({f"p{g}{i}": fact(g, "partitioned_upstream", draw.choice(["no"] * 9 + ["yes", "maybe"]))
+                          for g in "gh" for i in range(draw.choice([1, 1, 1, 2]))})
+            for i in range(draw.choice([0, 3, 6, 10])):
+                fields, value = draw.sample("fxyzmk", draw.choice([1, 1, 2, 3])), "no" if draw.random() < likely else "yes"
+                facts[f"s{i}"] = step(fields if len(fields) > 1 else fields[0], draw.choice("gghmk"), draw.choice([value] * 9 + ["maybe"]))
+            others = [k for k in key if k != "f"]
+            if others and draw.random() < .2:
+                facts["o"] = step(others if len(others) > 1 else others[0], "g", "no")
+            record = draw.choice(["supported", "supported", "held", "none"])
+            doubt = {(f["subject"], f["predicate"]) for f in facts.values() if draw.random() < .02}
+            whole = look(key, facts, record, doubt)
+            reasons[whole.get("exception", whole["reason"])] += 1
+            unnamed = [k for k in facts if k not in whole["consumed"]]
+            for gone in [{k} for k in unnamed] + [set(unnamed), {k for k in unnamed if draw.random() < .5}]:
+                removed += 1
+                less = look(key, {k: f for k, f in facts.items() if k not in gone}, record, doubt)
+                self.assertEqual(core(less), core(whole), (key, facts, gone))
+        self.assertGreater(removed, 1000)
+        for reason in ("exception", "exception_unknown", "exception_held", "unknown_fact", "unknown_partition", "none_known",
+                       "none_applies", "whole_key_open"):
+            self.assertGreater(reasons[reason], 5, reason)
 
 
 class Journal(unittest.TestCase):
@@ -265,6 +453,29 @@ class Journal(unittest.TestCase):
         self.assertTrue(any(k[:1] == "[" and json.loads(k)[3] == "a" for k in named(got)))
         self.world.release_root(ME, SCOPE, "root-a", "seen twice")
         self.assertEqual(says(self.ask()), EXCEPTED)
+
+    def test_a_withdrawn_content_of_a_disputed_record_is_absent(self):
+        """Three contents came under one name. The two that are left are about other lessons."""
+        today = self.ask()
+        for root, lesson in (("r0", LESSON), ("r1", OLD), ("r2", dict(LESSON, lineage="L3"))):
+            self.world.admit_evidence(Key(ME, "exceptions", EXCEPTION, "E", 1), "observation", SCOPE, exception(lesson), {"provider": "x"},
+                                      "supported", root=root)
+        self.assertEqual(says(self.ask())[:2], HELD[:2])
+        self.world.revoke_root(ME, SCOPE, "r0")
+        self.assertEqual(self.ask(), today)
+
+    def test_a_joint_fact_from_proposal_to_withdrawal(self):
+        self.put("nd", fact("day", "namespace", "global"))
+        self.add_exception()
+        pair, whole, seen = ["day", "warehouse"], ["day", "order_no", "warehouse"], []
+        for change in (lambda: self.put("j1", step(pair, "shop"), "proposed"), lambda: self.put("j2", step(pair, "shop")),
+                       lambda: self.put("j3", step(pair, "shop", "no")), lambda: self.take("j3"), lambda: self.take("j2"),
+                       lambda: self.put("k", step(whole, "shop", "no")), lambda: self.world.withdraw(ME, "exceptions", "exceptions/E", 1)):
+            change()
+            got = self.ask(event("day", "warehouse", "order_no"))
+            seen.append(got.get("exception", got["reason"]))
+        self.assertEqual(seen, ["exception_unknown", "exception", "exception_unknown", "exception", "exception_unknown", "none_applies",
+                                "none_known"])
 
     def test_an_exception_to_the_earlier_revision_is_held(self):
         self.put("a", step("warehouse", "shop"))

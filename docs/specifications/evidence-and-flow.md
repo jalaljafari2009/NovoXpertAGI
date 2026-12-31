@@ -242,19 +242,44 @@ A missing fact is unknown, never false. A malformed fact also blocks a valid one
 
 ### An exception to a lesson
 
-A lesson says: leave the group out of the key, and rows are lost. That is wrong where another key field already fixes the group, for example when one warehouse belongs to one shop. Such an exception is a record of its own, `novoxpert.exception/1`, with the digest of the lesson and `unless: the_key_already_belongs_to_one_group`. The lesson is not changed. The relation itself is a fact with the predicate `belongs_to_one:<group>` and the value `yes` or `no`. It may run over several facts, in one direction only.
+A lesson says: leave the group out of the key, and rows are lost. That is wrong where the key already fixes the group, for example when one warehouse belongs to one shop. Such an exception is a record of its own, `novoxpert.exception/1`, with the digest of the lesson and `unless: the_key_already_belongs_to_one_group`. The lesson is not changed.
 
-| Exception | Some other key field belongs to one group | Not known | None does |
+What fixes what is a fact with the predicate `belongs_to_one:<group>` and the value `yes` or `no`:
+
+- **One field.** Subject `field:warehouse`. Two rows with the same warehouse have the same group.
+- **Several fields together.** Subject `fields:["day","warehouse"]`. Two rows that are equal in all of them have the same group. The names are sorted by code point, without spaces and with only the escapes that JSON requires. Another spelling of the same fields is malformed. Text that is no list of at least two different names says nothing.
+
+A relation may run over several facts, in one direction only. It may pass through joint facts.
+
+| Exception | The key fixes the group | Not known | It does not |
 |---|---|---|---|
 | Supported | `inapplicable`, reason `exception` | `abstain`, reason `exception_unknown` | `predicted_defect` |
 | In doubt now, or made for an earlier revision of the lesson | `abstain`, reason `exception_held` | `abstain`, reason `exception_held` | `predicted_defect` |
 | Withdrawn, or only proposed | As without it | As without it | As without it |
 
-A missing, malformed or disputed fact is not known. A direct `no` against a path of `yes` is not known either. A predicted defect on another key field still wins. `consumed` names the exception and the facts that decided.
+"It does not" needs a `no` about all other key fields together, or about more fields than these. Single `no`s are not enough, because several fields can fix the group that no single one fixes. A missing, malformed or disputed fact is not known. A `no` against a path of `yes` is not known either. A predicted defect on another key field still wins. `consumed` names the exception and the facts that decided.
 
-[lesson_journal.py](../../core/orchestration/lesson_journal.py) reads the lesson, its facts and its exceptions from the world journal. It uses supported records only. Disputed facts and facts on hold count as malformed.
+With two key fields, `needs` asks about the other field. With three or more it asks once about the whole key, for example `fact:belongs_to_one:["day","order_no","warehouse"]:shop`. Put to a person: "Can two rows with the same day, order number and warehouse belong to different shops?" Yes means the value `no`.
 
-**Limits.** An exception makes the lesson ask where it accused before, until the relation is stated. It has one form, one level and no exception of its own. Nobody finds exceptions here: they are supplied. All test cases are invented. A plain list of rules with sources can do the same.
+Every `predicted_defect` says in the field `exception` what is known. No other finding has the field. A finding without it is older and says nothing about it.
+
+| `exception` | Meaning |
+|---|---|
+| `none_known` | No exception counts, and the key has two or more fields |
+| `none_applies` | The key has one field, or an exception counts and a `no` is stated about the whole key |
+| `whole_key_open` | An exception counts, but nobody has said whether the accused field and the others fix the group together |
+
+[lesson_journal.py](../../core/orchestration/lesson_journal.py) reads the lesson, its facts and its exceptions from one scope of the world journal. It gives no finding unless the lesson is supported, and it leaves proposed records out. Disputed facts and facts on hold count as malformed. There `consumed` names records, so the order of arrival does not show.
+
+**Limits**
+
+1. With three or more key fields the lesson finds the place and asks. The answer is the judgement of the person who gives it.
+2. `whole_key_open` can be a false accusation.
+3. It asks in some cases where the stated facts already prove the defect.
+4. Without an exception that counts, joint facts change nothing.
+5. What the accused field alone belongs to is not followed when that field is part of the start. A relation that needs such a step is not seen.
+
+An exception has one form, one level and no exception of its own. Exceptions are supplied, not found. All test cases are invented. A plain list of rules with sources can do the same.
 
 ```sh
 python -B -m unittest discover -s tests/unit -p test_lesson_exception.py -v
