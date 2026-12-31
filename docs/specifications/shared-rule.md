@@ -15,7 +15,29 @@ python -B applications/cli/v3.py share --world alice.sqlite3 --rule brother daug
 - **Another result beside the rule** does not stop `share`, as long as `ask` answers with this rule. `share` then tells you which result that is and who gave it, below the content of the file (on standard error). It is not in the file, so the receiver does not learn of it from you. If a result that nobody confirmed could stop `share`, anybody could block you by sending one. The receiver decides on their own evidence anyway.
 - **`receive`** shows the rule `before` and `after` and writes nothing. It stores the file only with `--accept`, because a person decides what comes in.
 - **`--from`** is the name that Ben knows Alice by. The file must carry the same name, and only the name from the command is stored.
+- **`--digits "12345 ..."`** with `receive` stores nothing unless the file has these [30 digits](#compare-by-voice).
 - **`--withdraw`** takes back everything that was ever shared of this rule under this name. It also works after the rule is gone from Alice's own brain. `withdraw` reminds her with `takeback_to_send`.
+
+## Compare by voice
+
+Somebody could send Ben a file and write "from alice" on it. With one call the two find out whether Ben has the file that Alice means.
+
+1. Alice runs `share --out lesson.json`. Below the content it prints 30 digits, for example `40718 22957 03316 58124 90063 77245`. She sends the file.
+2. Ben runs `receive` without `--accept`. It prints the 30 digits of the file that he has.
+3. Ben calls Alice **on a number that he already had**, not on one that came with the file. Alice reads all 30 digits aloud, and Ben compares each one.
+4. Ben can also type what he hears. The program then compares and refuses any other file:
+
+```sh
+python -B applications/cli/v3.py receive --world ben.sqlite3 --file lesson.json --from alice --digits "40718 22957 03316 58124 90063 77245" --accept
+```
+
+- Spaces and dashes do not matter. All 30 digits are needed, because the first few are easy to imitate.
+- Digits that come in the same message as the file show nothing. Whoever changed the file can write new digits.
+- The digits cover every byte of the file. If a mail program or an editor adds a line end, they differ, although `receive` would still read the file. Ask Alice to send it again, for example in a zip file.
+- Every file has digits of its own, so a takeback needs a call too.
+- The digits show that both have the same file. They do not show that the rule is true.
+
+The digits are the SHA-256 of the line `novoxpert.file-digits/1`, a line feed and the bytes of the file, as a number, of which the last 30 decimal digits are taken. They are not in the file and not in the journal. The `digest` in the file is something else: it finds a change by accident.
 
 ## Try it with two people
 
@@ -60,6 +82,7 @@ A takeback has the kind `withdrawal` and lists `checks` instead of `teachings`. 
 | `changed_file` | The content does not fit its digest, or is written differently, for example with a field given twice |
 | `unknown_format`, `unknown_field`, `malformed_file`, `file_too_large`, `not_a_shared_rule` | It is not a file of this form |
 | `other_sender`, `other_scope` | The file names another person or scope than the command |
+| `other_digits`, `digits_incomplete` | The file does not have the digits typed with `--digits`, or not all 30 were typed |
 
 A refused file stores nothing, and the refusal repeats nothing from it.
 
@@ -125,7 +148,7 @@ If a command is interrupted, run it again.
 
 ## What this does not prove
 
-- **A name is not a proof of identity, and there is no signature.** The digest finds a change by accident. Somebody who changes a file on purpose can calculate it again. Ben has to know who sent the file. `share` and `receive` both show the `digest`, so the two can compare it over the phone.
+- **A name is not a proof of identity, and there is no signature.** The digest finds a change by accident. Somebody who changes a file on purpose can calculate it again. Ben has to know who sent the file, for example because he [compared the 30 digits in a call](#compare-by-voice).
 - **A sender can invent origins and checks.** The digest of a story cannot be checked by somebody who does not have the story. That is why received rules never confirm each other.
 - **A digest can be tested by guessing.** Whoever has a text, or can guess a very short one, can find out whether its digest is in the file.
 - **A reworded story is a new origin,** as everywhere else in this project.
