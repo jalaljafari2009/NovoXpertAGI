@@ -86,6 +86,26 @@ def origin_roots(world: World, owner, scope, kind, name) -> set:
             if (o["payload"]["kind"], o["payload"]["name"]) == (kind, name)}
 
 
+def same_text(world: World, owner, scope, story) -> dict:
+    """{"same_text": the other names of this text and one sentence for a person}, or nothing if there is no other name.
+
+    Also nothing once the text is withdrawn, because then it does not count at all.
+    """
+    told = {(p["source"], p.get("region_digest")): r["key"] for r, _ in graph(world, owner, scope)
+            if (p := r["payload"]).get("source")}
+    texts = {}
+    for (name, _), key in told.items():
+        texts.setdefault(name, set()).add(world.provenance(key, to_bind=True).get("text_digest"))
+    own = {text for text in texts.pop(story, ()) if text and "text:" + text not in revoked(world, owner, scope)}
+    names = sorted(name for name, found in texts.items() if found & own)
+    if not names:
+        return {}
+    others = " and ".join(filter(None, (", ".join(f'"{n}"' for n in names[:-1]), f'"{names[-1]}"')))
+    count, fall = ("both count", "both") if len(names) == 1 else ("all count", "all")
+    return {"same_text": {"names": names, "note":
+            f'"{story}" is the same text as {others}: {count} once, and withdrawing one withdraws {fall}.'}}
+
+
 def open_reference(world: World, owner, scope, text):
     _open_origin(world, owner, scope, reference_root(text), text, "reference")
 
