@@ -54,6 +54,8 @@ The approval is `(destination, digest)`. The digest is the SHA-256 of the canoni
 
 **Replay protection** is a per-claim monotonic floor, not a nonce or a clock. A withdrawal that arrives before its lesson still blocks every lesson at or below its revision, also after a restart. A replay of an old revision is `stale`. Withdrawing one publisher's lineage never affects another publisher's copy in the same scope. Status strings are fixed. A rejection never echoes record content.
 
+**What still stands after a withdrawal.** A withdrawal stops only the copy that `exchange.py` keeps. If the recipient also stored the lesson as a record of the journal, under `peer:<publisher>` and the lineage, that record goes on counting. The reply to the withdrawal names it in `still_stands`, with its state, the origins it rests on and the arguments with which `world.withdraw` removes it. Nothing is removed by itself. An empty list does not cover a lesson that was stored under another name.
+
 **Activation.** `Recipient.review` passes a deep copy to a recipient-owned check. Only the value `True` activates. If the stored copy changed while the check ran, activation is refused. `classify` uses only an active record and the recipient's own field types.
 
 ## 4. What never leaves an owner
@@ -70,7 +72,7 @@ A withdrawal cannot recall copies already made elsewhere. The owner preview must
 
 ## 5. Privacy tests
 
-**Existing today** in [test_exchange.py](../../tests/integration/test_exchange.py) (G6, seven tests): restart survival, withdrawal before delivery, an early withdrawal that keeps a later lesson inactive, stale replay after a restart, independent lineages, a failed check with conflict and eight malformed deltas, and export binding to bytes and destination. [test_export_approval.py](../../tests/privacy/test_export_approval.py) checks that relabelling the destination voids an approval on each route.
+**Existing today** in [test_exchange.py](../../tests/integration/test_exchange.py) (G6, ten tests): restart survival, withdrawal before delivery, what still stands after a withdrawal, a newer revision and another scope that do not fall under it, an early withdrawal that keeps a later lesson inactive, stale replay after a restart, independent lineages, a failed check with conflict and eight malformed deltas, and export binding to bytes and destination. [test_export_approval.py](../../tests/privacy/test_export_approval.py) checks that relabelling the destination voids an approval on each route.
 
 **Added with this proposal, passing on current code. P1 to P9 needed no behaviour change**, in [test_exchange_privacy.py](../../tests/privacy/test_exchange_privacy.py):
 

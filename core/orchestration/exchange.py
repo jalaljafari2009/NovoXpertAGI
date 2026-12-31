@@ -93,6 +93,16 @@ def prepare(record, destination, approval, policy: Policy):
     return deepcopy(record)
 
 
+class Reply(str):
+    """What became of a received record, one of the fixed words.
+
+    still_stands: after a withdrawal, the records that this journal still holds under its publisher and lineage,
+    up to its revision. Each has its state, the origins it rests on, and the arguments with which
+    ``World.withdraw`` removes it. None: not a withdrawal, or rejected, so nobody looked.
+    """
+    still_stands = None
+
+
 class Recipient:
     """One recipient node whose state lives in a world journal file."""
 
@@ -116,10 +126,28 @@ class Recipient:
             (self._owner, publisher, lineage, scope, high, revoked,
              None if current is None else canonical(current), int(active)))
 
-    def receive(self, record, authenticated_publisher):
+    def receive(self, record, authenticated_publisher) -> Reply:
         policy = self._policy.valid(record)
         if policy is None or authenticated_publisher != record.get("publisher"):
-            return "rejected"
+            return Reply("rejected")
+        reply = Reply(self._receive(record))
+        if record["kind"] == "withdrawal":
+            reply.still_stands = self._still_stands(record)      # Only now, so that the withdrawal is stored in any case.
+        return reply
+
+    def _still_stands(self, record):
+        """Nothing is removed here. That is for the owner to decide."""
+        out = []
+        for item in self._world.project(self._owner, record["scope"])["records"]:
+            _, store, _, name, revision = json.loads(item["key"])
+            if (store.partition(":")[2], name) == (record["publisher"], record["lineage"]) and revision <= record["revision"]:
+                sets = self._world.bound_to(item["key"])
+                counts = self._world._standing(self._owner, record["scope"])[0] if sets else ()
+                out.append({"record": item["key"], "state": item["state"], "rests_on": [c for c in sets if set(c) <= counts],
+                            "withdraw": [self._owner, store, store + "/" + name, revision]})
+        return out
+
+    def _receive(self, record):
         ident = (record["publisher"], record["lineage"], record["scope"])
         n = record["revision"]
         with self._world._transaction():

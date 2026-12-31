@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from core.orchestration import exchange
-from core.orchestration.world import World
+from core.orchestration.world import Key, World
 
 SCOPE = "station-labels/v1"
 POLICY = exchange.Policy([
@@ -107,6 +107,53 @@ class Exchange(unittest.TestCase):
         self.assertIs(node.classify(SCOPE, A, A), True)  # other-lab's copy stays active.
         self.assertEqual(node.receive(dict(WITHDRAW, publisher="other-lab"), "demo-lab"),
                          "rejected")  # Identity must match the claimed publisher.
+
+    def store(self, world, publisher="demo-lab", revision=1, own=False, scope=SCOPE):
+        """The accepted lesson in the journal, on the origin that came with it and, if there is one, on an own origin."""
+        peer = {"provider": publisher, "supplier": publisher}
+        world.admit_evidence(Key("node-b", "peer:" + publisher, "origin/1", "seen", 1), "observation", scope, {"by": publisher},
+                             peer, root="seen by " + publisher)
+        if own:
+            world.admit_evidence(Key("node-b", "own", "origin/1", "seen", 1), "observation", scope, {"by": "node-b"},
+                                 {"provider": "node-b"}, root="seen here")
+        self.assertEqual(world.admit_evidence(
+            Key("node-b", "peer:" + publisher, exchange.SCHEMA, "label-dedup", revision), "lesson", scope, {"same": ["station", "number"]},
+            peer, clauses=[["seen by " + publisher], *([["seen here"]] if own else [])]).outcome, "imported")
+
+    def test_the_reply_to_a_withdrawal_names_what_still_stands(self):
+        for own in (False, True):
+            with self.subTest(own_support=own), World(":memory:") as world:
+                node = exchange.Recipient(world, "node-b", POLICY)
+                self.assertIsNone(node.receive(deepcopy(LESSON), "demo-lab").still_stands)      # Not a withdrawal: nobody looked.
+                self.assertTrue(node.review(local_check))
+                self.store(world, own=own)
+                self.store(world, "other-lab")                                                  # Under the same lineage. It stays.
+                before = world.project("node-b")
+                reply = node.receive(deepcopy(WITHDRAW), "demo-lab")
+                self.assertEqual((reply, world.project("node-b")), ("withdrawn", before))       # Naming removes nothing.
+                (left,) = reply.still_stands
+                key = Key("node-b", "peer:demo-lab", exchange.SCHEMA, "label-dedup", 1).text
+                self.assertEqual((left["record"], left["state"], left["rests_on"]),
+                                 (key, "proposed", [["seen by demo-lab"], *([["seen here"]] if own else [])]))
+                world.revoke_root("node-b", SCOPE, "seen by demo-lab")
+                again = node.receive(deepcopy(WITHDRAW), "demo-lab")                            # The same notice once more.
+                self.assertEqual((again, [found["rests_on"] for found in again.still_stands]), ("stale", [[["seen here"]]] if own else []))
+                self.assertEqual(world.withdraw(*left["withdraw"]), (key,))
+                self.assertEqual(node.receive(deepcopy(WITHDRAW), "demo-lab").still_stands, [])
+                self.assertEqual([r["origin"] for r in world.project("node-b")["records"] if r["kind"] == "lesson"], ["peer:other-lab"])
+
+    def test_a_newer_revision_does_not_fall_under_the_withdrawal(self):
+        node, world = self.node()
+        self.store(world, revision=2)
+        self.assertEqual(node.receive(deepcopy(WITHDRAW), "demo-lab").still_stands, [])
+        (left,) = node.receive(dict(WITHDRAW, revision=3), "demo-lab").still_stands
+        self.assertEqual(left["withdraw"][-1], 2)                       # Its own revision. ``withdraw`` knows no scope.
+        self.assertIsNone(node.receive(dict(WITHDRAW, revision=0), "demo-lab").still_stands)    # Rejected: nobody looked.
+
+    def test_a_lesson_in_another_scope_does_not_fall_under_the_withdrawal(self):
+        node, world = self.node()
+        self.store(world, scope="other-labels/v1")
+        self.assertEqual(node.receive(deepcopy(WITHDRAW), "demo-lab").still_stands, [])
 
     def test_failed_check_conflict_and_bad_input(self):
         node, _ = self.node()
