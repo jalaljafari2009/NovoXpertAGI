@@ -132,7 +132,8 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --rule brother d
 - `confirm` and `withdraw` act on one record. If several match, the command lists them and changes nothing. Choose with `--source` or `--record`.
 - A contested, disputed or unadmitted relation cannot be confirmed.
 - `teach` needs a story that is stored in the same scope, or `--reference TEXT` for a rule that comes from no story. One teaching makes a rule `provisional`, see [provisional and confirmed](#provisional-and-confirmed).
-- `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule. If several paths give the same answer, `facts` and `rules` are those of one of them.
+- `ask` changes nothing. It names who confirmed each relation it used, and the state and origins of each rule. If several paths give the same answer, `facts` and `rules` are those of one of them. It does not show what stands on other paths. Withdrawing a challenge or a teaching there can turn the answer into a conflict.
+- `missing` lists pairs of relations without a rule, never a missing relation. If the list is empty, no chain of at most four relations that this `ask` may use joins the two people. With `--source`, only relations of that source count.
 - **`ask` follows paths of at most four links.** If a longer path joins the two people too, `ask` says so in the field `search_limit`, whatever the status is:
 
   ```json
@@ -241,7 +242,7 @@ python -B applications/cli/v3.py withdraw --world world.sqlite3 --story story-1 
 
 - stops its confirmed relations, those of every renamed copy, and every rule taught on that text;
 - lists the other names in `same_origin` and counts what stopped;
-- is permanent in that scope. A copy that arrives later can be read, but `confirm` and `teach` refuse it with `source_withdrawn`.
+- is permanent in that scope. A copy that arrives later can be read, but `confirm`, `teach` and `challenge` refuse it with `source_withdrawn`. They say the same for the old name, whether the text was read again or not. `confirm` needs `--source` for that, otherwise it says `not_found`. For a name that never stood for a story, `teach` says `unknown_story`.
 
 `withdraw --reference TEXT` does the same for rules taught from a general reference. A rule stays while another teaching supports it, and it is gone with the last one. Afterwards it can be taught again on another story.
 
@@ -361,6 +362,8 @@ The entry also has the fields `taught_by`, `story` and `reference` of the first 
 1. An answer that needs no held rule is given, for example over another path. It comes without a word about the doubt, unless it rests on a rule [from a file](shared-rule.md#what-a-received-rule-may-do) while a rule of the owner is under doubt. Then `held` names that rule beside the answer.
 2. Two results against each other are a `conflict`, also when one of them is held. Doubt about one result does not make its rival right. Only a confirmed result that is not held answers beside a rival. In a conflict, a held rule that has a rival stands in `rules`, marked with `"held": true` and `challenged_by`. One without a rival stands in the field `held`.
 3. Otherwise the status is `held`. The field `held` then names the rules under doubt, and `rules` lists the other rules on the way, which are not under doubt. If another rule is missing on the same path too, it is `missing`, and `held` names the rule under doubt.
+
+The output need not show everything that stands in the way. Rules on another path or grouping can matter too.
 
 **What lifts a hold**
 

@@ -277,7 +277,9 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
     attrs = event.attrs
     if attrs["effect"] != "keep_unseen":
         return finding(lesson, event, "inapplicable", "effect", base)
-    if attrs["state_scope"] != "call" or attrs["order"] != "input":
+    if attrs["state_scope"] not in ("call", "unknown") or attrs["order"] not in ("input", "unknown"):
+        return finding(lesson, event, "inapplicable", "frame", base)       # Known, so there is nothing to ask.
+    if "unknown" in (attrs["state_scope"], attrs["order"]):
         return finding(lesson, event, "abstain", "unknown_frame", base, needs="frame")
     if attrs["uses_position"]:
         return finding(lesson, event, "inapplicable", "key_is_position", base)
