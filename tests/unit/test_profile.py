@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
 """Admission, support and lessons on one invented function. Fixture readings are declared fixtures."""
+from collections import Counter
 from dataclasses import replace
 import json
 from pathlib import Path
+from random import Random
 import sys
 import unittest
 
@@ -535,6 +537,42 @@ class Lessons(unittest.TestCase):
         for bad in (None, 5, {}, {k: v for k, v in good.items() if k != "subject"},
                     {k: v for k, v in good.items() if k != "value"}, dict(good, schema="x")):
             self.assertEqual(self.go(n=bad)["reason"], "unknown_fact", bad)
+
+    def test_a_result_names_the_facts_that_blocked_it(self):
+        good = fact("order_no", "namespace", "local_to:shop")
+        split = self.go(n=good, q=fact("shop", "partitioned_upstream", "maybe"))
+        self.assertEqual(split["needs"], "conflict:partitioned_upstream:shop")
+        self.assertTrue({"n", "p", "q"} <= set(split["consumed"]))
+        name = self.go(n=good, m=dict(good, value="banana"))
+        self.assertEqual(name["needs"], "conflict:namespace:order_no")
+        self.assertTrue({"n", "m"} <= set(name["consumed"]))
+        # The first key field is in conflict, the finding comes from the second one.
+        for value in ("banana", "local_to:shop"):
+            later = self.go(n=good, m=fact("region", "namespace", value))
+            self.assertEqual((later["verdict"], later["bindings"]["$f"]), ("predicted_defect", "order_no"))
+            self.assertTrue({"r", "m"} <= set(later["consumed"]), value)
+
+    def test_taking_away_facts_that_are_not_named_changes_nothing(self):
+        draw = Random(20261231)
+        values = {"namespace": ["global", "local_to:shop", "local_to:region", "local_to:depot", "banana", None],
+                  "partitioned_upstream": ["no", "no", "yes", "maybe", None]}
+        reasons, removed = Counter(), 0
+        for _ in range(600):
+            facts = {}
+            for key in "abcdefg"[:draw.randint(1, 7)]:
+                predicate = draw.choice(["namespace", "namespace", "partitioned_upstream"])
+                subject = draw.choice(["region", "order_no"] if predicate == "namespace" else ["shop", "shop", "depot", "region"])
+                facts[key] = fact(subject, predicate, draw.choice(values[predicate]), draw.choice(["shop-b"] * 5 + ["other"]))
+            whole = apply(lesson(), self.event, facts, "shop-b")
+            reasons[whole["reason"]] += 1
+            unnamed = sorted(set(facts) - set(whole["consumed"]))
+            for gone in [{k} for k in unnamed] + [set(unnamed)]:
+                removed += 1
+                self.assertEqual(apply(lesson(), self.event, {k: f for k, f in facts.items() if k not in gone}, "shop-b"),
+                                 whole, (facts, gone))
+        self.assertGreater(removed, 600)
+        for reason in ("guard_holds", "guard_false", "unknown_fact", "unknown_partition", "infeasible_probe"):
+            self.assertGreater(reasons[reason], 5, reason)
 
     def test_a_check_that_separates_nothing_is_no_finding(self):
         facts = dict(self.whole, n=fact("order_no", "namespace", "local_to:shop"))
