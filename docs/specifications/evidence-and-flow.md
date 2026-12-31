@@ -54,6 +54,17 @@ A plain record is withdrawn by its name. If the same receipt was stored a second
 - A record that names an unknown source waits in quarantine and is admitted when the source arrives.
 - **Contents that contradict each other** support nothing: two texts of one origin, or two contents under one record name. What was made from them [waits](#contents-that-contradict-each-other).
 
+**One fact with two complete reasons,** (a and b) or (c and d). It stands as long as one of them is complete. What is left of both never makes a reason together. What happens when c depends on a is decided by the kind of copy:
+
+| Withdrawn | c is a source of its own | c was made from a | c is the text of a under another name |
+|---|---|---|---|
+| a | The fact stands through c and d | It falls, because c falls with a | It falls, because the text is withdrawn |
+| c | It stands through a and b | It stands through a and b. The original stays | It falls, because the text is withdrawn |
+| a and c | It falls | It falls | It falls |
+| b and d | It falls | It falls | It falls |
+
+Another fact beside it changes none of these, and a withdrawal that concerns only the other fact changes nothing that `ask` says about this one.
+
 **File format.** A journal without bindings keeps schema `novoxpert.world.v1` and projects as before. The first binding or root revocation makes it `novoxpert.world.v2`. Older code refuses that file, because it would ignore the revocations.
 
 ### Who may withdraw
