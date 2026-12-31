@@ -22,7 +22,8 @@ The index is derived data in the same file, in the tables ``ix_*``:
 * It is written in the transaction of the record. An old journal gets it with its first write.
 * It carries the ``generation`` of the journal. After a write by code without an index the two
   differ. A reader then reads everything, and the next write builds the index again.
-* Deleting the tables loses nothing.
+* Deleting the tables, or one of them, loses nothing. Rows that somebody deletes from them are not
+  missed: counting them would take as long as a question, and longer with every record.
 
 A record is ``odd`` when it has a fault in shape.py. It supports nothing, but every slice of its
 scope takes it in, so that each command can name it. That is limited by MAX_ODD, and beyond it
@@ -190,8 +191,10 @@ class Index:
         return self._db.execute("SELECT value FROM meta WHERE key='generation'").fetchone()[0]
 
     def current(self):
-        """Is there an index of this version that has seen every write?"""
-        return self._exists("ix_meta") and dict(self._db.execute("SELECT key, value FROM ix_meta")) == {
+        """Is there a whole index of this version that has seen every write? Its rows are not counted."""
+        tables, = self._db.execute(
+            "SELECT COUNT(*) FROM main.sqlite_master WHERE type='table' AND name IN ('ix_meta', 'ix_key', 'ix_look')").fetchone()
+        return tables == len(_TABLES) and dict(self._db.execute("SELECT key, value FROM ix_meta")) == {
             "version": VERSION, "generation": self._generation()}
 
     def _stored(self):

@@ -113,11 +113,11 @@ The index only chooses which records are read. For every record it stores what t
 
 - **It holds no answer and no state,** so there is nothing in it that could become wrong after a withdrawal.
 - **It is written in the same transaction as the record.** After a write by older code without the index, the numbers of the last write differ. A reader then reads everything, and the next write builds the index again.
-- **Deleting the `ix_*` tables loses nothing.** The next write builds the same index.
+- **Deleting the `ix_*` tables, or one of them, loses nothing.** Commands then read everything, and the next write builds the same index.
 - **A command that only reads writes nothing.** On a journal without an index it reads everything, as before.
 - **A record of a form that the index does not know is read with every request of its scope.** What is well formed in it is filed as usual. Above 100 such records a request reads the whole journal and says so in `read_everything`. The ones that the owner has withdrawn do not count.
 - **A record made from another one is read together with it,** in both directions and over any number of steps, and so are records that say the same.
-- **`ask` still says when a longer path exists.** The slice holds the paths of up to four links and one longer path, if there is one among at most 5,000 relations. If that does not settle it, `search_limit` says `"determined": false`.
+- **`ask` still says when a longer path exists.** The slice holds the paths of up to four links and one longer path, if there is one among at most 5,000 relations. If that does not settle it, `search_limit` says `"determined": false`. **Here the index knows less than the whole journal does:** without it the same question is settled.
 - Journals of up to 64 records are read whole, because it is faster.
 
 ## How equality was tested
@@ -135,7 +135,7 @@ The index only chooses which records are read. For every record it stores what t
 - **A source that very many rules rest on is still slow to withdraw.** That is [T46](../../../docs/TASKS.md) and was not measured here. Withdrawing a whole package is such a case.
 - **The hint of `ask` can take long.** Its time depends on the number of sources on hold that could help, up to 8, and hardly on the size of the journal.
 - The lists of withdrawals are read whole, so the time grows with their number.
-- A row that somebody changes by hand, without a new number for the last write, is not noticed.
+- **A row that somebody changes or deletes by hand is not noticed,** in the journal without a new number for the last write, or in the index. With missing index rows an answer can be wrong without a word. Counting the rows at every start would notice it, but takes about 65 ms with 100,000 records, nearly as long as the question itself, and grows with the journal. If in doubt, delete the `ix_*` tables.
 - **Do not compare with the 16 ms for repeated questions in Parallel-01.** Those used kept answers, which this index leaves out.
 - The journals are invented and regular: small families, eight rules, few sources per rule. Real ones can be less even.
 - One computer: Windows, Python 3.13, 4 processors. Starting Python is not included. Times from another computer cannot be compared.

@@ -403,6 +403,24 @@ class SameWithAndWithout(unittest.TestCase):
         self.assertTrue(current)
         self.assertEqual(old, new)
 
+    def test_one_missing_table_is_built_again(self):
+        history = self.small()
+        path, _ = history.paths
+        answer = self.ask(path)
+        for table in ("ix_look", "ix_key", "ix_meta"):
+            with self.subTest(table):
+                with World(path) as w:
+                    w._db.execute("DROP TABLE " + table)
+                before = Path(path).read_bytes()
+                self.assertEqual(self.ask(path), answer)            # It reads everything and writes nothing.
+                self.assertEqual(Path(path).read_bytes(), before)
+                with World(path) as w:
+                    w.revoke_root(v3.OWNER, SCOPE, "nothing, " + table)
+                one, other, current = built_again(path)
+                self.assertTrue(current and one)
+                self.assertEqual(one, other)
+                self.assertEqual(self.ask(path), answer)
+
     def test_another_writer_while_a_slice_is_open(self):
         for writer in (mock.patch.object(index_module, "SMALL", 0), without_index()):
             history = self.small()
