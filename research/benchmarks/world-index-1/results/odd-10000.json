@@ -2,13 +2,13 @@
  {
   "odd": 0,
   "question": {
-   "median_ms": 97.2,
-   "max_ms": 146.6,
+   "median_ms": 50.599999999999994,
+   "max_ms": 61.6,
    "runs": 10
   },
   "confirm": {
-   "median_ms": 60.5,
-   "max_ms": 70.5,
+   "median_ms": 28.1,
+   "max_ms": 36.1,
    "runs": 10
   },
   "reads_everything": false
@@ -16,13 +16,13 @@
  {
   "odd": 1,
   "question": {
-   "median_ms": 107.4,
-   "max_ms": 127.1,
+   "median_ms": 49.0,
+   "max_ms": 55.9,
    "runs": 10
   },
   "confirm": {
-   "median_ms": 76.65,
-   "max_ms": 88.8,
+   "median_ms": 29.9,
+   "max_ms": 40.8,
    "runs": 10
   },
   "reads_everything": false
@@ -30,13 +30,13 @@
  {
   "odd": 10,
   "question": {
-   "median_ms": 138.0,
-   "max_ms": 311.3,
+   "median_ms": 62.599999999999994,
+   "max_ms": 78.0,
    "runs": 10
   },
   "confirm": {
-   "median_ms": 84.30000000000001,
-   "max_ms": 101.7,
+   "median_ms": 35.849999999999994,
+   "max_ms": 41.9,
    "runs": 10
   },
   "reads_everything": false
@@ -44,13 +44,13 @@
  {
   "odd": 100,
   "question": {
-   "median_ms": 329.5,
-   "max_ms": 348.5,
+   "median_ms": 150.0,
+   "max_ms": 181.8,
    "runs": 10
   },
   "confirm": {
-   "median_ms": 293.25,
-   "max_ms": 393.8,
+   "median_ms": 80.15,
+   "max_ms": 93.3,
    "runs": 10
   },
   "reads_everything": false
@@ -58,13 +58,13 @@
  {
   "odd": 101,
   "question": {
-   "median_ms": 20170.4,
-   "max_ms": 20480.0,
+   "median_ms": 30600.4,
+   "max_ms": 32524.0,
    "runs": 3
   },
   "confirm": {
-   "median_ms": 3998.1,
-   "max_ms": 4076.5,
+   "median_ms": 5157.8,
+   "max_ms": 5460.0,
    "runs": 3
   },
   "reads_everything": true
