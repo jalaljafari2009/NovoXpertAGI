@@ -69,12 +69,16 @@ The program does not show the digits of the key by itself, because copying them 
 | `other_key`, `other_purpose` | The signature names another key or another purpose. Anybody can write that, so it says nothing about who sent it |
 | `signature_does_not_fit` | One of the two was changed, they do not belong together, or the file was signed in another form, for example after an editor had saved it |
 | `signature_unreadable` | The `.sig` file is no signature |
-| `signature_not_checked` | `ssh-keygen` is missing or did not work. `--ssh-keygen` takes the full path of another one |
-| `unusable_name` | The name has a line break or nothing visible |
+| `signature_not_checked` | `ssh-keygen` is missing or did not work. Install or repair the OpenSSH client with the means of your system. Never run a program for this that came with a file or that somebody names in a message |
+| `other_program` | `--accept` together with `--ssh-keygen`. Only what the program of the system has checked is stored |
+| `unusable_name` | The name has a line break, a sign that turns the direction of writing, a character that is unknown here, or nothing visible |
+| `looks_like_another_name` | The name looks like one with a key. Is it really somebody else? |
+| `key_accepted_meanwhile` | Another command accepted a key for this name while this one ran. Run it again |
 
-All words in the last six rows are refusals. Nothing is stored then, not even a takeback.
+Every row that begins with one word is a refusal. Nothing is stored then, not even a takeback.
 
-- **Names.** `alice`, `Alice` and `alice` with an invisible character are one name. A letter of another alphabet that only looks the same is still another name, so read the sentence about names without a key.
+- **Names.** `alice`, `Alice` and `alice` with an invisible character are one name. If a name looks like one with a key after `I`, `l` and `1`, or `O` and `0`, are taken as equal, `receive` asks whether it is really somebody else, and stores the file only with `--another-person`. A letter of another alphabet that only looks the same is still another name. A name that is not plain ASCII is therefore shown a second time with codes, for example `(<U+0430>lice)`. Type the name yourself and do not copy it from a message.
+- **Another program.** With `--ssh-keygen` and a full path you can look at what another `ssh-keygen` says. That is worth only as much as that program, so nothing is stored under a name with a key.
 - **What came before the key stays.** `key --name` lists it in `stored_unsigned`. Ben asks Alice about each one and ends a wrong one with the printed command. `withdraw --from alice --unsigned` leaves her signed rules alone.
 - **Signed and unsigned are kept apart.** An unsigned file under Alice's name can neither take back nor contradict a signed teaching by its number. A signed takeback also ends what came unsigned under her name.
 - **Two names for one key** are allowed, for example `alice-2` when [a number is used twice](#one-number-one-teaching). They count as one person.
@@ -86,6 +90,8 @@ All words in the last six rows are refusals. Nothing is stored then, not even a 
 - **A copy can stop a signed rule.** If Ben accepts the same rule from Mallory and then her takeback, Alice's signed rule is on hold, by the rule for [equal copies](evidence-and-flow.md#copies-on-hold). `receive` says so before anything is stored: "This stops a rule signed by alice." `ask` names the origin that Ben can release.
 - **Replacing or blocking a key is not built.** If Alice loses her key or somebody steals it, tell Ben by phone. He cannot replace it in this journal yet.
 - **The signature is not kept.** The journal keeps the key that signed. Whoever wants to check again later has to keep both files.
+- **A signature names no receiver.** A file that Alice signed for Bob is also accepted by Ben.
+- **The look and `--accept` each read the file.** If somebody can change it in between, another content is stored than the one that Ben saw. With `--digits` only the file with these digits is stored.
 - **A signature does not show** who held the key, when it was made, whether a takeback was held back on the way, or whether the rule is true. It gives a rule no more weight: it is still `provisional`.
 
 ## Try it with two people

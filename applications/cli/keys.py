@@ -84,7 +84,7 @@ def key(world, owner, scope, schema, request):
                     "exists, answer n. Send only the file that ends in .pub. Then use key --mine with that file."}
     name = request["name"]
     if not signatures.usable_name(name):
-        return _refused("unusable_name", hint="The name has a line break or nothing that a person can see.")
+        return _refused("unusable_name", hint=signatures.UNUSABLE.format(signatures.shown(name)))
     found, refusal = _load(request["file"])
     if refusal:
         return refusal

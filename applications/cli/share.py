@@ -130,10 +130,10 @@ def share(world, owner, scope, schema, request):
 def _compare(sender, typed):
     """What the digits of the file are good for, in one sentence. The program cannot know whether anybody called."""
     if typed is not None:
-        return (f"This file has the digits that you typed. That shows something only if {sender} read them to you in a call "
-                "on a number that you already had.")
-    return (f"Call {sender} on a number that you already had, not one that came with the file, and compare these digits "
-            "with the ones that share printed there.")
+        return (f"This file has the digits that you typed. That shows something only if {signatures.shown(sender)} read them "
+                "to you in a call on a number that you already had.")
+    return (f"Call {signatures.shown(sender)} on a number that you already had, not one that came with the file, and compare "
+            "these digits with the ones that share printed there.")
 
 
 _NOT_SIGNED = {
@@ -143,7 +143,11 @@ _NOT_SIGNED = {
                  "who sent this. Call {name} on a number that you already had.",
     "other_purpose": "The signature names another purpose than a shared rule. It was not checked.",
     "signature_not_checked": "The signature was not checked: ssh-keygen is missing or did not work here. Treat the sender as "
-                             "unknown. With --ssh-keygen you can name the full path of another one.",
+                             "unknown. Install or repair the OpenSSH client with the means of your system. Never run a program "
+                             "for this that came with a file or that somebody names in a message.",
+    "other_program": "Under a name with a key something is stored only if the ssh-keygen of the system has checked the signature. "
+                     "Leave out --ssh-keygen.",
+    "key_accepted_meanwhile": "While this command ran, the keys for {name} changed. Nothing was stored. Run it again.",
     "signature_does_not_fit": "The signature does not fit this file. One of them was changed, they do not belong together, or the "
                               "file was signed in another form or by somebody else. If {name} signed it again, the answer to "
                               "'Overwrite' has to be y.",
@@ -161,29 +165,61 @@ def _signature(path):
         return b""                                  # There is something, and it cannot be read.
 
 
+def _key_of(world, owner, request):
+    """(the accepted keys, the one for this name or None, the question about a similar name or None, a refusal or None)."""
+    name, keys = request["from"], signatures.accepted(world, owner)
+    if keys and not signatures.usable_name(name):
+        return keys, None, None, _refused("unusable_name", hint=signatures.UNUSABLE.format(signatures.shown(name)))
+    known, question = keys.get(signatures.one_name(name)), None
+    alike = sorted(signatures.shown(k["name"]) for k in keys.values()
+                   if signatures.looks_like(k["name"]) == signatures.looks_like(name))
+    if known is None and alike:
+        question = (f"The name {signatures.shown(name)} looks like {' and '.join(alike)}, for whom you have a key, and is written "
+                    "in another way. Is this really somebody else? Ask the person on a number that you already had. Only if it "
+                    "is, add --another-person.")
+        if request.get("another_person"):
+            question = None
+    return keys, known, question, question and request.get("accept") and _refused("looks_like_another_name", hint=question)
+
+
 def _who(world, owner, record, request):
     """((the name to store, its key or None), what to tell the person), or (None, refusal)."""
-    name, keys, path = request["from"], signatures.accepted(world, owner), request["file"] + ".sig"
-    if not keys:                                    # As before there were keys. Only a sentence more.
-        found = {"signed": False, "keys_known": 0}
-    elif not signatures.usable_name(name):
-        return None, _refused("unusable_name", hint="A name with a line break or an invisible sign only could imitate another one.")
-    else:
-        found = {"signed": False, "keys_known": len(keys)}
-    known = keys.get(signatures.one_name(name))
+    keys, known, question, refusal = _key_of(world, owner, request)
+    if refusal:
+        return None, refusal
+    path, name, program = request["file"] + ".sig", signatures.shown(request["from"]), request.get("ssh_keygen", signatures.PROGRAM)
+    found = {"signed": False, "keys_known": len(keys)}
     if known is None:
-        others = f" No key for this name. You have keys for: {', '.join(sorted(k['name'] for k in keys.values()))}." if keys else ""
+        if question:
+            found["question"] = question
+        others = ", ".join(sorted(signatures.shown(k["name"]) for k in keys.values()))
         found["says"] = (f"There is a signature beside this file, but you accepted no key for {name}. It was not checked and shows "
                          "nothing about who sent this." if Path(path).exists() else
-                         f"Not signed. Only your word says that this comes from {name}.") + others
-        return (name, None), found
+                         f"Not signed. Only your word says that this comes from {name}.") + (
+                         f" No key for this name. You have keys for: {others}." if keys else "")
+        return (request["from"], None), found
+    name, own = signatures.shown(known["name"]), Path(program) == Path(signatures.PROGRAM)
+    if request.get("accept") and not own:           # Before it is started.
+        return None, _refused("other_program", hint=_NOT_SIGNED["other_program"])
     # unpack has seen that the file holds exactly these bytes, apart from a line end or a byte order mark around them.
-    state = signatures.check(canonical(record).encode(), _signature(path), known["key"],
-                             request.get("ssh_keygen", signatures.PROGRAM))
+    state = signatures.check(canonical(record).encode(), _signature(path), known["key"], program)
     if state != "signed":
-        return None, _refused(state, hint=_NOT_SIGNED[state].format(name=known["name"], file=Path(path).name))
-    return (known["name"], known["key"]), dict(
-        found, signed=True, says=f"Signed with the key that you accepted for {known['name']}, and unchanged since.")
+        return None, _refused(state, hint=_NOT_SIGNED[state].format(name=name, file=Path(path).name))
+    if own:
+        found.update(signed=True, says=f"Signed with the key that you accepted for {name}, and unchanged since.")
+    else:
+        found.update(other_program=program, says=(
+            f"Another program than the one of the system says that the signature fits the key of {name}. That is worth only as "
+            "much as that program, so nothing can be stored with it."))
+    return (known["name"], known["key"]), found
+
+
+def _changed(world, owner, request, key):
+    """A refusal if the keys no longer say what ``_who`` saw. Called in the step that writes."""
+    _, known, _, refusal = _key_of(world, owner, request)
+    if refusal or (known and known["key"]) == key:
+        return refusal
+    return _refused("key_accepted_meanwhile", hint=_NOT_SIGNED["key_accepted_meanwhile"].format(name=signatures.shown(request["from"])))
 
 
 def receive(world, owner, scope, schema, request):
@@ -204,14 +240,19 @@ def receive(world, owner, scope, schema, request):
     if typed not in (None, found):
         return _refused("other_digits", hint=(
             "The digits that you typed are not those of this file, so nothing was stored. Compare them once more. If they "
-            f"still differ, this is not the file that {request['from']} means, or it was changed or saved in another form."))
+            f"still differ, this is not the file that {signatures.shown(request['from'])} means, or it was changed or saved in "
+            "another form."))
     who, sender = _who(world, owner, record, request)
     if who is None:
         return sender
     seen = {"digits": found, "sender": sender,
             **({} if sender["signed"] and typed is None else {"compare": _compare(request["from"], typed)})}
     if request.get("accept"):
-        return {"ok": True, "status": "received", **sharing.receive(world, owner, scope, schema, record, *who), **seen}
+        with world.one_step():                      # So nobody can accept a key between this look and the storing.
+            return _changed(world, owner, request, who[1]) or {
+                "ok": True, "status": "received", **sharing.receive(world, owner, scope, schema, record, *who), **seen}
     with world.copy() as trial:
         return {"ok": True, "status": "preview", **sharing.receive(trial, owner, scope, schema, record, *who), **seen,
-                "hint": "Nothing was stored. Run the same command with --accept to store it."}
+                "hint": "Nothing was stored. " + (_NOT_SIGNED["other_program"] if "other_program" in sender else (
+                    "Run the same command with --accept to store it. It reads the file again. With --digits it stores only the "
+                    "file that you see here."))}

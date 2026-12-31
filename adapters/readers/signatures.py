@@ -55,9 +55,35 @@ def one_name(name) -> str:
     return " ".join(name.split())
 
 
+def looks_like(name) -> str:
+    """Equal for names that many fonts show almost alike: I, l and 1, then O and 0, and a full stop at the end.
+
+    Some different names are equal here too, for example Ali and Ail. So it is a reason to ask and no answer.
+    """
+    return one_name(name).translate(str.maketrans("i10", "llo")).strip(".,;:'`_- ")
+
+
+# These turn or shift the direction of writing, so a person can read other letters than there are.
+_TURNS = {0x061C, 0x200E, 0x200F, *range(0x202A, 0x202F), *range(0x2066, 0x206A)}
+
+
 def usable_name(name) -> bool:
-    """No control character or line break, and something to see."""
-    return bool(one_name(name)) and not any(unicodedata.category(c) in ("Cc", "Cs", "Zl", "Zp") for c in name)
+    """Something to see, and no control character, line break, sign that turns the direction or unassigned character.
+
+    Unassigned (Cn) is what this version of Python does not know. Unicode keeps some of these places for invisible signs.
+    """
+    return bool(one_name(name)) and not any(
+        unicodedata.category(c) in ("Cc", "Cn", "Cs", "Zl", "Zp") or ord(c) in _TURNS for c in name)
+
+
+def shown(name) -> str:
+    """The name for a sentence. If it is not plain ASCII, a second time with codes. An unusable one only with codes."""
+    codes = "".join(c if " " <= c <= "~" else f"<U+{ord(c):04X}>" for c in name)
+    return name if codes == name else f"{name} ({codes})" if usable_name(name) else codes
+
+
+UNUSABLE = ("The name {} has a line break, a sign that turns the direction of writing, a character that is unknown here, or "
+            "nothing that a person can see. Type the name yourself instead of copying it.")
 
 
 # Keys ----------------------------------------------------------------------------

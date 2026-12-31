@@ -79,7 +79,7 @@ GRAPH_FIELDS = {"confirm": _GRAPH | _TARGET, "withdraw": _GRAPH | _TARGET | {"ru
                 "teach": _GRAPH | {"by", "note", "rule", "story", "reference"},
                 "challenge": _GRAPH | {"by", "note", "rule", "story", "reference"},
                 "release": _GRAPH | {"by", "note", "story", "reference", "origin"},
-                "share": _GRAPH | {"as", "rule", "withdraw", "out"}, "receive": _GRAPH | {"from", "file", "accept", "digits", "ssh_keygen"},
+                "share": _GRAPH | {"as", "rule", "withdraw", "out"}, "receive": _GRAPH | {"from", "file", "accept", "digits", "ssh_keygen", "another_person"},
                 "key": _GRAPH | {"mine", "name", "file", "digits"},
                 "ask": _GRAPH | {"question", "source"}, "draft": _GRAPH | {"question", "source"},
                 "pursue": _GRAPH | {"question", "source", "budget"},
@@ -743,7 +743,7 @@ def stored_graph(request):
         load(_word(request.get("package"), "package"))
         if request.get("also", OPTIONAL[0]) not in OPTIONAL:
             raise ValueError("Only this group can be added: " + ", ".join(OPTIONAL))
-    if op in NAMED and any(request.get(flag, True) is not True for flag in ("withdraw", "accept")):
+    if op in NAMED and any(request.get(flag, True) is not True for flag in ("withdraw", "accept", "another_person")):
         raise ValueError("A flag is true or left out")
     if not isinstance(request.get("digits", ""), str) or len(request.get("digits", "")) > 200:
         raise ValueError("The digits are text")
@@ -903,7 +903,9 @@ def graph_main(op, argv):
         parser.add_argument("--digits", metavar='"12345 ..."',
                             help="The 30 digits that the sender read to you in a call. A file with others is refused")
         parser.add_argument("--ssh-keygen", metavar="PATH",
-                            help="Experimental. Full path of the ssh-keygen that checks a signature, if not the one of the system")
+                            help="Experimental. Look with another ssh-keygen (full path). With it nothing is stored under a name with a key")
+        parser.add_argument("--another-person", action="store_const", const=True,
+                            help="Experimental. The name looks like one with a key, and you know that it is somebody else")
         parser.add_argument("--accept", action="store_const", const=True, help="Store it. Without this nothing is written")
     elif op == "key":
         parser.add_argument("--mine", metavar="FILE.pub", help="Your own public key. Shows its digits and how to sign a file")

@@ -8,6 +8,7 @@ import base64
 import json
 from pathlib import Path
 import shlex
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -16,8 +17,8 @@ from unittest import mock
 
 from adapters.readers import sharing, signatures
 from adapters.readers.teachings import received_root
-from applications.cli import keys, v3
-from core.orchestration.world import World, digest
+from applications.cli import keys, share, v3
+from core.orchestration.world import Key, World, digest
 sys.path.insert(0, str(Path(__file__).parent))
 import test_shared_rule as people  # noqa: E402
 
@@ -175,11 +176,167 @@ class WithoutTheProgram(Base):
             with mock.patch("subprocess.run", return_value=good):
                 self.refused(ben, reason, one, signature=signature)
         named = invented_signature(self.key)
-        self.assertIn("ssh-keygen", self.refused(ben, "signature_not_checked", one, signature=named, ssh_keygen=str(ben.home / "none")))
+        with mock.patch.object(signatures, "PROGRAM", str(ben.home / "none")):
+            hint = self.refused(ben, "signature_not_checked", one, signature=named)
+        self.assertIn("ssh-keygen is missing", hint)
+        self.assertIn("Never run a program for this that came with a file", hint)
+        self.assertNotIn("--ssh-keygen", hint)                       # A refusal proposes no other program.
         for effect in (dict(return_value=good), dict(side_effect=OSError), dict(side_effect=subprocess.TimeoutExpired("x", 20)),
                        dict(return_value=subprocess.CompletedProcess([], 255, b"", b""))):
             with mock.patch("subprocess.run", **effect):
                 self.refused(ben, "signature_not_checked", one, signature=named)
+
+    def test_what_another_program_says_is_shown_and_never_stored(self):
+        """It knows the two trial cases and calls everything else good."""
+        _, one = self.lesson()
+        ben = self.brain("ben")
+        self.know(ben)
+        other, asked = str(ben.home / "ssh-keygen"), []
+
+        def verify(program, data, signature, key):
+            asked.append(program)
+            return not data.endswith(b"signature.")
+        named, now = invented_signature(self.key), ben.bytes()
+        with mock.patch.object(signatures, "_verify", verify):
+            out = self.give(ben, one, signature=named, accept=False, ssh_keygen=other)
+            self.assertEqual((out["status"], out["sender"]["signed"], out["sender"]["other_program"]), ("preview", False, other))
+            self.assertNotIn("Signed with", json.dumps(out))
+            self.assertNotIn("Run the same command with --accept", out["hint"])
+            asked.clear()
+            out = self.give(ben, one, signature=named, ok=False, ssh_keygen=other)
+            self.assertEqual((out["reason"], asked), ("other_program", []))       # It is not even started.
+            self.assertEqual(ben.bytes(), now)
+            out = self.give(ben, one, signature=named, ssh_keygen=signatures.PROGRAM)     # The one of the system by its path.
+            self.assertEqual((out["status"], out["sender"]["signed"]), ("received", True))
+            self.assertEqual(set(asked), {signatures.PROGRAM})
+
+    def test_a_key_that_is_accepted_during_the_command_counts(self):
+        _, one = self.lesson()
+        look = share._who
+        for name, reason in (("alice", "key_accepted_meanwhile"), ("a1ice", "looks_like_another_name")):
+            ben, after = self.brain("ben"), []
+
+            def who(world, *args):
+                out = look(world, *args)
+                signatures.accept(world, v3.OWNER, "alice", signatures.public_key(self.key.encode())[0])
+                after.append(world.state_digest(v3.OWNER))
+                return out
+            with self.subTest(name), mock.patch.object(share, "_who", who):
+                out = self.give(ben, sealed(one, publisher=name), name, ok=False)
+                self.assertEqual(out["reason"], reason)
+                self.assertEqual(ben.digest()[0], after[0])                 # The key is there and nothing else.
+                self.assertEqual(self.know(ben)["stored_unsigned"], [])
+
+    def test_nobody_writes_between_the_last_look_and_the_storing(self):
+        _, one = self.lesson()
+        ben, tried = self.brain("ben"), []
+        real = sharing.receive
+
+        def receive(world, *args):
+            db = sqlite3.connect(ben.world, timeout=0, isolation_level=None)
+            try:
+                db.execute("BEGIN IMMEDIATE")
+                tried.append("written")
+            except sqlite3.OperationalError as error:
+                tried.append(str(error))
+            finally:
+                db.close()
+            return real(world, *args)
+        with mock.patch.object(sharing, "receive", receive):
+            self.give(ben, one)
+        self.assertEqual(tried, ["database is locked"])
+        self.assertEqual(ben.answer()[:2], ("answered", "niece"))
+
+    def test_a_file_is_stored_as_a_whole_or_not_at_all(self):
+        _, one = self.lesson()
+        ben = self.brain("ben")
+        now, plain, left = ben.digest(), World._bump, [3]
+
+        def bump(world):
+            left[0] -= 1
+            if not left[0]:
+                raise KeyboardInterrupt
+            return plain(world)
+        with mock.patch.object(World, "_bump", bump), self.assertRaises(KeyboardInterrupt):
+            self.give(ben, one)
+        self.assertEqual(ben.digest(), now)
+        self.assertEqual(self.give(ben, one)["teachings"], {"new": 1})
+
+    def test_one_step_undoes_a_part_or_everything(self):
+        with World(":memory:") as w:
+            def put(name):
+                w.admit(Key(v3.OWNER, "notes", "note/1", name, 1), "decision", "test", {"name": name}, {"provider": "test"})
+
+            def there():
+                return [r["payload"]["name"] for r in w.project(v3.OWNER, "test")["records"]]
+
+            def stop():
+                raise RuntimeError("stop")
+            with w.one_step():
+                put("a")
+                w._before_commit = stop
+                with self.assertRaises(RuntimeError):
+                    put("b")
+                w._before_commit = None
+                put("c")
+            self.assertEqual(there(), ["a", "c"])
+            with self.assertRaises(RuntimeError), w.one_step():
+                put("d")
+                stop()
+            self.assertEqual(there(), ["a", "c"])
+            put("e")
+            self.assertEqual(there(), ["a", "c", "e"])
+            self.assertFalse(w._db.in_transaction)
+
+    def test_names_that_turn_the_direction_or_are_unknown_are_refused(self):
+        _, one = self.lesson()
+        ben = self.brain("ben")
+        strange = ("\u202eecila", "\u202aalice", "\u2067bob", "bob\u200f", "bo\u061cb", "ali\u2065ce", "ali\ufff0ce", "ali\U000e0080ce")
+        for name in strange:
+            self.assertFalse(signatures.usable_name(name), ascii(name))
+            self.assertEqual(self.know(ben, name, ok=False)["reason"], "unusable_name")
+        for name in ("\u0641\u0627\u0637\u0645\u0647", "\u0645\u06cc\u200c\u0646\u0627", "Jos\u00e9", "\u674e"):     # Ordinary names.
+            self.assertTrue(signatures.usable_name(name), ascii(name))
+        self.assertEqual(self.give(ben, sealed(one, publisher=strange[0]), strange[0])["status"], "received")    # No key: as before.
+        self.know(ben)
+        for name in strange:
+            hint = self.refused(ben, "unusable_name", sealed(one, publisher=name), name)
+            self.assertIn("<U+", hint)
+            self.assertTrue(hint.isascii())                                          # Nothing that turns the sentence itself.
+
+    def test_a_name_that_is_not_plain_ascii_is_also_shown_with_its_codes(self):
+        self.assertEqual(signatures.shown("Alice Smith"), "Alice Smith")
+        self.assertEqual(signatures.shown("\u0430lice"), "\u0430lice (<U+0430>lice)")
+        self.assertEqual(signatures.shown("\u202eecila"), "<U+202E>ecila")
+        _, one = self.lesson()
+        ben = self.brain("ben")
+        self.know(ben, "Jos\u00e9")
+        out = self.give(ben, sealed(one, publisher="\u0430lice"), "\u0430lice", accept=False)
+        self.assertIn("comes from \u0430lice (<U+0430>lice).", out["sender"]["says"])
+        self.assertIn("You have keys for: Jos\u00e9 (Jos<U+00E9>).", out["sender"]["says"])
+        self.assertIn("Call \u0430lice (<U+0430>lice) on a number", out["compare"])
+
+    def test_a_name_that_looks_like_a_known_one_is_a_question(self):
+        _, one = self.lesson()
+        for known, other in (("alice", "aIice"), ("alice", "a1ice"), ("Alice", "ALlCE"), ("bob", "b0b"), ("BOB", "B0B"), ("alice", "alice.")):
+            with self.subTest(known=known, other=other):
+                ben = self.brain("ben")
+                self.know(ben, known)
+                now, content = ben.bytes(), sealed(one, publisher=other)
+                out = self.give(ben, content, other, accept=False)
+                self.assertIn(f"The name {other} looks like {known}", out["sender"]["question"])
+                refusal = self.give(ben, content, other, ok=False)
+                self.assertEqual((refusal["reason"], refusal["hint"]), ("looks_like_another_name", out["sender"]["question"]))
+                self.assertEqual(ben.bytes(), now)
+                out = self.give(ben, content, other, another_person=True)
+                self.assertEqual((out["status"], out["sender"]["signed"], "question" in out["sender"]), ("received", False, False))
+                self.refused(ben, "no_signature", sealed(one, publisher=known), known, another_person=True)    # No way around the key.
+        ben = self.brain("ben")
+        self.know(ben)
+        for other in ("alice-2", "bob", "alicia"):
+            self.assertNotIn("question", self.give(ben, sealed(one, publisher=other), other)["sender"])
+        with self.assertRaises(ValueError):
+            self.give(ben, one, another_person="yes")
 
     def test_a_signature_for_a_name_without_a_key_shows_nothing(self):
         _, one = self.lesson()
