@@ -33,7 +33,7 @@ _KEY = re.compile(r"ssh-ed25519 ([A-Za-z0-9+/]{68})(?: [^\r\n]*)?\s*")
 _PRIVATE = re.compile(rb"-----BEGIN [A-Z0-9 ]*PRIVATE KEY|Private-Lines")
 _SIGNATURE = re.compile(rb"-----BEGIN SSH SIGNATURE-----\r?\n([A-Za-z0-9+/=\r\n]+)-----END SSH SIGNATURE-----\s*")
 # Blank or invisible, although Unicode does not call them format characters.
-_BLANK = {0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x2800, *range(0x180B, 0x1810), *range(0xFE00, 0xFE10), *range(0xE0100, 0xE01F0)}
+_BLANK = {0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x2800, 0x1D159, *range(0x180B, 0x1810), *range(0xFE00, 0xFE10), *range(0xE0100, 0xE01F0)}
 # A signature by a key that was thrown away, to see whether ssh-keygen works here.
 _TEST = (b"NovoXpertAGI: known good signature",
          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOHqFuq43gAEGgMoSFhTmE5hzTzn8ryocFbo0yEeJk9m",

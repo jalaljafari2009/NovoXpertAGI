@@ -86,7 +86,7 @@ class WithoutTheProgram(Base):
         self.assertEqual(signatures.PURPOSE, sharing.FORMAT)
 
     def test_which_names_are_one_name(self):
-        for other in ("Alice", "ALICE", "al\u200bice", "\u202aalice", "alice\ufe0f", "\uff41lice", "ali\u034fce", "alice\u3164", "a\u00adlice"):
+        for other in ("Alice", "ALICE", "al\u200bice", "\u202aalice", "alice\ufe0f", "\uff41lice", "ali\u034fce", "alice\u3164", "ali\U0001d159ce", "a\u00adlice"):
             self.assertEqual(signatures.one_name(other), "alice", ascii(other))
         self.assertEqual(signatures.one_name("Alice  \u00a0Smith"), "alice smith")
         for other in ("alice-2", "bob", "\u0430lice"):                 # The last one begins with a Cyrillic letter: this stays open.
