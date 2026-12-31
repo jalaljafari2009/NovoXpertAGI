@@ -3,13 +3,14 @@
 
   python -B applications/cli/v3.py share   --world W --rule brother daughter niece --as alice --out lesson.json
   python -B applications/cli/v3.py share   --world W --rule brother daughter niece --as alice --withdraw --out takeback.json
-  python -B applications/cli/v3.py receive --world W --file lesson.json --from alice [--accept]
+  python -B applications/cli/v3.py receive --world W --file lesson.json --from alice [--digits "12345 ..."] [--accept]
 
 A person carries the file. Nothing here opens a connection. ``share`` prints the exact content
 of the file and never overwrites one. What only the person who shares should know goes to
 standard error, for example another result that is stored beside the rule. ``receive`` tries the
 file on a copy of the journal in memory and shows the rule before and after. It writes only with
-``--accept``.
+``--accept``. Both show 30 digits of the exact bytes of the file, so that two people can compare them
+in a call.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import re
 
 from adapters.readers import sharing
 from adapters.readers.challenges import rule_views
+from adapters.readers.digits import digits, typed_digits
 from adapters.readers.teachings import teachings
 
 
@@ -113,11 +115,25 @@ def share(world, owner, scope, schema, request):
         except OSError:
             return _refused("file_unusable")
     return {"ok": True, "status": "taken_back" if request.get("withdraw") else "shared", "as": name, "rule": rule,
-            "file": data.decode("ascii"), "written": out is not None, "left_out": left_out,
+            "file": data.decode("ascii"), "digits": digits(data), "written": out is not None, "left_out": left_out,
             **({"also_taken_back": also} if also else {}), **(_beside(beside) if beside else {})}
 
 
+def _compare(sender, typed):
+    """What the digits of the file are good for, in one sentence. The program cannot know whether anybody called."""
+    if typed is not None:
+        return (f"This file has the digits that you typed. That shows something only if {sender} read them to you in a call "
+                "on a number that you already had.")
+    return (f"Call {sender} on a number that you already had, not one that came with the file, and compare these digits "
+            "with the ones that share printed there.")
+
+
 def receive(world, owner, scope, schema, request):
+    typed = None
+    if "digits" in request:
+        typed = typed_digits(request["digits"])
+        if typed is None:
+            return _refused("digits_incomplete", hint="Type all 30 digits. Spaces and dashes do not matter.")
     try:
         with open(request["file"], "rb") as file:
             raw = file.read(sharing.MAX_BYTES + 1)
@@ -126,8 +142,14 @@ def receive(world, owner, scope, schema, request):
     record, reason = sharing.unpack(raw, request["from"], scope)
     if record is None:
         return _refused(reason)
+    found = digits(raw)                     # Of the bytes that were read above and are stored below.
+    if typed not in (None, found):
+        return _refused("other_digits", hint=(
+            "The digits that you typed are not those of this file, so nothing was stored. Compare them once more. If they "
+            f"still differ, this is not the file that {request['from']} means, or it was changed or saved in another form."))
+    seen = {"digits": found, "compare": _compare(request["from"], typed)}
     if request.get("accept"):
-        return {"ok": True, "status": "received", **sharing.receive(world, owner, scope, schema, record, request["from"])}
+        return {"ok": True, "status": "received", **sharing.receive(world, owner, scope, schema, record, request["from"]), **seen}
     with world.copy() as trial:
-        return {"ok": True, "status": "preview", **sharing.receive(trial, owner, scope, schema, record, request["from"]),
+        return {"ok": True, "status": "preview", **sharing.receive(trial, owner, scope, schema, record, request["from"]), **seen,
                 "hint": "Nothing was stored. Run the same command with --accept to store it."}

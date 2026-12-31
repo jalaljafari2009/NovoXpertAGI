@@ -33,7 +33,7 @@ Eleven commands work on the relations that "read" stored. They start no reader:
   v3.py withdraw --world W --rule brother daughter [--from SENDER] --by NAME
   v3.py release  --world W --story S --by NAME --note WHY
   v3.py share    --world W --rule brother daughter niece --as NAME [--withdraw] [--out FILE]
-  v3.py receive  --world W --file FILE --from NAME [--accept]
+  v3.py receive  --world W --file FILE --from NAME [--digits "12345 ..."] [--accept]
 
 Nothing is confirmed or taught unless a person runs the command. The name given with --by
 is recorded, not verified. A rule is provisional until a second person teaches the same result
@@ -78,7 +78,7 @@ GRAPH_FIELDS = {"confirm": _GRAPH | _TARGET, "withdraw": _GRAPH | _TARGET | {"ru
                 "teach": _GRAPH | {"by", "note", "rule", "story", "reference"},
                 "challenge": _GRAPH | {"by", "note", "rule", "story", "reference"},
                 "release": _GRAPH | {"by", "note", "story", "reference", "origin"},
-                "share": _GRAPH | {"as", "rule", "withdraw", "out"}, "receive": _GRAPH | {"from", "file", "accept"},
+                "share": _GRAPH | {"as", "rule", "withdraw", "out"}, "receive": _GRAPH | {"from", "file", "accept", "digits"},
                 "ask": _GRAPH | {"question", "source"}, "draft": _GRAPH | {"question", "source"},
                 "pursue": _GRAPH | {"question", "source", "budget"},
                 "install": _GRAPH | {"by", "note", "package", "also"}}
@@ -730,6 +730,8 @@ def stored_graph(request):
             raise ValueError("Only this group can be added: " + ", ".join(OPTIONAL))
     if op in NAMED and any(request.get(flag, True) is not True for flag in ("withdraw", "accept")):
         raise ValueError("A flag is true or left out")
+    if not isinstance(request.get("digits", ""), str) or len(request.get("digits", "")) > 200:
+        raise ValueError("The digits are text")
     for name in {"share": ["out"] if "out" in request else [], "receive": ["file"]}.get(op, ()):
         if not isinstance(request.get(name), str) or not Path(request[name]).is_absolute():
             raise ValueError("The file needs an absolute path")
@@ -881,6 +883,8 @@ def graph_main(op, argv):
     elif op == "receive":
         parser.add_argument("--file", required=True, help="The file that the other person sent")
         parser.add_argument("--from", required=True, metavar="NAME", help="Who sent it, as you know it. Not verified")
+        parser.add_argument("--digits", metavar='"12345 ..."',
+                            help="The 30 digits that the sender read to you in a call. A file with others is refused")
         parser.add_argument("--accept", action="store_const", const=True, help="Store it. Without this nothing is written")
     elif op not in QUESTIONS:
         parser.add_argument("--by", required=True, metavar="NAME", help="Who supplies this. Recorded, not verified")
@@ -928,6 +932,8 @@ def graph_main(op, argv):
         print(result["file"])
         print(f"share: {result['status']} as {result['as']}, " + ("written" if result["written"] else "not written to a file")
               + (f", {result['left_out']} teachings left out" if result["left_out"] else ""), file=sys.stderr)
+        print(f"share: the digits of {'this file' if result['written'] else 'the file that --out writes'} are {result['digits']}. "
+              "Read them to the receiver in a call.", file=sys.stderr)
         if "hint" in result:                      # For this person only, so it is not in the file.
             print("share: " + result["hint"], file=sys.stderr)
         return 0
