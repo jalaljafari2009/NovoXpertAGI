@@ -3,7 +3,7 @@
   "displayName": "NovoXpert • Local Review",
   "description": "Check one change, remember a check and draft a portable handoff using the local NovoXpertAGI planner.",
   "publisher": "novoxpert-lab",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/jalaljafari2009/NovoXpertAGI.git" },
   "engines": { "vscode": "^1.95.0" },

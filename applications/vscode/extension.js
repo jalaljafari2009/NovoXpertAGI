@@ -4,7 +4,7 @@ const vscode = require('vscode');
 const path = require('node:path');
 const fs = require('node:fs');
 const { randomBytes } = require('node:crypto');
-const { MAX, Notice, gitClient, relative, scope, storageDir, worker } = require('./local');
+const { LEFT, MAX, Notice, gitClient, relative, scope, storageDir, worker } = require('./local');
 const ids = {check:'review', remember:'remember', handoff:'handoff', forget:'forget'};
 
 function activate(context) {
@@ -118,6 +118,8 @@ function activate(context) {
       await current();
       const py = workspace.getConfiguration('novoxpert').inspect('pythonPath')?.globalValue;
       const out = await worker(runtime, db, req, py, controller.signal);
+      // First, because a person who edits meanwhile has to hear it too.
+      if (op === 'forget' && out.erased !== true) throw new Notice(LEFT);
       await current();
       if (op === 'handoff') {
         const draft = await workspace.openTextDocument({language:'plaintext', content:out.draft});

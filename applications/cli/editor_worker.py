@@ -87,6 +87,23 @@ def reminders(path, scope, action, note=None):
             return [row[0] for row in rows]
 
 
+def rebuilt(path):
+    """Write the store anew after Forget. A deleted row can leave copies of its text in the file.
+
+    False if that did not work, or if SQLite still keeps older pages in a file beside the store.
+    Both can happen while another program has the store open."""
+    if not path.exists():
+        return True
+    try:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=1)) as db:
+            db.execute("PRAGMA trusted_schema = OFF")
+            db.execute("PRAGMA temp_store = MEMORY")    # No copy of the other reminders in a temporary folder.
+            db.execute("VACUUM")
+    except sqlite3.Error:
+        return False
+    return not any(path.with_name(path.name + end).exists() for end in ("-journal", "-wal"))
+
+
 def draft(result, notes):
     """An editable prompt for a human reviewer. Never include source or machine paths."""
     lines = ["Local review handoff", "",
@@ -120,6 +137,8 @@ def handle(data, path):
         return {"v": 1, "op": op, "result": v3_handle(data["request"])}
     notes = reminders(path, data["scope"], op, data.get("note"))
     out = {"v": 1, "op": op, "notes": notes}
+    if op == "forget":
+        out["erased"] = rebuilt(path)
     if op in {"review", "handoff"}:
         # A clean handoff cannot inherit even a choice made from a private reminder.
         active = notes if op == "review" or data["includeNotes"] else []

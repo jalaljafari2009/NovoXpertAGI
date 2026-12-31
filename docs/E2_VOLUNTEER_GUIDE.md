@@ -43,7 +43,7 @@ Only when you choose **Remember This**, the extension creates `checks-v1.sqlite3
 
 ## How to Forget
 
-- **One file.** Open the file and run **NovoXpert: Forget Checks for Active File** from the Command Palette. Confirm in the dialog. Cancel keeps the reminders. Your project files are never changed.
+- **One file.** Open the file and run **NovoXpert: Forget Checks for Active File** from the Command Palette. Confirm in the dialog. Cancel keeps the reminders. If the text may still be in the store file afterwards, a message says so. Free disk space and backups are not covered. Your project files are never changed.
 - **Everything.** Close VS Code and delete `checks-v1.sqlite3` and any accompanying SQLite files from that extension's global storage folder. Uninstalling alone is not a deletion guarantee.
 
 ## How to stop
