@@ -59,6 +59,14 @@ def release(root, by="Mina", reason="They both own this book"):
     return lambda w: w.release_root(ME, SCOPE, root, reason, released_by=by)
 
 
+def then(step, look):
+    """``look`` after the local owner withdrew something by its name. That takes back what is there, so it is no message like the others."""
+    def later(w):
+        step(w)
+        return look(w)
+    return later
+
+
 def states(w):
     """{record: state} of everything that is shown."""
     return {"/".join(json.loads(r["key"])[1:4:2]): r["state"] for r in w.project(ME, SCOPE)["records"]}
@@ -221,7 +229,7 @@ class CopiesInTheJournal(unittest.TestCase):
 
     def test_without_a_content_the_whole_payload_is_compared(self):
         def plain(root, text, store):
-            return lambda w: w.admit_evidence(Key(ME, store, "invented/1", "r", 1), "observation", SCOPE,
+            return lambda w: w.admit_evidence(Key(ME, "peer:" + store, "invented/1", "r", 1), "observation", SCOPE,
                                               {"text": text}, {"provider": "peer", "supplier": store}, "supported", root=root)
         found = self.run_steps(plain("A", TALE, "alice"), plain("B", TALE, "mallory"), plain("C", TALE + " ", "bob"),
                                revoke("A"), look=held)
@@ -484,8 +492,8 @@ class CopiesInTheCommands(unittest.TestCase):
             self.receive(f"sent-{i}", root=f"mallory:{i}")
         self.direct("withdraw", story="asked", by="Mina")
         status, suggested, out = self.advice()
-        self.assertEqual((status, suggested), ("missing", ["mallory:1", "mallory:2"]))
-        self.assertIn("One of them is enough", out["hint"])
+        self.assertEqual((status, suggested, len(out["on_hold"])), ("missing", ["mallory:1"], 2))
+        self.assertNotIn("needed", out["hint"])
         self.direct("release", origin="mallory:2", by="Mina", note="I own the book")
         self.assertEqual(self.advice()[:2], ("answered", None))
 
@@ -501,14 +509,15 @@ class CopiesInTheCommands(unittest.TestCase):
         self.assertIn("All of them are needed", out["hint"])
 
     def test_the_work_for_a_suggestion_is_limited(self):
-        """A participant can send many copies. ``ask`` tries only the first few of them."""
+        """A participant can send many copies. ``ask`` tries only the first few of them, and says so."""
         self.prepare()
         for i in range(12):
             self.receive(f"sent-{i:02}", root=f"mallory:{i:02}")
         self.direct("withdraw", story="asked", by="Mina")
         with mock.patch.object(World, "copy", autospec=True, side_effect=World.copy) as copies:
             status, suggested, out = self.advice()
-        self.assertEqual((status, len(suggested), len(out["on_hold"])), ("missing", 8, 12))
+        self.assertEqual((status, suggested, len(out["on_hold"])), ("missing", ["mallory:00"], 12))
+        self.assertIn("12 sources on hold could help, and only 8 of them were tried", out["hint"])
         self.assertLessEqual(copies.call_count, 17)
 
     def test_only_ask_makes_a_suggestion(self):
@@ -600,7 +609,7 @@ class CopiesInTheCommands(unittest.TestCase):
             scope = v3.GRAPH_SCOPE
             (r,) = [r for r in w.project(v3.OWNER, scope)["records"] if r["origin"] == store]
             payload = dict(r["payload"], note="A changed note", story="another name")
-            return lambda: self.put(Key(v3.OWNER, "relay", "invented/1", f"copy-{number}", 1), payload)
+            return lambda: self.put(Key(v3.OWNER, "relay:mallory", "invented/1", f"copy-{number}", 1), payload)
 
     def put(self, key, payload):
         content = (teachings if "rule" in payload else challenges).content_of(payload)

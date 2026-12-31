@@ -65,6 +65,22 @@ class RootTests(unittest.TestCase):
         self.assertEqual(observe(w, "again", "A"), "revoked")
         self.assertEqual((lessons(w), active(w)), (set(), {"B"}))
 
+    def test_a_copy_in_memory_follows_its_own_writes_and_forgets_an_undone_one(self):
+        with World(":memory:") as w:
+            observe(w, "a", "root:a")
+            with w.copy() as trial:
+                self.assertEqual(active(trial), active(w))
+                observe(trial, "b", "root:b")
+                self.assertEqual((len(active(trial)), len(trial.project(OWNER, SCOPE)["records"])), (2, 2))
+                with self.assertRaises(RuntimeError), trial._transaction():
+                    trial._db.execute("DELETE FROM records")
+                    self.assertEqual(trial.project(OWNER, SCOPE)["records"], [])
+                    raise RuntimeError("undone")
+                self.assertEqual(len(trial.project(OWNER, SCOPE)["records"]), 2)
+                trial.revoke_root(OWNER, SCOPE, "root:a", "test")
+                self.assertEqual((len(active(trial)), len(active(w))), (1, 1))
+            self.assertEqual(len(w.project(OWNER, SCOPE)["records"]), 1)
+
     def test_a_renamed_receipt_keeps_a_rule_alive_only_while_nothing_is_bound(self):
         w = self.open()
         for k, kind, payload in ((key("a"), "observation", {"name": "a"}), (key("a2"), "observation", {"name": "a2"}),
@@ -107,6 +123,17 @@ class RootTests(unittest.TestCase):
         self.assertEqual((lessons(w), active(w)), ({"r"}, {"A", "B"}))
         w.remove_alias(OWNER, "verifier:x", "verifier:x/a-renamed", 1)         # no record shows it any more
         self.assertEqual((lessons(w), active(w)), (set(), {"B"}))
+
+    def test_what_was_made_from_a_source_that_lost_its_last_name(self):
+        """Made from it alone it goes on counting. Made from it and another one it needs such a record beside it."""
+        shown = lambda w: {r["payload"]["name"] for r in w.project(OWNER, SCOPE)["records"]}
+        for i, (alone, expected) in enumerate(((True, {"b", "both", "alone"}), (False, {"b"}))):
+            w = self.open(f"{i}.sqlite3")
+            observe(w, "a", "A"), observe(w, "b", "B"), copy(w, "both", "a", "b")
+            if alone:
+                copy(w, "alone", "a")
+            w.remove_alias(OWNER, "verifier:x", "verifier:x/a", 1)
+            self.assertEqual(shown(w), expected)
 
     def test_a_late_third_origin_a_corrected_receipt_and_a_dependent_decision(self):
         w = self.open()
@@ -166,8 +193,9 @@ class RootTests(unittest.TestCase):
         observe(w, "a", "A"), observe(w, "b", "B"), teach(w, "r", ["A", "B"])
         observe(w, "a-other", "A", "different")
         e = w.evidence(OWNER, SCOPE)
-        self.assertEqual((e["disputed"], set(e["active"]), lessons(w)), (["A"], {"B"}, set()))
-        self.assertEqual({r["state"] for r in w.project(OWNER, SCOPE)["records"] if r["payload"]["name"][0] == "a"}, {"disputed"})
+        self.assertEqual((e["disputed"], set(e["active"])), (["A"], {"B"}))
+        self.assertEqual([r["state"] for r in w.project(OWNER, SCOPE)["records"] if r["kind"] == "lesson"], ["on_hold"])
+        self.assertEqual({r["state"] for r in w.project(OWNER, SCOPE)["records"] if r["kind"] == "observation" and r["payload"]["name"][0] == "a"}, {"disputed"})
 
     def test_unknown_origin_is_quarantined(self):
         w = self.open()
@@ -180,11 +208,16 @@ class RootTests(unittest.TestCase):
         self.assertEqual(copy(w, "z", "b"), "unresolved")                     # no evidence across scopes
 
     def test_a_binding_cannot_be_edited(self):
+        """Other origins are another content of the record. It is disputed until one of them is withdrawn."""
         w = self.open()
         observe(w, "a", "A")
         self.assertEqual(w.bind(key("a"), root="FRESH"), "conflict")
         self.assertEqual(w.admit_evidence(key("a"), "observation", SCOPE, {"name": "a", "value": "v"}, BY, "supported", root="FRESH", content="v").outcome, "conflict")
-        self.assertEqual(active(w), {"A"})
+        self.assertEqual((active(w), w.evidence(OWNER, SCOPE)["disputed"]), (set(), ["A", "FRESH"]))
+        self.assertEqual([r["state"] for r in w.project(OWNER, SCOPE)["records"]], ["disputed"])
+        self.assertEqual(w.bind(key("a"), root="FRESH"), "conflict")
+        w.revoke_root(OWNER, SCOPE, "FRESH")
+        self.assertEqual((active(w), [r["state"] for r in w.project(OWNER, SCOPE)["records"]]), ({"A"}, ["supported"]))
 
     def test_scopes_are_separate_and_unrelated_rules_stay(self):
         w = self.open()

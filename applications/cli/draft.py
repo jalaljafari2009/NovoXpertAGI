@@ -20,24 +20,8 @@ from adapters.readers.challenges import rule_views
 from adapters.readers.origins import root_of, story_roots
 from adapters.readers.teachings import TAUGHT
 from adapters.readers.world_bridge import relations
-from core.orchestration.composition import MAX_HOPS, answer, held_rules, question, received_only, rules, settled_answer
-
-
-def _on_a_path(edges, start, goal):
-    """The relations that ``answer`` can use: those on a simple path of at most MAX_HOPS."""
-    out, used = {}, set()
-    for edge in edges:
-        out.setdefault(edge[0], []).append(edge)
-
-    def walk(node, seen, path):
-        if node == goal:
-            used.update(path)
-        elif len(path) < MAX_HOPS:
-            for edge in out.get(node, ()):
-                if edge[2] not in seen:
-                    walk(edge[2], seen | {edge[2]}, (*path, edge))
-    walk(start, {start}, ())
-    return used
+from core.orchestration.composition import (answer, held_rules, paths, question, received_only, rules, search_limit,
+                                             settled_answer)
 
 
 def _cases(edges, records, roots):
@@ -95,7 +79,7 @@ def draft(world, owner, scope, request, asked=()):
     stored = relations(world, owner, scope)                 # confirmed relations only
     edges = [e for e in stored if source in (None, records[e[3]]["payload"].get("source"))]
     table, held, received = (find(world, owner, scope) for find in (rules, held_rules, received_only))
-    out = {"ok": True, "question": [start, goal], "source": source}
+    out = {"ok": True, "question": [start, goal], "source": source, **search_limit(edges, start, goal)}
     now = settled_answer(edges, table, start, goal, held, received)      # the same decision as ``ask``
     if now.held:
         out["held"] = [rule_views(world, owner, scope, TAUGHT, rule[:2])[rule[2]] for rule in now.held]
@@ -106,7 +90,7 @@ def draft(world, owner, scope, request, asked=()):
     # A record without any digest has no known text, so its story name has to do.
     roots = {e[3]: root_of(world, records[e[3]]) or "name:" + records[e[3]]["payload"]["source"] for e in stored}
     cases = list(_cases(stored, records, roots))
-    own = _on_a_path(edges, start, goal)
+    own = {edge for path in paths(edges, start, goal) for edge in path}
     own_roots = {roots[e[3]] for e in own}
     for story in {records[e[3]]["payload"]["source"] for e in own}:
         own_roots |= story_roots(world, owner, scope, story)

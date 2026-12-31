@@ -11,13 +11,16 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 from adapters.readers import teachings
 from core.orchestration.composition import confirmed_rules, stored_rules
-from core.orchestration.world import (ROOTED_SCHEMA, SCHEMA, SUPPLIED_SCHEMA, Key, UnsupportedWorld, WithdrawalRefused,
+from core.orchestration.world import (ROOTED_SCHEMA, SCHEMA, SUPPLIED_SCHEMA, Key, StoreRefused, UnsupportedWorld, WithdrawalRefused,
                                       World, WorldError)
 
 ME, SCOPE = "local-owner", "family"
+# A journal in which one participant already wrote into the store of another one.
+before_t57 = mock.patch.object(World, "_check_provenance", staticmethod(lambda key, provenance: None))
 
 
 def supply(who, name="receipt", root="A", content=None, revision=1):
@@ -189,11 +192,17 @@ class WithdrawalAuthority(unittest.TestCase):
         left, results = self.after(supply("alice"), revoke(ME))
         self.assertEqual((left, results[-1]), (["peer:alice/receipt"], "refused"))
 
-    def test_a_replay_under_another_name_takes_nothing_over(self):
+    def test_a_replay_under_another_name_is_refused_and_takes_nothing_over(self):
         def replay(w):
             return w.admit_evidence(Key(ME, "peer:alice", "invented/1", "receipt", 1), "observation", SCOPE, {"text": "A"},
                                     {"provider": "peer", "supplier": "mallory"}, "supported", root="A", content="A").outcome
-        left, results = self.after(supply("alice"), replay, take_back("alice", by="mallory"))
+        def refused(w):
+            with self.assertRaises(StoreRefused):
+                replay(w)
+        left, results = self.after(supply("alice"), refused, take_back("alice", by="mallory"))
+        self.assertEqual((left, results[-1]), (["peer:alice/receipt"], "refused"))
+        with before_t57:                             # What an earlier version let in took nothing over either.
+            left, results = self.after(supply("alice"), replay, take_back("alice", by="mallory"))
         self.assertEqual((left, results[1:]), (["peer:alice/receipt"], ["already_seen", "refused"]))
 
     # A copy by somebody else -------------------------------------------------------------
@@ -311,9 +320,12 @@ class WithdrawalAuthority(unittest.TestCase):
         def over(w):                                 # Mallory writes a newer revision under Alice's name
             return w.admit_evidence(Key(ME, "peer:alice", "invented/1", "receipt", 2), "observation", SCOPE, {"text": "M"},
                                     {"provider": "peer", "supplier": "mallory"}, "supported", root="M", content="M").outcome
+        with World(":memory:") as w, self.assertRaises(StoreRefused):
+            over(w)
         states = set()
         for order in permutations((supply("alice"), over, rule(["A"]), revoke("mallory", root="M"))):
-            path, _ = self.run_steps(*order)
+            with before_t57:                         # In a journal that already holds such a revision
+                path, _ = self.run_steps(*order)
             with World(path) as w:
                 self.assertEqual(shown(w), ["peer:alice/receipt", "rules/rule"])
                 states.add(state(w))
@@ -339,7 +351,7 @@ class WithdrawalAuthority(unittest.TestCase):
             with World(path) as w:
                 self.assertEqual(w._db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0], schema)
         db = sqlite3.connect(path)
-        db.execute("UPDATE meta SET value='novoxpert.world.v5' WHERE key='schema'")
+        db.execute("UPDATE meta SET value='novoxpert.world.v99' WHERE key='schema'")
         db.commit()
         db.close()
         with self.assertRaises(UnsupportedWorld):
