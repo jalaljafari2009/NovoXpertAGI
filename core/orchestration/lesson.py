@@ -10,6 +10,7 @@ field (``field:h``) or for several together (``fields:["a","b"]``).
 """
 from __future__ import annotations
 
+from heapq import heappop, heappush
 from itertools import combinations
 import json
 
@@ -259,8 +260,8 @@ def _contested(matters, denied, touch):
 
 def _unanswered(yes, denied, doubts):
     """The ``doubts`` that no ``denied`` contests when this doubt alone is added to the statements ``yes``."""
-    _, start, goal, reached, _ = _forwards(yes, denied)
-    steps = _by_field(yes)
+    order, start, goal, reached, _ = _forwards(yes, denied)
+    steps, rank, onward = _by_field(yes), {matter[1]: i for i, matter in enumerate(order)}, {}
 
     def follow(matter, new):
         """The no that follow the statement. ``new``: {name: the no that get there with the doubt}"""
@@ -269,22 +270,31 @@ def _unanswered(yes, denied, doubts):
             bits &= (reached.get(name, 0) | new.get(name, 0)) & ~goal.get(name, 0)
         return bits
 
-    def contested(doubt):
-        """Does a no get by way of the doubt to its target?"""
-        new, todo = {doubt[1]: follow(doubt, {})}, [doubt[1]]
-        for name in todo:
-            if new[name] & goal.get(name, 0):
-                return True
-            for matter in steps.get(name, ()) if new[name] else ():
-                bits, by_doubt = follow(matter, new), 0
-                for field in matter[0]:
-                    by_doubt |= new.get(field, 0)
-                before = new.get(matter[1], 0)
-                if bits & by_doubt & ~before:
-                    new[matter[1]] = before | bits & by_doubt
-                    todo.append(matter[1])
-        return False
-    return [doubt for doubt in doubts if not contested(doubt)]
+    def ends(target):
+        """The no that get from ``target`` to their own target, once a doubt has brought them there.
+
+        No no changes the way of another, so one walk serves all of them and all doubts with this target.
+        The names come in the order of the statements: without a circle each is left once.
+        """
+        new, todo, waiting, found = {target: onward[target]}, [(-1, target)], {target}, 0
+        while todo and found != onward[target]:
+            name = heappop(todo)[1]
+            waiting.remove(name)
+            found |= new[name] & goal.get(name, 0)
+            for matter in steps.get(name, ()):
+                bits, before = follow(matter, new) & new[name], new.get(matter[1], 0)
+                if bits & ~before:
+                    new[matter[1]] = before | bits
+                    if matter[1] not in waiting:
+                        waiting.add(matter[1])
+                        heappush(todo, (rank[matter[1]], matter[1]))
+        return found
+
+    arrive = {doubt: follow(doubt, {}) for doubt in doubts}
+    for doubt, bits in arrive.items():
+        onward[doubt[1]] = onward.get(doubt[1], 0) | bits
+    ended = {target: ends(target) for target in onward}
+    return [doubt for doubt, bits in arrive.items() if not bits & ended[doubt[1]]]
 
 
 def _excepted(said, key, field, group):

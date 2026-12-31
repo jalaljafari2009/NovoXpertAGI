@@ -4,9 +4,10 @@ from collections import Counter
 from itertools import permutations
 import json
 from random import Random
-from time import perf_counter
+import sys
 import unittest
 
+from core.orchestration import lesson as program
 from core.orchestration.lesson import EXCEPTION, UNLESS, _excepted, _statements, apply
 from core.orchestration.lesson_journal import decide
 from core.orchestration.profile import PROFILE, Event
@@ -51,6 +52,20 @@ def exception(lesson=LESSON):
 FACTS = {"nw": fact("warehouse", "namespace", "global"), "no": fact("order_no", "namespace", "local_to:shop"),
          "ps": fact("shop", "partitioned_upstream", "no")}
 EVENT = event("warehouse", "order_no")
+
+
+def counted(run):
+    """(result, lines of the program that ran). The machine and its load do not change this number."""
+    lines, before = [0], sys.gettrace()
+
+    def trace(frame, what, _):
+        lines[0] += what == "line"
+        return trace if frame.f_code.co_filename == program.__file__ else None
+    sys.settrace(trace)
+    try:
+        return run(), lines[0]
+    finally:
+        sys.settrace(before)
 
 
 def chain(length):
@@ -509,15 +524,17 @@ class Contested(unittest.TestCase):
         del facts["u>x:yes"]
         self.assertEqual(says(look("fx", facts)), EXCEPTED)
 
-    def test_two_thousand_no_among_four_thousand_facts(self):
-        """All no walk together. One after the other they took 30 seconds here, together less than one."""
-        names, draw = ["warehouse", *(f"n{i}" for i in range(1, 2000)), "shop"], Random(1)
-        facts = {f"c{i}": step(a, b) for i, (a, b) in enumerate(zip(names, names[1:]))}
-        facts.update({f"no{i}": step(["warehouse", f"z{i}"], draw.choice(names[1:]), "no") for i in range(2000)})
-        begin = perf_counter()
-        got = go(facts)
-        self.assertLess(perf_counter() - begin, 10)
-        self.assertEqual((says(got)[1], len(named(got))), ("exception_unknown", 4003))
+    def test_many_no_walk_together(self):
+        """Twice the facts, about twice the work. One no after the other would make it four times as much."""
+        work = []
+        for n in (200, 400):
+            names, draw = ["warehouse", *(f"n{i}" for i in range(1, n)), "shop"], Random(1)
+            facts = {f"c{i}": step(a, b) for i, (a, b) in enumerate(zip(names, names[1:]))}
+            facts.update({f"no{i}": step(["warehouse", f"z{i}"], draw.choice(names[1:]), "no") for i in range(n)})
+            got, lines = counted(lambda: go(facts))
+            self.assertEqual((says(got)[1], len(named(got))), ("exception_unknown", 2 * n + 3))
+            work.append(lines)
+        self.assertLess(work[1], 2.5 * work[0])
 
 
 class Settled(unittest.TestCase):
@@ -576,7 +593,9 @@ class Settled(unittest.TestCase):
             ("fw", "w:no fw>a:yes a>b:maybe b:yes z>q:yes q>a:yes z>a:no b>a:yes", self.WHOLE, None),
             ("fw", "w:no w>b:maybe fb:yes bw>m:no b>m:yes", self.WHOLE, None),
             # The no answers b>g only together with w>b. If w>b is withdrawn and b>g is yes, the key fixes g.
-            ("fw", "w:no fw>b:yes b:maybe w>b:maybe", self.WHOLE, None), ("fw", "w:no fw>b:yes b:yes", EXCEPTED, None)))
+            ("fw", "w:no fw>b:yes b:maybe w>b:maybe", self.WHOLE, None), ("fw", "w:no fw>b:yes b:yes", EXCEPTED, None),
+            # The no contests b>g, which is sound, only together with w>b. A doubt takes no sound yes off the way.
+            ("fw", "w:no fw>b:maybe w>b:maybe b:yes", self.WHOLE, None), ("fw", "w:no fw>b:yes b:yes", EXCEPTED, None)))
 
     def test_what_is_on_no_open_way_accuses(self):
         for more in ("w:no fk:yes w>k:no", "w:no fb:maybe w>a:maybe",                   # a link denied, a link missing
@@ -610,13 +629,14 @@ class Settled(unittest.TestCase):
                     self.assertEqual(says(look("fw", dict(way, **{name: broken[name]}, over=step("w", names[i + 1], "no")))), DEFECT)
 
     def test_the_state_after_each_reply(self):
-        """A yes is two acts: it arrives, and the broken or contrary statement is withdrawn."""
+        """A reply about the matter in doubt is two acts: it arrives, and the broken or contrary statement is withdrawn."""
         for key, start, doubt, whole in (("fxy", "xy:no", "fy", "fxy"), ("fw", "w:no fk:yes", "w>k", "fw"), ("fw", "w:no", "fw", "fw")):
             ask = ASKS[:2] + (f"fact:belongs_to_one:{spelled(whole)}:g",)
             for broken in (f"{doubt}:maybe", f"{doubt}:yes {doubt}:no"):
                 for more, want in ((broken, ask), ("", DEFECT), (f"{doubt}:yes", EXCEPTED), (f"{doubt}:no", DEFECT)):
                     self.assertEqual(says(look(key, setting(key, start + " " + more))), want, (key, more))
-            self.assertEqual(says(look(key, setting(key, f"{start} {doubt}:maybe {doubt}:yes"))), ask)      # the first act only
+            for reply in ("yes", "no"):                                                 # the first act only
+                self.assertEqual(says(look(key, setting(key, f"{start} {doubt}:maybe {doubt}:{reply}"))), ask)
             if doubt != whole:                                                          # the question that is asked, answered
                 self.assertEqual(says(look(key, setting(key, f"{start} {doubt}:maybe {whole}:yes"))), EXCEPTED)
                 got = look(key, setting(key, f"{start} {doubt}:maybe {whole}:no"))
@@ -667,14 +687,38 @@ class Settled(unittest.TestCase):
             got = look(key, facts)
             self.assertEqual((says(got), "nf" in got["consumed"]), (("abstain", "unknown_fact", "conflict:namespace:f"), True))
 
-    def test_a_thousand_doubts_beside_a_thousand_no(self):
-        names = ["warehouse", *(f"n{i}" for i in range(1, 1000)), "k"]
-        facts = {f"d{i}": step(a, b, "maybe") for i, (a, b) in enumerate(zip(names, names[1:]))}
-        facts.update({f"no{i}": step(f"z{i}", names[i + 1], "no") for i in range(1000)})
-        facts.update(end=step(["k", "order_no"], "shop"), first=step("warehouse", "shop", "no"))
-        begin = perf_counter()
-        self.assertEqual(says(go(facts)), ASKS[:2] + ('fact:belongs_to_one:["order_no","warehouse"]:shop',))
-        self.assertLess(perf_counter() - begin, 10)
+    def test_many_doubts_beside_many_no(self):
+        """n doubts, n no and a way of n sound yes, where the no arrive one after another. Work: for each target of a doubt
+        one walk along the way. A walk for each doubt and each no would make it more than six times as much for twice the facts."""
+        def way(n, spread):
+            facts = [step("warehouse", "shop", "no"), step(["k", "order_no"], "shop")]
+            for i in range(n):
+                facts += [step("warehouse", f"q{i}"), step(f"q{i}", f"a{i * spread}", "maybe"), step(f"a{i}", f"a{i + 1}"),
+                          step([f"a{i}", f"z{i}"], "x0"), step(f"x{i}", f"x{i + 1}"), step(["warehouse", f"z{i}"], f"t{i}", "no")]
+            return facts
+
+        def doubts(n, _):
+            names = ["warehouse", *(f"n{i}" for i in range(1, n)), "k"]
+            return ([step(a, b, "maybe") for a, b in zip(names, names[1:])] + [step(f"z{i}", names[i + 1], "no") for i in range(n)]
+                    + [step(["k", "order_no"], "shop"), step("warehouse", "shop", "no")])
+        both = ASKS[:2] + ('fact:belongs_to_one:["order_no","warehouse"]:shop',)
+        for name, build, spread, want, most in (("one target", way, 0, DEFECT, 2.5), ("n targets", way, 1, DEFECT, 5),
+                                                ("only doubts", doubts, 0, both, 2.5)):
+            with self.subTest(name):
+                work = []
+                for n in (40, 80):
+                    got, lines = counted(lambda: go({f"r{i}": x for i, x in enumerate(build(n, spread))}))
+                    self.assertEqual(says(got), want)
+                    work.append(lines)
+                self.assertLess(work[1], most * work[0])
+
+    def test_a_global_key_field_is_named_beside_a_missing_namespace(self):
+        """Its namespace is why the question is about the other field."""
+        facts = {"n1": fact("order_no", "namespace", "global"), "n2": fact("day", "namespace", "local_to:")}
+        got = go(of=event("order_no", "day"), facts=facts)
+        self.assertEqual((says(got), named(got)), (("abstain", "unknown_fact", "conflict:namespace:day"), {"n1", "n2"}))
+        del facts["n1"]
+        self.assertEqual(says(go(of=event("order_no", "day"), facts=facts))[2], "fact:namespace:order_no")
 
     def test_a_no_does_not_walk_through_its_target_or_back_into_its_fields(self):
         doubt = {("fields:" + spelled("mn"), "belongs_to_one:a")}
@@ -701,6 +745,46 @@ class Settled(unittest.TestCase):
             self.assertEqual((says(got), got["bindings"]), (ask["f"], {"$f": "e", "$g": "g"}))
             self.assertEqual(says(look(key, dict(both, x=step("e", "g"), y=step("f", "g", "no")))), DEFECT)
             self.assertEqual(says(look(key, dict(both, x=step("e", "g"), y=step("f", "g")))), EXCEPTED)
+
+    def test_two_accused_fields_with_one_question(self):
+        """Whether e and f together fix g is in doubt for both of them. The question about e is the one already asked, and still open."""
+        both = {**setting("fe", "e:no f:no"), "ne": fact("e", "namespace", "local_to:g")}
+        whole = ASKS[:2] + ('fact:belongs_to_one:["e","f"]:g',)
+        for key in ("fe", "ef"):
+            for more, want in (("ef:maybe", whole), ("ef:yes", EXCEPTED), ("ef:no", DEFECT), ("", DEFECT)):
+                self.assertEqual(says(look(key, {**both, **{name: written(name) for name in more.split()}})), want, (key, more))
+
+    def test_several_no_that_meet_on_one_way(self):
+        """The no about p and w answers w>a: it gets by way of a to t. The no about q and w meets it at x and gets nowhere."""
+        ways = ("a>k:yes ap>x:yes aq>x:yes x>t:yes", "a>k:yes aq>x:yes a>b:yes bp>x:yes x>t:yes",
+                "a>k:yes aq>x:yes x>y:yes y>x:yes a>b:yes bp>y:yes x>t:yes")            # the last one with a circle
+        for way in ways:
+            for order in (1, -1):
+                start = "w:no fk:yes w>a:maybe pw>t:no qw>u:no".split()
+                facts = setting("fw", " ".join((start + way.split())[::order]))
+                self.assertEqual(says(look("fw", facts)), DEFECT, (way, order))
+                del facts["pw>t:no"]
+                self.assertEqual(says(look("fw", facts)), self.WHOLE, (way, order))
+
+    def test_a_no_that_gets_there_without_the_doubt_does_not_answer_it(self):
+        """w>t no is at x by w>x. By way of k it lacks p. The no that has p gets by way of k to x, but ends elsewhere."""
+        facts = "w:no fk:yes w>k:maybe kp>x:yes w>x:yes x>t:yes w>t:no pw>u:no".split()
+        for order in (1, -1):
+            self.assertEqual(says(look("fw", setting("fw", " ".join(facts[::order])))), self.WHOLE)
+        self.assertEqual(says(look("fw", setting("fw", " ".join([*facts, "w>p:yes"])))), DEFECT)
+
+    def test_two_doubts_with_one_target(self):
+        """Each is answered by the no that gets there by way of itself. a>t no says nothing about w>k."""
+        facts = "w:no fk:yes w>k:maybe a>k:maybe a>t:no k>t:yes t>u:yes"
+        self.assertEqual(says(look("fw", setting("fw", facts))), self.WHOLE)
+        self.assertEqual(says(look("fw", setting("fw", facts + " w>u:no"))), DEFECT)
+
+    def test_a_no_about_fields_outside_the_key(self):
+        """z>g no answers k>g by way of k>m, also where z>m no contests k>m. Without k>m it does not, and z>k is named with it."""
+        far = "w:no fw>k:yes k:maybe z:no "
+        self.assertEqual(says(look("fw", setting("fw", far + "z>k:yes k>m:yes z>m:no"))), DEFECT)
+        got = look("fw", setting("fw", far + "z>k:maybe"))
+        self.assertEqual((says(got), named(got)), (self.WHOLE, {"e", "nf", "pg", *(far + "z>k:maybe").split()}))
 
     def test_a_missing_namespace_goes_before_an_exception_and_after_a_question(self):
         facts = {k: f for k, f in setting("fwz", "w:yes").items() if k != "nz"}
