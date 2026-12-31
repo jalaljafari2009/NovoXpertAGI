@@ -14,7 +14,7 @@
 |---|---|---|
 | Brain studies 01.1 to 01.9, Parallel-01, LEARN01 to LEARN02-B, code readers, engine speed | Recorded with plans, code and results, failures included | [Records](../research/records/README.md), [what we learned](../research/FINDINGS.md) |
 | Rows behind the brain studies | Published. A script recomputes the main numbers without a model or a network. Three large files of 01.9 are in a release. The package of Parallel-01 is in another | [Row data](../research/data/README.md), releases [01.9](https://github.com/jalaljafari2009/NovoXpertAGI/releases/tag/data-brain-01.9) and [Parallel-01](https://github.com/jalaljafari2009/NovoXpertAGI/releases/tag/data-parallel-01) |
-| Article | Published as PDF and source | [Distributed Collective Intelligence](../research/papers/distributed-collective-intelligence.pdf) |
+| Article | Second edition, 31 December 2026, as PDF and source. The first edition stays beside it | [Distributed Collective Intelligence](../research/papers/distributed-collective-intelligence-2nd-edition.pdf) |
 | Connection to the application | Partial. Memory, traceable answers and withdrawal by origin run. Learning, questions, repair and sharing are partly connected or missing | [From research to the application](RESEARCH_TO_PRODUCT.md) |
 | Latest brain result | Parallel-01, all replies simulated: **no gain shown** for a planned pair of questions, **equivalence not shown** for shared lessons, two checkers feasibility only. Storage targets met at 100,000 records, except for hub changes. Deployment blocked | [Parallel-01](../research/records/parallel-01/README.md) |
 
