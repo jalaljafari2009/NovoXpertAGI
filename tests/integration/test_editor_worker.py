@@ -116,7 +116,9 @@ class EditorWorker(unittest.TestCase):
         for scope in (SCOPE, OTHER):
             with self.subTest("the same file" if scope == SCOPE else "another file"):
                 self.fill(*((SCOPE, m) for m in MINE))
-                with closing(sqlite3.connect(self.store)) as db, db:    # Forget as it was before the repair.
+                with closing(sqlite3.connect(self.store)) as db, db:
+                    # As an older Forget could leave it. Some builds of SQLite overwrite by themselves, so switch that off.
+                    db.execute("PRAGMA secure_delete = OFF")
                     db.execute("DELETE FROM checks WHERE scope=?", (SCOPE,))
                 self.assertNotEqual(self.left(), [])
                 answer = self.call("forget", scope)
