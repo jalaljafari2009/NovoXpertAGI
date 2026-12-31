@@ -320,7 +320,7 @@ class Loop(unittest.TestCase):
 class OtherSystems(unittest.TestCase):
     def test_every_other_system_starts_nothing(self):
         for platform in ("win32", "darwin", "cygwin", "freebsd14"):
-            self.assertIn("only for Linux", box.unsupported(platform, uid=1000))
+            self.assertIn("only for Linux", box.unsupported(platform, uid=1000) or "nothing refused")
             with self.subTest(platform=platform), mock.patch.object(box.sys, "platform", platform), \
                     mock.patch.object(box.subprocess, "Popen", side_effect=AssertionError("started")), \
                     mock.patch.object(box.tempfile, "mkdtemp", side_effect=AssertionError("made a folder")):
