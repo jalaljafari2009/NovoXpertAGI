@@ -14,7 +14,7 @@
 
 **We want intelligence to grow faster than its demand for electricity.** If a thousand teams need the same discovery, could one hard search and a thousand inexpensive local checks do the job? We aim to reduce GPU hours, electricity use and dependence on any single provider while expanding what people can do on ordinary computers.
 
-[Research paper](research/papers/distributed-collective-intelligence.pdf) · [Architecture](#quantum-superposition-and-collective-intelligence) · [Experimental evidence](#what-the-brain-can-already-do) · [Business case](#what-is-one-discovery-worth-to-a-thousand-teams) · [Run locally](#start-with-an-ordinary-computer) · [Partner with us](#an-open-invitation-to-humanity)
+[Research paper](research/papers/distributed-collective-intelligence-2nd-edition.pdf) · [Architecture](#quantum-superposition-and-collective-intelligence) · [Experimental evidence](#what-the-brain-can-already-do) · [Business case](#what-is-one-discovery-worth-to-a-thousand-teams) · [Run locally](#start-with-an-ordinary-computer) · [Partner with us](#an-open-invitation-to-humanity)
 
 ## Quantum superposition and collective intelligence
 
@@ -28,9 +28,9 @@ A single answer can be right for several reasons. Those reasons may lead to diff
 
 **A first result on ordinary hardware.** In [one controlled study](#what-the-brain-can-already-do), eight observations and eight replies from a simulated teacher raised correct answers from **14 to 52 out of 80** on selected new family questions. The gain survived a restart on a CPU with the teacher off and the reader unchanged.
 
-> **Read the paper · [Distributed Collective Intelligence](research/papers/distributed-collective-intelligence.pdf)**
+> **Read the paper · [Distributed Collective Intelligence](research/papers/distributed-collective-intelligence-2nd-edition.pdf)**
 >
-> Follow one input from its first token to a decision, an experiment and a lesson that can be withdrawn. The first two pages introduce the idea for a general audience. The technical sections connect the equations to code, tests and research records. [PDF](research/papers/distributed-collective-intelligence.pdf) · [TeX source](research/papers/distributed-collective-intelligence.tex)
+> Follow one input from its first token to a decision, an experiment and a lesson that can be withdrawn. The first two pages introduce the idea for a general audience. The technical sections connect the equations to code, tests and research records. The second edition adds how a brain can tell “I cannot choose yet” from “my list of possibilities is wrong”, which question helps in each case, and what makes an experience worth keeping. [PDF](research/papers/distributed-collective-intelligence-2nd-edition.pdf) · [TeX source](research/papers/distributed-collective-intelligence-2nd-edition.tex)
 
 ## What is one discovery worth to a thousand teams?
 
@@ -64,7 +64,7 @@ These eight views describe how information moves through the reader. A possible 
 
 <p align="center"><a href="docs/assets/ergt-recurrence.svg"><img src="docs/assets/ergt-recurrence.svg" width="100%" alt="Ten research stages linked to equations and code. V2 feeds event proposals back into the current geometry. Memory can prompt a new question and supply rules to the next decision. A separate experiment tests its influence on a later reading."></a></p>
 
-*02 · The ten stations follow the [paper’s formula index](research/papers/distributed-collective-intelligence.tex). D and E describe individual components. Formula references such as B5 belong to the paper. Block numbers such as B05 belong to the architecture.*
+*02 · The ten stations follow the [paper’s formula index](research/papers/distributed-collective-intelligence-2nd-edition.tex). D and E describe individual components. Formula references such as B5 belong to the paper. Block numbers such as B05 belong to the architecture.*
 
 ### What returns, and when?
 
@@ -243,7 +243,7 @@ A contribution can be a question with an overlooked constraint, a human correcti
 
 A personal node is useful to its owner even when it works alone. A global graph could emerge wherever owners choose to exchange claims that others can reproduce. Each participant would keep a local history, an independent view of public knowledge and the peer lessons they choose to trust.
 
-<p align="center"><a href="research/papers/distributed-collective-intelligence.pdf"><img src="docs/assets/hero.png" width="100%" alt="NovoXpertAGI. Intelligence that grows while it works. It learns from one checked experience. It doubts, asks and corrects itself. It can give knowledge back. The picture shows a brain made of a graph: checked lessons arrive from three people, one node holds a question, one rule has been withdrawn."></a></p>
+<p align="center"><a href="research/papers/distributed-collective-intelligence-2nd-edition.pdf"><img src="docs/assets/hero.png" width="100%" alt="NovoXpertAGI. Intelligence that grows while it works. It learns from one checked experience. It doubts, asks and corrects itself. It can give knowledge back. The picture shows a brain made of a graph: checked lessons arrive from three people, one node holds a question, one rule has been withdrawn."></a></p>
 
 *The collective vision. People contribute a checked observation, a question or a correction. Each site decides what it can use and which evidence to retain.*
 
@@ -302,6 +302,6 @@ We invite programmers to build interoperable nodes, researchers to test the hypo
 
 *Every question can contribute to knowledge. Every experiment can contribute to understanding. Every computer can contribute to intelligence. Every human should benefit.*
 
-[MIT license](LICENSE) · [Article (PDF)](research/papers/distributed-collective-intelligence.pdf) · [First position paper (PDF)](research/papers/global-brain-preprint.pdf) · [Cite this project](CITATION.cff)
+[MIT license](LICENSE) · [Article (PDF)](research/papers/distributed-collective-intelligence-2nd-edition.pdf) · [First position paper (PDF)](research/papers/global-brain-preprint.pdf) · [Cite this project](CITATION.cff)
 
 The [research data](research/data/README.md) carry their own licence, [CC BY-NC 4.0](research/data/NOTICE.md).
