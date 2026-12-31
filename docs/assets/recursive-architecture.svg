@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1722" viewBox="0 0 1500 1722" role="img" aria-labelledby="a b"><title id="a">Recursive architecture of collective intelligence</title><desc id="b">Twelve blocks connect the full decision path, a local evidence loop, a second loop over construction and test policy, and an owner-approved exchange with a peer. Dashed routes are proposed. Solid routes refer to individual components.</desc>
+<rect x="1" y="1" width="1498" height="1720" rx="12" fill="#FFFFFF" stroke="#BDCFDA" stroke-width="2"/>
+<rect x="37" y="24" width="61" height="48" rx="6" fill="#0A2339" stroke="none" stroke-width="2"/>
+<text x="67.5" y="57" font-family="Liberation Mono, Courier New, monospace" font-size="29" font-weight="700" text-anchor="middle" fill="#FFFFFF" >01</text>
+<text x="117" y="60" font-family="Arial, Liberation Sans, sans-serif" font-size="39" font-weight="700" text-anchor="start" fill="#0A2339" >Recursive architecture of collective intelligence</text>
+<text x="1460" y="56" font-family="Arial, Liberation Sans, sans-serif" font-size="22" font-weight="700" text-anchor="end" fill="#006558" >NOVOXPERTAGI   /   DESIGN 3.0</text>
+<path d="M38 91 H1462" stroke="#BDCFDA" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 122 L95.0 122.0" stroke="#006558" fill="none" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M107 122 L95.00 128.24 L95.00 115.76 Z" stroke="#006558" fill="#006558" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="119" y="129" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#006558" >Local computation</text>
+<path d="M388 122 L432.0 122.0" stroke="#154D85" fill="none" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M444 122 L432.00 128.24 L432.00 115.76 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="456" y="129" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#154D85" >Evidence and replay</text>
+<path d="M768 122 L812.0 122.0" stroke="#98400F" fill="none" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M824 122 L812.00 128.24 L812.00 115.76 Z" stroke="#98400F" fill="#98400F" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="836" y="129" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#98400F" >Diagnostic branch</text>
+<path d="M1111 122 L1155.0 122.0" stroke="#633896" fill="none" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<path d="M1167 122 L1155.00 128.24 L1155.00 115.76 Z" stroke="#633896" fill="#633896" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1179" y="129" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#633896" >Proposed mechanism</text>
+<rect x="48" y="150" width="1404" height="63" rx="8" fill="#0A2339" stroke="none" stroke-width="2"/>
+<text x="72" y="191" font-family="Liberation Mono, Courier New, monospace" font-size="25" font-weight="700" text-anchor="start" fill="#91E1CF" >B11</text>
+<text x="145" y="191" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#FFFFFF" >Privacy and ownership</text>
+<path d="M485 164 v35" stroke="#7797AE" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="512" y="191" font-family="Arial, Liberation Sans, sans-serif" font-size="24"  text-anchor="start" fill="#F4F9FC" >The owner sets the goal, acceptance criterion, permissions and budget.</text>
+<text x="244.0" y="253" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#98400F" >OBSERVATION AND REVISION</text>
+<text x="750.0" y="253" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#006558" >FROM INPUT TO DECISION</text>
+<text x="1256.0" y="253" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#154D85" >PROVENANCE AND REPLAY</text>
+<rect x="500" y="278" width="500" height="101" rx="8" fill="#ECF8F4" stroke="#85BAAF" stroke-width="2.2"/>
+<rect x="502" y="280" width="8" height="97" rx="3" fill="#006558" stroke="none" stroke-width="2"/>
+<rect x="525" y="295" width="61.80615234375" height="31" rx="4" fill="#006558" stroke="none" stroke-width="2"/>
+<text x="555.903076171875" y="318" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B03</text>
+<text x="598.80615234375" y="320" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#006558" >Knowledge acquisition</text>
+<text x="525" y="356" font-family="Arial, Liberation Sans, sans-serif" font-size="23"  text-anchor="start" fill="#203F55" >ERGT maps input to directed relations</text>
+<rect x="500" y="414" width="500" height="101" rx="8" fill="#ECF8F4" stroke="#85BAAF" stroke-width="2.2"/>
+<rect x="502" y="416" width="8" height="97" rx="3" fill="#006558" stroke="none" stroke-width="2"/>
+<rect x="525" y="431" width="61.80615234375" height="31" rx="4" fill="#006558" stroke="none" stroke-width="2"/>
+<text x="555.903076171875" y="454" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B01</text>
+<text x="598.80615234375" y="456" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#006558" >Versioned graph</text>
+<text x="525" y="492" font-family="Arial, Liberation Sans, sans-serif" font-size="23"  text-anchor="start" fill="#203F55" >Admit proposals with source and scope</text>
+<rect x="500" y="550" width="500" height="101" rx="8" fill="#ECF8F4" stroke="#85BAAF" stroke-width="2.2"/>
+<rect x="502" y="552" width="8" height="97" rx="3" fill="#006558" stroke="none" stroke-width="2"/>
+<rect x="525" y="567" width="61.80615234375" height="31" rx="4" fill="#006558" stroke="none" stroke-width="2"/>
+<text x="555.903076171875" y="590" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B02</text>
+<text x="598.80615234375" y="592" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#006558" >World model</text>
+<text x="525" y="628" font-family="Arial, Liberation Sans, sans-serif" font-size="23"  text-anchor="start" fill="#203F55" >Rebuild views and retain rival accounts</text>
+<rect x="500" y="686" width="500" height="101" rx="8" fill="#ECF8F4" stroke="#85BAAF" stroke-width="2.2"/>
+<rect x="502" y="688" width="8" height="97" rx="3" fill="#006558" stroke="none" stroke-width="2"/>
+<rect x="525" y="703" width="61.80615234375" height="31" rx="4" fill="#006558" stroke="none" stroke-width="2"/>
+<text x="555.903076171875" y="726" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B06</text>
+<text x="598.80615234375" y="728" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#006558" >Reasoning and planning</text>
+<text x="525" y="764" font-family="Arial, Liberation Sans, sans-serif" font-size="23"  text-anchor="start" fill="#203F55" >Trace proofs, costs and missing premises</text>
+<rect x="500" y="822" width="500" height="101" rx="8" fill="#FFF4E9" stroke="#DAA679" stroke-width="2.2"/>
+<rect x="502" y="824" width="8" height="97" rx="3" fill="#98400F" stroke="none" stroke-width="2"/>
+<text x="525" y="864" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#98400F" >Is the answer supported?</text>
+<text x="525" y="900" font-family="Arial, Liberation Sans, sans-serif" font-size="23"  text-anchor="start" fill="#203F55" >Check scope, conflicts and alternative proofs</text>
+<rect x="500" y="958" width="500" height="101" rx="8" fill="#ECF8F4" stroke="#85BAAF" stroke-width="2.2"/>
+<rect x="502" y="960" width="8" height="97" rx="3" fill="#006558" stroke="none" stroke-width="2"/>
+<text x="525" y="1000" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#006558" >Answer with a decision record</text>
+<text x="525" y="1036" font-family="Arial, Liberation Sans, sans-serif" font-size="23"  text-anchor="start" fill="#203F55" >Record proof and observable prediction</text>
+<rect x="500" y="1094" width="500" height="101" rx="8" fill="#ECF8F4" stroke="#85BAAF" stroke-width="2.2"/>
+<rect x="502" y="1096" width="8" height="97" rx="3" fill="#006558" stroke="none" stroke-width="2"/>
+<rect x="525" y="1111" width="61.80615234375" height="31" rx="4" fill="#006558" stroke="none" stroke-width="2"/>
+<text x="555.903076171875" y="1134" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B10</text>
+<text x="598.80615234375" y="1136" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#006558" >Independent verification</text>
+<text x="525" y="1172" font-family="Arial, Liberation Sans, sans-serif" font-size="23"  text-anchor="start" fill="#203F55" >Compare prediction with observation</text>
+<rect x="500" y="1230" width="500" height="101" rx="8" fill="#ECF8F4" stroke="#85BAAF" stroke-width="2.2"/>
+<rect x="502" y="1232" width="8" height="97" rx="3" fill="#006558" stroke="none" stroke-width="2"/>
+<rect x="525" y="1247" width="61.80615234375" height="31" rx="4" fill="#006558" stroke="none" stroke-width="2"/>
+<text x="555.903076171875" y="1270" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B04</text>
+<text x="598.80615234375" y="1272" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#006558" >Learning and retention</text>
+<text x="525" y="1308" font-family="Arial, Liberation Sans, sans-serif" font-size="23"  text-anchor="start" fill="#203F55" >Challenge, scope and store a candidate</text>
+<rect x="59" y="278" width="370" height="101" rx="8" fill="#F7F2FD" stroke="#B49ADC" stroke-width="2.2" stroke-dasharray="8 6"/>
+<rect x="79" y="295" width="61.80615234375" height="31" rx="4" fill="#633896" stroke="none" stroke-width="2"/>
+<text x="109.903076171875" y="318" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B07</text>
+<text x="152.80615234375" y="320" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#633896" >Skill synthesis</text>
+<text x="79" y="356" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Revise units, links or world rules</text>
+<rect x="59" y="414" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<rect x="79" y="431" width="61.80615234375" height="31" rx="4" fill="#154D85" stroke="none" stroke-width="2"/>
+<text x="109.903076171875" y="454" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B10</text>
+<text x="152.80615234375" y="456" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Verify evidence</text>
+<text x="79" y="492" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Check source, scope and time</text>
+<rect x="59" y="550" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<rect x="79" y="567" width="61.80615234375" height="31" rx="4" fill="#154D85" stroke="none" stroke-width="2"/>
+<text x="109.903076171875" y="590" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B08</text>
+<text x="152.80615234375" y="592" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Agent runtime</text>
+<text x="79" y="628" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Recheck access. Take one step.</text>
+<rect x="59" y="686" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<rect x="79" y="703" width="61.80615234375" height="31" rx="4" fill="#154D85" stroke="none" stroke-width="2"/>
+<text x="109.903076171875" y="726" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B06</text>
+<text x="152.80615234375" y="728" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Choose a test</text>
+<text x="79" y="764" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Reread, intervene or ask</text>
+<rect x="59" y="822" width="370" height="101" rx="8" fill="#FFF4E9" stroke="#DAA679" stroke-width="2.2"/>
+<rect x="79" y="839" width="61.80615234375" height="31" rx="4" fill="#98400F" stroke="none" stroke-width="2"/>
+<text x="109.903076171875" y="862" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B05</text>
+<text x="152.80615234375" y="864" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#98400F" >Causal analysis</text>
+<text x="79" y="900" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Vary one premise in a copy</text>
+<rect x="59" y="958" width="370" height="101" rx="8" fill="#FFF4E9" stroke="#DAA679" stroke-width="2.2"/>
+<text x="79" y="1000" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#98400F" >Audit a mismatch</text>
+<text x="79" y="1036" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Evidence, reading or rule?</text>
+<rect x="59" y="1094" width="370" height="101" rx="8" fill="#FFF4E9" stroke="#DAA679" stroke-width="2.2"/>
+<text x="79" y="1136" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#98400F" >Defer or abstain</text>
+<text x="79" y="1172" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Record what would reopen it</text>
+<rect x="59" y="1230" width="370" height="101" rx="8" fill="#F7F2FD" stroke="#B49ADC" stroke-width="2.2" stroke-dasharray="8 6"/>
+<rect x="79" y="1247" width="61.80615234375" height="31" rx="4" fill="#633896" stroke="none" stroke-width="2"/>
+<text x="109.903076171875" y="1270" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B04</text>
+<text x="152.80615234375" y="1272" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#633896" >Learn a test policy</text>
+<text x="79" y="1308" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Compare strategies at equal cost</text>
+<rect x="1071" y="278" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<text x="1091" y="320" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Reader and initial rules</text>
+<text x="1091" y="356" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Optional seed · 38 family rules</text>
+<rect x="1071" y="414" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<rect x="1091" y="431" width="61.80615234375" height="31" rx="4" fill="#154D85" stroke="none" stroke-width="2"/>
+<text x="1121.903076171875" y="454" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B01</text>
+<text x="1164.80615234375" y="456" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Update the journal</text>
+<text x="1091" y="492" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Record versions and objections</text>
+<rect x="1071" y="550" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<rect x="1091" y="567" width="61.80615234375" height="31" rx="4" fill="#154D85" stroke="none" stroke-width="2"/>
+<text x="1121.903076171875" y="590" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B02</text>
+<text x="1164.80615234375" y="592" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Replay decisions</text>
+<text x="1091" y="628" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Retain independent proofs</text>
+<rect x="1071" y="686" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<rect x="1091" y="703" width="61.80615234375" height="31" rx="4" fill="#154D85" stroke="none" stroke-width="2"/>
+<text x="1121.903076171875" y="726" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B10</text>
+<text x="1164.80615234375" y="728" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Rebuild support</text>
+<text x="1091" y="764" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Trace affected dependencies</text>
+<rect x="1071" y="822" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<text x="1091" y="864" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Challenge or withdrawal</text>
+<text x="1091" y="900" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Check origin and authority</text>
+<rect x="1071" y="958" width="370" height="101" rx="8" fill="#F7F2FD" stroke="#B49ADC" stroke-width="2.2" stroke-dasharray="8 6"/>
+<text x="1091" y="1000" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#633896" >Independent site</text>
+<text x="1091" y="1036" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Reproduce or dispute the claim</text>
+<rect x="1071" y="1094" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<rect x="1091" y="1111" width="61.80615234375" height="31" rx="4" fill="#154D85" stroke="none" stroke-width="2"/>
+<text x="1121.903076171875" y="1134" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B09</text>
+<text x="1164.80615234375" y="1136" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Receive a claim</text>
+<text x="1091" y="1172" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Quarantine and check locally</text>
+<rect x="1071" y="1230" width="370" height="101" rx="8" fill="#EAF3FC" stroke="#92B5DD" stroke-width="2.2"/>
+<rect x="1091" y="1247" width="61.80615234375" height="31" rx="4" fill="#154D85" stroke="none" stroke-width="2"/>
+<text x="1121.903076171875" y="1270" font-family="Liberation Mono, Courier New, monospace" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" >B09</text>
+<text x="1164.80615234375" y="1272" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#154D85" >Exchange a lesson</text>
+<text x="1091" y="1308" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="start" fill="#203F55" >Approve exact data and recipient</text>
+<path d="M750 379 L750.0 402.0" stroke="#006558" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 414 L743.76 402.00 L756.24 402.00 Z" stroke="#006558" fill="#006558" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 515 L750.0 538.0" stroke="#006558" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 550 L743.76 538.00 L756.24 538.00 Z" stroke="#006558" fill="#006558" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 651 L750.0 674.0" stroke="#006558" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 686 L743.76 674.00 L756.24 674.00 Z" stroke="#006558" fill="#006558" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 787 L750.0 810.0" stroke="#006558" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 822 L743.76 810.00 L756.24 810.00 Z" stroke="#006558" fill="#006558" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 923 L750.0 946.0" stroke="#006558" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 958 L743.76 946.00 L756.24 946.00 Z" stroke="#006558" fill="#006558" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 1059 L750.0 1082.0" stroke="#006558" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 1094 L743.76 1082.00 L756.24 1082.00 Z" stroke="#006558" fill="#006558" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 1195 L750.0 1218.0" stroke="#006558" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M750 1230 L743.76 1218.00 L756.24 1218.00 Z" stroke="#006558" fill="#006558" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="770" y="947" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#006558" >supported</text>
+<text x="770" y="1219" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#006558" >consistent</text>
+<path d="M244 550 L244.0 527.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 515 L250.24 527.00 L237.76 527.00 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 686 L244.0 663.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 651 L250.24 663.00 L237.76 663.00 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 822 L244.0 799.0" stroke="#98400F" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 787 L250.24 799.00 L237.76 799.00 Z" stroke="#98400F" fill="#98400F" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 958 L244.0 935.0" stroke="#98400F" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M244 923 L250.24 935.00 L237.76 935.00 Z" stroke="#98400F" fill="#98400F" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M429 464 L488.0 464.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 464 L488.00 470.24 L488.00 457.76 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 872 L441.0 872.0" stroke="#98400F" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M429 872 L441.00 865.76 L441.00 878.24 Z" stroke="#98400F" fill="#98400F" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 1133 L459 1133 L459 1011 L441.0 1011.0" stroke="#98400F" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M429 1011 L441.00 1004.76 L441.00 1017.24 Z" stroke="#98400F" fill="#98400F" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M59 739 L37 739 L37 1146 L47.0 1146.0" stroke="#98400F" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M59 1146 L47.00 1152.24 L47.00 1139.76 Z" stroke="#98400F" fill="#98400F" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="828" width="25" height="128" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<g transform="translate(37,892) rotate(-90)">
+<text text-anchor="middle" y="6.5" font-size="20" font-family="Arial, Liberation Sans, sans-serif" font-weight="bold" fill="#98400F">blocked</text></g>
+<path d="M500 1298 L441.0 1298.0" stroke="#633896" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<path d="M429 1298 L441.00 1291.76 L441.00 1304.24 Z" stroke="#633896" fill="#633896" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M59 1281 L15 1281 L15 711 L47.0 711.0" stroke="#633896" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<path d="M59 711 L47.00 717.24 L47.00 704.76 Z" stroke="#633896" fill="#633896" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 1257 L484 1257 L484 326 L441.0 326.0" stroke="#FFFFFF" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M500 1257 L484 1257 L484 326 L441.0 326.0" stroke="#633896" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<path d="M429 326 L441.00 319.76 L441.00 332.24 Z" stroke="#633896" fill="#633896" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M429 352 L450 352 L450 589 L488.0 589.0" stroke="#FFFFFF" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M429 352 L450 352 L450 589 L488.0 589.0" stroke="#633896" fill="none" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<path d="M500 589 L488.00 595.24 L488.00 582.76 Z" stroke="#633896" fill="#633896" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M429 300 L488.0 300.0" stroke="#633896" fill="none" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<path d="M500 300 L488.00 306.24 L488.00 293.76 Z" stroke="#633896" fill="#633896" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 589 L450 726 L488.0 726.0" stroke="#FFFFFF" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 589 L450 726 L488.0 726.0" stroke="#633896" fill="none" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<path d="M500 726 L488.00 732.24 L488.00 719.76 Z" stroke="#633896" fill="#633896" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="450" cy="589" r="4.5" fill="#633896" stroke="none" stroke-width="2"/>
+<path d="M1071 328 L1012.0 328.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1000 328 L1012.00 321.76 L1012.00 334.24 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1071 464 L1012.0 464.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1000 464 L1012.00 457.76 L1012.00 470.24 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1071 584 L1012.0 584.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1000 584 L1012.00 577.76 L1012.00 590.24 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1000 1297 L1059.0 1297.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1071 1297 L1059.00 1303.24 L1059.00 1290.76 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1256 1230 L1256.0 1207.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1256 1195 L1262.24 1207.00 L1249.76 1207.00 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1256 1094 L1256.0 1071.0" stroke="#633896" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<path d="M1256 1059 L1262.24 1071.00 L1249.76 1071.00 Z" stroke="#633896" fill="#633896" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1256 958 L1256.0 935.0" stroke="#633896" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 8"/>
+<path d="M1256 923 L1262.24 935.00 L1249.76 935.00 Z" stroke="#633896" fill="#633896" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1256 822 L1256.0 799.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1256 787 L1262.24 799.00 L1249.76 799.00 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1256 686 L1256.0 663.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1256 651 L1262.24 663.00 L1249.76 663.00 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1441 866 L1469 866 L1469 460 L1453.0 460.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1441 460 L1453.00 453.76 L1453.00 466.24 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1000 1255 L1034 1255 L1034 624 L1012.0 624.0" stroke="#006558" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1000 624 L1012.00 617.76 L1012.00 630.24 Z" stroke="#006558" fill="#006558" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1017" y="818" width="34" height="176" rx="8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<g transform="translate(1034,906) rotate(-90)">
+<text text-anchor="middle" y="6.5" font-size="21" font-family="Arial, Liberation Sans, sans-serif" font-weight="bold" fill="#006558">reuse rules</text></g>
+<path d="M1249 379 L1249.0 402.0" stroke="#154D85" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1249 414 L1242.76 402.00 L1255.24 402.00 Z" stroke="#154D85" fill="#154D85" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="48" y="1361" width="1404" height="63" rx="8" fill="#0A2339" stroke="none" stroke-width="2"/>
+<text x="72" y="1402" font-family="Liberation Mono, Courier New, monospace" font-size="25" font-weight="700" text-anchor="start" fill="#91E1CF" >B12</text>
+<text x="145" y="1402" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start" fill="#FFFFFF" >Evaluation</text>
+<path d="M485 1375 v35" stroke="#7797AE" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="512" y="1402" font-family="Arial, Liberation Sans, sans-serif" font-size="24"  text-anchor="start" fill="#F4F9FC" >Measure verified gains, regressions, cost, GPU hours and electricity.</text>
+<text x="50" y="1475" font-family="Arial, Liberation Sans, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#633896" >PROPOSED DECISION RULE</text>
+<text x="1451" y="1476" font-family="Arial, Liberation Sans, sans-serif" font-size="23"  text-anchor="end" fill="#203F55" >H contains all admissible explanations. A(q) contains their predicted answers.</text>
+<rect x="48" y="1500" width="455" height="135" rx="7" fill="#F7F2FD" stroke="#B49ADC" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="275" y="1538" font-family="Arial, Liberation Sans, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#633896" >|A(q)| = 1</text>
+<text x="275" y="1577" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#0A2339" >Settle the question</text>
+<text x="275" y="1613" font-family="Arial, Liberation Sans, sans-serif" font-size="21"  text-anchor="middle" fill="#203F55" >Retain rival causes for further tests.</text>
+<rect x="522" y="1500" width="455" height="135" rx="7" fill="#F7F2FD" stroke="#B49ADC" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="749" y="1538" font-family="Arial, Liberation Sans, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#633896" >|A(q)| &gt; 1</text>
+<text x="749" y="1577" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#0A2339" >Separate the rivals</text>
+<text x="749" y="1613" font-family="Arial, Liberation Sans, sans-serif" font-size="21"  text-anchor="middle" fill="#203F55" >Select an observation that divides them.</text>
+<rect x="996" y="1500" width="455" height="135" rx="7" fill="#F7F2FD" stroke="#B49ADC" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1223" y="1538" font-family="Arial, Liberation Sans, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#633896" >H = ∅</text>
+<text x="1223" y="1577" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="700" text-anchor="middle" fill="#0A2339" >Revisit construction</text>
+<text x="1223" y="1613" font-family="Arial, Liberation Sans, sans-serif" font-size="21"  text-anchor="middle" fill="#203F55" >Audit evidence, then test a new model.</text>
+<text x="750" y="1684" font-family="Arial, Liberation Sans, sans-serif" font-size="22"  text-anchor="middle" fill="#415D70" >This rule assumes a complete finite search with one prediction per explanation. An incomplete search leaves the question open.</text>
+<rect x="441.110595703125" y="860.22" width="47.77880859375" height="25" rx="3" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="465" y="878.65" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#98400F" >gap</text>
+<rect x="434.98974609375" y="1092.84" width="56.02050781250001" height="24" rx="3" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="463" y="1110.3" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#98400F" >error</text>
+</svg>
