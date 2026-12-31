@@ -128,9 +128,54 @@ class OneName(Journal):
                 self.assertEqual(made("eve", {"n": 3}, BEN, name="r3")(w), "on_hold")
                 self.assertEqual(looked.call_count, 1)
 
+    def test_four_times_as_many_names_cost_about_four_times_as_much(self):
+        """Counted in steps of the database and not timed. Before, every name read all records again (T62)."""
+        def steps(shape, n):
+            with World(":memory:") as w:
+                tell(w)
+                with mock.patch.object(World, "_mark_contradictions"):         # Only the last look counts here.
+                    for i in range(n):
+                        for says in (SISTER, AUNT):
+                            made("dana", {"says": says, "n": i}, STORY, **shape(i))(w)
+                count = [0]
+
+                def another():
+                    count[0] += 1
+                w._db.set_progress_handler(another, 100)
+                found = w.project(ME, SCOPE)
+                w._db.set_progress_handler(None, 0)
+                self.assertTrue(found["conflicts"])
+                return count[0]
+        for title, shape in (("names", lambda i: {"name": f"r{i}"}), ("revisions", lambda i: {"revision": i + 1}),
+                             ("contents", lambda i: {})):
+            with self.subTest(title):
+                few, many = steps(shape, 40), steps(shape, 160)
+                self.assertLess(many, 6 * few)
+
+    def test_only_the_last_revision_of_each_scope_can_be_disputed(self):
+        def dana(says, revision, scope=SCOPE):
+            return lambda w: w.admit(Key(ME, "reader:dana", "invented/1", "relation", revision), "observation", scope, says,
+                                     {"provider": "reader", "supplier": "dana"}, "supported").outcome
+        for state, steps in (
+                ("supported", (dana(SISTER, 1), dana(AUNT, 1), dana(NIECE, 2))),
+                ("disputed", (dana(NIECE, 1), dana(SISTER, 2), dana(AUNT, 2))),
+                ("disputed", (dana(SISTER, 1), dana(AUNT, 1), dana(NIECE, 2, "another"))),     # Newer, but not here.
+                ("supported", (dana(SISTER, 1), dana(AUNT, 1, "another"), dana(NIECE, 2, "another")))):
+            self.assertEqual(self.every_order(*steps)[0], {"reader:dana/relation": state})
+
     def test_a_disputed_record_shows_the_same_content_in_every_order(self):
         for steps in ((tell, one, two), (tell, tell_other, one, elsewhere), (tell, one, two, made("dana", NIECE, STORY))):
             self.every_order(*steps)                                   # ``whole`` is part of every comparison.
+
+    def test_a_disputed_record_shows_the_same_content_after_its_withdrawal(self):
+        key = Key(ME, "reader:dana", "invented/1", "relation", 1).text
+        with World(":memory:") as w:
+            for step in (tell, one, two, made("dana", NIECE, STORY)):
+                step(w)
+            shown = w.payload(key)
+            self.assertIn(shown, [r["payload"] for r in w.project(ME, SCOPE)["records"] if r["key"] == key])
+            take_back("dana")(w)
+            self.assertEqual(w.payload(key), shown)
 
     def test_one_reading_of_two_stories_is_two_contents(self):
         """The same words from another origin. As for a story, whose text is not in its payload."""
