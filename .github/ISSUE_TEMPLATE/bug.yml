@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thank you. Please use invented data, and leave out private paths, names and credentials.
-        For a security problem write only "I need a private channel" and no details. See [SECURITY.md](https://github.com/jalaljafari2009/NovoXpertAGI/blob/main/SECURITY.md).
+        Do not describe a security problem here. Use the [private form](https://github.com/jalaljafari2009/NovoXpertAGI/security/advisories/new). See [SECURITY.md](https://github.com/jalaljafari2009/NovoXpertAGI/blob/main/SECURITY.md).
   - type: textarea
     id: steps
     attributes:

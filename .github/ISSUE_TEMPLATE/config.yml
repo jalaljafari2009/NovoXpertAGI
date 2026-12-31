@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/jalaljafari2009/NovoXpertAGI/security/advisories/new
+    about: Only you and the maintainers can read it.
   - name: Ask a question or criticize our approach
     url: https://github.com/jalaljafari2009/NovoXpertAGI/discussions
     about: You need no task and no code for this.
