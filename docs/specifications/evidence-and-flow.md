@@ -259,16 +259,18 @@ A relation may run over several facts, in one direction only. It may pass throug
 | In doubt now, or made for an earlier revision of the lesson | `abstain`, reason `exception_held` | `abstain`, reason `exception_held` | `predicted_defect` |
 | Withdrawn, or only proposed | As without it | As without it | As without it |
 
-"It does not" needs a `no` about all other key fields together, or about more fields than these. Single `no`s are not enough, because several fields can fix the group that no single one fixes. A missing, malformed or disputed fact is not known. A `no` against a path of `yes` is not known either. A predicted defect on another key field still wins. `consumed` names the exception and the facts that decided.
+"It does not" needs a `no` about all other key fields together, or about more fields than these. Single `no`s are not enough, because several fields can fix the group that no single one fixes. Fields outside the key count there too. A missing, malformed or disputed fact is not known. A predicted defect on another key field still wins. `consumed` names the exception and the facts of one path that decides. If a supported exception stands beside one on hold, only the supported one counts and is named.
 
-With two key fields, `needs` asks about the other field. With three or more it asks once about the whole key, for example `fact:belongs_to_one:["day","order_no","warehouse"]:shop`. Put to a person: "Can two rows with the same day, order number and warehouse belong to different shops?" Yes means the value `no`.
+**A contradicted path does not except.** A path may begin with several key fields, the accused one among them, but not with the accused one alone. If the steps of a path lead from some fields to a target, and a fact about the same fields and target, or about more fields, says `no` or is malformed or disputed, the path is not known. This holds for every step and for several steps together. Example: `a` fixes `m`, `m` fixes `shop`, but `a` and `b` together do not fix `m`.
+
+With two key fields, `needs` asks about the other field. With three or more it asks once about the whole key, for example `fact:belongs_to_one:["day","order_no","warehouse"]:shop`. Put to a person: "Can two rows with the same day, order number and warehouse belong to different shops?" Yes means the value `no`. If every path is contradicted, a new answer would not help. Then `needs` names the fact that contradicts, for example `conflict:belongs_to_one:["a","b"]:m`, and somebody has to say which of the two is wrong. For an exception on hold, `needs` is `exception:` and the first of its records by name. If the lesson is silenced on several key fields, reason and question belong to the first.
 
 Every `predicted_defect` says in the field `exception` what is known. No other finding has the field. A finding without it is older and says nothing about it.
 
 | `exception` | Meaning |
 |---|---|
 | `none_known` | No exception counts, and the key has two or more fields |
-| `none_applies` | The key has one field, or an exception counts and a `no` is stated about the whole key |
+| `none_applies` | The key has one field, or an exception counts and a `no` is stated about the whole key, the accused field included |
 | `whole_key_open` | An exception counts, but nobody has said whether the accused field and the others fix the group together |
 
 [lesson_journal.py](../../core/orchestration/lesson_journal.py) reads the lesson, its facts and its exceptions from one scope of the world journal. It gives no finding unless the lesson is supported, and it leaves proposed records out. Disputed facts and facts on hold count as malformed. There `consumed` names records, so the order of arrival does not show.
@@ -279,7 +281,8 @@ Every `predicted_defect` says in the field `exception` what is known. No other f
 2. `whole_key_open` can be a false accusation.
 3. It asks in some cases where the stated facts already prove the defect.
 4. Without an exception that counts, joint facts change nothing.
-5. What the accused field alone belongs to is not followed when that field is part of the start. A relation that needs such a step is not seen.
+5. If the shortest path from some key fields is contradicted, no other path from the same fields is tried. It then asks although another path might do.
+6. What the accused field alone belongs to is not followed when the path begins with that field. A relation that needs such a step is not seen.
 
 An exception has one form, one level and no exception of its own. Exceptions are supplied, not found. All test cases are invented. A plain list of rules with sources can do the same.
 

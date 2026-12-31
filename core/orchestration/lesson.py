@@ -173,8 +173,24 @@ def _path(said, by_field, start, field, group):
     return path
 
 
+def _contrary(said, path):
+    """The statements that are not yes although the steps of the path alone lead to a yes."""
+    targets, out = {target for _, target in path}, []
+    for matter, (value, _) in said.items():
+        if value == "yes" or matter[1] not in targets:
+            continue
+        reached, before = set(matter[0]) - {matter[1]}, -1
+        while len(reached) > before and matter[1] not in reached:
+            before = len(reached)
+            reached |= {target for fields, target in path if fields <= reached}
+        if matter[1] in reached:
+            out.append(matter)
+    return sorted(out, key=lambda m: (len(m[0]), sorted(m[0]), m[1]))
+
+
 def _excepted(said, key, field, group):
-    """(true, unknown or false, keys of the facts that decide it, is a no stated about the whole key)
+    """(true, unknown or false, keys of the facts that decide it, is a no stated about the whole key,
+    the first statement that contradicts a path)
 
     Does the key already fix the group? ``field`` is the key field that the lesson accuses.
     """
@@ -192,7 +208,7 @@ def _excepted(said, key, field, group):
     def named(matters):
         return [k for m in matters for k in said[m][1]]
 
-    whole, reached = "no" in about(key), []
+    whole, reached, against = "no" in about(key), [], None
     for start in (start for size in range(1, len(key) + 1) for start in combinations(key, size)):
         if start == (field,) or any(before <= set(start) for before in reached):
             continue
@@ -200,11 +216,13 @@ def _excepted(said, key, field, group):
         if path is None:
             continue
         reached.append(set(start))
-        if about(start) <= {"yes"}:
-            contrary = [m for m in near if said[m][0] != "yes"] if len(start) > 1 else []
-            return "true", named(path + contrary), whole
+        contrary = _contrary(said, path)
+        if not contrary:
+            beside = [m for m in near if said[m][0] != "yes"] if len(start) > 1 else []
+            return "true", named(path + beside), whole, None
+        against = against or contrary[0]
     refuted = not reached and "no" in about(others) and "open" not in about(others)
-    return "false" if not others or refuted else "unknown", named(near), whole
+    return "false" if not others or refuted else "unknown", named(near), whole, against
 
 
 def _validate(lesson):
@@ -340,15 +358,17 @@ def apply(lesson, event: Event, facts, scope, versions=("dedup_first/1", PROFILE
         # What the finding says about an exception. ``whole``: somebody said no about the whole key.
         key, whole = attrs["key_fields"], False
         if records:
-            value, decided, whole = _excepted(said, key, name, group)
+            value, decided, whole, against = _excepted(said, key, name, group)
             trace += used + records + decided
             if value == "true" and supported:
                 excepted = True
                 continue
             if value != "false":
-                asked = _spelled(key) if len(key) > 2 else next(f for f in key if f != name)
+                fields, target = against or (key if len(key) > 2 else [f for f in key if f != name], group)
+                asked = _spelled(fields) if len(fields) > 1 else next(iter(fields))
+                needs = f"{'conflict' if against else 'fact'}:{BELONGS}{asked}:{target}"
                 silenced = silenced or dict(bindings=bound, reason="exception_unknown" if supported else "exception_held",
-                                            needs=f"fact:{BELONGS}{asked}:{group}" if supported else "exception:" + records[0])
+                                            needs=needs if supported else "exception:" + records[0])
                 continue
         return dict(finding(lesson, event, "predicted_defect", "guard_holds", used + trace, bindings=bound,
                             check={"rows": rows, "observed": observed, "intended": intended,

@@ -72,6 +72,7 @@ def named(finding):
 DEFECT = ("predicted_defect", "guard_holds", None)
 EXCEPTED = ("inapplicable", "exception", None)
 ASKS = ("abstain", "exception_unknown", "fact:belongs_to_one:warehouse:shop")
+CLASH = ("abstain", "exception_unknown", "conflict:belongs_to_one:warehouse:shop")
 HELD = ("abstain", "exception_held", "exception:e")
 
 
@@ -111,10 +112,10 @@ class Value(unittest.TestCase):
     def test_an_open_or_contrary_direct_step_outweighs_a_path(self):
         a = step("warehouse", "shop")
         self.assertEqual(says(go(chain(2))), EXCEPTED)
-        self.assertEqual(says(go(chain(2), in_doubt={(a["subject"], a["predicate"])})), ASKS)
+        self.assertEqual(says(go(chain(2), in_doubt={(a["subject"], a["predicate"])})), CLASH)
         for value in ("no", "maybe"):
             got = go(dict(chain(2), a=dict(a, value=value)))
-            self.assertEqual((says(got), named(got)), (ASKS, {"no", "ps", "e", "a", "c00", "c01"}))
+            self.assertEqual((says(got), named(got)), (CLASH, {"no", "ps", "e", "a", "c00", "c01"}))
 
     def test_direction_counts(self):
         self.assertEqual(says(go({"a": step("shop", "warehouse")})), ASKS)
@@ -194,7 +195,7 @@ class Chain(unittest.TestCase):
 ODD = {
     "swapped": dict(step(["x", "y"], "g"), subject='fields:["y","x"]'), "twice": dict(step(["x", "y"], "g"), subject='fields:["x","x","y"]'),
     "comma": dict(step(["x", "y"], "g"), subject="fields:x,y"), "deep": dict(step(["x", "y"], "g"), subject="fields:" + "[" * 200000),
-    "group_inside": step(["g", "x", "y"], "g", "no"), "bad": fact("f", "namespace", "banana"), "p2": fact("g", "partitioned_upstream", "maybe"),
+    "group_inside": step(["g", "x", "y"], "g", "no"), "group_beside": step(["g", "z"], "g", "no"), "bad": fact("f", "namespace", "banana"), "p2": fact("g", "partitioned_upstream", "maybe"),
     "x2": fact("x", "namespace", "local_to:h")}
 ROWS = """
 1  | f    |                          | supported | DEF  | e nf pg                          | none_applies
@@ -208,7 +209,7 @@ ROWS = """
 9  | fxy  | x:no y:no xy:yes         | supported | EXC  | e nf nx ny pg x:no xy:yes y:no   |
 10 | fxy  | fxy:no                   | supported | DEF  | e fxy:no nf pg                   | none_applies
 11 | fxy  | xy:no                    | supported | DEF  | e nf pg xy:no                    | whole_key_open
-12 | fxy  | x:yes fxy:no             | supported | ASK  | e fxy:no nf pg x:yes             |
+12 | fxy  | x:yes fxy:no             | supported | CON fxy>g | e fxy:no nf pg x:yes        |
 13 | fxy  | xy:yes xy:no             | supported | ASK  | e nf pg xy:no xy:yes             |
 14 | fxy  | xy:yes                   | in_doubt  | ASK  | e nf pg xy:yes                   |
 15 | fxy  | xy:yes swapped           | supported | ASK  | swapped e nf pg xy:yes           |
@@ -228,12 +229,23 @@ ROWS = """
 29 | fx   | fx:no                    | supported | DEF  | e fx:no nf pg                    | none_applies
 30 | fx   | f>k:yes kx:yes x:no      | supported | DEF  | e kx:yes nf pg x:no              | whole_key_open
 31 | fxy  | x:no x>m:yes m:yes y:yes | supported | EXC  | e nf nx ny pg y:yes              |
-32 | fxy  | x:no x>m:yes m:yes       | supported | ASK  | e m:yes nf pg x:no x>m:yes       |
+32 | fxy  | x:no x>m:yes m:yes       | supported | CON x>g | e m:yes nf pg x:no x>m:yes    |
 33 | fxy  | twice                    | supported | ASK  | e nf pg                          |
 34 | fxy  | deep                     | supported | ASK  | e nf pg                          |
 35 | fx   | x:yes                    | old_text  | DEF  | nf pg                            | none_known
-36 | fxy  | group_inside xy:yes      | supported | ASK  | group_inside e nf pg xy:yes      |
+36 | fxy  | group_inside xy:yes      | supported | CON gxy>g | group_inside e nf pg xy:yes |
 37 | fxy  | fxy:no xy:yes            | held      | HELD | e fxy:no nf pg xy:yes            |
+38 | fxy  | x>m:yes m:yes xy>m:no    | supported | CON xy>m | e m:yes nf pg x>m:yes xy>m:no |
+39 | fxy  | x>m:yes m:yes mz:no      | supported | CON mz>g | e m:yes mz:no nf pg x>m:yes  |
+40 | fxy  | x>m:yes m:yes xz:no      | supported | CON xz>g | e m:yes nf pg x>m:yes xz:no  |
+41 | fxy  | x>m:yes m:yes yz>m:no    | supported | EXC  | e m:yes nf nx ny pg x>m:yes      |
+42 | fxy  | x>k:yes k>m:yes m:yes x>m:no | supported | CON x>m | e k>m:yes m:yes nf pg x>k:yes x>m:no |
+43 | fxy  | x>m:yes m:yes xy>m:no y:yes | supported | EXC | e nf nx ny pg y:yes |
+44 | fx   | x>m:yes m:yes fx>m:no    | supported | CON fx>m | e fx>m:no m:yes nf pg x>m:yes |
+45 | fxy  | xy>m:yes m:yes xyz>m:no  | supported | CON xyz>m | e m:yes nf pg xy>m:yes xyz>m:no |
+46 | fxy  | x>m:yes m:yes xy>m:maybe | supported | CON xy>m | e m:yes nf pg x>m:yes xy>m:maybe |
+47 | fxy  | x>m:yes m:yes xy>m:no mz:no | supported | CON mz>g | e m:yes mz:no nf pg x>m:yes xy>m:no |
+48 | fxy  | group_beside x:yes       | supported | EXC  | e nf nx ny pg x:yes              |
 """
 RECORDS = {
     "none": [], "supported": [("e", exception(), "supported")], "in_doubt": [("e", exception(), "supported")],
@@ -258,6 +270,9 @@ def setting(key, more=""):
 
 def answer(result, key):
     """(verdict, reason, needs) of a short result."""
+    if result.startswith("CON "):       # Two statements contradict each other: this one is named.
+        fields, group = result[4:].split(">")
+        return ASKS[:2] + (f"conflict:belongs_to_one:{fields if len(fields) == 1 else spelled(fields)}:{group}",)
     asked = spelled(key) if len(key) > 2 else key.replace("f", "")
     return {"DEF": DEFECT, "EXC": EXCEPTED, "HELD": HELD, "ASK": ASKS[:2] + (f"fact:belongs_to_one:{asked}:g",)}.get(
         result) or tuple(result.split())
@@ -278,9 +293,20 @@ class Joint(unittest.TestCase):
                 got = look(key, setting(key, more), record, doubt)
                 self.assertEqual((says(got), named(got)), (answer(result, key), set(names.split())))
                 self.assertEqual(got.get("exception", ""), known)
-                binds = result in ("DEF", "ASK", "HELD")
+                binds = result[:3] in ("DEF", "ASK", "HEL", "CON")
                 self.assertEqual(got["bindings"], {"$f": "f", "$g": "g"} if binds else {})
                 self.assertEqual(got["check"] is not None, result == "DEF")
+
+    def test_a_no_about_any_step_of_a_long_chain_stops_it(self):
+        for length in (2, 4, 8, 16, 32):
+            names = ["x", *(f"n{i}" for i in range(1, length)), "g"]
+            links = {f"c{i:02}": step(a, b) for i, (a, b) in enumerate(zip(names, names[1:]))}
+            for i, target in enumerate(names[1:]):
+                for fields in ([names[i], "z"], ["x", "y"]):     # against the step, and against all steps up to here
+                    facts = dict(setting("fxy"), **links, against=step(fields, target, "no"))
+                    self.assertEqual(says(look("fxy", facts))[2], f"conflict:belongs_to_one:{spelled(fields)}:{target}", (length, i))
+            facts = dict(setting("fxy"), **links, beside=step(["y", "z"], "n1", "no"))
+            self.assertEqual(says(look("fxy", facts)), EXCEPTED)
 
     def test_long_chains_into_and_out_of_a_joint_fact(self):
         for length in (2, 4, 8, 16, 32):
@@ -306,7 +332,7 @@ class Joint(unittest.TestCase):
                 ("x:no y:maybe xy:yes", "EXC", None), ("x:no y:no xy:yes w:no", "EXC", None),    # harmless ones
                 ("x:no y:no xy:yes xy:no", "ASK", None), ("", "ASK", None),                      # contradiction, nothing known
                 ("fxy:no", "DEF", "none_applies"), ("fxy:yes", "EXC", None),                     # one word flips the verdict
-                ("fxy:no y:yes", "ASK", None)):
+                ("fxy:no y:yes", "CON fxy>g", None)):
             got = look("fxy", setting("fxy", more))
             self.assertEqual((says(got), got.get("exception")), (answer(result, "fxy"), known), more)
 
