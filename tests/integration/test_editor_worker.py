@@ -2,6 +2,7 @@
 from contextlib import closing
 from pathlib import Path
 import json
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -60,6 +61,14 @@ class EditorWorker(unittest.TestCase):
         self.assertNotIn("private_a", rich["draft"])
         self.assertNotIn(SCOPE, rich["draft"])
         self.assertIn("No tests were run", clean["draft"])
+
+    def test_every_reminder_takes_one_quoted_line_of_the_draft(self):
+        """Also one with an invisible line separator, which only a store that came from elsewhere can hold."""
+        notes = ["one", *("a%sb" % mark for mark in "\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"), "\u0633\u0644\u0627\u0645 \u0645\u06cc\u200c\u0634\u0648\u062f"]
+        text = editor_worker.draft({"status": "complete", "added": 1, "removed": 0, "findings": []}, notes)
+        quoted = text[text.index("Owner expectations"):text.index("Next step")].splitlines()[1:-1]
+        self.assertEqual([json.loads(line.removeprefix("- ")) for line in quoted], notes)
+        self.assertIn(notes[-1], quoted[-1])                             # Readable text stays readable.
 
     def test_reject_invalid_and_oversized_messages(self):
         for op, extra in (("remember", {"note": "x" * 281}), ("remember", {"note":"\n"}),
@@ -146,6 +155,22 @@ class EditorWorker(unittest.TestCase):
             other.execute("ROLLBACK")
         self.assertEqual(self.call("review", **DOC)["notes"], [MINE[0]])
         self.assertTrue(editor_worker.rebuilt(self.store))
+
+    def test_a_check_works_after_a_save_was_ended_by_force(self):
+        self.fill((SCOPE, MINE[0]), (OTHER, KEPT[0]))
+        whole, ended = self.store, self.store.parent.parent / "ended" / self.store.name
+        with closing(sqlite3.connect(whole, isolation_level=None)) as db:
+            db.execute("PRAGMA cache_size = 1")         # So that new pages reach the file before the end of the write.
+            db.execute("BEGIN IMMEDIATE")
+            db.executemany("INSERT INTO checks(scope,note) VALUES (?,?)", ((SCOPE, f"half {i} " + "x" * 200) for i in range(400)))
+            shutil.copytree(whole.parent, ended.parent)     # What is on the disk if the program ends here.
+            db.execute("ROLLBACK")
+        self.assertIn(b"half", ended.read_bytes())
+        self.assertTrue(ended.with_name(ended.name + "-journal").exists())
+        self.store = ended
+        self.assertEqual(self.call("review", **DOC)["notes"], [MINE[0]])
+        self.assertEqual(self.call("handoff", OTHER, includeNotes=True, **DOC)["notes"], [KEPT[0]])
+        self.assertEqual([p.name for p in ended.parent.iterdir()], [ended.name])
 
     def test_forget_without_a_store_creates_none(self):
         self.assertEqual(self.call("forget"), {"v": 1, "op": "forget", "notes": [], "erased": True})

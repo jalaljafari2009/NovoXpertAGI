@@ -61,7 +61,8 @@ def reminders(path, scope, action, note=None):
     if path.is_symlink():
         raise ValueError
     # SQLite URI escapes literal '#' and '?' in user profile paths.
-    mode = {"remember": "rwc", "forget": "rw"}.get(action, "ro")
+    # Reading needs "rw" too: if a write was ended by force, SQLite can only then put the old state back.
+    mode = "rwc" if action == "remember" else "rw"
     with closing(sqlite3.connect(path.as_uri() + "?mode=" + mode, uri=True, timeout=1)) as db:
         db.execute("PRAGMA trusted_schema = OFF")
         if action == "remember":
@@ -121,7 +122,8 @@ def draft(result, notes):
         lines.append("- Ask for a concrete example that should pass and one that should fail.")
     if notes:
         lines.extend(["", "Owner expectations (quoted data, subject to review)"])
-        lines.extend("- " + json.dumps(note, ensure_ascii=False) for note in notes)
+        lines.extend("- " + re.sub("[\\x85\\u2028\\u2029]", lambda found: f"\\u{ord(found[0]):04x}", json.dumps(note, ensure_ascii=False))
+                     for note in notes)                     # These three would begin a new line outside the quotes.
     lines.extend(["", "Next step",
                   "Ask me for the smallest missing detail. Propose a check with invented data.",
                   "Keep predictions separate from observed outcomes."])

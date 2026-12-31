@@ -12,9 +12,16 @@ const root = path.resolve(__dirname, '../..');
 const target = process.env.NOVOXPERT_VSIX_DIR || path.join(root,'applications/vscode');
 const {gitClient, scope, relative, worker, storageDir} = require(path.join(target,'local.js'));
 
+// Git writes its objects read-only. On Windows such a file cannot be deleted before the flag is cleared.
+const writable = dir => {
+  for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
+    const full = path.join(dir,entry.name);
+    if (entry.isDirectory()) writable(full); else fs.chmodSync(full,0o666);
+  }
+};
 const fixture = t => {
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'novo-review-'));
-  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  t.after(()=>{writable(dir);fs.rmSync(dir,{recursive:true,force:true});});
   const repo = path.join(dir,'project');
   fs.mkdirSync(repo);
   const git = (...args) => execFileSync('git',args,{cwd:repo,encoding:'utf8'});
@@ -180,6 +187,28 @@ test('a Forget that was stopped at the time limit does not advise a smaller chan
   const stopped = op => worker(root,path.join(root,'unused'),{op},process.execPath);
   await assert.rejects(stopped('forget'),/may still be in the store file/);
   await assert.rejects(stopped('review'),/Try a smaller change/);
+});
+
+test('a change during the write does not hide that it was done',async t=>{
+  const {host,doc,last,go} = mock(t);
+  const change = ()=>doc.version++;
+  host.duringWork=change;
+  assert.equal(await go('remember'),undefined);
+  assert.match(last().error,/^Saved\. The editor or Git revision changed/);
+  assert.equal(await go('check'),undefined);
+  assert.match(last().error,/^The editor or Git revision changed/);
+  host.duringWork=undefined;
+  assert.equal((await go('check')).count,1);
+  host.confirm=true;
+  host.duringWork=change;
+  assert.equal(await go('forget'),undefined);
+  assert.match(last().error,/^Cleared\. The editor or Git revision changed/);
+  host.duringWork=undefined;
+  assert.equal((await go('check')).count,0);
+  // The worker refuses this line: nothing may call it saved.
+  host.input='x'.repeat(281);
+  assert.equal(await go('remember'),undefined);
+  assert.doesNotMatch(last().error,/Saved/);
 });
 
 test('an explicit relative interpreter is refused',async()=>{
