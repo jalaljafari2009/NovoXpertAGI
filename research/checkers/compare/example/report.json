@@ -1,0 +1,973 @@
+{
+ "plan": {
+  "seed": "checkers-1",
+  "families_per_kind": 100,
+  "questions_per_family": 30,
+  "unlinked_questions_per_family": 3,
+  "seconds_per_family": 10,
+  "bytes_per_family": 1000000,
+  "hangs_before_stopping": 4,
+  "agreements_to_check": 200
+ },
+ "note": "Example only. Both checkers are ours and share all their code, so they are not independent.",
+ "checkers": {
+  "one": "ours",
+  "two": "faulty"
+ },
+ "runs": {
+  "one": {
+   "ok": 300,
+   "crashed": 0,
+   "hung": 0,
+   "flooded": 0,
+   "not_started": 0,
+   "not_run": 0,
+   "unreadable_lines": 0
+  },
+  "two": {
+   "ok": 300,
+   "crashed": 0,
+   "hung": 0,
+   "flooded": 0,
+   "not_started": 0,
+   "not_run": 0,
+   "unreadable_lines": 0
+  }
+ },
+ "questions": 8821,
+ "without_answer": {
+  "one": {
+   "no answer": 0,
+   "unknown": 1725
+  },
+  "two": {
+   "no answer": 0,
+   "unknown": 1722
+  }
+ },
+ "outcomes": {
+  "ordinary": {
+   "same answer": 2613,
+   "different answers": 354,
+   "only one answers": 0,
+   "neither answers": 0
+  },
+  "blended": {
+   "same answer": 2729,
+   "different answers": 198,
+   "only one answers": 0,
+   "neither answers": 0
+  },
+  "unknown_facts": {
+   "same answer": 975,
+   "different answers": 227,
+   "only one answers": 3,
+   "neither answers": 1722
+  }
+ },
+ "after_decisions": {
+  "people": [],
+  "differences": {
+   "one": 0,
+   "two": 0,
+   "both": 0,
+   "nobody": 0,
+   "disputed": 0,
+   "open": 782
+  },
+  "agreements": 8039,
+  "agreements_checked": 200,
+  "checked": {
+   "both": 0,
+   "nobody": 0,
+   "disputed": 0,
+   "open": 200
+  },
+  "errors": null
+ },
+ "answers": [
+  {
+   "one": "aunt",
+   "two": "niece",
+   "questions": 162
+  },
+  {
+   "one": "brother",
+   "two": "brother",
+   "questions": 165
+  },
+  {
+   "one": "brother",
+   "two": "other",
+   "questions": 36
+  },
+  {
+   "one": "daughter",
+   "two": "daughter",
+   "questions": 188
+  },
+  {
+   "one": "daughter-in-law",
+   "two": "daughter-in-law",
+   "questions": 143
+  },
+  {
+   "one": "father",
+   "two": "father",
+   "questions": 197
+  },
+  {
+   "one": "father-in-law",
+   "two": "father-in-law",
+   "questions": 142
+  },
+  {
+   "one": "granddaughter",
+   "two": "granddaughter",
+   "questions": 127
+  },
+  {
+   "one": "grandfather",
+   "two": "grandfather",
+   "questions": 137
+  },
+  {
+   "one": "grandmother",
+   "two": "grandmother",
+   "questions": 125
+  },
+  {
+   "one": "grandson",
+   "two": "grandson",
+   "questions": 130
+  },
+  {
+   "one": "husband",
+   "two": "husband",
+   "questions": 179
+  },
+  {
+   "one": "mother",
+   "two": "mother",
+   "questions": 207
+  },
+  {
+   "one": "mother-in-law",
+   "two": "mother-in-law",
+   "questions": 135
+  },
+  {
+   "one": "nephew",
+   "two": "uncle",
+   "questions": 185
+  },
+  {
+   "one": "niece",
+   "two": "aunt",
+   "questions": 191
+  },
+  {
+   "one": "other",
+   "two": "other",
+   "questions": 3758
+  },
+  {
+   "one": "sister",
+   "two": "other",
+   "questions": 33
+  },
+  {
+   "one": "sister",
+   "two": "sister",
+   "questions": 136
+  },
+  {
+   "one": "son",
+   "two": "son",
+   "questions": 216
+  },
+  {
+   "one": "son-in-law",
+   "two": "son-in-law",
+   "questions": 141
+  },
+  {
+   "one": "uncle",
+   "two": "nephew",
+   "questions": 172
+  },
+  {
+   "one": "unknown",
+   "two": "other",
+   "questions": 3
+  },
+  {
+   "one": "unknown",
+   "two": "unknown",
+   "questions": 1722
+  },
+  {
+   "one": "wife",
+   "two": "wife",
+   "questions": 191
+  }
+ ],
+ "kinds_of_disagreement": [
+  {
+   "case": "case-d5228977f1",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child x2",
+   "facts_missing": false,
+   "questions": 94,
+   "example": "ordinary-034/P03-P05",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-2db4034b0e",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child x2",
+   "facts_missing": false,
+   "questions": 92,
+   "example": "ordinary-034/P05-P03",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-b6dbe5a610",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child x2",
+   "facts_missing": false,
+   "questions": 87,
+   "example": "ordinary-009/P02-P01",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-e855285bdb",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child x2",
+   "facts_missing": false,
+   "questions": 87,
+   "example": "ordinary-027/P03-P05",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-8cc7eff34c",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 34,
+   "example": "ordinary-085/P02-P03",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-a68b95f135",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2",
+   "facts_missing": false,
+   "questions": 30,
+   "example": "ordinary-052/P10-P06",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-c2ca20f12f",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner x2",
+   "facts_missing": false,
+   "questions": 26,
+   "example": "ordinary-085/P03-P02",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-b75cbad735",
+   "outcome": "different answers",
+   "one": "sister",
+   "two": "other",
+   "link": "parent > child",
+   "facts_missing": true,
+   "questions": 25,
+   "example": "unknown_facts-018/P09-P07",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-fefd1c8b68",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 25,
+   "example": "ordinary-019/P05-P07",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-474e4d9e67",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child x2",
+   "facts_missing": true,
+   "questions": 22,
+   "example": "unknown_facts-074/P06-P09",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-48f91f6349",
+   "outcome": "different answers",
+   "one": "brother",
+   "two": "other",
+   "link": "parent > child",
+   "facts_missing": true,
+   "questions": 22,
+   "example": "unknown_facts-016/P02-P11",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-97d06db782",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child x2",
+   "facts_missing": true,
+   "questions": 22,
+   "example": "unknown_facts-074/P09-P06",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-5f3e5267df",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child x2",
+   "facts_missing": true,
+   "questions": 21,
+   "example": "unknown_facts-018/P09-P02",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-c28568c17c",
+   "outcome": "different answers",
+   "one": "brother",
+   "two": "other",
+   "link": "parent > child",
+   "facts_missing": false,
+   "questions": 14,
+   "example": "blended-014/P08-P01",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-0fff52cd2f",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child x2",
+   "facts_missing": true,
+   "questions": 13,
+   "example": "unknown_facts-028/P01-P03",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-6023bbfea0",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "partner > parent > child > child x2",
+   "facts_missing": true,
+   "questions": 12,
+   "example": "unknown_facts-073/P01-P05",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-89c8a14a36",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child",
+   "facts_missing": true,
+   "questions": 10,
+   "example": "unknown_facts-028/P03-P04",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-900f587441",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child",
+   "facts_missing": true,
+   "questions": 9,
+   "example": "unknown_facts-028/P04-P03",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-9432e18a48",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child",
+   "facts_missing": true,
+   "questions": 9,
+   "example": "unknown_facts-000/P09-P12",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-0a3e605c4f",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child",
+   "facts_missing": true,
+   "questions": 8,
+   "example": "unknown_facts-010/P05-P03",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-9de6a3999f",
+   "outcome": "different answers",
+   "one": "sister",
+   "two": "other",
+   "link": "parent > child",
+   "facts_missing": false,
+   "questions": 8,
+   "example": "blended-004/P16-P08",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-75dafb5e07",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2",
+   "facts_missing": true,
+   "questions": 7,
+   "example": "unknown_facts-016/P07-P06",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-a68d3d561e",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "partner > parent > child > child",
+   "facts_missing": true,
+   "questions": 7,
+   "example": "unknown_facts-092/P02-P03",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-1f45f8e763",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child > partner x2 or partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 6,
+   "example": "ordinary-013/P10-P13",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-2200b5436c",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner",
+   "facts_missing": true,
+   "questions": 6,
+   "example": "unknown_facts-046/P09-P13",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-c1564c1154",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "partner > parent > child > child",
+   "facts_missing": true,
+   "questions": 6,
+   "example": "unknown_facts-095/P07-P01",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-2f65205201",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner x2 or partner > parent > parent > child x2",
+   "facts_missing": false,
+   "questions": 5,
+   "example": "ordinary-026/P17-P13",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-324ed61c95",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 5,
+   "example": "blended-024/P29-P12",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-db37dd0fcd",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner x2",
+   "facts_missing": true,
+   "questions": 5,
+   "example": "unknown_facts-052/P05-P07",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-dc82f1b6ff",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child > partner x2 or partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 5,
+   "example": "ordinary-033/P20-P06",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-036a001fbf",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child",
+   "facts_missing": false,
+   "questions": 4,
+   "example": "blended-002/P22-P45",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-f14592704b",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "partner > parent > child > child x2",
+   "facts_missing": true,
+   "questions": 4,
+   "example": "unknown_facts-030/P14-P10",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-51daf337c4",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2 or parent > partner > parent > child x2",
+   "facts_missing": false,
+   "questions": 3,
+   "example": "blended-007/P11-P10",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-699821e3b7",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2 or partner > parent > parent > child x2",
+   "facts_missing": false,
+   "questions": 3,
+   "example": "ordinary-033/P13-P10",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-7037fcb25a",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner",
+   "facts_missing": true,
+   "questions": 3,
+   "example": "unknown_facts-088/P12-P07",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-be7be1ef42",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2 or parent > partner > parent > child x2",
+   "facts_missing": true,
+   "questions": 3,
+   "example": "unknown_facts-040/P01-P07",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-e3b3ccd32c",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 3,
+   "example": "blended-020/P17-P14",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-f882e3e7c0",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child x2 or partner > child > partner",
+   "facts_missing": false,
+   "questions": 3,
+   "example": "blended-019/P12-P32",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-10e8a77444",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+   "facts_missing": true,
+   "questions": 2,
+   "example": "unknown_facts-040/P07-P01",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-16c1d97bc4",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "child > partner > parent > child or partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 2,
+   "example": "blended-071/P13-P22",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-1dd21fe728",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child x2",
+   "facts_missing": true,
+   "questions": 2,
+   "example": "unknown_facts-042/P13-P06",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-2da37bf09d",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > child",
+   "facts_missing": false,
+   "questions": 2,
+   "example": "blended-019/P24-P15",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-ab0042cef9",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > partner > child or partner > parent > child > child",
+   "facts_missing": false,
+   "questions": 2,
+   "example": "blended-018/P57-P23",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-d40836f218",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child",
+   "facts_missing": true,
+   "questions": 2,
+   "example": "unknown_facts-094/P19-P03",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-fbaa91c6d7",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > child > partner > child x2 or partner > parent > child > child",
+   "facts_missing": true,
+   "questions": 2,
+   "example": "unknown_facts-086/P05-P02",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-003a68af62",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child x2 or partner > parent > partner",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-001/P08-P09",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-2700a90461",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner x2 or partner > parent > parent > child",
+   "facts_missing": true,
+   "questions": 1,
+   "example": "unknown_facts-044/P22-P17",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-4477102bdf",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child > partner x2 or parent > child > partner > child x2 or partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-018/P42-P07",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-4b17127cce",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child x2 or partner > child > partner",
+   "facts_missing": true,
+   "questions": 1,
+   "example": "unknown_facts-035/P13-P39",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-6223153e65",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner x2 or partner > parent > partner > partner",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-071/P02-P38",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-6fa0eb0a06",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child x2 or partner > parent > partner",
+   "facts_missing": true,
+   "questions": 1,
+   "example": "unknown_facts-089/P03-P10",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-7c1d3f26ab",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "child > partner > parent > child or partner > parent > child > child x2 or partner > partner > child > partner",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-018/P12-P25",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-826bee667d",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "parent > child > child x2 or partner > child > partner",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-046/P17-P33",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-8df9ec02bb",
+   "outcome": "different answers",
+   "one": "aunt",
+   "two": "niece",
+   "link": "parent > parent > child > partner or parent > parent > partner > child",
+   "facts_missing": true,
+   "questions": 1,
+   "example": "unknown_facts-041/P30-P63",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-99ca2e89d5",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner or parent > partner > parent > child x2",
+   "facts_missing": true,
+   "questions": 1,
+   "example": "unknown_facts-024/P15-P14",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-a3c58a0c5a",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > child > partner > parent or parent > parent > child > partner x2 or partner > parent > parent > child x2",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-049/P25-P18",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-a7853c1a00",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child > partner",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-061/P14-P20",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-abaf920932",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > child > partner > parent x2 or parent > parent > child > partner x2",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-044/P20-P02",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-c0c2b64efe",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "child > partner > parent > child x3 or partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-001/P31-P26",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-c13ed0d8ca",
+   "outcome": "different answers",
+   "one": "nephew",
+   "two": "uncle",
+   "link": "parent > partner > child > child or partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-071/P40-P32",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-e3f7093b7b",
+   "outcome": "different answers",
+   "one": "uncle",
+   "two": "nephew",
+   "link": "parent > parent > child x2 or partner > parent > partner",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-017/P27-P34",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-f1ddc72004",
+   "outcome": "different answers",
+   "one": "niece",
+   "two": "aunt",
+   "link": "child > partner > parent > child x2 or partner > parent > child > child x2",
+   "facts_missing": false,
+   "questions": 1,
+   "example": "blended-041/P05-P34",
+   "wrong": "open",
+   "decisions": []
+  },
+  {
+   "case": "case-1b23f15488",
+   "outcome": "only one answers",
+   "one": "unknown",
+   "two": "other",
+   "link": "parent > child",
+   "facts_missing": true,
+   "questions": 3,
+   "example": "unknown_facts-018/P07-P09",
+   "wrong": "open",
+   "decisions": []
+  }
+ ]
+}
