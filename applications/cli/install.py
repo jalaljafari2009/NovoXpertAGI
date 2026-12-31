@@ -17,10 +17,9 @@ from __future__ import annotations
 from contextlib import contextmanager
 import json
 from pathlib import Path
-import re
 
 from adapters.readers.origins import held, open_reference, reference_root, revoked
-from adapters.readers.teachings import teachings
+from adapters.readers.teachings import PACKAGE_NAME, teachings
 
 DATA = Path(__file__).with_name("data")
 DEFAULT, OPTIONAL = "always", ("usual",)
@@ -34,7 +33,7 @@ def packages():
 
 def load(name):
     """One package by name. Only files that come with the program can be named."""
-    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) or name not in packages():
+    if not PACKAGE_NAME.fullmatch(name) or name not in packages():
         raise ValueError("Unknown package. Available: " + ", ".join(packages()))
     package = json.loads((DATA / (name + ".json")).read_text(encoding="utf-8"))
     if package["package"] != name:

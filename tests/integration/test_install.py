@@ -293,6 +293,25 @@ class Install(unittest.TestCase):
         self.assertEqual((out["installed"], out["skipped"]), (38, []))
         self.assertEqual(self.direct("ask", question=["Ava", "Cleo"])["relation"], "niece")
 
+    def test_installing_does_not_confirm_a_received_rule_in_either_order(self):
+        self.world = alice = str(self.home / "alice.sqlite3")
+        self.story("theirs")
+        self.direct("teach", rule=NIECE, story="theirs", by="Alice")
+        for package_first in (True, False):
+            with self.subTest(package_first=package_first):
+                self.world = ben = str(self.home / f"ben-{package_first}.sqlite3")
+                self.story("one")
+                steps = [self.install, lambda: self.carry(NIECE, alice, ben)]
+                for step in steps if package_first else steps[::-1]:
+                    step()
+                # Both origins are listed, but nobody at Ben's side has checked anything.
+                self.assertEqual((self.view()["state"], len(self.view()["origins"])), ("provisional", 2))
+                self.assertEqual(self.install()["status"], "already_installed")
+                self.assertEqual(self.view()["state"], "provisional")
+                self.assertEqual(self.direct("ask", question=["Ava", "Cleo"])["relation"], "niece")
+                self.assertTrue(self.direct("teach", rule=NIECE, story="one", by="Ben")["ok"])
+                self.assertEqual(self.view()["state"], "confirmed")
+
     def test_malformed_requests(self):
         self.assertEqual(self.direct("install", package=NAME, by="Mina")["reason"], "world_missing")
         self.empty()
