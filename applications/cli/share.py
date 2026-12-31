@@ -5,6 +5,9 @@
   python -B applications/cli/v3.py share   --world W --rule brother daughter niece --as alice --withdraw --out takeback.json
   python -B applications/cli/v3.py receive --world W --file lesson.json --from alice [--digits "12345 ..."] [--accept]
 
+EXPERIMENTAL: once the receiver accepted a key for a name, see keys.py, ``receive`` looks for the
+signature ``FILE.sig`` and stores nothing under this name without a valid one.
+
 A person carries the file. Nothing here opens a connection. ``share`` prints the exact content
 of the file and never overwrites one. What only the person who shares should know goes to
 standard error, for example another result that is stored beside the rule. ``receive`` tries the
@@ -19,10 +22,11 @@ import json
 from pathlib import Path
 import re
 
-from adapters.readers import sharing
+from adapters.readers import sharing, signatures
 from adapters.readers.challenges import rule_views
 from adapters.readers.digits import digits, typed_digits
 from adapters.readers.teachings import teachings
+from core.orchestration.world import canonical
 
 
 _PLAIN = re.compile(r"\w[\w -]*")               # A word that every shell leaves as it is.
@@ -36,7 +40,10 @@ def _refused(reason, **more):
 def _command(request, *words):
     """One line to copy. A word from a file could mean something to a shell, and then its place holder stands there."""
     parts = [("W", request["world"], _PATH), *([("--scope",), ("SCOPE", request["scope"], _PLAIN)] if "scope" in request else [])]
-    parts = [("python -B applications/cli/v3.py " + words[0],), ("--world",), *parts, *words[1:]]
+    return _line(("python -B applications/cli/v3.py " + words[0],), ("--world",), *parts, *words[1:])
+
+
+def _line(*parts):
     out = []
     for word, *value in parts:
         if value and value[1].fullmatch(value[0]):
@@ -60,7 +67,8 @@ def _number_used_twice(world, owner, scope, schema, request):
     for u in used:
         if here.count(u["check"]) > 1 and "from" in u:
             u["command"] = _command(request, "withdraw", *_rule(u["rule"][:2]), ("--from",),
-                                    ("SENDER", u["from"][0], _PLAIN), ("--by",), ("NAME", name, _PLAIN))
+                                    ("SENDER", u["from"][0], _PLAIN), *([] if u.get("signed") or not any(
+                                        o.get("signed") for o in used) else [("--unsigned",)]), ("--by",), ("NAME", name, _PLAIN))
     if any("command" in u for u in used):
         return _refused("number_used_twice", rule=rule, used_for=used, hint=(
             "One number stands for different teachings, so a receiver would count neither. Ask these people which one "
@@ -128,6 +136,56 @@ def _compare(sender, typed):
             "with the ones that share printed there.")
 
 
+_NOT_SIGNED = {
+    "no_signature": "No signature was found: there is no {file} beside this file. You accepted a key for {name}, so ask {name} for it.",
+    "signature_unreadable": "{file} cannot be read as a signature. Ask {name} to send it again.",
+    "other_key": "The signature names a key that you did not accept for {name}. It was not checked, so it shows nothing about "
+                 "who sent this. Call {name} on a number that you already had.",
+    "other_purpose": "The signature names another purpose than a shared rule. It was not checked.",
+    "signature_not_checked": "The signature was not checked: ssh-keygen is missing or did not work here. Treat the sender as "
+                             "unknown. With --ssh-keygen you can name the full path of another one.",
+    "signature_does_not_fit": "The signature does not fit this file. One of them was changed, they do not belong together, or the "
+                              "file was signed in another form or by somebody else. If {name} signed it again, the answer to "
+                              "'Overwrite' has to be y.",
+}
+
+
+def _signature(path):
+    """The bytes beside the file, None if there are none."""
+    try:
+        with open(path, "rb") as file:
+            return file.read(signatures.MAX_BYTES + 1)
+    except FileNotFoundError:
+        return None
+    except OSError:
+        return b""                                  # There is something, and it cannot be read.
+
+
+def _who(world, owner, record, request):
+    """((the name to store, its key or None), what to tell the person), or (None, refusal)."""
+    name, keys, path = request["from"], signatures.accepted(world, owner), request["file"] + ".sig"
+    if not keys:                                    # As before there were keys. Only a sentence more.
+        found = {"signed": False, "keys_known": 0}
+    elif not signatures.usable_name(name):
+        return None, _refused("unusable_name", hint="A name with a line break or an invisible sign only could imitate another one.")
+    else:
+        found = {"signed": False, "keys_known": len(keys)}
+    known = keys.get(signatures.one_name(name))
+    if known is None:
+        others = f" No key for this name. You have keys for: {', '.join(sorted(k['name'] for k in keys.values()))}." if keys else ""
+        found["says"] = (f"There is a signature beside this file, but you accepted no key for {name}. It was not checked and shows "
+                         "nothing about who sent this." if Path(path).exists() else
+                         f"Not signed. Only your word says that this comes from {name}.") + others
+        return (name, None), found
+    # unpack has seen that the file holds exactly these bytes, apart from a line end or a byte order mark around them.
+    state = signatures.check(canonical(record).encode(), _signature(path), known["key"],
+                             request.get("ssh_keygen", signatures.PROGRAM))
+    if state != "signed":
+        return None, _refused(state, hint=_NOT_SIGNED[state].format(name=known["name"], file=Path(path).name))
+    return (known["name"], known["key"]), dict(
+        found, signed=True, says=f"Signed with the key that you accepted for {known['name']}, and unchanged since.")
+
+
 def receive(world, owner, scope, schema, request):
     typed = None
     if "digits" in request:
@@ -147,9 +205,13 @@ def receive(world, owner, scope, schema, request):
         return _refused("other_digits", hint=(
             "The digits that you typed are not those of this file, so nothing was stored. Compare them once more. If they "
             f"still differ, this is not the file that {request['from']} means, or it was changed or saved in another form."))
-    seen = {"digits": found, "compare": _compare(request["from"], typed)}
+    who, sender = _who(world, owner, record, request)
+    if who is None:
+        return sender
+    seen = {"digits": found, "sender": sender,
+            **({} if sender["signed"] and typed is None else {"compare": _compare(request["from"], typed)})}
     if request.get("accept"):
-        return {"ok": True, "status": "received", **sharing.receive(world, owner, scope, schema, record, request["from"]), **seen}
+        return {"ok": True, "status": "received", **sharing.receive(world, owner, scope, schema, record, *who), **seen}
     with world.copy() as trial:
-        return {"ok": True, "status": "preview", **sharing.receive(trial, owner, scope, schema, record, request["from"]), **seen,
+        return {"ok": True, "status": "preview", **sharing.receive(trial, owner, scope, schema, record, *who), **seen,
                 "hint": "Nothing was stored. Run the same command with --accept to store it."}

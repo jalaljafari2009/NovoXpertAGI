@@ -4,7 +4,8 @@
 The file ``novoxpert.shared-rule/1`` holds the rule, a number for each teaching (its check) and
 the digests of the origins behind it. It holds no text, no name of a story or a teacher, no
 note, no path and no verdict of the sender. Its bytes are canonical JSON with a digest. That
-finds a change by accident. It is no signature, and a name in it proves nothing.
+finds a change by accident. It is no signature, and a name in it proves nothing. A signature lies in a
+file of its own beside it, see signatures.py.
 
 A received teaching is stored like a teaching of this brain, with the person who sent it as
 the supplier. Independence, states, withdrawals and copies on hold are therefore decided by
@@ -28,6 +29,7 @@ from core.orchestration.exchange import preview
 from core.orchestration.world import Key, World, WorldError, canonical, digest
 from .challenges import rule_views
 from .origins import ORIGIN, STORE as ORIGINS, bind_origins
+from .signatures import one_name
 from .teachings import CHECK, MAX_SETS, observe_received, received_root, settle, teachings
 
 FORMAT = "novoxpert.shared-rule/1"
@@ -168,7 +170,8 @@ def used_for(world: World, owner, scope, schema, rule, name) -> list[dict]:
             if t["payload"]["check"] == check:
                 here.setdefault(canonical([t["rule"], sorted(t["roots"])]), []).append(t)
         if len(here) > 1 or not all(_fits(p, same[0]) for p in gone for same in here.values()):
-            out += [{"check": check, "rule": same[0]["rule"], "from": sorted(t["by"] for t in same)}
+            out += [{"check": check, "rule": same[0]["rule"], "from": sorted(t["by"] for t in same),
+                     **({"signed": True} if any(t["signed"] for t in same) else {})}
                     for _, same in sorted(here.items())]
             out += [{"check": check, "rule": p["rule"], "passed_on_as": name} for p in gone]
     return out
@@ -262,21 +265,21 @@ def to_take_back(world: World, owner, scope, schema) -> list[dict]:
 
 
 # Receiving -----------------------------------------------------------------------
-def _store(world, owner, scope, schema, sender, rule, teaching):
+def _store(world, owner, scope, schema, sender, rule, teaching, signed):
     for root in teaching["origins"]:
         # The name of the story or reference is not in the file. Here it is only a digest.
         world.admit_evidence(
             Key(owner, ORIGINS + ":" + sender, ORIGIN, digest([scope, root])[:32], 1), "observation", scope,
             {"schema": ORIGIN, "kind": "story" if root.startswith("text:") else "reference", "name": None, "root": root},
             {"provider": "shared-file", "supplier": sender}, "supported", root=root, content=root)
-    return observe_received(world, owner, scope, schema, sender, rule, teaching)
+    return observe_received(world, owner, scope, schema, sender, rule, teaching, signed)
 
 
-def _standing(world, owner, scope, sender, lessons) -> dict:
+def _standing(world, owner, scope, sender, lessons, signed) -> dict:
     """{check: what became of it} after everything is stored."""
     state, out = world.evidence(owner, scope), {}
     for teaching, outcome in lessons:
-        own = received_root(sender, teaching["check"])
+        own = received_root(sender, teaching["check"], signed)
         roots = {own, *teaching["origins"]}
         out[teaching["check"]] = (
             "withdrawn" if own in state["revoked"] else "contradicts_another_file" if own in state["disputed"] else
@@ -285,29 +288,59 @@ def _standing(world, owner, scope, sender, lessons) -> dict:
     return out
 
 
-def receive(world: World, owner, scope, schema, record, sender) -> dict:
-    """Store what one checked file says. Repeating it changes nothing and finishes an interrupted call."""
+def unsigned_from(world: World, owner, scope, schema, name) -> list[dict]:
+    """Every teaching that came unsigned under this name or one that looks the same, also those that no longer count."""
+    live = {t["key"] for t in teachings(world, owner, scope, schema)}
+    found = {r["key"]: r["payload"] for r in world.originals(owner, scope) if json.loads(r["key"])[1].startswith(RECEIVED)}
+    return [{"rule": p["rule"], "from": p["taught_by"], "check": p["check"], "counts": key in live}
+            for key, p in sorted(found.items()) if "signed" not in p and one_name(p["taught_by"]) == one_name(name)]
+
+
+def _take_out(world, owner, scope, schema, sender, check, signed) -> str:
+    """A takeback ends what came under this name. A signed one also ends what came unsigned, and never the other way."""
+    roots = {(sender, received_root(sender, check, signed))}
+    if signed:
+        roots |= {(who, received_root(who, check)) for who in {sender, *(
+            t["from"] for t in unsigned_from(world, owner, scope, schema, sender))}}
+    done = [world.revoke_root(owner, scope, root, by=who).keys for who, root in sorted(roots)]
+    return "withdrawn" if any(done) else "not_here_yet"
+
+
+def receive(world: World, owner, scope, schema, record, sender, signed=None) -> dict:
+    """Store what one checked file says. Repeating it changes nothing and finishes an interrupted call.
+
+    signed: the key that signed it, if signatures.py has checked that. ``sender`` is then the name with this key.
+    """
     rule = record["rule"]
 
     def views():
         found = rule_views(world, owner, scope, schema, rule[:2])
         return [found[result] for result in sorted(found)]
+
+    def signed_by_others():
+        return {t["key"]: t for t in teachings(world, owner, scope, schema, rule[:2]) if t["signed"] not in (None, signed)}
     bind_origins(world, owner, scope, schema)
-    before = views()
+    before, at_risk = views(), signed_by_others()
     if record["kind"] == "lesson":
         # A number that this brain gave out itself has come back in a circle. It says nothing new.
         mine = {p["check"] for p in _shared(world, owner, scope) if p["identity"][0] == "teaching"}
-        lessons = [(t, _store(world, owner, scope, schema, sender, rule, t))
+        lessons = [(t, _store(world, owner, scope, schema, sender, rule, t, signed))
                    for t in record["teachings"] if t["check"] not in mine]
         settle(world, owner, scope, schema, rule)
         each = {t["check"]: "your_own" for t in record["teachings"]}
-        each.update(_standing(world, owner, scope, sender, lessons))
+        each.update(_standing(world, owner, scope, sender, lessons, signed))
     else:
-        each = {check: "withdrawn" if world.revoke_root(
-            owner, scope, received_root(sender, check), by=sender).keys else "not_here_yet" for check in record["checks"]}
+        each = {check: _take_out(world, owner, scope, schema, sender, check, signed) for check in record["checks"]}
         settle(world, owner, scope, schema, rule)
     counts = {word: list(each.values()).count(word) for word in sorted(set(each.values()))}
     out = {"kind": record["kind"], "from": sender, "rule": rule, "digest": record["digest"], "teachings": counts,
            "before": before, "after": views()}
+    still, left = signed_by_others(), {v["rule"][2] for v in out["after"]}
+    stopped = {(t["by"], t["rule"][2] not in left) for key, t in at_risk.items() if key not in still}
+    if stopped:                              # An equal copy fell, see "Copies on hold" in evidence-and-flow.md.
+        out["warning"] = " ".join(
+            f"This stops a rule signed by {who}." if gone else f"This puts a teaching signed by {who} on hold."
+            for who, gone in sorted(stopped)) + (
+            " A copy with the same content was taken back under another name, and the signature does not prevent that.")
     waiting = to_take_back(world, owner, scope, schema)
     return dict(out, takeback_to_send=waiting) if waiting else out

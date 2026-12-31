@@ -39,6 +39,55 @@ python -B applications/cli/v3.py receive --world ben.sqlite3 --file lesson.json 
 
 The digits are the SHA-256 of the line `novoxpert.file-digits/1`, a line feed and the bytes of the file, as a number, of which the last 30 decimal digits are taken. They are not in the file and not in the journal. The `digest` in the file is something else: it finds a change by accident.
 
+## Sign files (experimental)
+
+Comparing by voice needs a call for every file. With a signature one call is enough for all later files of the same person. This part is an experiment. It ran only on Windows, on one computer, with invented people. Nothing changes for you until you accept a key.
+
+**What a key is.** Alice makes two small files that belong together. With the *private* one she signs. It stays on her computer, and nobody else may ever get it. With the *public* one, whose name ends in `.pub`, others can check what she signed. The program `ssh-keygen` makes the keys and the signatures. It has to be version 8.1 or later. It comes with Windows 10 and 11 as an optional part of the system, and with most Linux and macOS systems. Our program prints the commands for it. It never signs and never opens a private key.
+
+**Once, Alice:**
+
+1. `python -B applications/cli/v3.py key --world alice.sqlite3` prints the command `make_your_own`. She runs it and chooses a passphrase. The key is only for this and lies in her home folder, outside the repository.
+2. `python -B applications/cli/v3.py key --world alice.sqlite3 --mine PATH/novox_key.pub` prints 30 `digits` and the command `sign`.
+3. She sends Ben the file `novox_key.pub`, without the digits.
+
+**Once, Ben:** he calls Alice **on a number that he already had**. She reads the 30 digits aloud, and he types them:
+
+```sh
+python -B applications/cli/v3.py key --world ben.sqlite3 --name alice --file novox_key.pub --digits "12345 12345 12345 12345 12345 12345"
+```
+
+The program does not show the digits of the key by itself, because copying them would prove nothing. Digits that came in a message with the key prove nothing either.
+
+**For every file:** Alice runs `share --out lesson.json` and then the command `sign`. It makes `lesson.json.sig`. If it asks "Overwrite", she answers `y`, otherwise the old signature stays. She sends both files. Ben saves them in one folder and uses `receive` as always. It finds the signature by itself.
+
+| Ben reads | Meaning |
+|---|---|
+| `Signed with the key that you accepted for alice, and unchanged since.` | The key that he accepted signed this content |
+| `Not signed. Only your word says that this comes from bob.` | He accepted no key for this name. If he has keys for others, their names follow. Is one of them meant? |
+| `no_signature` | He has a key for this name, and there is no `.sig` beside the file |
+| `other_key`, `other_purpose` | The signature names another key or another purpose. Anybody can write that, so it says nothing about who sent it |
+| `signature_does_not_fit` | One of the two was changed, they do not belong together, or the file was signed in another form, for example after an editor had saved it |
+| `signature_unreadable` | The `.sig` file is no signature |
+| `signature_not_checked` | `ssh-keygen` is missing or did not work. `--ssh-keygen` takes the full path of another one |
+| `unusable_name` | The name has a line break or nothing visible |
+
+All words in the last six rows are refusals. Nothing is stored then, not even a takeback.
+
+- **Names.** `alice`, `Alice` and `alice` with an invisible character are one name. A letter of another alphabet that only looks the same is still another name, so read the sentence about names without a key.
+- **What came before the key stays.** `key --name` lists it in `stored_unsigned`. Ben asks Alice about each one and ends a wrong one with the printed command. `withdraw --from alice --unsigned` leaves her signed rules alone.
+- **Signed and unsigned are kept apart.** An unsigned file under Alice's name can neither take back nor contradict a signed teaching by its number. A signed takeback also ends what came unsigned under her name.
+- **Two names for one key** are allowed, for example `alice-2` when [a number is used twice](#one-number-one-teaching). They count as one person.
+- **Where the keys are.** In this one journal, for all its scopes. Another journal does not know them. `receive` says in `keys_known` how many names have one.
+- **An older version of this program checks no signature** and cannot read signed teachings correctly. Do not open the journal with it.
+
+**What stays open**
+
+- **A copy can stop a signed rule.** If Ben accepts the same rule from Mallory and then her takeback, Alice's signed rule is on hold, by the rule for [equal copies](evidence-and-flow.md#copies-on-hold). `receive` says so before anything is stored: "This stops a rule signed by alice." `ask` names the origin that Ben can release.
+- **Replacing or blocking a key is not built.** If Alice loses her key or somebody steals it, tell Ben by phone. He cannot replace it in this journal yet.
+- **The signature is not kept.** The journal keeps the key that signed. Whoever wants to check again later has to keep both files.
+- **A signature does not show** who held the key, when it was made, whether a takeback was held back on the way, or whether the rule is true. It gives a rule no more weight: it is still `provisional`.
+
 ## Try it with two people
 
 Each person needs Python 3.10 or newer, a copy of this repository, and a terminal in its main folder. No reader is needed, and the stories are invented. The word after `#` says who types the line. Alice sends her two `json` files to Ben in any way she likes. He saves them in the main folder.
@@ -148,7 +197,7 @@ If a command is interrupted, run it again.
 
 ## What this does not prove
 
-- **A name is not a proof of identity, and there is no signature.** The digest finds a change by accident. Somebody who changes a file on purpose can calculate it again. Ben has to know who sent the file, for example because he [compared the 30 digits in a call](#compare-by-voice).
+- **A name is not a proof of identity.** The file itself holds no signature. [One beside it](#sign-files-experimental) is an experiment. The digest finds a change by accident. Somebody who changes a file on purpose can calculate it again. Ben has to know who sent the file, for example because he [compared the 30 digits in a call](#compare-by-voice).
 - **A sender can invent origins and checks.** The digest of a story cannot be checked by somebody who does not have the story. That is why received rules never confirm each other.
 - **A digest can be tested by guessing.** Whoever has a text, or can guess a very short one, can find out whether its digest is in the file.
 - **A reworded story is a new origin,** as everywhere else in this project.
