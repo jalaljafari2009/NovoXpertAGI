@@ -61,7 +61,8 @@ def reminders(path, scope, action, note=None):
     if path.is_symlink():
         raise ValueError
     # SQLite URI escapes literal '#' and '?' in user profile paths.
-    mode = {"remember": "rwc", "forget": "rw"}.get(action, "ro")
+    # Reading needs "rw" too: if a write was ended by force, SQLite can only then put the old state back.
+    mode = "rwc" if action == "remember" else "rw"
     with closing(sqlite3.connect(path.as_uri() + "?mode=" + mode, uri=True, timeout=1)) as db:
         db.execute("PRAGMA trusted_schema = OFF")
         if action == "remember":

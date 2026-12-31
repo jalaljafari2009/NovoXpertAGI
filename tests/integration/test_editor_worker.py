@@ -2,6 +2,7 @@
 from contextlib import closing
 from pathlib import Path
 import json
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -146,6 +147,22 @@ class EditorWorker(unittest.TestCase):
             other.execute("ROLLBACK")
         self.assertEqual(self.call("review", **DOC)["notes"], [MINE[0]])
         self.assertTrue(editor_worker.rebuilt(self.store))
+
+    def test_a_check_works_after_a_save_was_ended_by_force(self):
+        self.fill((SCOPE, MINE[0]), (OTHER, KEPT[0]))
+        whole, ended = self.store, self.store.parent.parent / "ended" / self.store.name
+        with closing(sqlite3.connect(whole, isolation_level=None)) as db:
+            db.execute("PRAGMA cache_size = 1")         # So that new pages reach the file before the end of the write.
+            db.execute("BEGIN IMMEDIATE")
+            db.executemany("INSERT INTO checks(scope,note) VALUES (?,?)", ((SCOPE, f"half {i} " + "x" * 200) for i in range(400)))
+            shutil.copytree(whole.parent, ended.parent)     # What is on the disk if the program ends here.
+            db.execute("ROLLBACK")
+        self.assertIn(b"half", ended.read_bytes())
+        self.assertTrue(ended.with_name(ended.name + "-journal").exists())
+        self.store = ended
+        self.assertEqual(self.call("review", **DOC)["notes"], [MINE[0]])
+        self.assertEqual(self.call("handoff", OTHER, includeNotes=True, **DOC)["notes"], [KEPT[0]])
+        self.assertEqual([p.name for p in ended.parent.iterdir()], [ended.name])
 
     def test_forget_without_a_store_creates_none(self):
         self.assertEqual(self.call("forget"), {"v": 1, "op": "forget", "notes": [], "erased": True})
