@@ -235,7 +235,7 @@ Why share at all? Suppose ten people solve the same recurring problem with the s
 
 ## Start with an ordinary computer
 
-Use Python 3.10+ with SQLite support. The examples require only the standard library, with no account, network, model or GPU.
+Use Python 3.10+ with SQLite support. The examples require only the standard library, with no account, network, model or GPU. [A test](tests/privacy/test_no_network.py) runs the main examples and commands with every network call refused.
 
 ```sh
 python -B core/world-model/trial.py
