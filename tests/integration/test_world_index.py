@@ -428,6 +428,20 @@ class SameWithAndWithout(unittest.TestCase):
             self.assertFalse(w.evidence(v3.OWNER, SCOPE)["unbound"])
             origins.bind_origins(w, v3.OWNER, SCOPE, index_module.TAUGHT)
 
+    def test_looking_for_contradictions_does_not_read_every_record(self):
+        """SQLite chose this by itself, once for every record, and a question took eight times as long."""
+        with TemporaryDirectory() as folder:
+            path, asked = str(Path(folder) / "world"), []
+            journals.build(path, "test", 90)
+            with World(path) as w:
+                w._db.set_trace_callback(asked.append)
+                self.assertEqual(w._contradicted(v3.OWNER), {})
+                w._db.set_trace_callback(None)
+                asked = [sql for sql in asked if "q.digest" in sql]
+                self.assertEqual(len(asked), 1)
+                plan = [row[3] for row in w._db.execute("EXPLAIN QUERY PLAN " + asked[0])]
+            self.assertTrue(plan[0].startswith("SCAN q") and plan[1].startswith("SEARCH r "), plan)
+
     def test_another_writer_while_a_slice_is_open(self):
         for writer in (mock.patch.object(index_module, "SMALL", 0), without_index()):
             history = self.small()

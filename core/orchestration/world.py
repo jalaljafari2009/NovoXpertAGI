@@ -879,7 +879,7 @@ class World:
                 known.setdefault(name, []).append(key)
         for key, value in self._db.execute(
                 "SELECT q.key, q.digest FROM " + ("records r CROSS JOIN quarantine q" if self._index.sliced else
-                                                  "quarantine q JOIN records r") + " ON r.key=q.key "
+                                                  "quarantine q CROSS JOIN records r") + " ON r.key=q.key "
                 "WHERE r.owner=? AND q.reason IN ('conflict', 'binding_conflict')", (owner,)):
             noted.setdefault(key, set()).add(value)
         if self.rooted:
