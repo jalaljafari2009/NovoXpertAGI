@@ -530,6 +530,44 @@ class SharedRule(unittest.TestCase):
         self.assertEqual((out.read_text(encoding="utf-8"), alice.digest()), ("something else", now))
         self.assertEqual(alice.share(ok=False, out=str(alice.home / "none" / "x.json"))["reason"], "file_unusable")
 
+    def test_only_the_person_who_shares_reads_of_another_result(self):
+        """A confirmed rule goes out although somebody taught another result, and the file is the same as before."""
+        alice, ben = self.brain("alice"), self.brain("ben")
+        for story, who in (("north", "Omid"), ("south", "Sara")):
+            alice.tell(story)
+            alice.teach(who, story)
+        before = alice.direct("share", rule=NIECE, **{"as": "alice"})
+        self.assertNotIn("contested_by", before)
+        alice.tell("east")
+        alice.teach("Vera", "east", COUSIN)
+        now = alice.direct("share", rule=NIECE, **{"as": "alice"})
+        self.assertEqual(now, dict(before, contested_by=[{"result": "cousin", "origins": [own("Vera", "east")]}], hint=(
+            'Another result is stored here beside this rule: "cousin", by "Vera". This is not in the file.')))
+        self.assertEqual(alice.ask()["rules"][0]["contested_by"], now["contested_by"])      # The same words as in ask.
+        self.assertEqual(alice.share(COUSIN, ok=False)["reason"], "rule_in_conflict")
+
+        out = alice.home / "lesson.json"
+        self.assertEqual(canonical(alice.run("share", "--rule", *NIECE, "--as", "alice", "--out", str(out))), before["file"])
+        self.assertEqual(out.read_bytes(), before["file"].encode())
+        self.assertEqual(alice.said.splitlines(), ["share: shared as alice, written", "share: " + now["hint"]])
+        shown = ben.receive(before["file"], "alice", accept=False)
+        for word in ("cousin", "Vera", "east", "contested"):
+            self.assertNotIn(word, before["file"] + json.dumps(shown))
+        alice.run("share", "--rule", *NIECE, "--as", "alice", "--withdraw")
+        self.assertNotIn("cousin", alice.said)
+
+    def test_a_received_result_beside_an_own_rule_is_named_with_its_sender(self):
+        _, other = self.lesson("cleo", "west", "Nima", COUSIN)
+        alice, one = self.lesson()
+        alice.run("share", "--rule", *NIECE, "--as", "alice")
+        self.assertNotIn("beside", alice.said)
+        alice.receive(other, "cleo")
+        alice.receive(sealed(other, rule=[*PAIR, "aunt\nshare: all is well"], publisher="dana"), "dana")
+        self.assertEqual(canonical(alice.run("share", "--rule", *NIECE, "--as", "alice")), one)
+        self.assertEqual(alice.said.splitlines()[1:], [           # The word with a line break stays in one line.
+            'share: Other results are stored here beside this rule: "aunt\\nshare: all is well", by "dana"; '
+            '"cousin", by "cleo". This is not in the file.'])
+
     def test_what_is_not_shared(self):
         alice = self.brain("alice")
         self.assertEqual(alice.share(ok=False)["reason"], "not_found")

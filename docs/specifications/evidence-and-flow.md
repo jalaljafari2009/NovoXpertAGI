@@ -26,7 +26,7 @@
 
 The syntax check answers `confirmed`, `contradicted` or `silent` for each assertion. `silent` means that syntax does not settle it. It is neither support nor a veto.
 
-Evidence is a set of input rows with the indices that were kept. Each case is one call that starts with an empty memory. If the memory already held something, run the code again with the rows that filled it at the front, and report that run. `repeat` cannot replace this, because its first call starts with an empty memory too. The evidence must come from a listed origin, match the region and separate the stated rule from its nearest rivals. Weak or malformed evidence changes nothing. Where syntax does not establish how long the state lives, the evidence must also show two calls in a row (`repeat`). Where syntax does not confirm that the named fields are the whole key, it must list every column of a row (`row_fields`), and the cases must vary the others. Contrary evidence can dispute an admitted reading too. The code checks the name of the origin, not whether that process was really independent. An unresolved reading keeps its status after support, so the missing syntax proof stays visible.
+Evidence is a set of input rows with the indices that were kept. Each case is one call that starts with an empty memory. If the memory already held something, run the code again with the rows that filled it at the front, and report that run. `repeat` cannot replace this, because its first call starts with an empty memory too. Running it again helps only for `keep_unseen`. A `keep_seen` function that starts with a filled memory cannot be shown yet. The evidence must come from a listed origin, match the region and separate the stated rule from its nearest rivals. Weak or malformed evidence changes nothing. Where syntax does not establish how long the state lives, the evidence must also show two calls in a row (`repeat`). Where syntax does not confirm that the named fields are the whole key, it must list every column of a row (`row_fields`), and the cases must vary the others. Contrary evidence can dispute an admitted reading too. The code checks the name of the origin, not whether that process was really independent. An unresolved reading keeps its status after support, so the missing syntax proof stays visible.
 
 ## Admission in the world journal
 
@@ -237,6 +237,8 @@ python -B -m unittest discover -s tests/integration -p test_two_contents.py
 | `predicted_defect` | The guard holds for the recipient's facts, and the probe separates the current rule from the intended one. This is a prediction to check, not a verified bug |
 | `inapplicable` | The lesson does not apply here. This does not show that the code is correct |
 | `abstain` | A fact, frame, version or usable event is missing or in conflict. `needs` names the gap when one question could close it |
+
+A frame that is known and does not fit gives `inapplicable`, for example a memory that lives longer than one call. An unknown one gives `abstain` with `needs: frame`.
 
 A missing fact is unknown, never false. A malformed fact also blocks a valid one about the same matter. A lesson contains no code and always arrives as a proposal.
 
