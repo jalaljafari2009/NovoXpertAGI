@@ -6,6 +6,7 @@ from which one. So it must not count, also after the dispute is over. The same h
 name with two texts, and for one origin to which two people give different texts. ``every_order``
 plays every order. People and stories are invented. Nothing here runs or measures ERGT.
 """
+from itertools import permutations
 import json
 from pathlib import Path
 import random
@@ -27,8 +28,8 @@ import test_two_contents as two_contents  # noqa: E402
 
 ME, SCOPE = base.ME, base.SCOPE
 BEN, DANA, STORY = made_from.BEN, made_from.DANA, made_from.STORY
-made, revoke, rule, states, supply, take_back = (
-    made_from.made, base.revoke, base.rule, base.states, base.supply, made_from.take_back)
+made, revoke, rule, states, supply, take_back, then = (
+    made_from.made, base.revoke, base.rule, base.states, base.supply, made_from.take_back, base.then)
 TAKEN_BACK, REASON = made_from.REASON, "made from contents that contradict each other"
 BOTH = "made from a record that was taken back and from contents that contradict each other"
 OTHER = ("peer:bob", "story")
@@ -71,6 +72,10 @@ def said(by, reason=REASON, record="reader:dana/relation", **more):
 
 def remove(store, record, by=None, revision=1):
     return lambda w: w.remove_alias(ME, store, f"{store}/{record}", revision, by=by)
+
+
+def withdraw(who, record="story", revision=1, by=None):
+    return lambda w: w.withdraw(ME, "peer:" + who, f"peer:{who}/{record}", revision, by=by)
 
 
 def tale(who, text, root="A", record="story", revision=1):
@@ -145,6 +150,25 @@ class OneName(Journal):
         self.assertEqual(self.every_order(tell, one, same_words, turn)[0], DISPUTED)
         self.assertEqual(self.every_order(tell, one, elsewhere, same_words, turn)[0], DISPUTED)
 
+    def test_the_same_words_once_more_without_origins_add_nothing(self):
+        """In every order. Otherwise a content without origins would be left when their source is withdrawn."""
+        plain_one, plain_two = (lambda w, say=say: w.admit(
+            Key(ME, "reader:dana", "invented/1", "relation", 1), "observation", SCOPE, say,
+            {"provider": "reader", "supplier": "dana"}, "supported").outcome for say in (SISTER, AUNT))
+        for more in ([plain_two], [plain_one, plain_two]):
+            for order in permutations([one, two, *more]):
+                self.assertEqual(self.run_steps(tell, *order, turn), self.run_steps(tell, one, two, turn))
+                self.assertEqual(self.run_steps(tell, *order, turn, look=look)[0], DISPUTED)
+                for back in (revoke("A"), withdraw("alice"), withdraw("alice", by="alice")):
+                    self.assertEqual(self.run_steps(tell, *order, turn, back, look=look), ({}, {}))
+        self.assertEqual(self.every_order(tell, one, two, plain_two, revoke("A")), ({}, {}))
+        # The same for a story. The rule that waits for its origin is admitted in every order.
+        first, second = supply("alice", "A", "one text"), supply("alice", "B", "another text")
+        plain = lambda w: w.admit(Key(ME, "peer:alice", "invented/1", "story", 1), "observation", SCOPE,
+                                  {"text": "one text", "called": "alice/story"}, {"provider": "peer", "supplier": "alice"}, "supported").outcome
+        self.assertEqual(self.every_order(first, second, plain, rule(["A"]), rule(["B"], name="two")),
+                         self.every_order(first, second, rule(["A"]), rule(["B"], name="two")))
+
     # How it ends --------------------------------------------------------------------------------
     def test_a_new_revision_counts_and_what_was_made_from_the_old_one_waits(self):
         right = made("dana", SISTER, STORY, revision=2)
@@ -179,9 +203,9 @@ class OneName(Journal):
 
     def test_dana_or_the_owner_takes_the_record_back(self):
         waits = {**FINE, "reader:ben/relation": "on_hold"}
-        for back, who in ((take_back("dana"), ["dana"]), (take_back("dana", by=False), [None])):
-            self.assertEqual(self.every_order(tell, one, two, turn, back),
-                             (waits, {"reader:ben/relation": list(said(["dana"], BOTH, taken_back_by=who))}))
+        for who, found in ((["dana"], self.every_order(tell, one, two, turn, take_back("dana"))),
+                           ([None], self.every_order(tell, one, two, turn, look=then(take_back("dana", by=False), look)))):
+            self.assertEqual(found, (waits, {"reader:ben/relation": list(said(["dana"], BOTH, taken_back_by=who))}))
         self.assertEqual(self.every_order(tell, one, two, turn, remove(DANA[0], DANA[1])), (waits, {"reader:ben/relation": list(said(["dana"]))}))
 
     def test_only_the_content_of_one_supplier_is_taken_back(self):
@@ -451,12 +475,23 @@ class OneOrigin(Journal):
         self.assertEqual(found, {"peer:mallory/story": "supported", "reader:dana/relation": "disputed", "reader:ben/relation": "disputed",
                                  "rules/rule": "supported"})
 
-    def test_the_owner_withdraws_every_origin_of_a_name(self):
-        """Alice's name stood for the origins A and B, so Bob's record of B falls too."""
+    def test_the_owner_withdraws_every_origin_that_a_name_had_before(self):
+        """Alice's name stood for the origins A and B, so Bob's record of B falls too, and the result names it."""
         steps = *(tale("alice", "text of " + root, root) for root in "AB"), tale("bob", "text of B", "B"), rule(["B"])
-        self.assertEqual(self.every_order(*steps, lambda w: w.withdraw(ME, "peer:alice", "peer:alice/story", 1))[0], {})
-        self.assertEqual(self.every_order(*steps, lambda w: w.withdraw(ME, "peer:alice", "peer:alice/story", 1, by="alice"))[0],
-                         {"peer:bob/story": "supported", "rules/rule": "supported"})
+        for order in permutations(steps):
+            with World(":memory:") as w:
+                for step in order:
+                    step(w)
+                gone = withdraw("alice")(w)
+                self.assertEqual((states(w), list(map(name, gone))), ({}, ["peer:alice/story"]))
+                self.assertEqual({root: list(map(name, found)) for root, found in gone.also_behind.items()}, {"B": ["peer:bob/story"]})
+                self.assertEqual((withdraw("alice")(w), withdraw("alice")(w).also_behind), ((), {}))       # Nothing more falls.
+        self.assertEqual(self.every_order(*steps, withdraw("alice", by="alice"))[0], {"peer:bob/story": "supported", "rules/rule": "supported"})
+
+    def test_what_comes_under_a_withdrawn_name_afterwards_falls_alone(self):
+        steps = *(tale("alice", "text of " + root, root) for root in "AB"), tale("bob", "text of B", "B"), rule(["B"])
+        self.assertEqual({json.dumps(self.run_steps(withdraw("alice"), *order, look=look)) for order in permutations(steps)},
+                         {json.dumps([{"peer:bob/story": "supported", "rules/rule": "supported"}, {}])})
 
     def test_nobody_knows_which_text_was_right_when_all_names_are_removed(self):
         steps = tale("alice", "right"), tale("mallory", "wrong"), made("dana", SISTER, STORY), rule(["A"])
@@ -520,6 +555,56 @@ class OneOrigin(Journal):
             self.assertEqual(after, before)
 
 
+class Afterwards(Journal):
+    """What comes under a name after the local owner withdrew it changes nothing, whatever it says and whatever it rests on.
+
+    The owner takes back what was there at that moment. So the order counts here, and only here.
+    """
+    mine = staticmethod(lambda w: w.admit_evidence(Key(ME, "own", "invented/1", "story", 1), "observation", SCOPE, {}, {"provider": "local"},
+                                                   "supported", root="O", content="my text"))
+
+    def unchanged(self, before, *late):
+        with World(":memory:") as w:
+            for step in before:
+                step(w)
+            was = whole(w), w.counts(), self.schema(w)
+            for order in permutations(late):
+                with w.copy() as later:
+                    self.assertEqual({step(later) for step in order} - {"withdrawn"}, set())
+                    self.assertEqual((whole(later), later.counts(), self.schema(later)), was)
+            return states(w)
+
+    def test_an_original(self):
+        for first, up_to in (([tale("mallory", "junk", "M")], 1), ([tale("mallory", "junk", "M")], 4), ([], 1)):
+            before = [tale("alice", "a"), self.mine, rule(["O"], ["A"]), *first, withdraw("mallory", revision=up_to)]
+            for revision in range(up_to + 1):
+                for root in "AOMN":
+                    for text in ("a", "my text", "x"):
+                        shown = self.unchanged(before, tale("mallory", text, root, revision=revision))
+                        self.assertEqual(shown, {**FINE, "own/story": "supported", "rules/rule": "supported"})
+            self.unchanged(before, tale("mallory", "a", "M"), tale("mallory", "my text", "N"), tale("mallory", "x", "A"))
+            self.assertEqual(self.run_steps(*before, tale("mallory", "x", "N", revision=up_to + 1), look=states)["peer:mallory/story"], "supported")
+
+    def test_a_record_that_was_made_from_others(self):
+        """The owner said the same as Dana, so what Ben made from her record counts again. That stays."""
+        same = made("me", SISTER, STORY, name="same")
+        shown = self.unchanged([tell, one, turn, take_back("dana", by=False), same], two, one, lambda w: w.admit(
+            Key(ME, "reader:dana", "invented/1", "relation", 1), "observation", SCOPE, NIECE, {"provider": "reader", "supplier": "dana"}).outcome)
+        self.assertEqual(shown, {**FINE, "reader:ben/relation": "supported", "reader:me/same": "supported"})
+
+    def test_what_had_come_before_and_waits_for_its_source(self):
+        """It was there. When its source comes, it is known what it rests on, and still no origin falls."""
+        before = tell, one, elsewhere, take_back("dana", by=False)
+        self.assertEqual(self.run_steps(*before, tell_other, look=states), {**FINE, "peer:bob/story": "supported"})
+
+    def test_it_is_kept(self):
+        with World(":memory:") as w:
+            withdraw("mallory")(w), tale("mallory", "x", "A")(w), tale("mallory", "x", "A")(w), tale("mallory", "y", "A")(w)
+            kept = [json.loads(body) for body, in w._db.execute("SELECT body FROM late ORDER BY body")]
+            self.assertEqual([b[4]["content"] for b in kept], sorted(map(journal.digest, "xy")))
+            self.assertRaises(journal.WorldError, w.admit, Key(ME, "peer:mallory", "invented/1", "story", 1), "rumour", SCOPE, {}, {"provider": "peer"})
+
+
 class RandomJournals(Journal):
     def test_they_end_the_same_in_every_order(self):
         """Two stories, one of them with a second text at times, readings with several contents, and withdrawals."""
@@ -537,20 +622,51 @@ class RandomJournals(Journal):
             steps += [record(rng.randrange(len(names)), revision=2)] if rng.random() < .4 else []
             steps += [tale(rng.choice(("alice", "mallory")), rng.choice("ax"))] if rng.random() < .5 else []
             steps += [rule(["A"]), rule(["A"], ["B"], name="two"), rule(["A", "B"], name="both")]
-            steps += [take_back(who[n], n, by=rng.random() < .7) for n in rng.sample(names, rng.randint(0, 2))]
+            taken = [(n, rng.random() < .7) for n in rng.sample(names, rng.randint(0, 2))]
+            steps += [take_back(who[n], n) for n, by in taken if by]
+            last = [take_back(who[n], n, by=False) for n, by in taken if not by]          # The owner takes back what is there.
             steps += [revoke(rng.choice("AB"), by=rng.choice((None, "alice", "bob")))] if rng.random() < .4 else []
             steps += [remove(*rng.choice((("peer:alice", "story"), ("reader:" + who[names[0]], names[0]))))] if rng.random() < .3 else []
             found = {}
             for _ in range(5):
                 rng.shuffle(steps)
                 with World(":memory:") as w:
-                    for step in steps:
+                    for step in (*steps, *last):
                         try:
                             step(w)
                         except journal.WithdrawalRefused:
                             pass
                     found[json.dumps([whole(w), self.schema(w)])] = look(w)
             self.assertEqual(len(found), 1, (seed, list(found.values())))
+
+    def test_nothing_changes_by_what_comes_under_a_withdrawn_name(self):
+        """The same with random records before and after the withdrawals of the owner."""
+        people = "alice", "bob", "mallory"
+        for seed in range(200):
+            rng = random.Random(seed)
+
+            def original(who=None, record=None, revision=1):
+                return tale(who or rng.choice(people), rng.choice("abx"), rng.choice("ABM"), record or rng.choice(("story", "second")), revision)
+
+            def derived(who=None, record=None, revision=1):
+                sources = [(f"peer:{rng.choice(people)}", rng.choice(("story", "second"))) for _ in range(rng.choice((1, 1, 2)))]
+                sources += [("reader:dana", "r1")] if record != "r1" and rng.random() < .4 else []
+                return made(who or rng.choice(("dana", "ben")), {"says": rng.choice("XYZ")}, *set(sources), name=record or rng.choice(("r1", "r2")),
+                            revision=revision)
+            with World(":memory:") as w:
+                for step in [original() for _ in range(rng.randint(2, 6))] + [derived() for _ in range(rng.randint(1, 5))] + [rule(["A"]), rule(["B"], ["M"], name="two")]:
+                    step(w)
+                gone = [("peer:" + who, record) for who in people for record in ("story", "second") if rng.random() < .3]
+                gone += [("reader:" + who, record) for who in ("dana", "ben") for record in ("r1", "r2") if rng.random() < .3]
+                for store, record in gone:
+                    w.withdraw(ME, store, f"{store}/{record}", 2)
+                for step in [original(revision=3) for _ in range(2)] + [derived(revision=3) for _ in range(2)]:
+                    step(w)
+                was = whole(w), w.counts(), self.schema(w)
+                for store, record in gone * 2:
+                    kind, _, who = store.partition(":")
+                    self.assertEqual((original if kind == "peer" else derived)(who, record, rng.randrange(3))(w), "withdrawn")
+                self.assertEqual((whole(w), w.counts(), self.schema(w)), was, seed)
 
 
 class Commands(unittest.TestCase):

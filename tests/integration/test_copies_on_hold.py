@@ -59,6 +59,14 @@ def release(root, by="Mina", reason="They both own this book"):
     return lambda w: w.release_root(ME, SCOPE, root, reason, released_by=by)
 
 
+def then(step, look):
+    """``look`` after the local owner withdrew something by its name. That takes back what is there, so it is no message like the others."""
+    def later(w):
+        step(w)
+        return look(w)
+    return later
+
+
 def states(w):
     """{record: state} of everything that is shown."""
     return {"/".join(json.loads(r["key"])[1:4:2]): r["state"] for r in w.project(ME, SCOPE)["records"]}

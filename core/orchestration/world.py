@@ -106,11 +106,15 @@ CREATE TABLE IF NOT EXISTS releases (owner TEXT NOT NULL, scope TEXT NOT NULL, r
                        released_by TEXT, reason TEXT NOT NULL, generation INTEGER NOT NULL,
                        PRIMARY KEY (owner, scope, root))
 """
-# Older code does not know these two tables and loses nothing by it. They are made when they are first needed.
+# Older code does not know these three tables and loses nothing by it. They are made when they are first needed.
 _MADE_TABLE = "CREATE TABLE IF NOT EXISTS made_from (key TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY (key, source))"
 _SOURCE_TABLE = """
 CREATE TABLE IF NOT EXISTS source_floors (owner TEXT NOT NULL, origin TEXT NOT NULL, lineage TEXT NOT NULL,
                        revision INTEGER NOT NULL, PRIMARY KEY (owner, origin, lineage))
+"""
+_LATE_TABLE = """
+CREATE TABLE IF NOT EXISTS late (key TEXT NOT NULL, digest TEXT NOT NULL, owner TEXT NOT NULL,
+                       scope TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY (key, digest))
 """
 # Every content of a record name after the first one. Its key is that of the record with a digest behind it.
 _COLUMNS = "key, owner, origin, source_schema, lineage, revision, kind, scope, state, digest, payload, provenance, generation"
@@ -200,6 +204,17 @@ class TakenBack:
     status: str               # withdrawn, or waiting when nothing of this kind has arrived yet
     keys: tuple[str, ...]     # the records of this participant that it covers
     still_supplied_by: tuple  # who else stands behind the same origin. None: a record without a supplier
+
+
+class Withdrawn(tuple):
+    """The result of a withdrawal by the local owner: the keys of the records that became inactive.
+
+    also_behind: {origin: the records of others that stood behind it} of the origins that fell with them.
+    """
+    def __new__(cls, keys=(), also_behind=()):
+        out = super().__new__(cls, keys)
+        out.also_behind = dict(also_behind)
+        return out
 
 
 def _supplier(provenance):
@@ -330,9 +345,7 @@ class World:
     # Admission -------------------------------------------------------------
     def _admit(self, key: Key, kind, scope, payload, provenance, state, generation, plain=True):
         """plain: without origins. Then a second content is kept here, otherwise by ``_admit_bound``."""
-        if kind not in KINDS or state not in STATES:
-            raise WorldError("Unknown kind or state")
-        _text(scope, "scope")
+        self._check_kind(kind, scope, state)
         text, value = key.text, digest(payload)
         lineage = key.store + "/" + key.record
         floor = self._db.execute(
@@ -342,6 +355,8 @@ class World:
         row = self._db.execute("SELECT digest, kind, scope FROM records WHERE key=?", (text,)).fetchone()
         if row:
             same = row == (value, kind, scope)
+            if not same and plain and any(what == [value, kind, scope] for _, *what in self._contents(text)):
+                return Admitted("withdrawn" if withdrawn else "conflict", text)     # These words are there already.
             if not same:
                 self._note_conflict(text, value if row[0] != value else digest([value, kind, scope]), generation)
             if not same and plain:
@@ -359,6 +374,11 @@ class World:
         self._db.execute("INSERT INTO quarantine VALUES (?, ?, 'conflict', ?) ON CONFLICT(key, digest) DO UPDATE "
                          "SET reason=excluded.reason, generation=excluded.generation WHERE reason<>excluded.reason",
                          (key, value, generation))
+
+    def _contents(self, name):
+        """(key, digest, kind, scope) of every stored content of one record name, the first one too."""
+        return self._db.execute(f"SELECT key, digest, kind, scope FROM {self._all()} WHERE key=?1" + (
+            " OR key IN (SELECT key FROM contents WHERE name=?1)" if self._has("contents") else ""), (name,)).fetchall()
 
     def _keep(self, key, kind, scope, payload, provenance, state, mark, generation) -> str:
         """Store one more content of a record name. Return its key."""
@@ -380,9 +400,35 @@ class World:
         self._check_provenance(key, provenance)
         with self._transaction():
             generation = self._bump()
+            if key.revision <= self._meant(key):
+                return self._set_apart(key, kind, scope, payload, provenance, state)
             admitted = self._admit(key, kind, scope, payload, provenance, state, generation)
             self._mark_contradictions(key.owner)
             return self._unless_taken_back(admitted, key.owner)
+
+    def _meant(self, key):
+        """Up to which revision the owner withdrew this as a source, and not only its name. -1 for never."""
+        row = self._has("source_floors") and self._db.execute(
+            "SELECT revision FROM source_floors WHERE owner=? AND origin=? AND lineage=?",
+            (key.owner, key.store, key.store + "/" + key.record)).fetchone()
+        return row[0] if row else -1
+
+    def _set_apart(self, key, kind, scope, payload, provenance, state, origins=None):
+        """Keep what comes under a name after the owner withdrew it. Nothing else reads it, so it changes nothing.
+
+        The owner took back what was there at that moment.
+        """
+        self._check_kind(kind, scope, state)
+        body = canonical([kind, payload, provenance, state, origins])
+        self._db.execute(_LATE_TABLE)
+        self._db.execute("INSERT OR IGNORE INTO late VALUES (?, ?, ?, ?, ?)", (key.text, digest([scope, body]), key.owner, scope, body))
+        return Admitted("withdrawn", key.text)
+
+    @staticmethod
+    def _check_kind(kind, scope, state):
+        if kind not in KINDS or state not in STATES:
+            raise WorldError("Unknown kind or state")
+        _text(scope, "scope")
 
     @staticmethod
     def _check_provenance(key, provenance):
@@ -420,11 +466,13 @@ class World:
             for table in ("records", "contents")[:1 + self._has("contents")]:
                 self._db.execute(f"UPDATE {table} SET state='supported' WHERE key=?", (content,))
 
-    def withdraw(self, owner, origin, lineage, revision, *, by=None) -> tuple[str, ...] | TakenBack:
+    def withdraw(self, owner, origin, lineage, revision, *, by=None) -> Withdrawn | TakenBack:
         """Revoke one lineage through a revision. Return the keys that became inactive.
 
         Withdrawing an observation that is bound directly to a root revokes the root, so its
-        copies and derivatives fall with it. Withdrawing a derivative removes only that record.
+        copies and derivatives fall with it, and ``also_behind`` names the records of others behind
+        this root. Withdrawing a derivative removes only that record. What comes under this name
+        afterwards is kept and changes nothing.
         by: the participant that calls, see ``revoke_root``.
         """
         if by is not None:
@@ -439,6 +487,7 @@ class World:
 
     def _floor(self, owner, origin, lineage, revision, source):
         _text(lineage, "lineage")
+        others = {}
         with self._transaction():
             self._bump()
             # Before the early return: a name that was only removed can still be withdrawn later.
@@ -447,20 +496,32 @@ class World:
                 self._db.execute(
                     "INSERT INTO source_floors VALUES (?, ?, ?, ?) ON CONFLICT(owner, origin, lineage) "
                     "DO UPDATE SET revision=MAX(revision, excluded.revision)", (owner, origin, lineage, revision))
-                for scope, root in self._own_roots(owner, origin, lineage, revision):
+                roots = self._own_roots(owner, origin, lineage, revision)
+                others = self._others_behind(owner, origin, roots)
+                for scope, root in roots:
                     self._revoke(owner, scope, root, "original withdrawn")
             row = self._db.execute(
                 "SELECT revision FROM floors WHERE owner=? AND origin=? AND lineage=?",
                 (owner, origin, lineage)).fetchone()
             self._mark_holds(owner)
             if row and row[0] >= revision:
-                return ()
+                return Withdrawn((), others)
             self._db.execute(
                 "INSERT INTO floors VALUES (?, ?, ?, ?) ON CONFLICT(owner, origin, lineage) "
                 "DO UPDATE SET revision=excluded.revision", (owner, origin, lineage, revision))
-            return tuple(r[0] for r in self._db.execute(
+            return Withdrawn((r[0] for r in self._db.execute(
                 "SELECT key FROM records WHERE owner=? AND origin=? AND lineage=? "
-                "AND revision<=? ORDER BY key", (owner, origin, lineage, revision)))
+                "AND revision<=? ORDER BY key", (owner, origin, lineage, revision))), others)
+
+    def _others_behind(self, owner, store, roots) -> dict[str, tuple[str, ...]]:
+        """{origin: the current records from other stores behind it} of these (scope, origin) that still count."""
+        out = {}
+        for scope, root in roots:
+            given = {} if root in self._revoked(owner, scope) else self._texts(owner, scope).get(root, {})
+            found = {record for records in given.values() for record, _ in records if json.loads(record)[1] != store}
+            if found:
+                out[root] = tuple(sorted(found.union(out.get(root, ()))))
+        return out
 
     def latest(self, owner, origin, lineage) -> int:
         """Highest revision ever stored or withdrawn for one lineage, 0 when there is none."""
@@ -1193,10 +1254,12 @@ class World:
         row = self._resolve(key.owner, scope, kind, value, **origins)
         if row is None:
             return False
-        for other, *what in self._db.execute(
-                f"SELECT key, digest, kind, scope FROM {self._all()} WHERE key=?1 OR key IN (SELECT key FROM contents WHERE name=?1)",
-                (key.text,)).fetchall() if self._has("contents") else ():
-            if what == [value, kind, scope] and self._same_origins(other, row, origins["upstream"]):
+        there = [other for other, *what in self._contents(key.text) if what == [value, kind, scope]]
+        if any(self._same_origins(other, row, origins["upstream"]) for other in there):
+            return True
+        for other in there:
+            if self._bound_as(other) is None:                    # The same words came without origins before.
+                self._attach(other, key.owner, row, origins["upstream"], generation)
                 return True
         mark = digest([value, kind, scope, row, sorted(set(origins["upstream"]))])
         if self._db.execute("SELECT 1 FROM records WHERE key=? AND digest=?", (key.text, value)).fetchone():
@@ -1221,10 +1284,12 @@ class World:
         origins = dict(root=root, upstream=upstream, clauses=sorted(sorted(set(c)) for c in clauses), quorum=quorum,
                        content=None if content is None else digest(content))
         with self._transaction():
-            self._enable(ROOTED_SCHEMA)
             generation = self._bump()
+            if key.revision <= self._meant(key):
+                return self._set_apart(key, kind, scope, payload, provenance, state, origins)
+            self._enable(ROOTED_SCHEMA)
             admitted, waits = self._admit_bound(key, kind, scope, payload, provenance, state, origins, generation)
-            if waits and (upstream or clauses):
+            if waits and (upstream or clauses or root is not None):
                 self._wait(key, kind, scope, payload, provenance, state, origins)
             elif admitted.outcome in ("imported", "revoked", "withdrawn", "conflict"):
                 self._settle(key.owner, scope, generation)
@@ -1262,7 +1327,8 @@ class World:
         done = lambda outcome, waits=False: self._db.execute("RELEASE evidence") and (Admitted(outcome, key.text), waits)
         first = (value, kind, scope) == self._db.execute(
             "SELECT digest, kind, scope FROM records WHERE key=?", (key.text,)).fetchone()
-        if first and admitted.outcome != "imported" and self._bound_as(key.text) is None and admitted.outcome == "already_seen":
+        if first and admitted.outcome == "already_seen" and self._bound_as(key.text) is None and not any(
+                self._bound_as(other) for other, *_ in self._contents(key.text)):
             return done("unresolved", True)                 # an old record is bound through bind() only
         bound = self._bind(key.text, key.owner, scope, kind, value, generation=generation, **origins) if first else "conflict"
         if bound == "unresolved" and admitted.outcome == "imported" or bound == "unresolved" and self._bound_as(key.text) is None:
@@ -1275,23 +1341,13 @@ class World:
             return done(outcome, True)
         if bound == "conflict" and not self._further(key, kind, scope, payload, provenance, state, origins, generation):
             return done(outcome, True)
-        if admitted.outcome == "withdrawn":
-            # The owner withdrew it before it came. A source goes with its origin, as in the other order.
-            for sc, own in self._own_roots(key.owner, key.store, key.store + "/" + key.record, self._meant(key)):
-                self._revoke(key.owner, sc, own, "original withdrawn")
-        if bound == "conflict" or admitted.outcome == "withdrawn":
+        # Also if its words came without origins before, beside another content that has some.
+        if bound == "conflict" or admitted.outcome == "withdrawn" or bound == "bound" and admitted.outcome == "already_seen":
             return done(outcome)
         roots = {r for c in json.loads(self._bound_as(key.text)[0][3]) for r in c}
         if kind == "observation" and roots & self._revoked(key.owner, scope):
             return done("revoked")
         return done(admitted.outcome)
-
-    def _meant(self, key):
-        """Up to which revision the owner withdrew this as a source, and not only its name. -1 for never."""
-        row = self._has("source_floors") and self._db.execute(
-            "SELECT revision FROM source_floors WHERE owner=? AND origin=? AND lineage=?",
-            (key.owner, key.store, key.store + "/" + key.record)).fetchone()
-        return row[0] if row else -1
 
     def _settle(self, owner, scope, generation):
         """Try waiting records again, so that the order of arrival does not matter."""

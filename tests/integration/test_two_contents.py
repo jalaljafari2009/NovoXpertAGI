@@ -22,7 +22,7 @@ import test_shared_rule as people  # noqa: E402
 
 ME, SCOPE = made_from.ME, made_from.SCOPE
 BEN, DANA, STORY = made_from.BEN, made_from.DANA, made_from.STORY
-made, states, supply, take_back = made_from.made, made_from.states, made_from.supply, made_from.take_back
+made, states, supply, take_back, then = made_from.made, made_from.states, made_from.supply, made_from.take_back, made_from.then
 SAYS = [{"head": "Ava", "relation": word, "tail": "Ben"} for word in ("sister", "aunt", "niece")]
 OTHER = ("peer:bob", "story")
 tell, tell_other = supply("alice", "A"), supply("bob", "B", "Another story.")
@@ -149,10 +149,10 @@ class TwoContents(unittest.TestCase):
         self.assertEqual(found, [{"peer:alice/story": "supported", "reader:dana/relation": "supported"}, ["reader:dana/relation"], 1])
 
     def test_the_contradiction_is_noted_also_when_the_owner_withdrew_the_name(self):
-        for back in (take_back("dana", by=False), take_back("dana"),
-                     lambda w: w.remove_alias(ME, "reader:dana", "reader:dana/relation", 1)):
-            self.assertEqual(self.every_order(tell, one, two, back),
-                             [{"peer:alice/story": "supported"}, ["reader:dana/relation"], 1])
+        noted = [{"peer:alice/story": "supported"}, ["reader:dana/relation"], 1]
+        for back in (take_back("dana"), lambda w: w.remove_alias(ME, "reader:dana", "reader:dana/relation", 1)):
+            self.assertEqual(self.every_order(tell, one, two, back), noted)
+        self.assertEqual(self.every_order(tell, one, two, look=then(take_back("dana", by=False), look)), noted)
         for order in ((tell, one, two), (one, two, tell)):
             again = self.run_steps(*order, take_back("dana", by=False), look=lambda w: [one(w), two(w), look(w)[2]])
             self.assertEqual(again, ["withdrawn", "withdrawn", 1])
@@ -173,12 +173,14 @@ class TwoContents(unittest.TestCase):
             steps[2 + i] = record(i, "X")
             rng.setstate(state)
             steps.append(record(i, "Z"))
-            steps += [take_back(who[n], n, by=rng.random() < .7) for n in rng.sample(names, rng.randint(1, 3))]
+            taken = [(n, rng.random() < .7) for n in rng.sample(names, rng.randint(1, 3))]
+            steps += [take_back(who[n], n) for n, by in taken if by]
+            last = [take_back(who[n], n, by=False) for n, by in taken if not by]          # The owner takes back what is there.
             found = set()
             for _ in range(5):
                 rng.shuffle(steps)
                 with World(":memory:") as w:
-                    for step in steps:
+                    for step in (*steps, *last):
                         step(w)
                     found.add(json.dumps([look(w), w.project(ME, SCOPE)]))
             self.assertEqual(len(found), 1, (seed, found))
