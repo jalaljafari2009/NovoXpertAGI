@@ -11,6 +11,54 @@ concurrency:
   group: checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  box:
+    # The only place where the box of agents/runtime/box.py really runs. A skipped test is a failure here.
+    name: box (ubuntu-24.04, ordinary user)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install bubblewrap and make a user without administrator rights
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends bubblewrap apparmor-profiles
+          sudo useradd --create-home boxtest
+          sudo mkdir /srv/boxtest
+          sudo cp -r agents core tests /srv/boxtest/
+          sudo chmod -R a+rX /srv/boxtest
+          if sudo -u boxtest sudo -n true; then echo "boxtest has administrator rights"; exit 1; fi
+          bwrap --version
+          sysctl kernel.apparmor_restrict_unprivileged_userns || true
+      - name: What the box says on this machine as it is
+        working-directory: /srv/boxtest
+        run: |
+          echo 'print("ran")' | sudo tee /srv/boxtest/harmless.py
+          sudo -H -u boxtest /usr/bin/python3 -B -c "
+          from agents.runtime.box import Program, run_boxed
+          r = run_boxed(Program('/srv/boxtest/harmless.py'))
+          print(r.outcome, '|', r.reason)
+          assert (r.outcome, r.stdout) in (('ended', b'ran\n'), ('not_started', b'')), r
+          "
+      # Ubuntu 24.04 lets only programs with an AppArmor profile use user namespaces. This loads Ubuntu's own
+      # profile for bwrap, on this throwaway machine. The restriction stays on for every other program.
+      - name: Load the profile of Ubuntu for bubblewrap
+        run: |
+          sudo ln -s /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/bwrap-userns-restrict
+          sudo apparmor_parser --replace /etc/apparmor.d/bwrap-userns-restrict
+      - name: The real tests
+        working-directory: /srv/boxtest
+        run: sudo -H -u boxtest env NOVOX_BOX_REQUIRED=1 /usr/bin/python3 -B -m unittest discover -v -s tests/unit -p test_box_real.py
+      - name: Planted faults, each of which must turn a test red
+        if: always()
+        working-directory: /srv/boxtest
+        run: |
+          sudo -H -u boxtest /usr/bin/python3 -B tests/unit/box_faults.py pure
+          sudo -H -u boxtest /usr/bin/python3 -B tests/unit/box_faults.py linux
   suite:
     name: ${{ matrix.suite }} (${{ matrix.os }}${{ matrix.python != '3.13' && format(', Python {0}', matrix.python) || '' }})
     runs-on: ${{ matrix.os }}

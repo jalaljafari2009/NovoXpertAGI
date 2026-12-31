@@ -6,7 +6,7 @@
 
 ## Locating a reader
 
-Set `NOVOX_ERGT_HOME` to an absolute folder that contains `ergt_reader.py`. The adapter runs it as `python -I -B ergt_reader.py` with a minimal environment, the folder as working directory and a timeout, 30 seconds unless the caller sets another. It never imports the reader into the core process.
+Set `NOVOX_ERGT_HOME` to an absolute folder that contains `ergt_reader.py`. The adapter runs it as `python -I -B ergt_reader.py` with a minimal environment, the folder as working directory and a timeout, 30 seconds unless the caller sets another. It never imports the reader into the core process. With `ErgtReader(box=box_for_reader())`, off by default, the reader starts only in the [box](../../agents/runtime/README.md#the-box), and if that is impossible the result is `unavailable` with a reason that begins with `box_not_started` or `box_failed`, never an open start.
 
 | Situation | Adapter result (`provider`, `status`, `reason`) |
 |---|---|
