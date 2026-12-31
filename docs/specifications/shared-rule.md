@@ -64,7 +64,7 @@ The program does not show the digits of the key by itself, because copying them 
 | Ben reads | Meaning |
 |---|---|
 | `Signed with the key that you accepted for alice, and unchanged since.` | The key that he accepted signed this content |
-| `Not signed. Only your word says that this comes from bob.` | He accepted no key for this name. If he has keys for others, their names follow. Is one of them meant? |
+| `Not signed. Only your word says that this comes from bob.` | He accepted no key for this name. If he has keys for others, their names follow |
 | `no_signature` | He has a key for this name, and there is no `.sig` beside the file |
 | `other_key`, `other_purpose` | The signature names another key or another purpose. Anybody can write that, so it says nothing about who sent it |
 | `signature_does_not_fit` | One of the two was changed, they do not belong together, or the file was signed in another form, for example after an editor had saved it |
@@ -72,14 +72,16 @@ The program does not show the digits of the key by itself, because copying them 
 | `signature_not_checked` | `ssh-keygen` is missing or did not work. Install or repair the OpenSSH client with the means of your system. Never run a program for this that came with a file or that somebody names in a message |
 | `other_program` | `--accept` together with `--ssh-keygen`. Only what the program of the system has checked is stored |
 | `unusable_name` | The name has a line break, a sign that turns the direction of writing, a character that is unknown here, or nothing visible |
-| `looks_like_another_name` | The name looks like one with a key. Is it really somebody else? |
+| `unknown_name` | Others have a key and this name has none. Is it really somebody else? |
 | `key_accepted_meanwhile` | Another command accepted a key for this name while this one ran. Run it again |
 
 Every row that begins with one word is a refusal. Nothing is stored then, not even a takeback.
 
-- **Names.** `alice`, `Alice` and `alice` with an invisible character are one name. If a name looks like one with a key after `I`, `l` and `1`, or `O` and `0`, are taken as equal, `receive` asks whether it is really somebody else, and stores the file only with `--another-person`. A letter of another alphabet that only looks the same is still another name. A name that is not plain ASCII is therefore shown a second time with codes, for example `(<U+0430>lice)`. Type the name yourself and do not copy it from a message.
+- **Names.** `alice`, `Alice` and `alice` with a format character are one name. As soon as one person has a key, `receive` asks about **every** name that has none: is this really somebody else? It names the people with keys and stores the file only with `--another-person`. Ben answers once for each name. The answer is stored together with the file and holds only for exactly this spelling. If the new person has a key too, `key` asks the same.
+- **Why every name.** Two different names can look the same. A letter can come from another alphabet, and a font that does not know a character may draw nothing at all. That depends on the fonts of each computer, so no list of such characters can be complete. The program has a short one, and it only adds a hint to the question: "It looks like alice". A name that is not plain ASCII is shown a second time with codes, for example `(<U+0430>lice)`. Type the name yourself and do not copy it from a message.
+- **Taking an answer back.** `key` lists these names in `other_people`, each with its command `withdraw --person NAME --by NAME`. Then `receive` asks again. What came under the name stays, and the command lists it.
 - **Another program.** With `--ssh-keygen` and a full path you can look at what another `ssh-keygen` says. That is worth only as much as that program, so nothing is stored under a name with a key.
-- **What came before the key stays.** `key --name` lists it in `stored_unsigned`. Ben asks Alice about each one and ends a wrong one with the printed command. `withdraw --from alice --unsigned` leaves her signed rules alone.
+- **What came before the key stays.** `key --name` lists it in `stored_unsigned`, also under names from the short list of look-alikes. All other names without a key follow in `names_without_key`. Ben asks Alice about each one and ends a wrong one with the printed command. `withdraw --from alice --unsigned` leaves her signed rules alone.
 - **Signed and unsigned are kept apart.** An unsigned file under Alice's name can neither take back nor contradict a signed teaching by its number. A signed takeback also ends what came unsigned under her name.
 - **Two names for one key** are allowed, for example `alice-2` when [a number is used twice](#one-number-one-teaching). They count as one person.
 - **Where the keys are.** In this one journal, for all its scopes. Another journal does not know them. `receive` says in `keys_known` how many names have one.
@@ -90,6 +92,7 @@ Every row that begins with one word is a refusal. Nothing is stored then, not ev
 - **A copy can stop a signed rule.** If Ben accepts the same rule from Mallory and then her takeback, Alice's signed rule is on hold, by the rule for [equal copies](evidence-and-flow.md#copies-on-hold). `receive` says so before anything is stored: "This stops a rule signed by alice." `ask` names the origin that Ben can release.
 - **Replacing or blocking a key is not built.** If Alice loses her key or somebody steals it, tell Ben by phone. He cannot replace it in this journal yet.
 - **The signature is not kept.** The journal keeps the key that signed. Whoever wants to check again later has to keep both files.
+- **An answer about a name is as good as the person's look.** If Ben says of a name that it is somebody else and later accepts a key for a similar one, `receive` does not ask again about the first. `key` shows it in `names_without_key` at that moment.
 - **A signature names no receiver.** A file that Alice signed for Bob is also accepted by Ben.
 - **The look and `--accept` each read the file.** If somebody can change it in between, another content is stored than the one that Ben saw. With `--digits` only the file with these digits is stored.
 - **A signature does not show** who held the key, when it was made, whether a takeback was held back on the way, or whether the rule is true. It gives a rule no more weight: it is still `provisional`.

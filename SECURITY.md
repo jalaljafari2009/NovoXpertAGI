@@ -18,7 +18,7 @@ Use only reviewed, trusted, in-process workers and checkers with invented inputs
 
 ## Signed files (experimental)
 
-**Experimental.** After you accept a key for a name, `receive` refuses new files under it unless ssh-keygen confirms the signature. Earlier files stay. This does not show who held the key, when, whether the rule was taken back, or whether it is true. The steps are in [Share one rule](docs/specifications/shared-rule.md#sign-files-experimental).
+**Experimental.** After you accept a key for a name, `receive` refuses new files under it unless ssh-keygen confirms the signature. It then also asks once about every name without a key. Earlier files stay. This does not show who held the key, when, whether the rule was taken back, or whether it is true. The steps are in [Share one rule](docs/specifications/shared-rule.md#sign-files-experimental).
 
 ## If you suspect a security issue
 

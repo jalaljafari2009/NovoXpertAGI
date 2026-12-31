@@ -3,7 +3,7 @@
 
   python -B applications/cli/v3.py key --world W                                   the accepted keys, and how to make one of your own
   python -B applications/cli/v3.py key --world W --mine KEYFILE.pub                the digits to read aloud, and how to sign a file
-  python -B applications/cli/v3.py key --world W --name alice --file alice.pub --digits "12345 ..."
+  python -B applications/cli/v3.py key --world W --name alice --file alice.pub --digits "12345 ..." [--another-person]
 
 The person signs with ssh-keygen. This program prints the commands. It never signs, and it opens no private key.
 """
@@ -60,16 +60,32 @@ def _mine(path):
                if inside else {})}
 
 
-def _stored_unsigned(world, owner, scope, schema, request, name):
+def _withdraw(request, place, scope, *words):
+    return _command({"world": request["world"], **({"scope": place} if place != scope or "scope" in request else {})},
+                    "withdraw", *words, ("--by",), ("NAME",))
+
+
+def _stored_unsigned(world, owner, scope, schema, request, name, same):
     out = []
     for place in sorted({scope, *(r["scope"] for r in world.project(owner)["records"])}):
-        for t in unsigned_from(world, owner, place, schema, name):
+        for t in unsigned_from(world, owner, place, schema, name, same):
             out.append({k: t[k] for k in ("rule", "from", "counts")} | ({} if place == scope else {"scope": place}))
             if t["counts"]:
-                out[-1]["command"] = _command(
-                    {"world": request["world"], **({"scope": place} if place != scope or "scope" in request else {})}, "withdraw",
-                    *_rule(t["rule"][:2]), ("--from",), ("SENDER", t["from"], _PLAIN), ("--unsigned",), ("--by",), ("NAME",))
+                out[-1]["command"] = _withdraw(request, place, scope, *_rule(t["rule"][:2]), ("--from",),
+                                               ("SENDER", t["from"], _PLAIN), ("--unsigned",))
     return out
+
+
+def withdraw_person(world, owner, scope, schema, request):
+    """Take back that a name is somebody else. ``receive`` asks again. What came under this name stays."""
+    name = request["person"]
+    if name not in signatures.others(world, owner):
+        return _refused("not_found")
+    signatures.confirm(world, owner, name, False, by=request["by"], note=request.get("note"))
+    return {"ok": True, "status": "withdrawn", "withdrawn_by": request["by"], "target": {"person": signatures.shown(name)},
+            "stored_unsigned": _stored_unsigned(world, owner, scope, schema, request, name, str),
+            "hint": "From now on receive asks about this name again. What is listed came under it and stays. End a wrong one with "
+                    "its command."}
 
 
 def key(world, owner, scope, schema, request):
@@ -77,8 +93,11 @@ def key(world, owner, scope, schema, request):
         return _mine(request["mine"])
     known = signatures.accepted(world, owner)
     if "name" not in request:
+        others = [{"name": signatures.shown(name), "withdraw": _withdraw(request, scope, scope, ("--person",), ("PERSON", name, _PLAIN))}
+                  for name in signatures.others(world, owner)]
         return {"ok": True, "status": "keys", "keys": [
             {"name": k["name"], "digits": signatures.key_digits(k["key"])} for _, k in sorted(known.items())],
+            **({"other_people": others} if others else {}),
             "make_your_own": _line((_program(),), ("-t ed25519 -C novox -f",), ("KEYFILE", str(_outside()), _PATH)),
             "hint": "The command makes a key only for this, outside the repository. Choose a passphrase. If it says that the file "
                     "exists, answer n. Send only the file that ends in .pub. Then use key --mine with that file."}
@@ -98,13 +117,24 @@ def key(world, owner, scope, schema, request):
     if typed != signatures.key_digits(found):
         return _refused("other_digits", hint="These are not the digits of this key, so it was not accepted. Compare them once "
                                              f"more. If they still differ, this is not the key of {name}.")
-    before = known.get(signatures.one_name(name))
-    if not signatures.accept(world, owner, name, found):
+    with world.one_step():                          # Two commands at one time could otherwise both find no other key.
+        known = signatures.accepted(world, owner)
+        before = known.get(signatures.one_name(name))
+        if known and before is None and not request.get("another_person"):
+            return _refused("unknown_name", hint=signatures.question(name, known))
+        fits = signatures.accept(world, owner, name, found)
+    if not fits:
         return _refused("name_has_a_key", hint="You accepted another key for this name. Replacing or blocking a key is not built yet.")
-    earlier = _stored_unsigned(world, owner, scope, schema, request, name)
+    earlier = _stored_unsigned(world, owner, scope, schema, request, name, signatures.looks_like)
+    # bool: every name. Which ones look alike on this screen is not for the program to say.
+    names = {t["from"] for t in _stored_unsigned(world, owner, scope, schema, request, name, bool)} | set(signatures.others(world, owner))
+    keys = signatures.accepted(world, owner)
+    names = sorted(signatures.shown(n) for n in names - {t["from"] for t in earlier} if signatures.one_name(n) not in keys)
     same = sorted(k["name"] for k in known.values() if k["key"] == found and k is not before)
     return {"ok": True, "status": "already_accepted" if before else "accepted", "name": (before or {"name": name})["name"],
             "digits": typed, **({"same_key_as": same} if same else {}), "stored_unsigned": earlier,
+            **({"names_without_key": names} if names else {}),
             "hint": "From now on receive stores nothing under this name without a signature of this key." + (
-                f" What is listed came earlier without one and stays. Ask {name} about each, and end a wrong one with its command."
-                if earlier else "")}
+                f" What is listed came earlier without one and stays, also under names that look alike. Ask {name} about each, and end "
+                "a wrong one with its command." if earlier else "") + (
+                f" The names in names_without_key have no key. Is {name} behind one of them?" if names else "")}

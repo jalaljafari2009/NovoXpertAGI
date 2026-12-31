@@ -288,12 +288,12 @@ def _standing(world, owner, scope, sender, lessons, signed) -> dict:
     return out
 
 
-def unsigned_from(world: World, owner, scope, schema, name) -> list[dict]:
-    """Every teaching that came unsigned under this name or one that looks the same, also those that no longer count."""
+def unsigned_from(world: World, owner, scope, schema, name, same=one_name) -> list[dict]:
+    """Every teaching that came unsigned under this name, also those that no longer count. same: which names are taken together."""
     live = {t["key"] for t in teachings(world, owner, scope, schema)}
     found = {r["key"]: r["payload"] for r in world.originals(owner, scope) if json.loads(r["key"])[1].startswith(RECEIVED)}
     return [{"rule": p["rule"], "from": p["taught_by"], "check": p["check"], "counts": key in live}
-            for key, p in sorted(found.items()) if "signed" not in p and one_name(p["taught_by"]) == one_name(name)]
+            for key, p in sorted(found.items()) if "signed" not in p and same(p["taught_by"]) == same(name)]
 
 
 def _take_out(world, owner, scope, schema, sender, check, signed) -> str:

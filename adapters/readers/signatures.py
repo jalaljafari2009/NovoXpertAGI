@@ -23,6 +23,7 @@ from .digits import digits
 
 PURPOSE = "novoxpert.shared-rule/1"         # The namespace of the signature: the format of the file. A Git signature does not fit.
 ACCEPTED = "novoxpert.accepted-key/1"
+OTHER = "novoxpert.another-person/1"
 SCOPE = "accepted-keys"
 KEY_DIGITS = "novoxpert.key-digits/1"
 MAX_BYTES = 8192                            # Of a public key or a signature.
@@ -32,7 +33,7 @@ _WHO = "sender"                             # The only name in the key list. No 
 _KEY = re.compile(r"ssh-ed25519 ([A-Za-z0-9+/]{68})(?: [^\r\n]*)?\s*")
 _PRIVATE = re.compile(rb"-----BEGIN [A-Z0-9 ]*PRIVATE KEY|Private-Lines")
 _SIGNATURE = re.compile(rb"-----BEGIN SSH SIGNATURE-----\r?\n([A-Za-z0-9+/=\r\n]+)-----END SSH SIGNATURE-----\s*")
-# Blank or invisible, although Unicode does not call them format characters.
+# Blank or invisible in many fonts. No such list is complete, so it only adds a hint to a question and decides nothing.
 _BLANK = {0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x2800, 0x1D159, *range(0x180B, 0x1810), *range(0xFE00, 0xFE10), *range(0xE0100, 0xE01F0)}
 # A signature by a key that was thrown away, to see whether ssh-keygen works here.
 _TEST = (b"NovoXpertAGI: known good signature",
@@ -48,22 +49,24 @@ fJCZd9ifpJWqh96RPcSY+uYO7ujdNmm5fS3y0SPEqkSlDvBA==
 
 # Names ---------------------------------------------------------------------------
 def one_name(name) -> str:
-    """Equal for names that a person can hardly tell apart. Letters of other alphabets that look alike still differ."""
-    for _ in range(2):                      # Without the invisible characters two others can become one.
+    """Equal for other spellings of one name: capitals, wide letters, format characters. Every other name is another name.
+
+    Whether two names look the same depends on the fonts, so the person is asked about every new one.
+    """
+    for _ in range(2):                      # Without the format characters two others can become one.
         name = unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", name).casefold())
-        name = "".join(c for c in name if unicodedata.category(c) != "Cf" and ord(c) not in _BLANK)
+        name = "".join(c for c in name if unicodedata.category(c) != "Cf")
     return " ".join(name.split())
 
 
 def looks_like(name) -> str:
-    """Equal for names that many fonts show almost alike: I, l and 1, then O and 0, and a full stop at the end.
-
-    Some different names are equal here too, for example Ali and Ail. So it is a reason to ask and no answer.
-    """
-    return one_name(name).translate(str.maketrans("i10", "llo")).strip(".,;:'`_- ")
+    """Equal for some names that many fonts show alike. Only for a hint: it misses others, and Ali and Ail are equal here."""
+    name = "".join(c for c in one_name(name) if ord(c) not in _BLANK)
+    return name.translate(str.maketrans("i10", "llo")).strip(".,;:'`_- ")
 
 
-# These turn or shift the direction of writing, so a person can read other letters than there are.
+# These turn or shift the direction of writing, so a person can read other letters than there are. All that Unicode calls
+# Bidi_Control. They are refused because they would also turn the sentence of the question.
 _TURNS = {0x061C, 0x200E, 0x200F, *range(0x202A, 0x202F), *range(0x2066, 0x206A)}
 
 
@@ -120,6 +123,30 @@ def accept(world: World, owner, name, key) -> bool:
                     {"schema": ACCEPTED, "name": name, "key": key}, {"provider": "person"}, "supported")
         known = accepted(world, owner)[one_name(name)]      # Another process may have been faster.
     return known["key"] == key
+
+
+def question(name, keys) -> str:
+    """What to ask about a name without a key as soon as others have one."""
+    alike = " and ".join(sorted(shown(k["name"]) for k in keys.values() if looks_like(k["name"]) == looks_like(name)))
+    return (f"You have no key for {shown(name)}. You have keys for: {', '.join(sorted(shown(k['name']) for k in keys.values()))}. "
+            "Is this really somebody else? " + (f"It looks like {alike}, written in another way. " if alike else "") +
+            "Two different names can look the same on your screen. Ask the person on a number that you already had. Only if it is "
+            "somebody else, add --another-person.")
+
+
+def others(world: World, owner) -> list[str]:
+    """The names without a key of which the person said that they are somebody else. Letter by letter as they were given."""
+    return sorted(p["name"] for p in (r["payload"] for r in world.project(owner, SCOPE)["records"])
+                  if p.get("schema") == OTHER and p["another_person"])
+
+
+def confirm(world: World, owner, name, another_person=True, **why):
+    """Store that a name without a key is somebody else, or that this no longer holds. The last word counts."""
+    if (name in others(world, owner)) != another_person:
+        record = digest(name)[:32]
+        world.admit(Key(owner, "people", OTHER, record, 1 + world.latest(owner, "people", "people/" + record)), "decision", SCOPE,
+                    {"schema": OTHER, "name": name, "shown": shown(name), "another_person": another_person, **why},
+                    {"provider": "person"}, "supported")
 
 
 # Signatures ------------------------------------------------------------------------

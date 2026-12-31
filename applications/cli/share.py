@@ -166,20 +166,14 @@ def _signature(path):
 
 
 def _key_of(world, owner, request):
-    """(the accepted keys, the one for this name or None, the question about a similar name or None, a refusal or None)."""
+    """(the accepted keys, the one for this name or None, the question about a new name or None, a refusal or None)."""
     name, keys = request["from"], signatures.accepted(world, owner)
     if keys and not signatures.usable_name(name):
         return keys, None, None, _refused("unusable_name", hint=signatures.UNUSABLE.format(signatures.shown(name)))
     known, question = keys.get(signatures.one_name(name)), None
-    alike = sorted(signatures.shown(k["name"]) for k in keys.values()
-                   if signatures.looks_like(k["name"]) == signatures.looks_like(name))
-    if known is None and alike:
-        question = (f"The name {signatures.shown(name)} looks like {' and '.join(alike)}, for whom you have a key, and is written "
-                    "in another way. Is this really somebody else? Ask the person on a number that you already had. Only if it "
-                    "is, add --another-person.")
-        if request.get("another_person"):
-            question = None
-    return keys, known, question, question and request.get("accept") and _refused("looks_like_another_name", hint=question)
+    if keys and known is None and not request.get("another_person") and name not in signatures.others(world, owner):
+        question = signatures.question(name, keys)
+    return keys, known, question, question and request.get("accept") and _refused("unknown_name", hint=question)
 
 
 def _who(world, owner, record, request):
@@ -192,11 +186,12 @@ def _who(world, owner, record, request):
     if known is None:
         if question:
             found["question"] = question
-        others = ", ".join(sorted(signatures.shown(k["name"]) for k in keys.values()))
+        names = ", ".join(sorted(signatures.shown(k["name"]) for k in keys.values()))
         found["says"] = (f"There is a signature beside this file, but you accepted no key for {name}. It was not checked and shows "
                          "nothing about who sent this." if Path(path).exists() else
                          f"Not signed. Only your word says that this comes from {name}.") + (
-                         f" No key for this name. You have keys for: {others}." if keys else "")
+                         f" No key for this name. You have keys for: {names}." if keys else "") + (
+                         " You said that this is somebody else." if keys and not question else "")
         return (request["from"], None), found
     name, own = signatures.shown(known["name"]), Path(program) == Path(signatures.PROGRAM)
     if request.get("accept") and not own:           # Before it is started.
@@ -249,7 +244,12 @@ def receive(world, owner, scope, schema, request):
             **({} if sender["signed"] and typed is None else {"compare": _compare(request["from"], typed)})}
     if request.get("accept"):
         with world.one_step():                      # So nobody can accept a key between this look and the storing.
-            return _changed(world, owner, request, who[1]) or {
+            refusal = _changed(world, owner, request, who[1])
+            if refusal:
+                return refusal
+            if sender["keys_known"] and who[1] is None:
+                signatures.confirm(world, owner, request["from"])
+            return {
                 "ok": True, "status": "received", **sharing.receive(world, owner, scope, schema, record, *who), **seen}
     with world.copy() as trial:
         return {"ok": True, "status": "preview", **sharing.receive(trial, owner, scope, schema, record, *who), **seen,
