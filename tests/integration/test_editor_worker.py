@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+from contextlib import closing
 from pathlib import Path
 import json
 import sqlite3
@@ -8,10 +9,16 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from applications.cli import editor_worker  # noqa: E402
 SCRIPT = ROOT / "applications/cli/editor_worker.py"
 SCOPE = "a" * 64
 DOC = {"before": "def private_a(amount): return amount < 0\n",
        "after": "def private_a(amount): return amount <= 0\n", "language": "python"}
+OTHER = "b" * 64
+# Invented lines. Both ends name the line, so that a copy that lost one end is found too.
+MINE, KEPT = ([f"{word} {i:02}: the invented bakery keeps this bill open, {word} {i:02}" for i in range(20)]
+              for word in ("Orchid", "Walnut"))
 
 
 class EditorWorker(unittest.TestCase):
@@ -81,6 +88,68 @@ class EditorWorker(unittest.TestCase):
         db.close()
         self.assertEqual(self.call("remember", note="21")["error"], "capacity")
         self.assertEqual(len(self.call("review", **DOC)["notes"]), 20)
+
+    def fill(self, *order):
+        for scope, note in order:
+            self.assertNotIn("error", self.call("remember", scope, note=note))
+
+    def left(self, notes=MINE):
+        """Which of these lines can still be read in the store or in a file beside it."""
+        data = b"".join(p.read_bytes() for p in self.store.parent.iterdir())
+        return [n for n in notes if n[:13].encode() in data or n[-13:].encode() in data]
+
+    def test_forget_leaves_no_text_in_the_file(self):
+        orders = {"in turns": [pair for m, k in zip(MINE, KEPT) for pair in ((SCOPE, m), (OTHER, k))],
+                  "one after the other": [(SCOPE, m) for m in MINE] + [(OTHER, k) for k in KEPT]}
+        for name, order in orders.items():
+            with self.subTest(name):
+                self.store = self.store.with_name(name + ".sqlite3")
+                self.fill(*order)
+                answer = self.call("forget")
+                self.assertEqual(self.left(), [])
+                self.assertEqual(answer, {"v": 1, "op": "forget", "notes": [], "erased": True})
+                self.assertEqual(self.call("review", OTHER, **DOC)["notes"], KEPT[::-1])
+                self.assertEqual([p.name for p in self.store.parent.iterdir()], [self.store.name])
+                self.store.unlink()
+
+    def test_an_older_store_is_cleaned_at_the_next_forget(self):
+        for scope in (SCOPE, OTHER):
+            with self.subTest("the same file" if scope == SCOPE else "another file"):
+                self.fill(*((SCOPE, m) for m in MINE))
+                with closing(sqlite3.connect(self.store)) as db, db:
+                    # As an older Forget could leave it. Some builds of SQLite overwrite by themselves, so switch that off.
+                    db.execute("PRAGMA secure_delete = OFF")
+                    db.execute("DELETE FROM checks WHERE scope=?", (SCOPE,))
+                self.assertNotEqual(self.left(), [])
+                answer = self.call("forget", scope)
+                self.assertEqual(self.left(), [])
+                self.assertEqual(answer["erased"], True)
+
+    def test_forget_says_when_the_text_may_still_be_there(self):
+        self.fill((SCOPE, MINE[0]), (OTHER, KEPT[0]))
+        with closing(sqlite3.connect(self.store)) as other:
+            other.execute("PRAGMA journal_mode = WAL")                  # Another program keeps the store open.
+            other.execute("BEGIN")
+            other.execute("SELECT note FROM checks").fetchall()
+            self.assertEqual(self.call("forget"), {"v": 1, "op": "forget", "notes": [], "erased": False})
+            self.assertEqual(self.left(), [MINE[0]])
+        self.assertEqual(self.call("forget")["erased"], True)
+        self.assertEqual(self.left(), [])
+        self.assertEqual(self.call("review", OTHER, **DOC)["notes"], [KEPT[0]])
+
+    def test_a_locked_store_is_not_called_erased(self):
+        self.fill((SCOPE, MINE[0]))
+        with closing(sqlite3.connect(self.store, isolation_level=None)) as other:
+            other.execute("BEGIN IMMEDIATE")
+            self.assertEqual(self.call("forget"), {"v": 1, "error": "storage"})
+            self.assertFalse(editor_worker.rebuilt(self.store))
+            other.execute("ROLLBACK")
+        self.assertEqual(self.call("review", **DOC)["notes"], [MINE[0]])
+        self.assertTrue(editor_worker.rebuilt(self.store))
+
+    def test_forget_without_a_store_creates_none(self):
+        self.assertEqual(self.call("forget"), {"v": 1, "op": "forget", "notes": [], "erased": True})
+        self.assertFalse(self.store.exists())
 
 
 if __name__ == "__main__":
