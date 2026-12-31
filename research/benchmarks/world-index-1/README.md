@@ -138,7 +138,7 @@ The index only chooses which records are read. For every record it stores what t
 
 [test_world_index.py](../../../tests/integration/test_world_index.py) runs the same random steps in two files, one with and one without the index. After every step it compares the result, two questions with `ask` and `draft`, the whole state, and the index with one that is built again. The steps are readings, `confirm`, `teach`, `challenge`, `withdraw`, `release`, `pursue`, `share`, `receive`, and records and withdrawals of participants.
 
-- **24 histories of 45 steps, 1,080 steps: no difference.** After the merge with #78 this was repeated with 24 new histories, which also contain long chains, records made from others and records of an unknown form. The tests run 2 histories of 20 steps.
+- **24 histories of 45 steps, 1,080 steps: no difference.** It was repeated twice with 24 new histories, after the merge with #78 and on e25f2d6. Those also contain long chains, records made from others and records of an unknown form. The tests run 2 histories of 20 steps.
 - **An earlier run found a real fault.** A teaching that arrived while its origin was on hold was not found by `release`, so its rule did not come back. It is fixed and has a test. The first 24 histories ran after the fix and include the one that found it.
 - A write that is interrupted at any point leaves the journal as it was, also when it builds the index.
 - Six deliberate faults in the index are all noticed.
