@@ -172,7 +172,7 @@ def _key_of(world, owner, request):
         return keys, None, None, _refused("unusable_name", hint=signatures.UNUSABLE.format(signatures.shown(name)))
     known, question = keys.get(signatures.one_name(name)), None
     if keys and known is None and not request.get("another_person") and name not in signatures.others(world, owner):
-        question = signatures.question(name, keys)
+        question = signatures.question(name, keys, "ask for a file under the known name, signed with that key.")
     return keys, known, question, question and request.get("accept") and _refused("unknown_name", hint=question)
 
 
@@ -190,8 +190,8 @@ def _who(world, owner, record, request):
         found["says"] = (f"There is a signature beside this file, but you accepted no key for {name}. It was not checked and shows "
                          "nothing about who sent this." if Path(path).exists() else
                          f"Not signed. Only your word says that this comes from {name}.") + (
-                         f" No key for this name. You have keys for: {names}." if keys else "") + (
-                         " You said that this is somebody else." if keys and not question else "")
+                         f" No key for this name. You have keys for: {names}. You said that this is somebody else."
+                         if keys and not question else "")
         return (request["from"], None), found
     name, own = signatures.shown(known["name"]), Path(program) == Path(signatures.PROGRAM)
     if request.get("accept") and not own:           # Before it is started.
@@ -247,10 +247,11 @@ def receive(world, owner, scope, schema, request):
             refusal = _changed(world, owner, request, who[1])
             if refusal:
                 return refusal
-            if sender["keys_known"] and who[1] is None:
+            out = sharing.receive(world, owner, scope, schema, record, *who)
+            # Not with a file that brought nothing yet. Otherwise a harmless one could answer for a later one.
+            if sender["keys_known"] and who[1] is None and set(out["teachings"]) - {"not_here_yet", "your_own"}:
                 signatures.confirm(world, owner, request["from"])
-            return {
-                "ok": True, "status": "received", **sharing.receive(world, owner, scope, schema, record, *who), **seen}
+            return {"ok": True, "status": "received", **out, **seen}
     with world.copy() as trial:
         return {"ok": True, "status": "preview", **sharing.receive(trial, owner, scope, schema, record, *who), **seen,
                 "hint": "Nothing was stored. " + (_NOT_SIGNED["other_program"] if "other_program" in sender else (

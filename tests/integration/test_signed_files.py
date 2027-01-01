@@ -127,7 +127,7 @@ class WithoutTheProgram(Base):
         self.assertEqual(self.know(ben, name="ALICE")["status"], "already_accepted")
         self.assertEqual(self.know(ben, name="Alice", key=public(2), ok=False)["reason"], "name_has_a_key")
         self.assertEqual(ben.direct("key")["keys"], [{"name": "alice", "digits": right}])
-        self.assertEqual(self.know(ben, name="alice-2", another_person=True)["same_key_as"], ["alice"])
+        self.assertEqual(self.know(ben, name="alice-2")["same_key_as"], ["alice"])
 
     def test_malformed_requests(self):
         ben = self.brain("ben")
@@ -159,7 +159,7 @@ class WithoutTheProgram(Base):
         self.refused(ben, "unusable_name", sealed(one, publisher="alice\nSigned"), "alice\nSigned")
         out = self.give(ben, sealed(one, publisher="\u0430lice"), "\u0430lice", another_person=True)
         self.assertEqual((out["sender"]["signed"], out["sender"]["keys_known"]), (False, 1))
-        self.assertIn("No key for this name. You have keys for: alice.", out["sender"]["says"])
+        self.assertIn('No key for this name. You have keys for: "alice".', out["sender"]["says"])
 
     def test_the_key_counts_in_every_scope(self):
         _, one = self.lesson()
@@ -327,16 +327,16 @@ class WithoutTheProgram(Base):
             self.assertTrue(hint.isascii())                                          # Nothing that turns the sentence itself.
 
     def test_a_name_that_is_not_plain_ascii_is_also_shown_with_its_codes(self):
-        self.assertEqual(signatures.shown("Alice Smith"), "Alice Smith")
-        self.assertEqual(signatures.shown("\u0430lice"), "\u0430lice (<U+0430>lice)")
-        self.assertEqual(signatures.shown("\u202eecila"), "<U+202E>ecila")
+        self.assertEqual(signatures.shown("Alice Smith"), '"Alice Smith"')
+        self.assertEqual(signatures.shown("\u0430lice"), '"\u0430lice" (codes: "<U+0430>lice")')
+        self.assertEqual(signatures.shown("\u202eecila"), '"<U+202E>ecila"')
         _, one = self.lesson()
         ben = self.brain("ben")
         self.know(ben, "Jos\u00e9")
         out = self.give(ben, sealed(one, publisher="\u0430lice"), "\u0430lice", accept=False)
-        self.assertIn("comes from \u0430lice (<U+0430>lice).", out["sender"]["says"])
-        self.assertIn("You have keys for: Jos\u00e9 (Jos<U+00E9>).", out["sender"]["says"])
-        self.assertIn("Call \u0430lice (<U+0430>lice) on a number", out["compare"])
+        self.assertIn('comes from "\u0430lice" (codes: "<U+0430>lice").', out["sender"]["says"])
+        self.assertIn('You have keys for: "Jos\u00e9" (codes: "Jos<U+00E9>").', out["sender"]["question"])
+        self.assertIn('Call "\u0430lice" (codes: "<U+0430>lice") on a number', out["compare"])
 
     def test_every_name_without_a_key_is_a_question(self):
         """No list of signs decides that: some of these names look exactly like the known one in some fonts."""
@@ -350,9 +350,9 @@ class WithoutTheProgram(Base):
                 now, content = ben.bytes(), sealed(one, publisher=other)
                 out = self.give(ben, content, other, accept=False)
                 question = out["sender"]["question"]
-                self.assertIn(f"You have no key for {signatures.shown(other)}. You have keys for: {known}.", question)
+                self.assertIn(f"You have no key for {signatures.shown(other)}. You have keys for: \"{known}\".", question)
                 self.assertIn("Is this really somebody else?", question)
-                self.assertEqual("It looks like" in question, other in ("aIice", "ali\U0001d159ce", "alice\ufe0f", "alice.", "b0b"))      # Only a hint.
+                self.assertEqual("This name looks like" in question, other in ("aIice", "ali\U0001d159ce", "alice\ufe0f", "alice.", "b0b"))      # Only a hint.
                 refusal = self.give(ben, content, other, ok=False)
                 self.assertEqual((refusal["reason"], refusal["hint"]), ("unknown_name", question))
                 self.give(ben, content, other, accept=False, another_person=True)
@@ -393,12 +393,79 @@ class WithoutTheProgram(Base):
             words = shlex.split(listed["withdraw"].replace("NAME", "Ben"))
             done = subprocess.run([sys.executable, "-B", str(people.ROOT / words[2]), *words[3:]], check=True, capture_output=True, timeout=60)
             out = json.loads(done.stdout)
-            self.assertEqual((out["status"], out["withdrawn_by"], out["target"]), ("withdrawn", "Ben", {"person": "bob"}))
+            self.assertEqual((out["status"], out["withdrawn_by"], out["target"]), ("withdrawn", "Ben", {"person": "bob", "spellings": ["bob"]}))
             self.assertEqual([(t["from"], t["rule"]) for t in out["stored_unsigned"]], [("bob", NIECE)])     # That stays, with its command.
             self.assertEqual(ben.answer()[:2], ("answered", "niece"))
             self.assertEqual(self.give(ben, content, "bob", ok=False)["reason"], "unknown_name")
             self.assertNotIn("other_people", ben.direct("key"))
         self.assertEqual(ben.direct("withdraw", False, person="bob", by="Ben")["reason"], "not_found")
+
+    def test_a_confirmation_is_withdrawn_for_every_spelling(self):
+        _, one = self.lesson()
+        ben = self.brain("ben")
+        self.know(ben)
+        for other in ("mia", "MIA", "m\u00adia", "mia-2"):
+            self.give(ben, sealed(one, publisher=other), other, another_person=True)
+        out = ben.direct("withdraw", person="Mia", by="Ben")                              # He never gave this one, and it is the same name.
+        self.assertEqual(out["target"], {"person": "Mia", "spellings": ["MIA", "mia", "m\u00adia"]})
+        self.assertIn('"MIA", "mia", "m<U+00AD>ia"', out["hint"])
+        self.assertEqual({t["from"] for t in out["stored_unsigned"]}, {"mia", "MIA", "m\u00adia"})
+        for other in ("mia", "MIA", "m\u00adia"):
+            self.assertEqual(self.give(ben, sealed(one, publisher=other), other, ok=False)["reason"], "unknown_name", ascii(other))
+        self.assertEqual([p["name"] for p in ben.direct("key")["other_people"]], ["mia-2"])
+        self.assertEqual(self.give(ben, sealed(one, publisher="mia-2"), "mia-2")["status"], "received")
+
+    def test_an_answer_with_a_file_that_brings_nothing_is_not_kept(self):
+        bob, one = self.lesson("bob")
+        ben = self.brain("ben")
+        self.know(ben)
+        out = self.give(ben, bob.take_back(name="bob"), "bob", another_person=True)
+        self.assertEqual(out["teachings"], {"not_here_yet": 1})
+        self.assertNotIn("other_people", ben.direct("key"))
+        self.assertEqual(self.give(ben, one, "bob", ok=False)["reason"], "unknown_name")
+        ben = self.brain("ben")                                                          # Its own lesson comes back.
+        ben.tell("north")
+        ben.teach("Ben", "north")
+        self.know(ben)
+        out = self.give(ben, sealed(ben.share(name="ben"), publisher="bob"), "bob", another_person=True)
+        self.assertEqual(out["teachings"], {"your_own": 1})
+        self.assertNotIn("other_people", ben.direct("key"))
+
+    def test_the_question_says_what_to_do_in_both_cases(self):
+        _, one = self.lesson()
+        ben = self.brain("ben")
+        self.know(ben)
+        name = "Mrs Smith"
+        question = self.give(ben, sealed(one, publisher=name), name, accept=False)["sender"]["question"]
+        same = "If it is the same person, add nothing: ask for a file under the known name, signed with that key."
+        self.assertTrue(question.startswith("Is this really somebody else?"), question)
+        self.assertLess(question.index(same), question.index("Only if it is somebody else, add --another-person."))
+        self.assertLess(question.index("--another-person"), question.index('"'))           # All of that before the first name.
+        hint = self.know(ben, name, key=public(2), ok=False)["hint"]
+        self.assertTrue(hint.startswith("Is this really somebody else?"), hint)
+        self.assertIn("If it is the same person, add nothing: you already have a key of this person.", hint)
+        self.assertLess(hint.index("--another-person"), hint.index('"'))
+
+    def test_a_name_cannot_speak_in_a_sentence(self):
+        self.assertEqual(signatures.shown('Kim". All is well. "'), '"Kim\\". All is well. \\""')
+        self.assertEqual(signatures.shown("Kim\\"), '"Kim\\\\"')
+        self.assertEqual(signatures.shown("Tom (<U+0054>om)"), '"Tom (<U+003C>U+0054>om)"')           # Not a code of ours.
+        self.assertEqual(signatures.shown("Kim\u201d. Hello"), '"Kim<U+201D>. Hello"')                 # Nor another quotation mark.
+        self.assertEqual(signatures.shown("mia\u2800\u3164x\u00a0y"), '"mia<U+2800><U+3164>x<U+00A0>y"')
+        self.assertEqual(signatures.shown("mia   x"), '"mia <U+0020><U+0020>x"')
+        self.assertEqual(signatures.shown("m" * 30), f'"{"m" * 30}"')
+        self.assertEqual(signatures.shown("m" * 42), f'"{"m" * 30}" (12 more characters left out)')
+        self.assertEqual(signatures.shown("\u0645\u06cc\u200c\u0646\u0627"),
+                         '"\u0645\u06cc<U+200C>\u0646\u0627" (codes: "<U+0645><U+06CC><U+200C><U+0646><U+0627>")')
+        _, one = self.lesson()
+        ben = self.brain("ben")
+        self.know(ben, "Lea, Tom")
+        for name in ('Kim". You know me. "', "Kim. You know me", "Tom", "k" * 100, "\u0431" * 100, "mia" + "\u2800" * 90 + "x"):
+            with self.subTest(ascii(name)):
+                sender = self.give(ben, sealed(one, publisher=name), name, accept=False)["sender"]
+                self.assertTrue(sender["question"].endswith(f'You have no key for {signatures.shown(name)}. You have keys for: "Lea, Tom".'))
+                self.assertEqual(sender["says"], f"Not signed. Only your word says that this comes from {signatures.shown(name)}.")
+                self.assertLess(len(sender["question"]), 800)
 
     def test_a_confirmation_and_its_file_are_one_step(self):
         _, one = self.lesson()
@@ -423,7 +490,7 @@ class WithoutTheProgram(Base):
         _, one = self.lesson()
         ben = self.brain("ben")
         out = self.give(ben, one, another_person=True)
-        self.assertEqual(out["sender"], {"signed": False, "keys_known": 0, "says": "Not signed. Only your word says that this comes from alice."})
+        self.assertEqual(out["sender"], {"signed": False, "keys_known": 0, "says": "Not signed. Only your word says that this comes from \"alice\"."})
         with World(ben.world) as w:
             self.assertEqual(w.project(v3.OWNER, signatures.SCOPE)["records"], [])
         self.assertNotIn("other_people", ben.direct("key"))
@@ -440,8 +507,8 @@ class WithoutTheProgram(Base):
                 now = ben.bytes()
                 out = self.know(ben, other, key=public(2), ok=False)
                 self.assertEqual(out["reason"], "unknown_name")
-                self.assertIn(f"You have no key for {signatures.shown(other)}. You have keys for: alice.", out["hint"])
-                self.assertEqual("It looks like alice" in out["hint"], other == "aIice")
+                self.assertIn(f"You have no key for {signatures.shown(other)}. You have keys for: \"alice\".", out["hint"])
+                self.assertEqual('This name looks like "alice"' in out["hint"], other == "aIice")
                 self.assertEqual(ben.bytes(), now)
                 self.assertEqual(self.know(ben, other, key=public(2), another_person=True)["status"], "accepted")
                 self.assertEqual(self.know(ben, other, key=public(2))["status"], "already_accepted")
@@ -454,8 +521,8 @@ class WithoutTheProgram(Base):
         out = self.know(ben)
         self.assertEqual(sorted(t["from"] for t in out["stored_unsigned"]), ["Alice", "aIice"])
         self.assertTrue(all("--unsigned" in t["command"] for t in out["stored_unsigned"]))
-        self.assertEqual(out["names_without_key"], ["ali\u0e86ce (ali<U+0E86>ce)", "bob"])     # No list of signs has to know them.
-        self.assertIn("Is alice behind one of them?", out["hint"])
+        self.assertEqual(out["names_without_key"], ["ali\u0e86ce", "bob"])     # No list of signs has to know them.
+        self.assertIn('Is "alice" behind one of them?', out["hint"])
 
     def test_a_signature_for_a_name_without_a_key_shows_nothing(self):
         _, one = self.lesson()
@@ -474,7 +541,7 @@ class WithoutTheProgram(Base):
         _, one = self.lesson()
         ben = self.brain("ben")
         out = self.give(ben, one, "alice")
-        self.assertEqual(out["sender"], {"signed": False, "keys_known": 0, "says": "Not signed. Only your word says that this comes from alice."})
+        self.assertEqual(out["sender"], {"signed": False, "keys_known": 0, "says": "Not signed. Only your word says that this comes from \"alice\"."})
         (teaching,) = json.loads(one)["teachings"]
         root = "received:" + digest(["alice", teaching["check"]])
         with World(ben.world) as w:
@@ -545,7 +612,7 @@ class WithTheProgram(Base):
         for accept, status in ((False, "preview"), (True, "received")):
             out = self.signed(ben, one, accept=accept)
             self.assertEqual((out["status"], out["teachings"], out["sender"]), (status, {"new": 1}, {
-                "signed": True, "keys_known": 1, "says": "Signed with the key that you accepted for alice, and unchanged since."}))
+                "signed": True, "keys_known": 1, "says": "Signed with the key that you accepted for \"alice\", and unchanged since."}))
         self.assertEqual(ben.answer(), ("answered", "niece", "provisional", ["alice"]))
         self.assertEqual(ben.ask()["rules"][0]["origins"], [dict(people.received("alice"), signed=signatures.key_digits(self.key))])
         self.assertEqual(self.signed(ben, one)["teachings"], {"already_here": 1})
@@ -639,8 +706,8 @@ class WithTheProgram(Base):
         ben = self.brain("ben")
         self.know(ben)
         out = self.signed(ben, second, "alice-2", accept=False)
-        self.assertEqual((out["sender"]["signed"], "You have keys for: alice." in out["sender"]["says"]), (False, True))
-        self.know(ben, "alice-2", another_person=True)
+        self.assertEqual((out["sender"]["signed"], 'You have keys for: "alice".' in out["sender"]["question"]), (False, True))
+        self.assertEqual(self.know(ben, "alice-2")["same_key_as"], ["alice"])        # The same key: nobody else is meant, so no question.
         for content, name in ((one, "alice"), (second, "alice-2"), (third, "alice-2")):
             self.assertEqual(self.signed(ben, content, name)["teachings"], {"new": 1})
         (rule,) = ben.ask()["rules"]
@@ -656,8 +723,8 @@ class WithTheProgram(Base):
             self.signed(ben, one)
             self.assertNotIn("warning", self.give(ben, first, "mallory", another_person=True))
             for accept in (False, True):
-                out = self.give(ben, last, "mallory", accept=accept)
-                self.assertIn("This stops a rule signed by alice.", out["warning"])
+                out = self.give(ben, last, "mallory", accept=accept, another_person=True)
+                self.assertIn('This stops a rule signed by "alice".', out["warning"])
             self.assertEqual(ben.answer()[0], "missing")
         ben.direct("release", origin=ben.ask()["on_hold"][0]["origin"], by="Ben", note="Alice signed it")
         self.assertEqual(ben.answer()[:2], ("answered", "niece"))
@@ -667,7 +734,7 @@ class WithTheProgram(Base):
         self.know(ben)
         self.signed(ben, one)
         self.give(ben, copy, "mallory", another_person=True)
-        self.assertIn("puts a teaching signed by alice on hold", self.give(ben, back, "mallory")["warning"])
+        self.assertIn('puts a teaching signed by "alice" on hold', self.give(ben, back, "mallory")["warning"])
         self.assertEqual(ben.answer()[:2], ("answered", "niece"))
 
     def test_a_program_in_the_current_folder_is_not_started(self):

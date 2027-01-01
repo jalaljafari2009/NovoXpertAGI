@@ -77,15 +77,18 @@ def _stored_unsigned(world, owner, scope, schema, request, name, same):
 
 
 def withdraw_person(world, owner, scope, schema, request):
-    """Take back that a name is somebody else. ``receive`` asks again. What came under this name stays."""
+    """Take back that a name is somebody else, in every spelling that is the same name. What came under it stays."""
     name = request["person"]
-    if name not in signatures.others(world, owner):
+    with world.one_step():
+        names = [n for n in signatures.others(world, owner) if signatures.one_name(n) == signatures.one_name(name)]
+        for each in names:
+            signatures.confirm(world, owner, each, False, by=request["by"], note=request.get("note"))
+    if not names:
         return _refused("not_found")
-    signatures.confirm(world, owner, name, False, by=request["by"], note=request.get("note"))
-    return {"ok": True, "status": "withdrawn", "withdrawn_by": request["by"], "target": {"person": signatures.shown(name)},
-            "stored_unsigned": _stored_unsigned(world, owner, scope, schema, request, name, str),
-            "hint": "From now on receive asks about this name again. What is listed came under it and stays. End a wrong one with "
-                    "its command."}
+    return {"ok": True, "status": "withdrawn", "withdrawn_by": request["by"], "target": {"person": name, "spellings": names},
+            "stored_unsigned": _stored_unsigned(world, owner, scope, schema, request, name, signatures.one_name),
+            "hint": f"From now on receive asks again about {', '.join(map(signatures.shown, names))}. What is listed came under "
+                    "these spellings and stays. End a wrong one with its command."}
 
 
 def key(world, owner, scope, schema, request):
@@ -93,7 +96,7 @@ def key(world, owner, scope, schema, request):
         return _mine(request["mine"])
     known = signatures.accepted(world, owner)
     if "name" not in request:
-        others = [{"name": signatures.shown(name), "withdraw": _withdraw(request, scope, scope, ("--person",), ("PERSON", name, _PLAIN))}
+        others = [{"name": name, "withdraw": _withdraw(request, scope, scope, ("--person",), ("PERSON", name, _PLAIN))}
                   for name in signatures.others(world, owner)]
         return {"ok": True, "status": "keys", "keys": [
             {"name": k["name"], "digits": signatures.key_digits(k["key"])} for _, k in sorted(known.items())],
@@ -109,19 +112,21 @@ def key(world, owner, scope, schema, request):
         return refusal
     if "digits" not in request:                     # Without showing them. Otherwise nobody would call.
         return _refused("digits_needed", hint=(
-            f"Call {name} on a number that you already had, not one that came with the key. {name} reads 30 digits from "
-            "key --mine. Type them with --digits."))
+            f"Call {signatures.shown(name)} on a number that you already had, not one that came with the key. This person "
+            "reads 30 digits from key --mine. Type them with --digits."))
     typed = typed_digits(request["digits"])
     if typed is None:
         return _refused("digits_incomplete", hint="Type all 30 digits. Spaces and dashes do not matter.")
     if typed != signatures.key_digits(found):
         return _refused("other_digits", hint="These are not the digits of this key, so it was not accepted. Compare them once "
-                                             f"more. If they still differ, this is not the key of {name}.")
+                                             f"more. If they still differ, this is not the key of {signatures.shown(name)}.")
     with world.one_step():                          # Two commands at one time could otherwise both find no other key.
         known = signatures.accepted(world, owner)
         before = known.get(signatures.one_name(name))
-        if known and before is None and not request.get("another_person"):
-            return _refused("unknown_name", hint=signatures.question(name, known))
+        # A second name for a key that is known already is the same person. Its files need the same signature.
+        if known and before is None and not request.get("another_person") and found not in [k["key"] for k in known.values()]:
+            return _refused("unknown_name", hint=signatures.question(
+                name, known, "you already have a key of this person. Replacing it is not built yet."))
         fits = signatures.accept(world, owner, name, found)
     if not fits:
         return _refused("name_has_a_key", hint="You accepted another key for this name. Replacing or blocking a key is not built yet.")
@@ -129,12 +134,12 @@ def key(world, owner, scope, schema, request):
     # bool: every name. Which ones look alike on this screen is not for the program to say.
     names = {t["from"] for t in _stored_unsigned(world, owner, scope, schema, request, name, bool)} | set(signatures.others(world, owner))
     keys = signatures.accepted(world, owner)
-    names = sorted(signatures.shown(n) for n in names - {t["from"] for t in earlier} if signatures.one_name(n) not in keys)
+    names = sorted(n for n in names - {t["from"] for t in earlier} if signatures.one_name(n) not in keys)
     same = sorted(k["name"] for k in known.values() if k["key"] == found and k is not before)
     return {"ok": True, "status": "already_accepted" if before else "accepted", "name": (before or {"name": name})["name"],
             "digits": typed, **({"same_key_as": same} if same else {}), "stored_unsigned": earlier,
             **({"names_without_key": names} if names else {}),
             "hint": "From now on receive stores nothing under this name without a signature of this key." + (
-                f" What is listed came earlier without one and stays, also under names that look alike. Ask {name} about each, and end "
+                f" What is listed came earlier without one and stays, also under names that look alike. Ask {signatures.shown(name)} about each, and end "
                 "a wrong one with its command." if earlier else "") + (
-                f" The names in names_without_key have no key. Is {name} behind one of them?" if names else "")}
+                f" The names in names_without_key have no key. Is {signatures.shown(name)} behind one of them?" if names else "")}

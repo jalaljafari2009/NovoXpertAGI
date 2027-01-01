@@ -63,8 +63,8 @@ The program does not show the digits of the key by itself, because copying them 
 
 | Ben reads | Meaning |
 |---|---|
-| `Signed with the key that you accepted for alice, and unchanged since.` | The key that he accepted signed this content |
-| `Not signed. Only your word says that this comes from bob.` | He accepted no key for this name. If he has keys for others, their names follow |
+| `Signed with the key that you accepted for "alice", and unchanged since.` | The key that he accepted signed this content |
+| `Not signed. Only your word says that this comes from "bob".` | He accepted no key for this name |
 | `no_signature` | He has a key for this name, and there is no `.sig` beside the file |
 | `other_key`, `other_purpose` | The signature names another key or another purpose. Anybody can write that, so it says nothing about who sent it |
 | `signature_does_not_fit` | One of the two was changed, they do not belong together, or the file was signed in another form, for example after an editor had saved it |
@@ -77,19 +77,20 @@ The program does not show the digits of the key by itself, because copying them 
 
 Every row that begins with one word is a refusal. Nothing is stored then, not even a takeback.
 
-- **Names.** `alice`, `Alice` and `alice` with a format character are one name. As soon as one person has a key, `receive` asks about **every** name that has none: is this really somebody else? It names the people with keys and stores the file only with `--another-person`. Ben answers once for each name. The answer is stored together with the file and holds only for exactly this spelling. If the new person has a key too, `key` asks the same.
-- **Why every name.** Two different names can look the same. A letter can come from another alphabet, and a font that does not know a character may draw nothing at all. That depends on the fonts of each computer, so no list of such characters can be complete. The program has a short one, and it only adds a hint to the question: "It looks like alice". A name that is not plain ASCII is shown a second time with codes, for example `(<U+0430>lice)`. Type the name yourself and do not copy it from a message.
-- **Taking an answer back.** `key` lists these names in `other_people`, each with its command `withdraw --person NAME --by NAME`. Then `receive` asks again. What came under the name stays, and the command lists it.
+- **Names.** `alice`, `Alice` and `alice` with a format character are one name. As soon as one person has a key, `receive` asks about **every** name that has none: is this really somebody else? It names the people with keys and stores the file only with `--another-person`. **If it is the same person, Ben adds nothing** and asks for a file under the known name, signed with that key. He answers once for each name. The answer is stored together with the file and holds only for exactly this spelling. It is not kept if the file brought nothing yet, for example a takeback that arrives before its lesson. If the new person has a key too, `key` asks the same.
+- **Why every name.** Two different names can look the same. A letter can come from another alphabet, and a font that does not know a character may draw nothing at all. That depends on the fonts of each computer, so no list of such characters can be complete. The program has a short one, and it only adds a hint to the question: "It looks like alice". Type the name yourself and do not copy it from a message.
+- **How a sentence shows a name.** Somebody else chose the name, so it always stands in quotation marks, and the program's own words come first. A name that is not plain ASCII follows a second time with codes, for example `(codes: "<U+0430>lice")`. Blank signs stand there only as codes. Of a long name only the first 30 characters are shown, with the number of those left out.
+- **Taking an answer back.** `key` lists these names in `other_people`, each with its command `withdraw --person NAME --by NAME`. It takes back every spelling of this name and says which. Then `receive` asks again. What came under the name stays, and the command lists it.
 - **Another program.** With `--ssh-keygen` and a full path you can look at what another `ssh-keygen` says. That is worth only as much as that program, so nothing is stored under a name with a key.
 - **What came before the key stays.** `key --name` lists it in `stored_unsigned`, also under names from the short list of look-alikes. All other names without a key follow in `names_without_key`. Ben asks Alice about each one and ends a wrong one with the printed command. `withdraw --from alice --unsigned` leaves her signed rules alone.
 - **Signed and unsigned are kept apart.** An unsigned file under Alice's name can neither take back nor contradict a signed teaching by its number. A signed takeback also ends what came unsigned under her name.
-- **Two names for one key** are allowed, for example `alice-2` when [a number is used twice](#one-number-one-teaching). They count as one person.
+- **Two names for one key** are allowed, for example `alice-2` when [a number is used twice](#one-number-one-teaching). They count as one person, and `key` does not ask about such a second name.
 - **Where the keys are.** In this one journal, for all its scopes. Another journal does not know them. `receive` says in `keys_known` how many names have one.
 - **An older version of this program checks no signature** and cannot read signed teachings correctly. Do not open the journal with it.
 
 **What stays open**
 
-- **A copy can stop a signed rule.** If Ben accepts the same rule from Mallory and then her takeback, Alice's signed rule is on hold, by the rule for [equal copies](evidence-and-flow.md#copies-on-hold). `receive` says so before anything is stored: "This stops a rule signed by alice." `ask` names the origin that Ben can release.
+- **A copy can stop a signed rule.** If Ben accepts the same rule from Mallory and then her takeback, Alice's signed rule is on hold, by the rule for [equal copies](evidence-and-flow.md#copies-on-hold). `receive` says so before anything is stored: "This stops a rule signed by "alice"." `ask` names the origin that Ben can release.
 - **Replacing or blocking a key is not built.** If Alice loses her key or somebody steals it, tell Ben by phone. He cannot replace it in this journal yet.
 - **The signature is not kept.** The journal keeps the key that signed. Whoever wants to check again later has to keep both files.
 - **An answer about a name is as good as the person's look.** If Ben says of a name that it is somebody else and later accepts a key for a similar one, `receive` does not ask again about the first. `key` shows it in `names_without_key` at that moment.

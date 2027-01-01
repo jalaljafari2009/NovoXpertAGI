@@ -29,7 +29,7 @@ from core.orchestration.exchange import preview
 from core.orchestration.world import Key, World, WorldError, canonical, digest
 from .challenges import rule_views
 from .origins import ORIGIN, STORE as ORIGINS, bind_origins
-from .signatures import one_name
+from .signatures import one_name, shown
 from .teachings import CHECK, MAX_SETS, observe_received, received_root, settle, teachings
 
 FORMAT = "novoxpert.shared-rule/1"
@@ -339,7 +339,7 @@ def receive(world: World, owner, scope, schema, record, sender, signed=None) -> 
     stopped = {(t["by"], t["rule"][2] not in left) for key, t in at_risk.items() if key not in still}
     if stopped:                              # An equal copy fell, see "Copies on hold" in evidence-and-flow.md.
         out["warning"] = " ".join(
-            f"This stops a rule signed by {who}." if gone else f"This puts a teaching signed by {who} on hold."
+            f"This stops a rule signed by {shown(who)}." if gone else f"This puts a teaching signed by {shown(who)} on hold."
             for who, gone in sorted(stopped)) + (
             " A copy with the same content was taken back under another name, and the signature does not prevent that.")
     waiting = to_take_back(world, owner, scope, schema)

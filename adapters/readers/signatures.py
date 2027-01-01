@@ -26,6 +26,7 @@ ACCEPTED = "novoxpert.accepted-key/1"
 OTHER = "novoxpert.another-person/1"
 SCOPE = "accepted-keys"
 KEY_DIGITS = "novoxpert.key-digits/1"
+LONGEST = 30                                # Characters of a name in a sentence.
 MAX_BYTES = 8192                            # Of a public key or a signature.
 # Always this one or one that the person names. A search would also find a program in the current folder.
 PROGRAM = "C:/Windows/System32/OpenSSH/ssh-keygen.exe" if os.name == "nt" else "/usr/bin/ssh-keygen"
@@ -79,10 +80,26 @@ def usable_name(name) -> bool:
         unicodedata.category(c) in ("Cc", "Cn", "Cs", "Zl", "Zp") or ord(c) in _TURNS for c in name)
 
 
+def _readable(c) -> bool:
+    """ASCII, and letters, accents and digits of every alphabet. Other signs could be blank or look like a quotation mark."""
+    return c != "<" and (" " <= c <= "~" or unicodedata.category(c) != "Lm" and unicodedata.category(c)[0] in "LMN"
+                         and not {ord(c), ord(unicodedata.normalize("NFKC", c)[0])} & _BLANK)
+
+
+def _quoted(name, plain) -> str:
+    text = "".join(c if plain(c) else f"<U+{ord(c):04X}>" for c in name).replace("\\", "\\\\").replace('"', '\\"')
+    return '"' + re.sub("(?<= ) ", "<U+0020>", text) + '"'
+
+
 def shown(name) -> str:
-    """The name for a sentence. If it is not plain ASCII, a second time with codes. An unusable one only with codes."""
-    codes = "".join(c if " " <= c <= "~" else f"<U+{ord(c):04X}>" for c in name)
-    return name if codes == name else f"{name} ({codes})" if usable_name(name) else codes
+    """The name for a sentence. Always in quotation marks and not too long, so that it cannot pass for our own words.
+
+    If it is not plain ASCII, it stands there a second time with codes. An unusable one stands there only with codes.
+    """
+    head, left = name[:LONGEST], len(name) - LONGEST
+    text, codes = _quoted(head, _readable), _quoted(head, lambda c: " " <= c <= "~" and c != "<")
+    return (codes if text == codes or not usable_name(name) else f"{text} (codes: {codes})") + (
+        f" ({left} more characters left out)" if left > 0 else "")
 
 
 UNUSABLE = ("The name {} has a line break, a sign that turns the direction of writing, a character that is unknown here, or "
@@ -125,13 +142,16 @@ def accept(world: World, owner, name, key) -> bool:
     return known["key"] == key
 
 
-def question(name, keys) -> str:
-    """What to ask about a name without a key as soon as others have one."""
+def question(name, keys, same) -> str:
+    """What to ask about a name without a key as soon as others have one. same: what to do if it is no other person.
+
+    Our own words come first. The names follow, because somebody else chose them.
+    """
     alike = " and ".join(sorted(shown(k["name"]) for k in keys.values() if looks_like(k["name"]) == looks_like(name)))
-    return (f"You have no key for {shown(name)}. You have keys for: {', '.join(sorted(shown(k['name']) for k in keys.values()))}. "
-            "Is this really somebody else? " + (f"It looks like {alike}, written in another way. " if alike else "") +
-            "Two different names can look the same on your screen. Ask the person on a number that you already had. Only if it is "
-            "somebody else, add --another-person.")
+    return ("Is this really somebody else? Two names can look the same, so ask the person on a number that you already had. "
+            f"If it is the same person, add nothing: {same} Only if it is somebody else, add --another-person. "
+            f"You have no key for {shown(name)}. You have keys for: {', '.join(sorted(shown(k['name']) for k in keys.values()))}." +
+            (f" This name looks like {alike}, written in another way." if alike else ""))
 
 
 def others(world: World, owner) -> list[str]:

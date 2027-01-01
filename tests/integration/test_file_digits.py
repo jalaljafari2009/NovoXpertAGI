@@ -49,7 +49,7 @@ class FileDigits(unittest.TestCase):
         for more in ((), ("--accept",)):
             out = ben.run("receive", "--file", path, "--from", "alice", *more)
             self.assertEqual(out["digits"], read_aloud)
-            self.assertIn("Call alice on a number that you already had", out["compare"])
+            self.assertIn('Call "alice" on a number that you already had', out["compare"])
         out = ben.run("receive", "--file", path, "--from", "alice", "--digits", read_aloud, "--accept")
         self.assertEqual((out["status"], out["digits"]), ("received", read_aloud))
         self.assertIn("digits that you typed", out["compare"])
