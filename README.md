@@ -164,7 +164,7 @@ The warning describes a dependency under the current graph. Determining whether 
 
 | Research direction | Current work |
 |---|---|
-| **An open reader** | The [first of four planned runs](research/records/open-reader/README.md) trained on open data in about 96 minutes on a Tesla T4. The team is preparing the remaining runs and two held-out evaluation panels. |
+| **An open reader** | Four runs on open data have [finished](research/records/open-reader/README.md), each in about 100 minutes on a Tesla T4. The next step is a training recipe that gives the same quality with every seed. |
 | **Independent verification** | A [second checker](https://github.com/jalaljafari2009/NovoXpertAGI/issues/25) is being developed independently. The [comparison plan](research/checkers/compare/README.md) includes human review of 200 randomly sampled agreements. |
 | **Trace completeness** | A [comparison on 6,000 cases](https://github.com/jalaljafari2009/NovoXpertAGI/pull/103) found 465 where the trace can name more supporting or blocking facts. It names them now, and every other part of the result stayed the same. [Tests](tests/unit/test_profile.py) remove individual facts to check their effect. |
 | **Exchange between owners** | The [two-computer trial](https://github.com/jalaljafari2009/NovoXpertAGI/issues/66) covers a withdrawal arriving before its claim, an altered file and a restart. |
