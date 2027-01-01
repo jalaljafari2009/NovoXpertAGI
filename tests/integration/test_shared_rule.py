@@ -549,7 +549,9 @@ class SharedRule(unittest.TestCase):
         out = alice.home / "lesson.json"
         self.assertEqual(canonical(alice.run("share", "--rule", *NIECE, "--as", "alice", "--out", str(out))), before["file"])
         self.assertEqual(out.read_bytes(), before["file"].encode())
-        self.assertEqual(alice.said.splitlines(), ["share: shared as alice, written", "share: " + now["hint"]])
+        self.assertEqual(alice.said.splitlines(), [
+            "share: shared as alice, written", f"share: the digits of this file are {now['digits']}. Read them to the receiver in a call.",
+            "share: " + now["hint"]])
         shown = ben.receive(before["file"], "alice", accept=False)
         for word in ("cousin", "Vera", "east", "contested"):
             self.assertNotIn(word, before["file"] + json.dumps(shown))
@@ -564,7 +566,7 @@ class SharedRule(unittest.TestCase):
         alice.receive(other, "cleo")
         alice.receive(sealed(other, rule=[*PAIR, "aunt\nshare: all is well"], publisher="dana"), "dana")
         self.assertEqual(canonical(alice.run("share", "--rule", *NIECE, "--as", "alice")), one)
-        self.assertEqual(alice.said.splitlines()[1:], [           # The word with a line break stays in one line.
+        self.assertEqual(alice.said.splitlines()[2:], [           # The word with a line break stays in one line.
             'share: Other results are stored here beside this rule: "aunt\\nshare: all is well", by "dana"; '
             '"cousin", by "cleo". This is not in the file.'])
 

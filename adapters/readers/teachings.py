@@ -35,6 +35,7 @@ from core.orchestration.composition import (CONFIRMATION, RECEIVED, RULE, confir
                                              received_only, stored_rules)
 from core.orchestration.world import Key, World, digest
 from .origins import held, open_reference, origin_roots, reference_root, revoked
+from .signatures import key_digits
 
 TAUGHT = "novoxpert.taught-rule/1"     # The label of a teaching. v3.py names it too and loads this module late.
 CHECK = "novoxpert.check/1"
@@ -52,15 +53,19 @@ def _check_root(key: Key):
     return "check:" + digest(key.text)
 
 
-def received_root(sender, check):
-    """The root of a teaching from a file. It is made from the name that the receiver gave."""
-    return RECEIVED + digest([sender, check])
+def received_root(sender, check, signed=None):
+    """The root of a teaching from a file. It is made from the name that the receiver gave.
+
+    signed: the key, if the file was signed. It is a field of its own, so no name can look like it. Whatever
+    comes unsigned under the same name has another root and can neither take this one back nor contradict it.
+    """
+    return RECEIVED + digest([sender, check] if signed is None else [{"name": sender, "signed": signed}, check])
 
 
 def _root(teaching):
     """The root of one teaching or challenge, beside its origins."""
     if teaching.get("received"):
-        return received_root(teaching["by"], teaching["payload"]["check"])
+        return received_root(teaching["by"], teaching["payload"]["check"], teaching["signed"])
     return _check_root(Key(*json.loads(teaching["key"])))
 
 
@@ -101,7 +106,7 @@ def teachings(world: World, owner, scope, schema, pair=None, on_hold=False) -> l
             continue
         out.append({"key": r["key"], "payload": p, "rule": p["rule"], "by": p["taught_by"], "story": p.get("story"),
                     "reference": p.get("reference"), "roots": roots, "rooted": rooted,
-                    "received": r["origin"].startswith(RECEIVED)})
+                    "received": r["origin"].startswith(RECEIVED), "signed": p.get("signed")})
     return out
 
 
@@ -148,18 +153,21 @@ def add(world: World, owner, scope, label, roots):
             label["taught_by"], content_of)
 
 
-def observe_received(world: World, owner, scope, schema, sender, rule, teaching):
+def observe_received(world: World, owner, scope, schema, sender, rule, teaching, signed=None):
     """Store one teaching from a file, supplied by the sender. Its origins are stored already.
+
+    signed: the key with which the file was signed. It does not belong to the content, so a copy is still found.
 
     Two different contents for one check of one sender are both kept, and then neither counts.
     """
     content = [list(rule), teaching["origins"], teaching["check"]]
     return world.admit_evidence(
-        Key(owner, RECEIVED + sender, CHECK, digest([scope, *content])[:32], 1), "observation", scope,
+        Key(owner, RECEIVED + sender, CHECK, digest([scope, *content, *([{"signed": signed}] if signed else [])])[:32], 1),
+        "observation", scope,
         {"schema": schema, "rule": list(rule), "taught_by": sender, "story": None, "reference": None, "note": None,
-         "origin_roots": teaching["origins"], "check": teaching["check"]},
+         "origin_roots": teaching["origins"], "check": teaching["check"], **({"signed": signed} if signed else {})},
         {"provider": "shared-file", "supplier": sender}, "supported",
-        root=received_root(sender, teaching["check"]), content=content).outcome
+        root=received_root(sender, teaching["check"], signed), content=content).outcome
 
 
 def _support(found) -> dict:
@@ -244,7 +252,8 @@ def describe(world: World, owner, scope, schema, pair) -> dict:
         known = [k for r in _rule_records(records, pair, result) for k in r["payload"].get("depends_on", ())]
         lineages = [_lineage(k) for k in known]
         origins[result] = [{"story": t["story"], "reference": t["reference"], "taught_by": t["by"],
-                            **({"received": True} if t["received"] else {})}
+                            **({"received": True} if t["received"] else {}),
+                            **({"signed": key_digits(t["signed"])} if t["signed"] else {})}
                            for t in _ordered(found, known) if t["rule"][2] == result and _lineage(t["key"]) in lineages]
     out = {}
     for result in stored:
@@ -269,18 +278,19 @@ def describe(world: World, owner, scope, schema, pair) -> dict:
     return out
 
 
-def withdraw_rule(world: World, owner, scope, schema, pair, by, note, sender=None) -> list | None:
+def withdraw_rule(world: World, owner, scope, schema, pair, by, note, sender=None, unsigned=False) -> list | None:
     """Withdraw every result, confirmation and teaching of one pair. Return the results, or None.
 
     The teachings go first. If the process stops in between, whatever is left is still shown
     and still found, and the same command finishes the work. What is on hold goes too, so that
     a release does not bring the rule back. sender: only the teachings that came in a file from
-    this person. What rests on others stays.
+    this person. What rests on others stays. unsigned: and of these only what came without a signature.
     """
     records, live = world.project(owner, scope)["records"], teachings(world, owner, scope, schema, pair, on_hold=True)
     lessons = _rule_records(records, pair)
     if sender is not None:
-        live, lessons, records = [t for t in live if t["received"] and t["by"] == sender], [], []
+        live, lessons, records = [t for t in live if t["received"] and t["by"] == sender
+                                  and not (unsigned and t["signed"])], [], []
     if not lessons and not live and sender is None:
         return None
     sure = [r for r in records if r["payload"].get("schema") == CONFIRMATION

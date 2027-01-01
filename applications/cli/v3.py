@@ -21,7 +21,7 @@ It exits 0 for a stored, usable reading, 1 for any other outcome and 2 for a mal
 command. The reason is always in the output. It needs NOVOX_ERGT_HOME, and
 NOVOX_ERGT_PYTHON when the reader needs another interpreter.
 
-Eleven commands work on the relations that "read" stored. They start no reader:
+Twelve commands work on the relations that "read" stored. They start no reader:
 
   v3.py confirm  --world W --source S --relation Ava brother Ben --by NAME
   v3.py teach    --world W --rule brother daughter niece --story S --by NAME
@@ -33,7 +33,8 @@ Eleven commands work on the relations that "read" stored. They start no reader:
   v3.py withdraw --world W --rule brother daughter [--from SENDER] --by NAME
   v3.py release  --world W --story S --by NAME --note WHY
   v3.py share    --world W --rule brother daughter niece --as NAME [--withdraw] [--out FILE]
-  v3.py receive  --world W --file FILE --from NAME [--accept]
+  v3.py receive  --world W --file FILE --from NAME [--digits "12345 ..."] [--accept]
+  v3.py key      --world W [--mine FILE.pub | --name NAME --file FILE.pub --digits "12345 ..."]      (experimental)
 
 Nothing is confirmed or taught unless a person runs the command. The name given with --by
 is recorded, not verified. A rule is provisional until a second person teaches the same result
@@ -74,11 +75,12 @@ GRAPH_SCOPE = "kinship_text"                 # The scope that "read kinship_text
 TAUGHT = "novoxpert.taught-rule/1"
 _GRAPH = {"v", "op", "world", "scope"}
 _TARGET = {"by", "note", "relation", "source", "record"}
-GRAPH_FIELDS = {"confirm": _GRAPH | _TARGET, "withdraw": _GRAPH | _TARGET | {"rule", "from", "story", "reference", "challenge"},
+GRAPH_FIELDS = {"confirm": _GRAPH | _TARGET, "withdraw": _GRAPH | _TARGET | {"rule", "from", "unsigned", "story", "reference", "challenge", "person"},
                 "teach": _GRAPH | {"by", "note", "rule", "story", "reference"},
                 "challenge": _GRAPH | {"by", "note", "rule", "story", "reference"},
                 "release": _GRAPH | {"by", "note", "story", "reference", "origin"},
-                "share": _GRAPH | {"as", "rule", "withdraw", "out"}, "receive": _GRAPH | {"from", "file", "accept"},
+                "share": _GRAPH | {"as", "rule", "withdraw", "out"}, "receive": _GRAPH | {"from", "file", "accept", "digits", "ssh_keygen", "another_person"},
+                "key": _GRAPH | {"mine", "name", "file", "digits", "another_person"},
                 "ask": _GRAPH | {"question", "source"}, "draft": _GRAPH | {"question", "source"},
                 "pursue": _GRAPH | {"question", "source", "budget"},
                 "install": _GRAPH | {"by", "note", "package", "also"}}
@@ -634,10 +636,14 @@ def _take_out(world, scope, request):
             challenges.settle_all(world, OWNER, scope)
             return _refused("not_found") if view is None else {
                 "ok": True, "status": "withdrawn", "withdrawn_by": by, "target": view}
+    if request.get("person") is not None:
+        from applications.cli.keys import withdraw_person
+        return withdraw_person(world, OWNER, scope, TAUGHT, request)
     if request.get("rule") is not None:
         from adapters.readers.teachings import withdraw_rule
         views, sender = _rule_views(world, scope, request["rule"]), request.get("from")
-        stopped = withdraw_rule(world, OWNER, scope, TAUGHT, request["rule"], by, request.get("note"), sender)
+        stopped = withdraw_rule(world, OWNER, scope, TAUGHT, request["rule"], by, request.get("note"), sender,
+                                bool(request.get("unsigned")))
         if stopped is None:
             return _refused("not_found")
         if sender is not None:
@@ -695,6 +701,11 @@ def _receive(world, scope, request):
     return receive(world, OWNER, scope, TAUGHT, request)
 
 
+def _key(world, scope, request):
+    from applications.cli.keys import key
+    return key(world, OWNER, scope, TAUGHT, request)
+
+
 def stored_graph(request):
     """One command of GRAPH_FIELDS on one existing world journal. No reader is started."""
     op = request["op"]
@@ -703,10 +714,17 @@ def stored_graph(request):
     request = {k: v for k, v in request.items() if v is not None}
     scope = _word(request.get("scope", GRAPH_SCOPE), "scope", 200)
     for name, limit in (("source", 200), ("record", 200), ("story", 200), ("reference", 500), ("note", 500),
-                        ("origin", 200)):
+                        ("origin", 200), ("person", 200)):
         if name in request:
             _word(request[name], name, limit)
-    if op not in QUESTIONS:
+    if op == "key":
+        if set(request) & {"mine", "name", "file", "digits"} not in (set(), {"mine"}, {"name", "file"}, {"name", "file", "digits"}):
+            raise ValueError("Name your own key, or the name and the key of another person with the digits, or nothing")
+        if "name" in request:
+            _word(request["name"], "name of the person")
+        elif "another_person" in request:
+            raise ValueError("Only the key of another person can belong to somebody else")
+    elif op not in QUESTIONS:
         _word(request.get(NAMED.get(op, "by")), "name of the person")
         if "from" in request:
             _word(request["from"], "name of the sender")
@@ -717,10 +735,12 @@ def stored_graph(request):
             raise ValueError("The budget is a whole number of questions, 0 or more")
     elif op in ("teach", "challenge") and ("story" in request) == ("reference" in request):
         raise ValueError("Name the story the rule comes from, or a general reference, not both")
-    elif op == "withdraw" and len({"rule", "relation", "story", "reference", "challenge"} & set(request)) != 1:
-        raise ValueError("Withdraw one rule, one relation, one story, one reference or one challenge")
+    elif op == "withdraw" and len({"rule", "relation", "story", "reference", "challenge", "person"} & set(request)) != 1:
+        raise ValueError("Withdraw one rule, one relation, one story, one reference, one challenge or one confirmed name")
     elif op == "withdraw" and "from" in request and "rule" not in request:
         raise ValueError("Only a rule can be withdrawn by its sender")
+    elif op == "withdraw" and "unsigned" in request and (request["unsigned"] is not True or "from" not in request):
+        raise ValueError("What came unsigned can only be withdrawn by its sender")
     elif op == "release" and (len({"story", "reference", "origin"} & set(request)) != 1 or "note" not in request):
         raise ValueError("Release one story, one reference or one origin, and say why in the note")
     if op == "install":
@@ -728,9 +748,12 @@ def stored_graph(request):
         load(_word(request.get("package"), "package"))
         if request.get("also", OPTIONAL[0]) not in OPTIONAL:
             raise ValueError("Only this group can be added: " + ", ".join(OPTIONAL))
-    if op in NAMED and any(request.get(flag, True) is not True for flag in ("withdraw", "accept")):
+    if op in (*NAMED, "key") and any(request.get(flag, True) is not True for flag in ("withdraw", "accept", "another_person")):
         raise ValueError("A flag is true or left out")
-    for name in {"share": ["out"] if "out" in request else [], "receive": ["file"]}.get(op, ()):
+    if not isinstance(request.get("digits", ""), str) or len(request.get("digits", "")) > 200:
+        raise ValueError("The digits are text")
+    for name in {"share": ["out"] if "out" in request else [], "receive": ["file"] + ["ssh_keygen"] * ("ssh_keygen" in request),
+                 "key": [name for name in ("mine", "file") if name in request]}.get(op, ()):
         if not isinstance(request.get(name), str) or not Path(request[name]).is_absolute():
             raise ValueError("The file needs an absolute path")
     if "challenge" in request:
@@ -757,7 +780,7 @@ def stored_graph(request):
                                 "challenge": _challenge, "draft": _draft, "pursue": _pursue,
                                 "install": _install,
                                 "withdraw": _withdraw, "release": _release,
-                                "share": _share, "receive": _receive}[op](world, scope, request))
+                                "share": _share, "receive": _receive, "key": _key}[op](world, scope, request))
     except (WorldError, sqlite3.Error):
         return dict(out, **_refused("world_unusable"))
 
@@ -866,10 +889,11 @@ def graph_main(op, argv):
              "ask": "Ask a question of the confirmed relations and taught rules.",
              "draft": "Draft the one missing question when ask finds no answer. Changes nothing.",
              "pursue": "Take one step towards an answer: answer, ask, wait or stop. Stores the goal only.",
-             "withdraw": "Withdraw one rule, one relation, one challenge, or one story or reference with all that rests on it.",
+             "withdraw": "Withdraw one rule, relation, challenge or confirmed name, or one story or reference with all that rests on it.",
              "release": "Let one source count that is on hold because its content equals that of a withdrawn one.",
              "share": "Print one rule as a file for another person: the rule and digests, no text and no name but yours.",
-             "receive": "Show what a file from another person would change. Stores it only with --accept."}
+             "receive": "Show what a file from another person would change. Stores it only with --accept.",
+             "key": "Experimental. Accept the public key of another person after a call, or show the digits of your own."}
     parser = argparse.ArgumentParser(prog="v3.py " + op, allow_abbrev=False, description=about[op])
     parser.add_argument("--world", required=True, help="Existing world journal file")
     parser.add_argument("--scope", help=f"Scope of the records. Default: {GRAPH_SCOPE}")
@@ -881,10 +905,22 @@ def graph_main(op, argv):
     elif op == "receive":
         parser.add_argument("--file", required=True, help="The file that the other person sent")
         parser.add_argument("--from", required=True, metavar="NAME", help="Who sent it, as you know it. Not verified")
+        parser.add_argument("--digits", metavar='"12345 ..."',
+                            help="The 30 digits that the sender read to you in a call. A file with others is refused")
+        parser.add_argument("--ssh-keygen", metavar="PATH",
+                            help="Experimental. Look with another ssh-keygen (full path). With it nothing is stored under a name with a key")
         parser.add_argument("--accept", action="store_const", const=True, help="Store it. Without this nothing is written")
+    elif op == "key":
+        parser.add_argument("--mine", metavar="FILE.pub", help="Your own public key. Shows its digits and how to sign a file")
+        parser.add_argument("--name", help="The person whose key this is")
+        parser.add_argument("--file", metavar="FILE.pub", help="The public key that this person sent")
+        parser.add_argument("--digits", metavar='"12345 ..."', help="The 30 digits that this person read to you in a call")
     elif op not in QUESTIONS:
         parser.add_argument("--by", required=True, metavar="NAME", help="Who supplies this. Recorded, not verified")
         parser.add_argument("--note", required=op == "release", help="A short reason, recorded with the name")
+    if op in ("receive", "key"):
+        parser.add_argument("--another-person", action="store_const", const=True,
+                            help="Experimental. Others have a key and this name has none, and you know that it is somebody else")
     if op in QUESTIONS:
         parser.add_argument("--question", nargs=2, metavar=("FROM", "TO"), required=True)
         parser.add_argument("--source", help="Use the relations of this one story only")
@@ -910,14 +946,17 @@ def graph_main(op, argv):
         if op == "withdraw":
             target.add_argument("--rule", nargs=2, metavar=("FIRST", "SECOND"))
             parser.add_argument("--from", metavar="NAME", help="With --rule: only what came in a file from this person")
+            parser.add_argument("--unsigned", action="store_const", const=True,
+                                help="With --from: only what came without a signature")
             target.add_argument("--challenge", nargs=3, metavar=("FIRST", "SECOND", "RESULT"),
                                 help="One challenge against this rule")
             target.add_argument("--story", help="A story, with its renamed copies and the rules taught on it")
             target.add_argument("--reference", help="A general reference, with the rules taught from it")
+            target.add_argument("--person", metavar="NAME", help="Experimental. That this name without a key is another person")
         parser.add_argument("--source", help="Story of the relation, when several hold it")
         parser.add_argument("--record", help="Record name, when several readers reported it")
     args = vars(parser.parse_args(argv))
-    for name in ("world", "file", "out"):
+    for name in ("world", "file", "out", "mine"):
         if args.get(name) is not None:
             args[name] = str(Path(args[name]).absolute())
     try:
@@ -928,6 +967,8 @@ def graph_main(op, argv):
         print(result["file"])
         print(f"share: {result['status']} as {result['as']}, " + ("written" if result["written"] else "not written to a file")
               + (f", {result['left_out']} teachings left out" if result["left_out"] else ""), file=sys.stderr)
+        print(f"share: the digits of {'this file' if result['written'] else 'the file that --out writes'} are {result['digits']}. "
+              "Read them to the receiver in a call.", file=sys.stderr)
         if "hint" in result:                      # For this person only, so it is not in the file.
             print("share: " + result["hint"], file=sys.stderr)
         return 0

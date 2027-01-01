@@ -275,6 +275,7 @@ class World:
     """One private SQLite file. Each write is one serialized transaction."""
 
     _memory = None
+    _step = False
 
     def __init__(self, path, *, timeout=30.0):
         self._db = sqlite3.connect(str(path), timeout=timeout, isolation_level=None)
@@ -321,15 +322,32 @@ class World:
         return out
 
     @contextmanager
+    def one_step(self):
+        """Everything inside is one write: all of it or nothing, and nobody else writes meanwhile.
+
+        So what was read at its beginning still holds at its end. Do nothing slow inside.
+        """
+        with self._transaction(hook=False):
+            self._step = True
+            try:
+                yield
+            finally:
+                self._step = False
+
+    @contextmanager
     def _transaction(self, hook=True):
-        self._db.execute("BEGIN IMMEDIATE")
+        begin, end, undo = ("SAVEPOINT part", "RELEASE part", "ROLLBACK TO part") if self._step else (
+            "BEGIN IMMEDIATE", "COMMIT", "ROLLBACK")
+        self._db.execute(begin)
         try:
             yield
             if hook and self._before_commit is not None:
                 self._before_commit()
-            self._db.execute("COMMIT")
+            self._db.execute(end)
         except BaseException:
-            self._db.execute("ROLLBACK")
+            self._db.execute(undo)
+            if undo != "ROLLBACK":
+                self._db.execute(end)
             raise
 
     def _bump(self):

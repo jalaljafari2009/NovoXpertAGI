@@ -16,6 +16,10 @@ Use only reviewed, trusted, in-process workers and checkers with invented inputs
 - **Peer lessons.** The [exchange code](core/orchestration/exchange.py) accepts data only, refuses unknown fields and versions, and keeps a lesson in quarantine until the recipient's own check passes. The commands `share` and `receive` carry [one rule in a file](docs/specifications/shared-rule.md). `receive` changes nothing before you add `--accept`. **Neither can tell who really sent a file:** the name after `--from` is what you type. Ask the person over a way you trust. Signatures and transport are proposed. Do not connect it to a live channel.
 - **Local checks.** Design 3.0 calls for disposable isolated workers with no network, no inherited credentials and bounded resources. **That isolation is not built.** The current checks run on invented data. A [test](tests/privacy/test_no_network.py) checks that the commands it runs use no network. It is no protection against a program that means harm. Treat text from other nodes as untrusted evidence, never as instructions.
 
+## Signed files (experimental)
+
+**Experimental.** After you accept a key for a name, `receive` refuses new files under it unless ssh-keygen confirms the signature. It then also asks once about every name without a key. Earlier files stay. This does not show who held the key, when, whether the rule was taken back, or whether it is true. The steps are in [Share one rule](docs/specifications/shared-rule.md#sign-files-experimental).
+
 ## If you suspect a security issue
 
 1. Stop the affected experiment and limit further exposure. Keep evidence private. Use only systems and test data you are authorized to examine.
