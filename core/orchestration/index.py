@@ -25,7 +25,7 @@ The index is derived data in the same file, in the tables ``ix_*``:
 * Deleting the tables, or one of them, loses nothing. Rows that somebody deletes from them are not
   missed: counting them would take as long as a question, and longer with every record.
 
-A record is ``odd`` when it has a fault in shape.py. It supports nothing, but every slice of its
+A record is ``odd`` when it has a fault in shape.py. It supports nothing and can only hold a rule, but every slice of its
 scope takes it in, so that each command can name it. That is limited by MAX_ODD, and beyond it
 requests read everything, as before. ``Index.crowded`` then says why. A record that the
 owner has withdrawn does not count, so the owner can end this. A row that was changed by hand
@@ -36,9 +36,9 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 
-from .shape import fault
+from .shape import doubt_origins, fault
 
-VERSION = "novoxpert.world-index/3"        # 2: a record is odd when shape.py says so. 3: every content of a record.
+VERSION = "novoxpert.world-index/4"        # 2: odd as in shape.py. 3: every content of a record. 4: every pair of a record.
 MAX_ODD = 100                              # So many odd records of one scope a slice takes in.
 SMALL = 64                                 # Up to so many records, reading all is faster than choosing.
 # Labels from adapters/readers: an opened origin, a teaching, and what was shared in a file.
@@ -81,12 +81,13 @@ def name_of(key):
     return _canonical(parts[:5]) if len(parts) > 5 else key
 
 
-def _pair(p):
-    return next((p[f][:2] for f, n in _PAIRS.items() if _words(p.get(f), n)), None)
+def _pairs(p):
+    """Every pair that a record is about. Another program may add a field ``rule`` of its own to a challenge."""
+    return [list(pair) for pair in sorted({tuple(p[f][:2]) for f, n in _PAIRS.items() if _words(p.get(f), n)})]
 
 
 def _odd(p):
-    """No command reads such a record. A slice takes it in only so that it can be named."""
+    """Nothing rests on such a record. A slice takes it in so that it can be named, and can hold a rule."""
     return fault(p) is not None
 
 
@@ -94,14 +95,14 @@ def _filed(lineage, p):
     """(sort, value) of everything a record is found by, without the origins that it is bound to."""
     yield "line", lineage
     if _odd(p):
-        yield "odd", None                  # Nothing rests on it, so nothing else has to find it.
+        yield "odd", None                  # Every slice takes it in, so nothing else has to find it.
         return
     if _LINK <= set(p) and all(isinstance(p[f], str) for f in _LINK):
         yield "head", p["head"]
     if isinstance(p.get("source"), str):
         yield "source", p["source"]
-    if _pair(p):
-        yield "pair", _pair(p)
+    for pair in _pairs(p):
+        yield "pair", pair
     if isinstance(p.get("confirmed"), str):
         yield "confirmed", p["confirmed"]
     for field in ("withdrawn", "withdrawn_origin"):
@@ -160,12 +161,14 @@ def links(key, p, content=None, clauses=(), value=None, sources=()):
             out.append(("line", "/".join(map(str, p["identity"][1:]))))
         if p.get("admission") is not None:
             out.append(("line", p["admission"]))
-        if _pair(p):
-            out.append(("pair", _pair(p)))
+        if _pairs(p):
+            out += [("pair", pair) for pair in _pairs(p)]
             if p.get("story") is not None:
                 out += [("source", p["story"]), ("name", ["story", p["story"]])]
             if p.get("reference") is not None:
                 out.append(("name", ["reference", p["reference"]]))
+    else:
+        roots |= set(doubt_origins(p))                 # A damaged doubt holds its rule until they fall.
     for root in sorted(roots):
         out += _about_root(root)
     return out

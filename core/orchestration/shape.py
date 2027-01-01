@@ -6,6 +6,10 @@ rule or an origin asks here first, and whoever reads one asks again, because ano
 have stored it. The index asks too. A record with a wrong shape supports nothing, and ``misshapen``
 names it, so that the owner can withdraw it.
 
+Supporting nothing is the safe side for a relation. For a doubt it is the other side. So a damaged
+challenge or refutation that still says which rule it means goes on holding this rule, see
+``damaged_doubts``, until the owner withdraws it.
+
 Only fields that some command reads are checked. Another program may add fields of its own.
 """
 from __future__ import annotations
@@ -125,7 +129,7 @@ def fault(payload) -> str | None:
     if schema in SCHEMAS:
         wanted.append(SCHEMAS[schema])
     elif schema is not None and schema.startswith("novoxpert.") and schema not in OTHERS:
-        return "the schema is not known"
+        return "the schema is not known, perhaps a newer version wrote it"
     if schema not in OTHERS:
         wanted += {form[0]: form[1:] for f in payload if (form := _SHOWN.get(f))}.values()
     for needed, may in wanted:
@@ -138,6 +142,21 @@ def fault(payload) -> str | None:
             if not may[field](payload[field]):
                 return f"{field} has a wrong form"
     return None
+
+
+DOUBTS = {"novoxpert.rule-challenge/1": "observation", "novoxpert.rule-refutation/1": "lesson"}    # schema: kind
+
+
+def doubted(payload) -> list | None:
+    """The rule that a challenge or a refutation speaks against, if that can be read, whatever else is wrong with it."""
+    if type(payload) is not dict or type(payload.get("schema")) is not str or payload["schema"] not in DOUBTS:
+        return None
+    return payload["refutes"] if is_rule(payload.get("refutes")) else None
+
+
+def doubt_origins(payload) -> list:
+    """The origins that a damaged doubt names. It falls with them, as a sound one does."""
+    return payload["origin_roots"] if doubted(payload) and _any_words(payload.get("origin_roots")) else []
 
 
 class WrongShape(ValueError):
@@ -161,8 +180,16 @@ def records(world, owner, scope) -> list[dict]:
     return view["readable"]
 
 
+def damaged_doubts(world, owner, scope, schema) -> list[dict]:
+    """The live challenges or refutations of a wrong shape that still name their rule."""
+    return [r for r in world.project(owner, scope)["records"]
+            if r["kind"] == DOUBTS[schema] and r["state"] == "supported" and doubted(r["payload"])
+            and r["payload"]["schema"] == schema and fault(r["payload"])]
+
+
 def misshapen(world, owner, scope) -> list[dict]:
     """The other live records, with everything that the owner needs to withdraw them."""
     return [{"key": r["key"], "record": json.loads(r["key"])[3], "store": r["origin"], "revision": r["revision"],
-             "supplied_by": world.provenance(r["key"]).get("supplier") or "local owner", "problem": problem}
+             "supplied_by": world.provenance(r["key"]).get("supplier") or "local owner", "problem": problem,
+             **({"doubts": doubted(r["payload"])} if doubted(r["payload"]) else {})}
             for r in world.project(owner, scope)["records"] if (problem := fault(r["payload"]))]

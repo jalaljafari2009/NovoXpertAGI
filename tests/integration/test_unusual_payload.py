@@ -70,6 +70,12 @@ def wrong_shapes():
             yield form + " of an unknown schema", kind, dict(sound, schema="novoxpert.nonsense/9")
 
 
+def doubted(payload):
+    """A challenge or a refutation that still says which rule it doubts. It goes on holding this rule."""
+    return type(payload) is dict and payload.get("schema") in (SOUND["challenge"]["schema"], SOUND["refutation"]["schema"]) and (
+        payload.get("refutes") == RULE)
+
+
 def without_index():
     return mock.patch.object(world_module, "Index", NoIndex)
 
@@ -160,14 +166,77 @@ class UnusualPayload(unittest.TestCase):
             self.assertIsNone(shape.fault(payload), name)
 
     def test_every_command_beside_every_wrong_shape(self):
-        bad = list(wrong_shapes())
-        self.assertGreater(len(bad), 240)
+        bad = [b for b in wrong_shapes() if not doubted(b[2])]
+        self.assertGreater(len(bad), 200)
         for name, _, payload in bad:
             self.assertIsNotNone(shape.fault(payload), name)
         for small, patch in ((0, mock.patch.object(index_module, "SMALL", 0)), (64, without_index())):
             for start in range(0, len(bad), 90):
                 with self.subTest(start=start, sliced=not small), patch:
                     self.check(bad[start:start + 90])
+
+    def test_a_damaged_doubt_goes_on_holding_its_rule(self):
+        """A challenge holds the provisional rule, a refutation the confirmed one. Each is named, with the rule that it doubts."""
+        ask = {"question": ["Ann", "Cem"]}
+        challenge, refutation = ((SOUND[form], [b for b in wrong_shapes() if doubted(b[2]) and b[0].startswith(form)])
+                                 for form in ("challenge", "refutation"))
+        more = [(name, "observation", dict(challenge[0], **fields)) for name, fields in (
+            ("an empty note", {"note": ""}), ("a note of 501 signs", {"note": "x" * 501}), ("an empty source", {"source": ""}),
+            ("source is a number", {"source": 5}), ("depends_on is a text", {"depends_on": "x"}))]
+        for form, bad, confirmed in (("challenge", challenge[1] + more, False), ("refutation", refutation[1], True)):
+            self.assertGreater(len(bad), 4)
+            for name, kind, payload in bad:
+                with self.subTest(name=name):
+                    self.assertIsNotNone(shape.fault(payload))
+                    path = self.beside([(name, kind, payload)])
+                    if confirmed:
+                        self.assertEqual(self.run_on(path, "teach", rule=RULE, story="other", by="Sara")["state"], "confirmed")
+                    outs = []
+                    for patch in (mock.patch.object(index_module, "SMALL", 0), without_index()):
+                        with patch:
+                            outs.append(self.run_on(path, "ask", **ask))
+                    self.assertEqual(outs[0], outs[1])
+                    self.assertEqual((outs[0]["status"], outs[0]["held"][0]["rule"]), ("held", RULE))
+                    self.assertEqual([(r["record"], r["doubts"]) for r in outs[0]["unreadable"]], [("bad 0", RULE)])
+                    self.assertTrue(self.run_on(path, "withdraw", record="bad 0", by="Mina")["ok"])
+                    self.assertEqual(self.run_on(path, "ask", **ask)["status"], "answered")
+
+    def test_a_damaged_doubt_falls_with_its_origin(self):
+        """As a sound one does, also when the journal is read through the index."""
+        path = self.beside([])
+        with World(path) as w:
+            w.admit(Key(v3.OWNER, "from:Zoe", "invented/1", "bad 0", 1), "observation", SCOPE,
+                    dict(SOUND["challenge"], note="", origin_roots=["peer:far"]), {"provider": "peer", "supplier": "Zoe"}, "supported")
+        with mock.patch.object(index_module, "SMALL", 0):
+            self.assertEqual(self.run_on(path, "ask", question=["Ann", "Cem"])["status"], "held")
+            self.assertTrue(self.run_on(path, "withdraw", story="far", by="Mina")["ok"])
+            asked = self.run_on(path, "ask", question=["Ann", "Cem"])
+            self.assertEqual(asked["status"], "answered")
+            with without_index():
+                self.assertEqual(self.run_on(path, "ask", question=["Ann", "Cem"]), asked)
+
+    def test_a_damaged_doubt_waits_with_its_origin(self):
+        """Its origin is a copy of a withdrawn one and on hold. The slice must hold both."""
+        path = self.beside([])
+        with World(path) as w:
+            admit_story(w, v3.OWNER, SCOPE, "far again", "Text of far.", root="peer:far again", supplier="peer")
+            w.admit(Key(v3.OWNER, "from:Zoe", "invented/1", "bad 0", 1), "observation", SCOPE,
+                    dict(SOUND["challenge"], note="", origin_roots=["peer:far again"]), {"provider": "peer", "supplier": "Zoe"}, "supported")
+        for patch in (mock.patch.object(index_module, "SMALL", 0), without_index()):
+            with patch:
+                copy = str(self.folder / "one way")
+                shutil.copy(path, copy)
+                self.assertEqual(self.run_on(copy, "ask", question=["Ann", "Cem"])["status"], "held")
+                with World(copy) as w:
+                    w.revoke_root(v3.OWNER, SCOPE, "peer:far")
+                self.assertEqual(self.run_on(copy, "ask", question=["Ann", "Cem"])["status"], "answered")
+
+    def test_one_damaged_challenge_does_not_hold_a_confirmed_rule(self):
+        """A sound one does not either. It is named with its rule."""
+        path = self.beside([("", "observation", dict(SOUND["challenge"], note=""))])
+        self.assertEqual(self.run_on(path, "teach", rule=RULE, story="other", by="Sara")["state"], "confirmed")
+        out = self.run_on(path, "ask", question=["Ann", "Cem"])
+        self.assertEqual((out["status"], out["unreadable"][0]["doubts"]), ("answered", RULE))
 
     def test_more_of_them_than_a_slice_takes_in(self):
         with mock.patch.object(index_module, "SMALL", 0), mock.patch.object(index_module, "MAX_ODD", 3):

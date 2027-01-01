@@ -15,9 +15,9 @@ from adapters.readers.origins import admit_story
 from adapters.readers.world_bridge import graph, store_reading, text_digest
 from applications.cli import v3
 from applications.cli.near import about_question
-from core.orchestration import index as index_module, world as world_module
+from core.orchestration import index as index_module, shape, world as world_module
 from core.orchestration.reader import Binding, Reading, ReadResult, Region
-from core.orchestration.world import Key, WithdrawalRefused, World, digest
+from core.orchestration.world import Key, WithdrawalRefused, World, WorldError, digest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "research/benchmarks/world-index-1"))
 import journals  # noqa: E402
 import measure  # noqa: E402
@@ -143,11 +143,16 @@ class History:
         if kind == "strange":                        # In a form that the commands never write.
             a, b = rnd.sample(PEOPLE, 2)
             link = {"head": a, "relation": rnd.choice(WORDS), "tail": b}
+            doubt = {"schema": "novoxpert.rule-challenge/1", "refutes": rule, "challenged_by": by, "story": None, "reference": "b",
+                     "note": None, "origin_roots": rnd.choice([[], [f"peer:{self.number % 5}"]])}
+            told_rule = [*rnd.sample(WORDS, 2), "aunt"]
             return kind, rnd.choice([
                 [link], {**link, "tail": 7, "source": rnd.choice(STORIES)},
                 {**link, "relation": "odd", "tail": 7}, {**link, "source": rnd.choice(STORIES), "admission": 5}, {**link, "origin_roots": "peer:1"},
                 {**link, "origin_roots": [f"peer:{self.number % 5}", 3]}, {"origin_roots": 5, "rule": rule},
-                {"confirmed": 5, "said": [a, {"b": rule}]}, {"n": self.number}]), rnd.choice(["one", "two"]), self.number
+                {"confirmed": 5, "said": [a, {"b": rule}]}, {"n": self.number},
+                {**doubt, "rule": told_rule}, {**doubt, "confirms": told_rule}, {**doubt, "note": ""}, {**doubt, "source": 5}]), rnd.choice(
+                    ["one", "two"]), self.number
         return kind, rnd.choice(["peer", "node"]), rnd.choice(STORIES), rnd.random(), self.number
 
     def question(self, rnd):
@@ -318,6 +323,135 @@ class SameWithAndWithout(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = folder.name
+
+    def test_a_record_with_two_pairs_is_found_by_both(self):
+        """Another program may add a field ``rule`` or ``confirms`` of its own. It must not hide a doubt."""
+        rule, other = ["son", "sister", "niece"], ["a", "b", "c"]
+        against = {"schema": "novoxpert.rule-challenge/1", "refutes": rule, "challenged_by": "Sara", "story": None,
+                   "reference": "b", "note": None, "origin_roots": []}
+        refutes = {"schema": "novoxpert.rule-refutation/1", "refutes": rule, "pairs": []}
+        confirms = {"schema": "novoxpert.rule-confirmation/1", "confirms": rule, "pairs": []}
+        cases = (("challenge with rule", 1, [("observation", dict(against, rule=other))], "held"),
+                 ("challenge with confirms", 1, [("observation", dict(against, confirms=other))], "held"),
+                 ("challenge with compose", 1, [("observation", dict(against, compose=other[:2], result="c"))], "held"),
+                 ("refutation with rule", 2, [("lesson", dict(refutes, rule=other))], "held"),
+                 ("confirmation with rule, beside a rival", 1, [("lesson", dict(confirms, rule=other)), (
+                     "lesson", {"compose": rule[:2], "result": "aunt"})], "answered"))
+        for name, teachers, records, status in cases:
+            with self.subTest(name):
+                path = str(Path(self.folder) / name)
+                with World(path) as w:
+                    source, _ = admit_story(w, v3.OWNER, SCOPE, "told", "An invented text.", root="peer:told", supplier="peer")
+                    for i, (a, r, b) in enumerate([("Ann", "son", "Ben"), ("Ben", "sister", "Cem")]):
+                        w.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", f"told {i}", 1), "observation", SCOPE,
+                                         {"head": a, "relation": r, "tail": b, "source": "told"},
+                                         {"provider": "peer", "supplier": "peer"}, "supported", upstream=[source])
+                    other_source, _ = admit_story(w, v3.OWNER, SCOPE, "other", "Another text.", root="peer:other", supplier="peer")
+                    w.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", "other 0", 1), "observation", SCOPE,
+                                     {"head": "Dora", "relation": "son", "tail": "Eli", "source": "other"},
+                                     {"provider": "peer", "supplier": "peer"}, "supported", upstream=[other_source])
+                for by, where, state in (("Omid", {"reference": "one"}, "provisional"), ("Mina", {"story": "other"}, "confirmed"))[:teachers]:
+                    self.assertEqual(v3.handle({"v": 1, "op": "teach", "world": path, "rule": rule, "by": by, **where}, {})["state"], state)
+                with World(path) as w:
+                    for i, (kind, payload) in enumerate(records):
+                        w.admit(Key(v3.OWNER, "from:program", "invented/1", f"extra {i}", 1), kind, SCOPE, payload,
+                                {"provider": "peer"}, "supported")
+                ask = {"v": 1, "op": "ask", "world": path, "question": ["Ann", "Cem"]}
+                with without_index():
+                    plain = v3.handle(ask, {})
+                self.assertEqual((plain["status"], plain.get("unreadable")), (status, None))
+                self.assertEqual(v3.handle(ask, {}), plain)
+
+    def test_each_link_brings_the_other_record_into_the_slice(self):
+        """One link at a time, and nothing else joins the two records. Without it a slice would lack what decides."""
+        def key(name):
+            return Key(v3.OWNER, "store", "invented/1", name, 1)
+        link = {"head": "Ann", "relation": "son", "tail": "Ben", "source": "told"}
+        taught = {"schema": v3.TAUGHT, "rule": ["a", "b", "c"], "taught_by": "Omid", "story": None, "reference": None, "note": None,
+                  "origin_roots": [], "check": "first"}
+        records = {
+            "admission": {"schema": "novoxpert.admission/1", "reading": "r", "event": {
+                "status": "accepted", "reason": "r", "region": "r", "route": "r"}},
+            "admitted relation": {**link, "source": "code", "admission": "store/admission"},
+            "teaching": {**taught, "check": "one"}, "other teaching of this check": {**taught, "rule": ["d", "e", "f"], "check": "one"},
+            "shared teaching": {**taught, "rule": ["g", "h", "i"], "check": "two"},
+            "share note": {"schema": "novoxpert.share/1", "as": "Ann", "identity": ["teaching", "store", "shared teaching"],
+                           "rule": ["j", "k", "l"], "check": "three", "count": 0, "taken_back": False},
+            "relation of a story": link, "rule from a story": {**taught, "rule": ["m", "n", "o"], "check": "four", "story": "told"},
+            "reference": {"schema": "novoxpert.origin/1", "kind": "reference", "name": "a book", "root": "reference:x"},
+            "rule from a reference": {**taught, "rule": ["p", "q", "r"], "check": "five", "reference": "a book"},
+            "confirmed relation": {**link, "source": "elsewhere"},
+            "confirmation": {"confirmed": key("confirmed relation").text, "confirmed_by": "Mina"},
+            "alone": {**link, "source": "nowhere"}}
+        with World(str(Path(self.folder) / "links")) as w:
+            for name, payload in records.items():
+                self.assertEqual(w.admit(key(name), "observation", SCOPE, payload, {"provider": "peer"}, "supported").outcome, "imported")
+                self.assertIsNone(shape.fault(payload), name)
+
+            def slice_of(name):
+                with w.near(v3.OWNER, SCOPE, lambda near: near.reach([("line", "store/" + name)])) as sliced:
+                    self.assertTrue(sliced)
+                    return {json.loads(k)[3] for k, in w._db.execute("SELECT key FROM records")}
+            for start, other in (("admitted relation", "admission"), ("teaching", "other teaching of this check"),
+                                 ("share note", "shared teaching"), ("rule from a story", "relation of a story"),
+                                 ("rule from a reference", "reference"), ("confirmed relation", "confirmation")):
+                with self.subTest(start):
+                    self.assertEqual(slice_of(start), {start, other})
+            self.assertEqual(slice_of("alone"), {"alone"})
+
+    def test_one_odd_record_too_many_closes_the_open_slice(self):
+        """The limit is looked at before the record is stored, and then everything is read."""
+        with mock.patch.object(index_module, "MAX_ODD", 1), World(str(Path(self.folder) / "odd")) as w:
+            def store(n):
+                w.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", f"odd {n}", 1), "observation", SCOPE, [n],
+                                 {"provider": "peer", "supplier": "peer"}, "supported", root="peer:1")
+            store(0)
+            with w.near(v3.OWNER, SCOPE, lambda near: None) as sliced:
+                self.assertTrue(sliced)
+                store(1)
+                self.assertFalse(w._index.sliced)
+                self.assertEqual(w.crowded, 2)
+                self.assertEqual(len(w.project(v3.OWNER, SCOPE)["records"]), 2)
+
+    def test_the_slice_stays_closed_when_the_odd_record_too_many_is_taken_back(self):
+        """Its source is not known, so it goes back to the savepoint. The views must not return with that."""
+        said = {"provider": "peer", "supplier": "peer"}
+        with mock.patch.object(index_module, "MAX_ODD", 1), World(str(Path(self.folder) / "odd")) as w:
+            for name, payload in (("odd", [0]), ("sound", {"n": 1})):
+                w.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", name, 1), "observation", SCOPE, payload, said, "supported", root="peer:" + name)
+            with w.near(v3.OWNER, SCOPE, lambda near: None) as sliced:
+                self.assertTrue(sliced)
+                self.assertEqual(w._db.execute("SELECT COUNT(*) FROM records").fetchone(), (1,))
+                out = w.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", "late", 1), "observation", SCOPE, [1], said, "supported",
+                                       upstream=[Key(v3.OWNER, "from:peer", "invented/1", "unknown", 1)])
+                self.assertEqual(out.outcome, "unresolved")
+                self.assertEqual(w._db.execute("SELECT COUNT(*) FROM records").fetchone(), (2,))
+
+    def test_a_block_that_reads_refuses_to_write(self):
+        with World(str(Path(self.folder) / "reading")) as w:
+            def store():
+                return w.admit(Key(v3.OWNER, "from:peer", "invented/1", "one", 1), "observation", SCOPE, {"n": 1}, {"provider": "peer"})
+            with self.assertRaises(WorldError), w.one_state():
+                store()
+            self.assertEqual(w.project(v3.OWNER)["records"], [])
+            self.assertEqual(store().outcome, "imported")
+
+    def test_a_wider_slice_is_not_answered_from_memory(self):
+        with World(str(Path(self.folder) / "memory")) as w:
+            for name in ("one", "two"):
+                w.admit_evidence(Key(v3.OWNER, "from:peer", "invented/1", name, 1), "observation", SCOPE, {"n": name},
+                                 {"provider": "peer", "supplier": "peer"}, "supported", root="peer:" + name)
+            calls = []
+
+            @world_module._remembered
+            def names(world):
+                calls.append(1)
+                return sorted(json.loads(k)[3] for k, in world._db.execute("SELECT key FROM records"))
+            w._memory = {}                                                       # As inside one answer.
+            with w._reach(v3.OWNER, SCOPE, ("line", "from:peer/one")):
+                self.assertEqual((names(w), names(w), len(calls)), (["one"], ["one"], 1))
+                with w._reach(v3.OWNER, SCOPE, ("line", "from:peer/two")):
+                    self.assertEqual(names(w), ["one", "two"])
 
     def test_random_histories(self):
         """After every step: the same result, the same answers, the same state. And the index is what a new one would be."""
@@ -728,7 +862,7 @@ class SameWithAndWithout(unittest.TestCase):
                  ("command", "withdraw", {"story": "told 0", "by": "Mina"}, None)]
         questions = [{"question": ["Ann", "Cem"], "source": "told 1"}] + [
             {"question": ["Dan", "Fay"], "source": name} for name in ("told 3", "told 4", "told 5")]
-        real, pair = index_module.links, index_module._pair
+        real, pairs = index_module.links, index_module._pairs
 
         def run(name):
             path = str(Path(self.folder) / f"fault {name}")
@@ -753,7 +887,7 @@ class SameWithAndWithout(unittest.TestCase):
         faults = {sort: [mock.patch.object(module, "links", lambda *a, sort=sort: [w for w in real(*a) if w[0] != sort])
                          for module in (index_module, world_module)]
                   for sort in ("show", "content", "note")}
-        faults["challenge"] = [mock.patch.object(index_module, "_pair", lambda p: None if "refutes" in p else pair(p))]
+        faults["challenge"] = [mock.patch.object(index_module, "_pairs", lambda p: [] if "refutes" in p else pairs(p))]
         faults["origins"] = [mock.patch.object(index_module.Index, "file_origins", lambda *_: None)]
         faults["dependents"] = [mock.patch.object(index_module.Near, "reach_what_rests_on_it", lambda *_: None)]
         for name, patches in faults.items():

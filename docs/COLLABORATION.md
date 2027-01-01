@@ -12,7 +12,7 @@ Each lane can be developed, tested and reviewed on its own. The dependency rule 
 |---|---|---|---|---|
 | Reader boundary | [reader.py](../core/orchestration/reader.py) | [ReaderPort](specifications/reader-port.md) | [test_reader.py](../tests/unit/test_reader.py) | standard library |
 | World journal | [world.py](../core/orchestration/world.py) | Stable key plus digest, [design 3.0](V3.md) | [test_world.py](../tests/integration/test_world.py), [test_world_roots.py](../tests/integration/test_world_roots.py) | index |
-| Shape of a record | [shape.py](../core/orchestration/shape.py) | One check for storing and reading. A wrong shape supports nothing and is named | [test_unusual_payload.py](../tests/integration/test_unusual_payload.py) | standard library |
+| Shape of a record | [shape.py](../core/orchestration/shape.py) | One check for storing and reading. A wrong shape supports nothing and is named. A damaged doubt still holds its rule | [test_unusual_payload.py](../tests/integration/test_unusual_payload.py) | standard library |
 | Index of the world journal | [index.py](../core/orchestration/index.py) | Derived lookup tables. Every answer is the same without them | [test_world_index.py](../tests/integration/test_world_index.py) | standard library |
 | Exchange | [exchange.py](../core/orchestration/exchange.py) | Data-only records, withdrawal floors | [test_exchange.py](../tests/integration/test_exchange.py) | world |
 | Learning | [learning.py](../core/orchestration/learning.py) | Diagnose before asking, teacher budget 0 | [test_v3_service.py](../tests/integration/test_v3_service.py) | world |

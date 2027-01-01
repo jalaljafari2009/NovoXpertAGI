@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from itertools import combinations
 
-from .shape import is_rule, records as records_of
+from .shape import damaged_doubts, doubt_origins, is_rule, records as records_of
 from .world import Key, World
 
 RULE = "novoxpert.composition-rule/1"
@@ -114,12 +114,19 @@ def live_challenges(world: World, owner, scope) -> list:
 def held_rules(world: World, owner, scope) -> dict:
     """The stored rules under doubt, in the form of ``stored_rules``. Nothing may rest on them.
 
+    A challenge or refutation of a wrong shape counts here too, if it still names its rule. It does not
+    help to make a new refutation, because that needs two people and their origins.
+
     One challenge holds a provisional rule. One of ``firm_rules`` needs a refutation, which is
     two independent challenges.
     """
     sure, out = firm_rules(world, owner, scope), {}
-    refuted = _paired(world, owner, scope, REFUTATION, "refutes")
-    challenged = {tuple(r["payload"]["refutes"]) for r in live_challenges(world, owner, scope)}
+    evidence = world.evidence(owner, scope)
+    fallen = {*evidence["revoked"], *evidence["held"]}
+    damaged = {schema: {tuple(r["payload"]["refutes"]) for r in damaged_doubts(world, owner, scope, schema)
+                        if not fallen & set(doubt_origins(r["payload"]))} for schema in (REFUTATION, CHALLENGE)}
+    refuted = _paired(world, owner, scope, REFUTATION, "refutes") | damaged[REFUTATION]
+    challenged = {tuple(r["payload"]["refutes"]) for r in live_challenges(world, owner, scope)} | damaged[CHALLENGE]
     for pair, results in stored_rules(world, owner, scope).items():
         for result, key in results.items():
             if (*pair, result) in (refuted if (*pair, result) in sure else challenged):
