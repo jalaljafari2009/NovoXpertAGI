@@ -41,10 +41,15 @@ Contradictions (schema v6). One record name and revision stands for one content:
 what it was made from. A second one is kept in ``contents`` with its origins, and the record is
 ``disputed`` while two of them stand. What was made from it is ``on_hold``, also later, because
 nobody knows which content was used. What rests on an origin with two texts is ``on_hold`` too.
+
+Speed. Every query below is written for the whole journal. ``near`` opens a slice of it, chosen
+with the lookup tables of index.py, and the same queries then see those records only. A query
+that must not be narrowed says ``main.records``, or ``self._all(whole=True)`` for every content.
+Each write opens the slice that it needs.
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from functools import wraps
 from hashlib import sha256
@@ -52,6 +57,8 @@ from itertools import product
 import json
 from math import prod
 import sqlite3
+
+from .index import Index, NoIndex, line_of, links
 
 SCHEMA = "novoxpert.world.v1"
 ROOTED_SCHEMA = "novoxpert.world.v2"
@@ -119,7 +126,7 @@ CREATE TABLE IF NOT EXISTS late (key TEXT NOT NULL, digest TEXT NOT NULL, owner 
 # Every content of a record name after the first one. Its key is that of the record with a digest behind it.
 _COLUMNS = "key, owner, origin, source_schema, lineage, revision, kind, scope, state, digest, payload, provenance, generation"
 _CONTENTS_TABLE = """
-CREATE TABLE IF NOT EXISTS contents (key TEXT PRIMARY KEY, owner TEXT NOT NULL, origin TEXT NOT NULL,
+CREATE TABLE IF NOT EXISTS main.contents (key TEXT PRIMARY KEY, owner TEXT NOT NULL, origin TEXT NOT NULL,
                        source_schema TEXT NOT NULL, lineage TEXT NOT NULL, revision INTEGER NOT NULL,
                        kind TEXT NOT NULL, scope TEXT NOT NULL, state TEXT NOT NULL, digest TEXT NOT NULL,
                        payload TEXT NOT NULL, provenance TEXT NOT NULL, generation INTEGER NOT NULL, name TEXT NOT NULL)
@@ -250,7 +257,7 @@ def _remembered(work):
     def once(self, *args):
         if self._memory is None:
             return work(self, *args)
-        name = work.__name__, args
+        name = work.__name__, args, self._index.stamp            # Another slice shows something else.
         if name not in self._memory:
             self._memory[name] = work(self, *args)
         return self._memory[name]
@@ -271,6 +278,17 @@ def _one_answer(work):
     return answer
 
 
+def _about_its_key(work):
+    """With several contents, a record can only be understood with everything that decides about it."""
+    @wraps(work)
+    def answer(self, key, *args, **kwargs):
+        if not self._several_possible():
+            return work(self, key, *args, **kwargs)
+        with self._about(key):
+            return work(self, key, *args, **kwargs)
+    return answer
+
+
 class World:
     """One private SQLite file. Each write is one serialized transaction."""
 
@@ -279,6 +297,8 @@ class World:
     def __init__(self, path, *, timeout=30.0):
         self._db = sqlite3.connect(str(path), timeout=timeout, isolation_level=None)
         self._before_commit = None  # Fault injection for tests only.
+        self._whole = None           # The kind of transaction that a whole command runs in.
+        self._index = Index(self._db)
         try:
             self._open()
         except sqlite3.DatabaseError as exc:
@@ -315,22 +335,125 @@ class World:
         self.close()
 
     def copy(self) -> World:
-        """The same content in memory, to see what a change would do. The file stays as it is."""
+        """The same content in memory, to see what a change would do."""
+        return self.snapshot()
+
+    def snapshot(self) -> World:
+        """The content of this moment in memory. The file stays as it is.
+
+        While a slice is open, only the slice is copied, with all withdrawals and releases.
+        """
         out = _Trial(":memory:")
-        self._db.backup(out._db)
+        if self._index.sliced or isinstance(self._index, NoIndex):
+            out._index = NoIndex()
+        if not self._index.sliced:
+            self._db.backup(out._db)
+            return out
+        out._db.execute("BEGIN")
+        for name, statement in self._db.execute(
+                "SELECT name, sql FROM main.sqlite_master WHERE type='table' AND sql IS NOT NULL").fetchall():
+            if name.startswith(("ix_", "sqlite_")):
+                continue
+            out._db.execute(f"DROP TABLE IF EXISTS {name}")
+            out._db.execute(statement)
+            found = self._db.execute(f"SELECT * FROM {name}" + (
+                " WHERE key IN (SELECT key FROM temp.ix_near)" if name == "made_from" else ""))
+            out._db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(found.description))})", found)
+        out._db.execute("COMMIT")
         return out
+
+    @property
+    def crowded(self):
+        """How many records of an unknown form made the last request read the whole journal, or None."""
+        return self._index.crowded
+
+    @contextmanager
+    def one_state(self, writes=False):
+        """Every read in the block sees the same state, whatever other processes do meanwhile.
+
+        A reader lets other readers in, and a writer waits for its end before it commits. With
+        ``writes`` other writers wait from the start, so what was read still holds when it is
+        written about. If the block raises, nothing of it is stored. So do not catch an error of the
+        journal inside the block and go on: the half that was done would then be stored.
+        """
+        if self._whole:
+            raise WorldError("A command has one state")
+        self._db.execute("BEGIN IMMEDIATE" if writes else "BEGIN")
+        self._whole = "write" if writes else "read"
+        try:
+            yield
+            self._whole = None
+            self._db.execute("COMMIT")
+        except BaseException:
+            self._whole = None
+            self._db.execute("ROLLBACK")
+            self._index.ended(False)
+            raise
 
     @contextmanager
     def _transaction(self, hook=True):
+        if self._whole == "read":
+            raise WorldError("This block only reads")
+        if self._whole:                       # one_state() begins, commits and takes back.
+            yield from self._changes(hook)
+            self._index.ended(True)
+            return
         self._db.execute("BEGIN IMMEDIATE")
         try:
-            yield
-            if hook and self._before_commit is not None:
-                self._before_commit()
+            yield from self._changes(hook)
             self._db.execute("COMMIT")
         except BaseException:
             self._db.execute("ROLLBACK")
+            self._index.ended(False)
             raise
+        self._index.ended(True)
+
+    def _changes(self, hook):
+        if hook and self._index.begin():         # Built just now. The holds of an old journal are marked once.
+            for owner, in self._db.execute("SELECT DISTINCT owner FROM main.records").fetchall():
+                self._mark_holds(owner)
+        yield
+        if hook:
+            self._index.finish()
+            if self._before_commit is not None:
+                self._before_commit()
+
+    # The slice ---------------------------------------------------------------
+    @contextmanager
+    def near(self, owner, scope, fill):
+        """Run the block on the records that ``fill(near)`` reaches, and all that decides about them.
+
+        ``fill`` gets a ``Near`` of index.py. It must reach everything that the block asks about.
+        Without a current index the block reads the whole journal and gives the same result. The
+        value of the ``with`` says whether there is a slice.
+        """
+        opened = self._index.open(owner, scope, fill)
+        try:
+            yield self._index.sliced
+        finally:
+            if opened:
+                self._index.close()
+
+    def _reach(self, owner, scope, *wanted):
+        return self.near(owner, scope, lambda near: near.reach(wanted))
+
+    def _about(self, key):
+        """A slice with everything that decides about one record, by key text."""
+        line = line_of(key)
+        self._index.fresh()
+        return nullcontext() if line is None or self._index.has(key) else self._reach(json.loads(key)[0], None, ("line", line))
+
+    def _reach_new(self, key, kind, scope, payload, origins):
+        """A slice with everything that decides about a record that is about to get these origins."""
+        content = origins["content"] or (digest(payload) if kind == "observation" else None)
+        root = [] if origins["root"] is None else [[origins["root"]]]
+        wanted = [*links(key.text, payload, content, [*root, *origins["clauses"]]),
+                  *(("line", line_of(k)) for k in origins["upstream"])]
+
+        def fill(near):
+            near.expect(key.text, payload)
+            near.reach(wanted)
+        return self.near(key.owner, scope, fill)
 
     def _bump(self):
         generation = int(self._db.execute(
@@ -352,7 +475,7 @@ class World:
             "SELECT revision FROM floors WHERE owner=? AND origin=? AND lineage=?",
             (key.owner, key.store, lineage)).fetchone()
         withdrawn = floor is not None and key.revision <= floor[0]
-        row = self._db.execute("SELECT digest, kind, scope FROM records WHERE key=?", (text,)).fetchone()
+        row = self._db.execute("SELECT digest, kind, scope FROM main.records WHERE key=?", (text,)).fetchone()
         if row:
             same = row == (value, kind, scope)
             if not same and plain and any(what == [value, kind, scope] for _, *what in self._contents(text)):
@@ -363,9 +486,10 @@ class World:
                 self._keep(key, kind, scope, payload, provenance, state, digest([value, kind, scope]), generation)
             return Admitted("withdrawn" if withdrawn else "already_seen" if same else "conflict", text)
         self._db.execute(
-            "INSERT INTO records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO main.records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (text, key.owner, key.store, key.schema, lineage, key.revision, kind, scope,
              state, value, canonical(payload), canonical(provenance), generation))
+        self._index.file(text, key.owner, scope, lineage, kind, payload)
         # Stored in any case, so that a copy of it is found whatever came first.
         return Admitted("withdrawn" if withdrawn else "imported", text)
 
@@ -377,33 +501,42 @@ class World:
 
     def _contents(self, name):
         """(key, digest, kind, scope) of every stored content of one record name, the first one too."""
-        return self._db.execute(f"SELECT key, digest, kind, scope FROM {self._all()} WHERE key=?1" + (
-            " OR key IN (SELECT key FROM contents WHERE name=?1)" if self._has("contents") else ""), (name,)).fetchall()
+        return self._db.execute(f"SELECT key, digest, kind, scope FROM {self._all(True)} WHERE key=?1" + (
+            " OR key IN (SELECT key FROM main.contents WHERE name=?1)" if self._has("contents") else ""), (name,)).fetchall()
 
     def _keep(self, key, kind, scope, payload, provenance, state, mark, generation) -> str:
         """Store one more content of a record name. Return its key."""
         text = canonical([*json.loads(key.text), mark])
         self._db.execute(_CONTENTS_TABLE)
-        self._db.execute(f"INSERT OR IGNORE INTO contents ({_COLUMNS}, name) VALUES ({', '.join('?' * 14)})", (
-            text, key.owner, key.store, key.schema, key.store + "/" + key.record, key.revision, kind, scope, state,
-            digest(payload), canonical(payload), canonical(provenance), generation, key.text))
+        lineage = key.store + "/" + key.record
+        if self._db.execute(f"INSERT OR IGNORE INTO main.contents ({_COLUMNS}, name) VALUES ({', '.join('?' * 14)})", (
+                text, key.owner, key.store, key.schema, lineage, key.revision, kind, scope, state,
+                digest(payload), canonical(payload), canonical(provenance), generation, key.text)).rowcount:
+            self._index.file(text, key.owner, scope, lineage, kind, payload)
         return text
 
     @_remembered
-    def _all(self):
-        """The table of every stored content: ``records`` holds the first one of each name."""
-        return "records" if not self._has("contents") else (
-            f"(SELECT {_COLUMNS} FROM records UNION ALL SELECT {_COLUMNS} FROM contents)")
+    def _all(self, whole=False):
+        """The table of every stored content: ``records`` holds the first one of each name. whole: also outside the slice."""
+        at = "main." if whole else ""
+        return at + "records" if not self._has("contents") else (
+            f"(SELECT {_COLUMNS} FROM {at}records UNION ALL SELECT {_COLUMNS} FROM {at}contents)")
 
     def admit(self, key: Key, kind, scope, payload, provenance, state="proposed") -> Admitted:
         """Admit one record. Provenance names the reader, verifier and policy versions."""
         self._check_provenance(key, provenance)
+        bare = dict(root=None, upstream=[], clauses=[], content=None)
         with self._transaction():
+            if self._index.sliced:                    # The caller reads on after this write.
+                with self._reach_new(key, kind, scope, payload, bare):
+                    pass
             generation = self._bump()
             if key.revision <= self._meant(key):
                 return self._set_apart(key, kind, scope, payload, provenance, state)
             admitted = self._admit(key, kind, scope, payload, provenance, state, generation)
-            self._mark_contradictions(key.owner)
+            if self.rooted and not self._at_least(CONTRADICTED_SCHEMA):
+                with self._about(key.text):
+                    self._mark_contradictions(key.owner)
             return self._unless_taken_back(admitted, key.owner)
 
     def _meant(self, key):
@@ -441,7 +574,10 @@ class World:
 
     def _unless_taken_back(self, admitted, owner):
         """Stored in any case, so that the state does not depend on the order of arrival."""
-        gone = admitted.outcome == "imported" and admitted.key in self._taken_back(owner)
+        if admitted.outcome != "imported":
+            return admitted
+        with self._reach(owner, None, ("line", line_of(admitted.key))):
+            gone = admitted.key in self._taken_back(owner)
         return Admitted("withdrawn", admitted.key) if gone else admitted
 
     def quarantine(self, key: Key, payload, reason):
@@ -455,16 +591,17 @@ class World:
         """Mark a proposal supported, citing a different, already admitted record."""
         with self._transaction():
             rows = {r[0]: r for r in self._db.execute(
-                "SELECT key, origin, state FROM records WHERE key IN (?, ?)",
+                "SELECT key, origin, state FROM main.records WHERE key IN (?, ?)",
                 (key.text, evidence_key.text))}
             if key.text not in rows or evidence_key.text not in rows:
                 raise WorldError("Both records must be admitted")
             if rows[evidence_key.text][1] == rows[key.text][1]:
                 raise WorldError("Promotion needs evidence from an independent origin")
             self._bump()
-            content = self._content_of(key.text)               # What a person sees, and not the others under this name.
+            with self._about(key.text):
+                content = self._content_of(key.text)           # What a person sees, and not the others under this name.
             for table in ("records", "contents")[:1 + self._has("contents")]:
-                self._db.execute(f"UPDATE {table} SET state='supported' WHERE key=?", (content,))
+                self._db.execute(f"UPDATE main.{table} SET state='supported' WHERE key=?", (content,))
 
     def withdraw(self, owner, origin, lineage, revision, *, by=None) -> Withdrawn | TakenBack:
         """Revoke one lineage through a revision. Return the keys that became inactive.
@@ -488,7 +625,7 @@ class World:
     def _floor(self, owner, origin, lineage, revision, source):
         _text(lineage, "lineage")
         others = {}
-        with self._transaction():
+        with self._transaction(), self._reach(owner, None, ("line", lineage)):
             self._bump()
             # Before the early return: a name that was only removed can still be withdrawn later.
             if source:
@@ -525,15 +662,16 @@ class World:
 
     def latest(self, owner, origin, lineage) -> int:
         """Highest revision ever stored or withdrawn for one lineage, 0 when there is none."""
-        return self._db.execute(
-            "SELECT MAX(COALESCE((SELECT MAX(revision) FROM records WHERE owner=?1 AND origin=?2 "
-            "AND lineage=?3), 0), COALESCE((SELECT revision FROM floors WHERE owner=?1 AND origin=?2 "
-            "AND lineage=?3), 0))", (owner, origin, lineage)).fetchone()[0]
+        with self._reach(owner, None, ("line", lineage)):
+            return self._db.execute(
+                "SELECT MAX(COALESCE((SELECT MAX(revision) FROM records WHERE owner=?1 AND origin=?2 "
+                "AND lineage=?3), 0), COALESCE((SELECT revision FROM floors WHERE owner=?1 AND origin=?2 "
+                "AND lineage=?3), 0))", (owner, origin, lineage)).fetchone()[0]
 
     @_one_answer
     def _content_of(self, key) -> str:
         """The key of the content that a record name stands for: the one that is shown, otherwise always the same one."""
-        if not self._has("contents") or not self._db.execute("SELECT 1 FROM contents WHERE name=?", (key,)).fetchone():
+        if not self._has("contents") or not self._db.execute("SELECT 1 FROM main.contents WHERE name=?", (key,)).fetchone():
             return key
         owner = json.loads(key)[0]
         return self._project(owner)[2].get(key) or self._contradicted(owner)[key].contents[0]
@@ -544,20 +682,22 @@ class World:
         shown = self._content_of(key)
         return key if shown != key and self._in_dispute(json.loads(key)[0]).get(key) else shown
 
+    @_about_its_key
     @_one_answer
     def provenance(self, key, to_bind=False) -> dict:
         """The provenance stored with one record, by key text. Empty when there is no such record.
 
         to_bind: that of the content that ``bind`` takes, if several contents came under this name.
         """
-        row = self._db.execute(f"SELECT provenance FROM {self._all()} WHERE key=?",
+        row = self._db.execute(f"SELECT provenance FROM {self._all(True)} WHERE key=?",
                                ((self._to_bind if to_bind else self._content_of)(key),)).fetchone()
         return json.loads(row[0]) if row else {}
 
+    @_about_its_key
     @_one_answer
     def payload(self, key) -> dict:
         """What one stored record says, by key text, also after a withdrawal. For names, not as evidence."""
-        row = self._db.execute(f"SELECT payload FROM {self._all()} WHERE key=?", (self._content_of(key),)).fetchone()
+        row = self._db.execute(f"SELECT payload FROM {self._all(True)} WHERE key=?", (self._content_of(key),)).fetchone()
         return json.loads(row[0]) if row else {}
 
     # Evidence roots ----------------------------------------------------------
@@ -592,6 +732,7 @@ class World:
             "AND r.origin=? AND r.lineage=? AND r.revision<=? AND b.original=1",
             (owner, origin, lineage, revision))})
 
+    @_about_its_key
     @_one_answer
     def bound_to(self, key) -> list[list[str]]:
         """The support sets of one record, by key text. Empty when it is not bound.
@@ -599,7 +740,7 @@ class World:
         If it was made from contents with different origins, one set with all of them: it may rest on each.
         """
         key = self._content_of(key)
-        row = self.rooted and self._db.execute("SELECT clauses FROM bindings WHERE key=?", (key,)).fetchone()
+        row = self.rooted and self._db.execute("SELECT clauses FROM main.bindings WHERE key=?", (key,)).fetchone()
         traced = row and self._traced(json.loads(key)[0]).get(key)
         if traced and (traced.origins or traced.roots):
             return json.loads(traced.origins) if traced.origins else [sorted(traced.roots)]
@@ -629,7 +770,7 @@ class World:
             _text(value, label)
         if by is not None:
             return self._take_back(owner, by, ["root", scope, root], 0)
-        with self._transaction():
+        with self._transaction(), self._reach(owner, scope, ("show", root)):
             self._revoke(owner, scope, root, reason)
             self._mark_holds(owner)
 
@@ -718,6 +859,11 @@ class World:
             self._enable(TRACED_SCHEMA)
         self._mark_contradictions(owner)
 
+    def _several_possible(self):
+        """Not if nothing was ever set aside, which is quick to see."""
+        return self.rooted and any(self._db.execute(query).fetchone() for query in (
+            "SELECT 1 FROM quarantine LIMIT 1", "SELECT 1 FROM pending LIMIT 1"))
+
     # Contents that contradict each other -------------------------------------------------
     def _mark_contradictions(self, owner):
         """Older code would count what was made from a record with several contents."""
@@ -732,7 +878,8 @@ class World:
             for key, name in self._db.execute("SELECT key, name FROM contents WHERE owner=?", (owner,)):
                 known.setdefault(name, []).append(key)
         for key, value in self._db.execute(
-                "SELECT q.key, q.digest FROM quarantine q JOIN records r ON r.key=q.key "
+                "SELECT q.key, q.digest FROM " + ("records r CROSS JOIN quarantine q" if self._index.sliced else
+                                                  "quarantine q CROSS JOIN records r") + " ON r.key=q.key "
                 "WHERE r.owner=? AND q.reason IN ('conflict', 'binding_conflict')", (owner,)):
             noted.setdefault(key, set()).add(value)
         if self.rooted:
@@ -764,7 +911,7 @@ class World:
     def _bound_as(self, key):
         """((original, quorum, content, support sets), what it was made from) of one content. None: it is not bound."""
         row = self.rooted and self._db.execute(
-            "SELECT original, quorum, content, clauses FROM bindings WHERE key=?", (key,)).fetchone()
+            "SELECT original, quorum, content, clauses FROM main.bindings WHERE key=?", (key,)).fetchone()
         return (row, [source for source, in self._db.execute("SELECT source FROM made_from WHERE key=? ORDER BY source", (key,))]
                 if self._has("made_from") else []) if row else None
 
@@ -985,8 +1132,8 @@ class World:
             if source in first or source in waiting:
                 for key in several[source].contents if source in several else (source,):
                     scope, value, original = self._db.execute(
-                        f"SELECT r.scope, r.digest, b.original FROM {self._all()} r LEFT JOIN bindings b ON b.key=r.key "
-                        "WHERE r.key=?", (key,)).fetchone()
+                        f"SELECT r.scope, r.digest, b.original FROM {self._all(True)} r LEFT JOIN main.bindings b "
+                        "ON b.key=r.key WHERE r.key=?", (key,)).fetchone()
                     rests_on = origins(key, original)
                     says[key] = [other for other in same.get((scope, value), ())
                                  if rests_on and origins(other, original) == rests_on]
@@ -1078,7 +1225,8 @@ class World:
         _text(by, "name of the caller")
         kind, place, name = target
         _text(name, "root" if kind == "root" else "lineage")
-        with self._transaction():
+        with self._transaction(), self._reach(
+                owner, place if kind == "root" else None, ("show" if kind == "root" else "line", name)):
             generation = self._bump()
             self._enable(SUPPLIED_SCHEMA)
             self._db.execute(
@@ -1122,6 +1270,7 @@ class World:
 
     def originals(self, owner, scope) -> list[dict]:
         """Every stored original observation of one scope, the withdrawn ones too. For names, not as evidence."""
+        self._index.fresh()
         return [{"key": canonical(json.loads(key)[:5]), "supplier": _supplier(p), "root": json.loads(c)[0][0],
                  "payload": json.loads(payload)}
                 for key, p, payload, c in (self._db.execute(
@@ -1181,11 +1330,11 @@ class World:
             parts, contents = [], []
             for key in upstream:
                 row = self._db.execute(
-                    "SELECT b.clauses, b.content, r.scope, r.owner, b.quorum FROM bindings b JOIN records r "
+                    "SELECT b.clauses, b.content, r.scope, r.owner, b.quorum FROM main.bindings b JOIN main.records r "
                     "ON r.key=b.key WHERE b.key=?", (key,)).fetchone()
                 if row is None and self._has("contents"):               # Only another content of this name has origins.
                     row = self._db.execute(
-                        "SELECT b.clauses, b.content, r.scope, r.owner, b.quorum FROM bindings b JOIN contents r "
+                        "SELECT b.clauses, b.content, r.scope, r.owner, b.quorum FROM main.bindings b JOIN main.contents r "
                         "ON r.key=b.key WHERE r.name=? ORDER BY r.key", (key,)).fetchone()
                 if row is None or row[2] != scope or row[3] != owner:
                     return None
@@ -1225,7 +1374,10 @@ class World:
 
     def _attach(self, key, owner, row, upstream, generation):
         """Store the origins of one content. They never change."""
-        self._db.execute("INSERT INTO bindings VALUES (?, ?, ?, ?, ?, ?)", (key, *row, generation))
+        self._db.execute("INSERT INTO main.bindings VALUES (?, ?, ?, ?, ?, ?)", (key, *row, generation))
+        scope, lineage, kind, value = self._db.execute(
+            f"SELECT scope, lineage, kind, digest FROM {self._all(True)} WHERE key=?", (key,)).fetchone()
+        self._index.file_origins(key, owner, scope, lineage, kind, row[0], row[2], json.loads(row[3]), value, upstream)
         if upstream:
             self._db.execute(_MADE_TABLE)
             self._db.executemany("INSERT INTO made_from VALUES (?, ?)", [(key, source) for source in sorted(set(upstream))])
@@ -1263,7 +1415,7 @@ class World:
                 self._attach(other, key.owner, row, origins["upstream"], generation)
                 return True
         mark = digest([value, kind, scope, row, sorted(set(origins["upstream"]))])
-        if self._db.execute("SELECT 1 FROM records WHERE key=? AND digest=?", (key.text, value)).fetchone():
+        if self._db.execute("SELECT 1 FROM main.records WHERE key=? AND digest=?", (key.text, value)).fetchone():
             self._note_conflict(key.text, mark, generation)      # Another payload is noted with its own digest.
         kept = self._keep(key, kind, scope, payload, provenance, state, mark, generation)
         self._attach(kept, key.owner, row, origins["upstream"], generation)
@@ -1284,7 +1436,7 @@ class World:
         upstream = sorted({k.text if isinstance(k, Key) else k for k in upstream})
         origins = dict(root=root, upstream=upstream, clauses=sorted(sorted(set(c)) for c in clauses), quorum=quorum,
                        content=None if content is None else digest(content))
-        with self._transaction():
+        with self._transaction(), self._reach_new(key, kind, scope, payload, origins):
             generation = self._bump()
             if key.revision <= self._meant(key):
                 return self._set_apart(key, kind, scope, payload, provenance, state, origins)
@@ -1327,7 +1479,7 @@ class World:
         admitted, value = self._admit(key, kind, scope, payload, provenance, state, generation, plain=False), digest(payload)
         done = lambda outcome, waits=False: self._db.execute("RELEASE evidence") and (Admitted(outcome, key.text), waits)
         first = (value, kind, scope) == self._db.execute(
-            "SELECT digest, kind, scope FROM records WHERE key=?", (key.text,)).fetchone()
+            "SELECT digest, kind, scope FROM main.records WHERE key=?", (key.text,)).fetchone()
         if first and admitted.outcome == "already_seen" and self._bound_as(key.text) is None and not any(
                 self._bound_as(other) for other, *_ in self._contents(key.text)):
             return done("unresolved", True)                 # an old record is bound through bind() only
@@ -1359,8 +1511,9 @@ class World:
                     "SELECT key, digest, body FROM pending WHERE owner=? AND scope=? ORDER BY key, digest",
                     (owner, scope)).fetchall():
                 kind, payload, provenance, state, origins = json.loads(body)
-                _, waits = self._admit_bound(Key(*json.loads(text)), kind, scope, payload, provenance, state,
-                                             origins, generation)
+                key = Key(*json.loads(text))
+                with self._reach_new(key, kind, scope, payload, origins):
+                    _, waits = self._admit_bound(key, kind, scope, payload, provenance, state, origins, generation)
                 if not waits:
                     self._db.execute("DELETE FROM pending WHERE key=? AND digest=?", (text, value))
                     if not any(digest(json.loads(other)[1]) == digest(payload) for other, in self._db.execute(
@@ -1375,23 +1528,24 @@ class World:
         If several contents came under this name, these are the origins of the last one that is left,
         and of the one that came first as long as they contradict each other.
         """
-        with self._transaction():
+        origins = dict(root=root, upstream=[k.text if isinstance(k, Key) else k for k in upstream], clauses=clauses,
+                       quorum=quorum, content=None if content is None else digest(content))
+        with self._transaction(), self._about(key.text):
             self._enable(ROOTED_SCHEMA)
             content_key = self._to_bind(key.text)
             row = self._db.execute(
-                f"SELECT owner, scope, kind, digest, payload, provenance, state FROM {self._all()} WHERE key=?",
+                f"SELECT owner, scope, kind, digest, payload, provenance, state FROM {self._all(True)} WHERE key=?",
                 (content_key,)).fetchone()
             if row is None:
                 raise WorldError("Unknown record")
-            generation = self._bump()
-            origins = dict(root=root, upstream=[k.text if isinstance(k, Key) else k for k in upstream], clauses=clauses,
-                           quorum=quorum, content=None if content is None else digest(content))
-            outcome = self._bind(content_key, *row[:4], generation=generation, **origins)
-            if outcome == "conflict":
-                self._further(key, row[2], row[1], json.loads(row[4]), json.loads(row[5]), row[6], origins, generation)
-            if outcome in ("bound", "conflict"):
-                self._settle(row[0], row[1], generation)
-                self._mark_holds(row[0])
+            with self._reach_new(key, row[2], row[1], json.loads(row[4]), origins):
+                generation = self._bump()
+                outcome = self._bind(content_key, *row[:4], generation=generation, **origins)
+                if outcome == "conflict":
+                    self._further(key, row[2], row[1], json.loads(row[4]), json.loads(row[5]), row[6], origins, generation)
+                if outcome in ("bound", "conflict"):
+                    self._settle(row[0], row[1], generation)
+                    self._mark_holds(row[0])
             return outcome
 
     def _floors(self, owner):
@@ -1473,6 +1627,7 @@ class World:
         held: the origins on hold, each with the withdrawn origins of equal content and who withdrew
         them. released: the origins that the owner let count again, with the name and the reason.
         """
+        self._index.fresh()
         if not self.rooted:
             return {"active": {}, "disputed": [], "revoked": [], "held": {}, "released": {}, "unbound": [
                 r["key"] for r in self.project(owner, scope)["records"]]}
@@ -1495,6 +1650,7 @@ class World:
     # Projection ------------------------------------------------------------
     def project(self, owner, scope=None) -> dict:
         """Rebuild the active state: highest live revision per lineage, above floors."""
+        self._index.fresh()
         records, conflicts, _ = self._project(owner, scope)
         return {"records": records, "conflicts": conflicts}
 
@@ -1579,7 +1735,7 @@ class World:
         return digest(self.project(owner, scope))
 
     def counts(self):
-        return {"records": self._db.execute("SELECT COUNT(*) FROM records").fetchone()[0],
+        return {"records": self._db.execute("SELECT COUNT(*) FROM main.records").fetchone()[0],
                 "quarantine": self._db.execute("SELECT COUNT(*) FROM quarantine").fetchone()[0],
                 "floors": self._db.execute("SELECT COUNT(*) FROM floors").fetchone()[0]}
 
@@ -1649,7 +1805,7 @@ class World:
         old representation and stay preserved and flagged in this sidecar.
         """
         rows = self._db.execute(
-            "SELECT source_schema, COUNT(*) FROM records WHERE owner=? GROUP BY source_schema",
+            "SELECT source_schema, COUNT(*) FROM main.records WHERE owner=? GROUP BY source_schema",
             (owner,)).fetchall()
         compatible = sum(n for s, n in rows if s == LEGACY_SCHEMA)
         preserved = sum(n for s, n in rows if s != LEGACY_SCHEMA)
@@ -1669,7 +1825,7 @@ class _Trial(World):
             return work(*args)
         if self._at != self._db.total_changes:
             self._known, self._at = {}, self._db.total_changes
-        name = work.__name__, args
+        name = work.__name__, args, self._index.sliced       # A slice shows less.
         if name not in self._known:
             self._known[name] = work(*args)
         return self._known[name]

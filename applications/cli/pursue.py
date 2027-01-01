@@ -20,6 +20,7 @@ from adapters.readers.world_bridge import relations
 from core.orchestration.composition import rules
 from core.orchestration.model import Skill, View
 from core.orchestration.planning import decide
+from core.orchestration.shape import records as records_of
 from core.orchestration.world import Key, digest
 from .draft import draft
 
@@ -66,10 +67,13 @@ def _lost(rests_on, world, owner, scope, live_relations):
 
 
 def pursue(world, owner, scope, request, answered):
-    """Take one step. ``answered`` is what ``ask`` says about the same question."""
+    """Take one step. ``answered`` is what ``ask`` says about the same question.
+
+    Runs inside ``world.one_state(writes=True)`` together with that ``ask``, so nothing changes in between.
+    """
     source, budget = request.get("source"), request["budget"]
     record = digest([scope, *request["question"], source])[:32]
-    records = {r["key"]: r for r in world.project(owner, scope)["records"]}
+    records = {r["key"]: r for r in records_of(world, owner, scope)}
     last, revision = next(((r["payload"], r["revision"]) for r in records.values()
                            if r["origin"] == STORE and json.loads(r["key"])[3] == record), (NEW, 0))
     out = {"ok": True, "question": request["question"], "source": source, "budget": budget}
@@ -80,9 +84,6 @@ def pursue(world, owner, scope, request, answered):
     table = rules(world, owner, scope)
     still_open = [pair for pair in last["open"] if tuple(pair) not in table]
     drafted = draft(world, owner, scope, request, [tuple(p) for p in still_open])
-    changed = dict(out, ok=False, status="refused", reason="goal_changed_meanwhile", spent=last["spent"])
-    if answered["status"] in ("missing", "held") and drafted["status"] not in ("drafted", "no_single_rule"):
-        return changed                                      # The graph moved between the two readings.
     pair = drafted.get("missing_rule")
     status, reason, units = _plan(answered, drafted, pair in still_open, budget - last["spent"])
     now = dict(NEW, status=status, reason=reason, asked=pair, open=still_open, spent=last["spent"] + units)
@@ -105,11 +106,8 @@ def pursue(world, owner, scope, request, answered):
             fallen = {"relation": last["answer"], "lost": _lost(last["rests_on"], world, owner, scope, live)}
         kept = dict(now, schema=SCHEMA, question=request["question"], source=source, budget=budget,
                     fallen=_still_told(fallen, now, last))
-        # The revision after the one that was read. A call that came in between holds it already.
-        stored = world.admit(Key(owner, STORE, SCHEMA, record, revision + 1), "decision", scope, kept,
+        world.admit(Key(owner, STORE, SCHEMA, record, revision + 1), "decision", scope, kept,
                              {"provider": "local-planner"}, "proposed")
-        if stored.outcome == "conflict":                    # Another call took a different step meanwhile.
-            return changed
     out.update(status=status, spent=kept["spent"], **_told(kept))
     if status == "done":
         return dict(out, relation=answered["relation"], facts=answered["facts"], rules=answered["rules"],

@@ -4,8 +4,11 @@
 A stub worker stands in for a local install. Stories, people and rules are invented.
 Nothing here runs or measures ERGT.
 """
+from contextlib import closing
 from pathlib import Path
+import sqlite3
 import sys
+import threading
 import unittest
 from unittest import mock
 
@@ -237,50 +240,60 @@ class Pursue(unittest.TestCase):
         self.assertEqual(self.brief(self.pursue())[::2], ("asked", 1))
 
     # Around the edges ----------------------------------------------------------
+    def beside(self, op, **fields):
+        """One step of the goal. In its middle another command starts, which has to wait for its end."""
+        from applications.cli import pursue
+        self.story("asked", ASKED)
+        draft, late = pursue.draft, []
+
+        def slow(*args):
+            if not late:
+                late.append(threading.Thread(target=lambda: late.append(self.direct(op, **fields))))
+                late[0].start()
+                late[0].join(.3)
+                self.assertTrue(late[0].is_alive())
+            return draft(*args)
+        with mock.patch.object(pursue, "draft", slow):
+            mine = self.direct("pursue", question=["Dan", "Fred"], budget=2)
+        late[0].join()
+        return mine, late[1]
+
     def test_two_writers_never_charge_one_question_twice(self):
-        self.story("asked", ASKED)
-        admit = World.admit
-
-        def late(world, *args, **more):                        # another process takes the same step first
-            with mock.patch.object(World, "admit", admit):
-                other.append(self.direct("pursue", question=["Dan", "Fred"], budget=self.other_budget))
-            return admit(world, *args, **more)
-        for budget, status in ((2, "asked"), (3, "refused")):
-            with self.subTest(status=status):
-                self.other_budget, other = budget, []
-                people = ["Dan", "Fred"]
-                with mock.patch.object(World, "admit", late):
-                    mine = self.direct("pursue", question=people, budget=2)
-                self.assertEqual((other[0]["status"], mine["status"]), ("asked", status))
-                self.assertEqual(self.brief(self.pursue())[::2], ("waiting", 1))
+        for budget in (2, 3):
+            with self.subTest(budget=budget):
+                mine, other = self.beside("pursue", question=["Dan", "Fred"], budget=budget)
+                self.assertEqual((self.brief(mine)[::2], self.brief(other)[::2]), (("asked", 1), ("waiting", 1)))
+                self.assertEqual(self.brief(self.unchanged())[::2], ("waiting", 1))
             self.setUp()
-            self.story("asked", ASKED)
 
-    def test_a_step_taken_after_this_one_has_read_is_not_charged_again(self):
-        from applications.cli import pursue
+    def test_a_rule_taught_while_a_step_is_planned_comes_after_it(self):
+        mine, other = self.beside("teach", rule=[*PAIR, "grandfather"], by="Omid", reference="a table")
+        self.assertEqual((self.brief(mine)[::2], other["status"]), (("asked", 1), "taught"))
+        self.assertEqual(self.brief(self.pursue())[::2], ("done", 1))
+
+    def test_a_writer_that_waited_too_long_says_so_and_changes_nothing(self):
         self.story("asked", ASKED)
-        draft = pursue.draft
+        before, opened = Path(self.world).read_bytes(), sqlite3.connect
+        for op, fields in (("withdraw", {"story": "asked"}), ("teach", {"rule": [*PAIR, "uncle"], "reference": "a table"})):
+            for held in ("BEGIN IMMEDIATE", "BEGIN"):
+                with self.subTest(op, held=held), closing(opened(self.world, isolation_level=None)) as other:
+                    other.execute(held)
+                    other.execute("SELECT * FROM meta").fetchall()
+                    with mock.patch.object(sqlite3, "connect", lambda *a, timeout, **k: opened(*a, timeout=.1, **k)):
+                        out = self.direct(op, by="Mina", **fields)
+                    self.assertEqual((out["ok"], out["status"], out["reason"]), (False, "refused", "world_busy"))
+                self.assertEqual(Path(self.world).read_bytes(), before)
 
-        def slow(*args):
-            with mock.patch.object(pursue, "draft", draft):
-                self.assertEqual(self.direct("pursue", question=["Dan", "Fred"], budget=2)["status"], "asked")
-            return draft(*args)
-        with mock.patch.object(pursue, "draft", slow):
-            self.assertEqual(self.brief(self.direct("pursue", question=["Dan", "Fred"], budget=2))[::2], ("asked", 1))
-        self.assertEqual(self.brief(self.unchanged())[::2], ("waiting", 1))
-
-    def test_a_rule_taught_while_a_step_is_planned_is_not_guessed_at(self):
-        from applications.cli import pursue
+    def test_a_locked_journal_is_told_from_a_broken_one_in_python_3_10_too(self):
+        """An error made here has no ``sqlite_errorcode``, like every error before Python 3.11."""
         self.story("asked", ASKED)
-        draft = pursue.draft
-
-        def slow(*args):
-            self.teach(*PAIR, "grandfather")
-            return draft(*args)
-        with mock.patch.object(pursue, "draft", slow):
-            out = self.direct("pursue", question=["Dan", "Fred"], budget=2)
-        self.assertEqual((out["ok"], out["reason"], self.goals()), (False, "goal_changed_meanwhile", []))
-        self.assertEqual(self.pursue()["status"], "done")
+        for text, reason in (*((text, "world_busy") for text in v3.LOCKED), ("disk I/O error", "world_unusable"),
+                             ("file is not a database", "world_unusable")):
+            error = sqlite3.OperationalError(text)
+            self.assertFalse(hasattr(error, "sqlite_errorcode"))
+            for place in ("_open", "one_state"):                          # Opening the journal wraps the error.
+                with self.subTest(text, place=place), mock.patch.object(World, place, side_effect=error):
+                    self.assertEqual(self.direct("ask", question=["Dan", "Fred"])["reason"], reason)
 
     def test_goals_are_kept_apart(self):
         self.story("asked", ASKED)

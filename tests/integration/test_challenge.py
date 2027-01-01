@@ -222,7 +222,7 @@ class Challenge(unittest.TestCase):
             stopped += 1
         return stopped - 1
 
-    def test_a_stop_between_the_writes_of_a_challenge_is_finished_by_the_same_command(self):
+    def test_a_stop_between_the_writes_of_a_challenge_takes_all_of_it_back(self):
         def second():
             return self.direct("challenge", rule=NIECE, by="Nima", story="s4")
 
@@ -232,14 +232,14 @@ class Challenge(unittest.TestCase):
         self.assertGreaterEqual(self.stopped_at_every_write(two, second, ("answered", "held"), "held"), 2)
         self.stopped_at_every_write(self.prepare, second, ("answered", "held"), "held")
 
-        # Between the two writes the challenge is already listed, and the rule still answers.
+        # The stop comes after the first write. Nothing of the second challenge is left, and the command works again.
         self.setUp()
         two()
         with mock.patch("adapters.readers.challenges.settle_pairs", side_effect=KeyboardInterrupt), \
                 self.assertRaises(KeyboardInterrupt):
             second()
-        self.assertEqual(self.seen(), ("answered", "niece", ["Nima", "Reza"], False))
-        self.assertEqual(second()["status"], "already_challenged")
+        self.assertEqual(self.seen(), ("answered", "niece", ["Reza"], False))
+        self.assertEqual(second()["status"], "challenged")
         self.assertEqual(self.seen(), ("held", None, ["Nima", "Reza"], True))
 
     def test_a_stop_while_a_challenge_is_withdrawn(self):

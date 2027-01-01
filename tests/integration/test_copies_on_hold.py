@@ -300,6 +300,7 @@ class CopiesInTheJournal(unittest.TestCase):
             db.execute("UPDATE meta SET value=? WHERE key='schema'", (ROOTED_SCHEMA,))
             db.execute("DROP TABLE releases")
             db.execute("DROP TABLE IF EXISTS supplier_floors")
+            db.execute("DROP TABLE ix_meta")                   # That program knew no index.
         db.close()
         with World(path) as w:
             self.assertEqual((states(w), self.schema(w)), ({"peer:mallory/story": "on_hold"}, ROOTED_SCHEMA))

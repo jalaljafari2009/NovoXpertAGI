@@ -396,6 +396,8 @@ class OneName(Journal):
             for table in ("bindings", "made_from"):
                 db.executemany(f"DELETE FROM {table} WHERE key=?", [(key,) for key in further])
             db.execute("DROP TABLE contents")
+            for table in [n for n, in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'ix_*'")]:
+                db.execute(f"DROP TABLE {table}")              # That version knew no index of contents.
             db.execute("UPDATE meta SET value=? WHERE key='schema'", (TRACED_SCHEMA,))
         db.close()
         return path

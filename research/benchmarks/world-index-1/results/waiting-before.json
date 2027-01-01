@@ -1,0 +1,198 @@
+{
+ "records": 10000,
+ "one_state": false,
+ "with": {
+  "withdraw alone": {
+   "median_ms": 58.849999999999994,
+   "max_ms": 66.7,
+   "runs": 10
+  },
+  "ask": {
+   "alone": {
+    "median_ms": 97.69999999999999,
+    "max_ms": 111.6,
+    "runs": 10
+   },
+   "beside withdraw": {
+    "median_ms": 175.05,
+    "max_ms": 189.3,
+    "runs": 10
+   },
+   "withdraw beside it": {
+    "median_ms": 86.65,
+    "max_ms": 102.7,
+    "runs": 10,
+    "refused": 0
+   }
+  },
+  "draft": {
+   "alone": {
+    "median_ms": 63.05,
+    "max_ms": 66.7,
+    "runs": 10
+   },
+   "beside withdraw": {
+    "median_ms": 138.55,
+    "max_ms": 165.9,
+    "runs": 10
+   },
+   "withdraw beside it": {
+    "median_ms": 81.94999999999999,
+    "max_ms": 106.3,
+    "runs": 10,
+    "refused": 0
+   }
+  },
+  "draft, no answer": {
+   "alone": {
+    "median_ms": 8967.8,
+    "max_ms": 9579.8,
+    "runs": 10
+   },
+   "beside withdraw": {
+    "median_ms": 9119.3,
+    "max_ms": 9690.2,
+    "runs": 10
+   },
+   "withdraw beside it": {
+    "median_ms": 341.0,
+    "max_ms": 419.4,
+    "runs": 10,
+    "refused": 0
+   }
+  },
+  "pursue": {
+   "alone": {
+    "median_ms": 13601.8,
+    "max_ms": 15691.6,
+    "runs": 10
+   },
+   "beside withdraw": {
+    "median_ms": 13510.25,
+    "max_ms": 16712.1,
+    "runs": 10
+   },
+   "withdraw beside it": {
+    "median_ms": 83.1,
+    "max_ms": 94.0,
+    "runs": 10,
+    "refused": 0
+   }
+  },
+  "pursue, no answer": {
+   "alone": {
+    "median_ms": 14122.75,
+    "max_ms": 14579.7,
+    "runs": 10
+   },
+   "beside withdraw": {
+    "median_ms": 14080.05,
+    "max_ms": 14961.7,
+    "runs": 10
+   },
+   "withdraw beside it": {
+    "median_ms": 106.1,
+    "max_ms": 375.9,
+    "runs": 10,
+    "refused": 0
+   }
+  }
+ },
+ "without": {
+  "withdraw alone": {
+   "median_ms": 3210.5,
+   "max_ms": 3555.3,
+   "runs": 3
+  },
+  "ask": {
+   "alone": {
+    "median_ms": 16998.5,
+    "max_ms": 17980.1,
+    "runs": 3
+   },
+   "beside withdraw": {
+    "median_ms": 17684.5,
+    "max_ms": 17822.8,
+    "runs": 3
+   },
+   "withdraw beside it": {
+    "median_ms": 4624.6,
+    "max_ms": 4777.6,
+    "runs": 3,
+    "refused": 0
+   }
+  },
+  "draft": {
+   "alone": {
+    "median_ms": 8050.7,
+    "max_ms": 8117.9,
+    "runs": 3
+   },
+   "beside withdraw": {
+    "median_ms": 8849.0,
+    "max_ms": 9031.7,
+    "runs": 3
+   },
+   "withdraw beside it": {
+    "median_ms": 4457.9,
+    "max_ms": 4477.7,
+    "runs": 3,
+    "refused": 0
+   }
+  },
+  "draft, no answer": {
+   "alone": {
+    "median_ms": 8561.2,
+    "max_ms": 9108.3,
+    "runs": 3
+   },
+   "beside withdraw": {
+    "median_ms": 9736.5,
+    "max_ms": 9822.1,
+    "runs": 3
+   },
+   "withdraw beside it": {
+    "median_ms": 4250.9,
+    "max_ms": 4456.0,
+    "runs": 3,
+    "refused": 0
+   }
+  },
+  "pursue": {
+   "alone": {
+    "median_ms": 31545.9,
+    "max_ms": 32154.5,
+    "runs": 3
+   },
+   "beside withdraw": {
+    "median_ms": 31064.0,
+    "max_ms": 31717.2,
+    "runs": 3
+   },
+   "withdraw beside it": {
+    "median_ms": 4709.1,
+    "max_ms": 4723.1,
+    "runs": 3,
+    "refused": 0
+   }
+  },
+  "pursue, no answer": {
+   "alone": {
+    "median_ms": 23211.2,
+    "max_ms": 23550.1,
+    "runs": 3
+   },
+   "beside withdraw": {
+    "median_ms": 23806.1,
+    "max_ms": 24439.5,
+    "runs": 3
+   },
+   "withdraw beside it": {
+    "median_ms": 4362.3,
+    "max_ms": 4492.2,
+    "runs": 3,
+    "refused": 0
+   }
+  }
+ }
+}

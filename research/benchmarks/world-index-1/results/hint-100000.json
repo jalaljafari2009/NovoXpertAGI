@@ -1,0 +1,9 @@
+{
+ "records": 100000,
+ "with": {
+  "median_ms": 8818.4,
+  "max_ms": 8818.4,
+  "runs": 1,
+  "copies_per_question": 255
+ }
+}

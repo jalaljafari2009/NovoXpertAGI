@@ -153,6 +153,7 @@ class CommandOrigins(unittest.TestCase):
             self.assertEqual(self.cli(op, *what, "--by", "Mina", code=1)["reason"], "source_withdrawn")
         self.assertEqual(self.answers("one"), ["source_withdrawn"] * 3)
         self.assertEqual(self.answers("none"), ["not_found", "unknown_story", "unknown_story"])     # It never existed.
+        self.assertEqual(self.answers("one", ("Zoe", "mother", "Kim"))[0], "source_withdrawn")     # It never said this.
         self.assertEqual(self.answers("one", scope="elsewhere"), ["not_found", "unknown_story", "unknown_story"])
         self.assertEqual(self.direct("withdraw", relation=list(ONE[0]), source="one", by="Sara")["reason"], "not_found")
 

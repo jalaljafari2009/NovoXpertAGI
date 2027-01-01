@@ -33,6 +33,7 @@ import re
 
 from core.orchestration.composition import (CONFIRMATION, RECEIVED, RULE, confirmed_rules, firm_rules, held_rules,
                                              received_only, stored_rules)
+from core.orchestration.shape import checked, records as records_of
 from core.orchestration.world import Key, World, digest
 from .origins import held, open_reference, origin_roots, reference_root, revoked
 
@@ -81,7 +82,7 @@ def teachings(world: World, owner, scope, schema, pair=None, on_hold=False) -> l
     A teaching from before this module has no root of its own. It counts only while a rule
     cites it, because the earlier ``withdraw --rule`` removed the rule and left the teaching.
     """
-    records, dead, out = world.project(owner, scope)["records"], revoked(world, owner, scope), []
+    records, dead, out = records_of(world, owner, scope), revoked(world, owner, scope), []
     dead |= set() if on_hold else held(world, owner, scope)
     counts = ("supported", "on_hold") if on_hold else ("supported",)
     cited = {k for r in records if "compose" in r["payload"] and r["state"] == "supported"
@@ -125,7 +126,7 @@ def can_confirm(a, b) -> bool:
 
 
 def _put(world, key, kind, scope, payload, by, **origins):
-    return world.admit_evidence(key, kind, scope, payload, {"provider": "local-rule", "verifier": by},
+    return world.admit_evidence(key, kind, scope, checked(payload), {"provider": "local-rule", "verifier": by},
                                 "supported", **origins).outcome
 
 
@@ -156,8 +157,8 @@ def observe_received(world: World, owner, scope, schema, sender, rule, teaching)
     content = [list(rule), teaching["origins"], teaching["check"]]
     return world.admit_evidence(
         Key(owner, RECEIVED + sender, CHECK, digest([scope, *content])[:32], 1), "observation", scope,
-        {"schema": schema, "rule": list(rule), "taught_by": sender, "story": None, "reference": None, "note": None,
-         "origin_roots": teaching["origins"], "check": teaching["check"]},
+        checked({"schema": schema, "rule": list(rule), "taught_by": sender, "story": None, "reference": None, "note": None,
+                 "origin_roots": teaching["origins"], "check": teaching["check"]}),
         {"provider": "shared-file", "supplier": sender}, "supported",
         root=received_root(sender, teaching["check"]), content=content).outcome
 
@@ -172,7 +173,7 @@ def settle_pairs(world: World, owner, scope, schema, field, rule, found):
     # Pairs among the earliest ones first, so that the sets kept cover each other well.
     pairs = [[found[i]["key"], found[j]["key"]] for j in range(len(found)) for i in range(j)
              if can_confirm(found[i], found[j])][:MAX_SETS]
-    now = next((r["payload"]["pairs"] for r in world.project(owner, scope)["records"]
+    now = next((r["payload"]["pairs"] for r in records_of(world, owner, scope)
                 if r["payload"].get("schema") == schema and r["payload"][field] == list(rule)), [])
     if any(p not in now for p in pairs):
         support = _support(found)
@@ -193,7 +194,7 @@ def settle(world: World, owner, scope, schema, rule):
     found = [t for t in teachings(world, owner, scope, schema, pair) if t["rule"] == list(rule)]
     if not found:
         return
-    records = world.project(owner, scope)["records"]
+    records = records_of(world, owner, scope)
     # A rule that another program stored without a label keeps its own record.
     taught = [_lineage(r["key"]) for r in records if r["payload"].get("schema") == schema]
     stored = next((r for r in _rule_records(records, pair, result) if r["state"] == "supported"
@@ -235,7 +236,7 @@ def describe(world: World, owner, scope, schema, pair) -> dict:
     A result that rests on received teachings only stands behind the results of this brain.
     """
     stored, sure = stored_rules(world, owner, scope).get(tuple(pair), {}), confirmed_rules(world, owner, scope)
-    records, found = world.project(owner, scope)["records"], teachings(world, owner, scope, schema, pair)
+    records, found = records_of(world, owner, scope), teachings(world, owner, scope, schema, pair)
     confirmed, held = {r for r in stored if (*pair, r) in sure}, held_rules(world, owner, scope).get(tuple(pair), {})
     sure, foreign = firm_rules(world, owner, scope), received_only(world, owner, scope)
     firm, own = {r for r in stored if (*pair, r) in sure} - set(held), {r for r in stored if stored[r] not in foreign}
@@ -272,12 +273,12 @@ def describe(world: World, owner, scope, schema, pair) -> dict:
 def withdraw_rule(world: World, owner, scope, schema, pair, by, note, sender=None) -> list | None:
     """Withdraw every result, confirmation and teaching of one pair. Return the results, or None.
 
-    The teachings go first. If the process stops in between, whatever is left is still shown
-    and still found, and the same command finishes the work. What is on hold goes too, so that
+    The teachings go first. If another program calls this outside ``one_state`` and stops in
+    between, whatever is left is still found, and a second call finishes the work. What is on hold goes too, so that
     a release does not bring the rule back. sender: only the teachings that came in a file from
     this person. What rests on others stays.
     """
-    records, live = world.project(owner, scope)["records"], teachings(world, owner, scope, schema, pair, on_hold=True)
+    records, live = records_of(world, owner, scope), teachings(world, owner, scope, schema, pair, on_hold=True)
     lessons = _rule_records(records, pair)
     if sender is not None:
         live, lessons, records = [t for t in live if t["received"] and t["by"] == sender], [], []

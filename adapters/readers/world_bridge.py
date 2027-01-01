@@ -27,6 +27,7 @@ from dataclasses import dataclass
 
 from core.orchestration.profile import EVENT, PROFILE, Event, admit, support
 from core.orchestration.reader import ReadResult, Region
+from core.orchestration.shape import checked, records as records_of
 from core.orchestration.world import Key, World, digest
 from .keyed_filter import syntax_checker
 
@@ -78,7 +79,7 @@ def _admit_code(world, owner, scope, region, result, store, evidence):
     lineage = origin + "/" + record
 
     def live():
-        return _admissions(world.project(owner, scope)["records"]).get(lineage)
+        return _admissions(records_of(world, owner, scope)).get(lineage)
 
     def put(event, revision):
         world.admit(Key(owner, origin, ADMISSION, record, revision), "decision", scope,
@@ -124,6 +125,7 @@ def store_reading(world: World, owner, scope, region: Region, result: ReadResult
 
     evidence: behaviour evidence about a ``py.keyed_filter/2`` reading, in the form that
     ``core.orchestration.profile.support`` takes. It has no meaning for another task.
+    Raises ``WrongShape`` and stores nothing if a name in the reading is empty or too long.
     """
     if evidence is not None and region.task != PROFILE:
         raise ValueError("Behaviour evidence belongs to a " + PROFILE + " reading")
@@ -135,6 +137,9 @@ def store_reading(world: World, owner, scope, region: Region, result: ReadResult
     main = {(b.head, b.relation, b.tail) for b in reading.bindings}
     options = [("main", reading.bindings)]
     options += [(f"alternative:{i}", alt) for i, alt in enumerate(reading.alternatives)]
+    for choice, bindings in options:                          # All of them first, so that nothing is stored in part.
+        for b in bindings:
+            checked(_payload(b, region, choice, False))
     # A slot is one head and relation. Several tails in the main reading are allowed.
     # A tail that appears only in an alternative makes the slot contested.
     slots = {(b.head, b.relation) for _, alt in options[1:] for b in alt
@@ -176,7 +181,7 @@ def graph(world: World, owner, scope):
 
     A confirmation does not remove such a reason.
     """
-    records = world.project(owner, scope)["records"]
+    records = records_of(world, owner, scope)
     admissions, rows = _admissions(records), []
     for r in records:
         p = r["payload"]

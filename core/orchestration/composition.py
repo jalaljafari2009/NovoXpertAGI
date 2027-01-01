@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from itertools import combinations
 
+from .shape import damaged_doubts, doubt_origins, is_rule, records as records_of
 from .world import Key, World
 
 RULE = "novoxpert.composition-rule/1"
@@ -57,10 +58,10 @@ def stored_rules(world: World, owner, scope) -> dict:
     record it cites is withdrawn. It is left out here once none of the cited records is live. A
     later revision of a cited record counts in its place only if it teaches the same rule.
     """
-    table, records, own = {}, world.project(owner, scope)["records"], _own(world, owner, scope)
+    table, records, own = {}, records_of(world, owner, scope), _own(world, owner, scope)
     live = {r["key"] for r in records}
     teaches = {(r["key"].rpartition(",")[0], *r["payload"]["rule"]) for r in records
-               if isinstance(r["payload"].get("rule"), list)}
+               if is_rule(r["payload"].get("rule"))}
     for r in records:
         if r["kind"] == "lesson" and r["state"] == "supported" and "compose" in r["payload"]:
             cited = r["payload"].get("depends_on")
@@ -82,7 +83,7 @@ def received_only(world: World, owner, scope) -> set:
 
 def _paired(world, owner, scope, schema, field, counts=lambda key: True) -> set:
     """Rules named by a live lesson on independent pairs. The world journal checks its quorum."""
-    return {tuple(r["payload"][field]) for r in world.project(owner, scope)["records"]
+    return {tuple(r["payload"][field]) for r in records_of(world, owner, scope)
             if r["kind"] == "lesson" and r["state"] == "supported" and r["payload"].get("schema") == schema
             and counts(r["key"])}
 
@@ -105,7 +106,7 @@ def live_challenges(world: World, owner, scope) -> list:
     """The records of challenges whose check and origin still stand."""
     evidence = world.evidence(owner, scope)
     fallen = {*evidence["revoked"], *evidence["held"]}
-    return [r for r in world.project(owner, scope)["records"]
+    return [r for r in records_of(world, owner, scope)
             if r["kind"] == "observation" and r["state"] == "supported"
             and r["payload"].get("schema") == CHALLENGE and not fallen & set(r["payload"]["origin_roots"])]
 
@@ -113,12 +114,19 @@ def live_challenges(world: World, owner, scope) -> list:
 def held_rules(world: World, owner, scope) -> dict:
     """The stored rules under doubt, in the form of ``stored_rules``. Nothing may rest on them.
 
+    A challenge or refutation of a wrong shape counts here too, if it still names its rule. It does not
+    help to make a new refutation, because that needs two people and their origins.
+
     One challenge holds a provisional rule. One of ``firm_rules`` needs a refutation, which is
     two independent challenges.
     """
     sure, out = firm_rules(world, owner, scope), {}
-    refuted = _paired(world, owner, scope, REFUTATION, "refutes")
-    challenged = {tuple(r["payload"]["refutes"]) for r in live_challenges(world, owner, scope)}
+    evidence = world.evidence(owner, scope)
+    fallen = {*evidence["revoked"], *evidence["held"]}
+    damaged = {schema: {tuple(r["payload"]["refutes"]) for r in damaged_doubts(world, owner, scope, schema)
+                        if not fallen & set(doubt_origins(r["payload"]))} for schema in (REFUTATION, CHALLENGE)}
+    refuted = _paired(world, owner, scope, REFUTATION, "refutes") | damaged[REFUTATION]
+    challenged = {tuple(r["payload"]["refutes"]) for r in live_challenges(world, owner, scope)} | damaged[CHALLENGE]
     for pair, results in stored_rules(world, owner, scope).items():
         for result, key in results.items():
             if (*pair, result) in (refuted if (*pair, result) in sure else challenged):
@@ -248,6 +256,13 @@ def search_limit(edges, start, goal) -> dict:
         f"Only paths of up to {MAX_HOPS} links are followed. A longer path also joins these two people. "
         "It was not looked at, and it may lead to an answer or to a different one.")}
     } if longer_path(edges, start, goal) else {}
+
+
+def search_limit_unknown(count) -> dict:
+    """The same field when nobody looked far enough to say it."""
+    return {"search_limit": {"links": MAX_HOPS, "determined": False, "hint": (
+        f"Only paths of up to {MAX_HOPS} links are followed. Whether a longer path also joins these two people is not "
+        f"determined, because more than {count} relations would have to be read. It may lead to an answer or to a different one.")}}
 
 
 def _reduce(seq, keys, table, met):

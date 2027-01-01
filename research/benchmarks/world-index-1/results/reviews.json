@@ -1,0 +1,186 @@
+{
+ "python": "3.13.15",
+ "system": "Windows",
+ "processors": 4,
+ "storing": [
+  {
+   "records": 300,
+   "with": {
+    "total_s": 5.31,
+    "last_median_ms": 20.2
+   },
+   "without": {
+    "total_s": 8.63,
+    "last_median_ms": 41.61
+   }
+  },
+  {
+   "records": 600,
+   "with": {
+    "total_s": 11.59,
+    "last_median_ms": 20.15
+   },
+   "without": {
+    "total_s": 30.96,
+    "last_median_ms": 77.34
+   }
+  },
+  {
+   "records": 1200,
+   "with": {
+    "total_s": 24.52,
+    "last_median_ms": 21.56
+   },
+   "without": {
+    "total_s": 118.5,
+    "last_median_ms": 168.41
+   }
+  }
+ ],
+ "relatives": [
+  {
+   "relatives": 100,
+   "records": 1320,
+   "with": {
+    "answered": {
+     "median_ms": 144.5,
+     "all_ms": [
+      144.5,
+      130.1,
+      127.5,
+      158.8,
+      145.6
+     ]
+    },
+    "missing": {
+     "median_ms": 109.3,
+     "all_ms": [
+      118.0,
+      123.6,
+      102.8,
+      98.0,
+      109.3
+     ]
+    }
+   },
+   "without": {
+    "answered": {
+     "median_ms": 3751.5,
+     "all_ms": [
+      3841.2,
+      3751.5,
+      3077.1,
+      2985.5,
+      3992.8
+     ]
+    },
+    "missing": {
+     "median_ms": 2624.9,
+     "all_ms": [
+      2900.4,
+      2159.8,
+      2624.9,
+      2094.9,
+      2685.3
+     ]
+    }
+   }
+  },
+  {
+   "relatives": 200,
+   "records": 2620,
+   "with": {
+    "answered": {
+     "median_ms": 278.9,
+     "all_ms": [
+      182.5,
+      338.2,
+      243.5,
+      278.9,
+      287.2
+     ]
+    },
+    "missing": {
+     "median_ms": 311.9,
+     "all_ms": [
+      311.9,
+      202.2,
+      219.3,
+      333.2,
+      623.5
+     ]
+    }
+   },
+   "without": {
+    "answered": {
+     "median_ms": 11608.6,
+     "all_ms": [
+      15130.5,
+      11169.8,
+      11608.6,
+      11834.2,
+      9268.3
+     ]
+    },
+    "missing": {
+     "median_ms": 5920.1,
+     "all_ms": [
+      5335.0,
+      5651.3,
+      9080.0,
+      7222.5,
+      5920.1
+     ]
+    }
+   }
+  },
+  {
+   "relatives": 400,
+   "records": 5220,
+   "with": {
+    "answered": {
+     "median_ms": 224.8,
+     "all_ms": [
+      216.9,
+      392.8,
+      224.8,
+      228.5,
+      224.5
+     ]
+    },
+    "missing": {
+     "median_ms": 220.5,
+     "all_ms": [
+      214.6,
+      220.5,
+      209.8,
+      223.1,
+      340.6
+     ]
+    }
+   },
+   "without": {
+    "answered": {
+     "median_ms": 14213.2,
+     "all_ms": [
+      15193.7,
+      14213.2,
+      14201.9,
+      14687.5,
+      13930.0
+     ]
+    },
+    "missing": {
+     "median_ms": 8701.4,
+     "all_ms": [
+      8165.9,
+      8639.8,
+      8712.0,
+      8701.4,
+      9999.9
+     ]
+    }
+   }
+  }
+ ]
+}
